@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Form Coach · Hevy Form</title>
+<style>
+*{box-sizing:border-box}body{background:#101113;color:#f5f6f7;font:16px system-ui;margin:0}main{max-width:760px;margin:auto;padding:20px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:24px}a{color:inherit}b{letter-spacing:-1px;font-size:21px}span,strong{color:#b7f36a}h1{font-size:clamp(32px,6vw,48px);letter-spacing:-.05em;margin:4px 0}h2{font-size:22px}p,small,summary{color:#b0b6bf;line-height:1.55}small{font-size:11px;font-weight:650;letter-spacing:.07em}canvas{width:100%;display:block;max-height:55vh;object-fit:contain;background:#191c20;border-radius:20px}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}.metric{background:#1b1d20;border-radius:14px;padding:12px;display:grid;gap:5px}strong{font-size:clamp(22px,6vw,32px);font-variant-numeric:tabular-nums}button,select{font:600 14px system-ui;border:none;border-radius:12px;padding:14px;background:#272a2e;color:white;min-height:48px;cursor:pointer}button{flex:1}#start{background:#b7f36a;color:#111711}#status{min-height:24px;color:#fff}footer{margin-top:16px;color:#b0b6bf;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}details{margin-top:20px;padding-top:14px;border-top:1px solid #333}summary{cursor:pointer}[hidden]{display:none!important}video{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}.report{margin-top:24px;border-top:1px solid #333;padding-top:12px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:10px 6px;border-bottom:1px solid #32363a;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:#b0b6bf;font-size:12px}.report p{margin:8px 0}.note{font-size:13px}.report button{margin-top:14px;width:100%}
+</style>
+</head>
+<body><main>
+<header><b>HEVY<span>FORM</span></b><a href="/">← Workouts</a></header>
+<small>FORM COACH</small><h1>Push-ups</h1>
+<p>Position your phone at torso height, viewing your entire body from the side. Start with arms extended.</p>
+<video muted playsinline autoplay></video><canvas width="720" height="360" aria-label="Pose tracking preview"></canvas>
+<p id="status" role="status">Ready when you are.</p>
+<div class="metrics"><div class="metric"><small>REPS</small><strong id="reps">0</strong></div><div class="metric"><small>ELBOW</small><strong id="angle">—</strong></div><div class="metric"><small>BODY BEND</small><strong id="bend">—</strong></div></div>
+<div class="row"><button id="start">Start camera</button><button id="demo">Try demo</button><button id="stop" hidden>Finish set</button></div>
+<footer><select aria-label="Camera"><option value="user">Front camera</option><option value="environment">Rear camera</option></select> Video stays on this device.</footer>
+<section class="report" id="report" hidden><h2 id="report-title">Set summary</h2><p id="summary"></p><p id="feedback"></p><div class="scroll"><table><thead><tr><th>Rep</th><th>Lowest elbow</th><th>Max body bend</th><th>Time</th></tr></thead><tbody id="results"></tbody></table></div><p class="note">Estimates from a single side view. No validated form score or injury prediction. Counting thresholds do not define correct technique.</p><button id="download" hidden>Download report (JSON)</button></section>
+<details><summary>Measurement method &amp; reference</summary><p>Elbow angle uses shoulder, elbow and wrist. Body bend is the deviation from a straight shoulder–hip–ankle line in the video plane. Rep time covers departure from the top to return to the top. The counter uses 155°, 145° and 105° as experimental thresholds. Incomplete cycles are excluded. Camera angle and landmark confidence affect measurements.</p><p>For standard push-up guidance, see <a href="https://www.acefitness.org/resources/everyone/exercise-library/41/push-up/" target="_blank" rel="noopener noreferrer">ACE Exercise Library: Push-up</a>. A steady trunk is a general technique cue. This app's numeric thresholds have not been validated by ACE.</p><p>The demo uses synthetic poses. Camera mode downloads MediaPipe from jsDelivr and a Google pose model. Frames are processed in the browser. Reports are kept in memory unless you choose to download one.</p></details>
+</main>
+<script type="module">
+const $=s=>document.querySelector(s), c=$('canvas'), ctx=c.getContext('2d'), v=$('video'), status=$('#status');
+let mode='',stream,pose,run=0,frame,side,phase,hold,missing,lastGood,started,lastVideo=-1,rows=[],pending=null,discarded=0,lastReport=null;
+const sdk='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304';
+async function init(){
+ const {FilesetResolver,PoseLandmarker}=await import(sdk+'/vision_bundle.mjs');
+ return PoseLandmarker.createFromOptions(await FilesetResolver.forVisionTasks(sdk+'/wasm'),{
+ baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'},runningMode:'VIDEO',numPoses:1});
+}
+function reset(){phase=0;hold=null;side=null;pending=null;missing=null;lastGood=null}
+function angle(a,b,c){
+ const u=[a[0]-b[0],a[1]-b[1]],w=[c[0]-b[0],c[1]-b[1]];
+ const den=Math.hypot(...u)*Math.hypot(...w);if(den<64)return NaN;
+ return Math.acos(Math.max(-1,Math.min(1,(u[0]*w[0]+u[1]*w[1])/den)))*180/Math.PI
+}
+function sample(a,offset=0){
+ const rad=a*Math.PI/180,x=150+100*Math.cos(rad/2),y=305-100*Math.sin(rad/2);
+ const shoulder=[150,2*y-305],ankle=[570,300];
+ return [shoulder,[x,y],[150,305],[(shoulder[0]+ankle[0])/2,(shoulder[1]+ankle[1])/2+offset],ankle]
+}
+function draw(p){
+ ctx.lineWidth=c.width/150;ctx.strokeStyle='#baf578';ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
+ for(const i of [2,1,0,3,4])ctx.lineTo(...p[i]);ctx.stroke();
+ for(const point of p){ctx.beginPath();ctx.arc(...point,c.width/105,0,7);ctx.fillStyle='white';ctx.fill()}
+}
+function guide(a,label,offset=0){
+ c.width=720;c.height=360;ctx.fillStyle='#242a30';for(let i=20;i<720;i+=24)for(let j=20;j<360;j+=24)ctx.fillRect(i,j,2,2);
+ ctx.fillStyle='#abb4bc';ctx.font='bold 20px system-ui';ctx.fillText(label,26,40);ctx.fillRect(65,316,590,2);draw(sample(a,offset))
+}
+function invalidate(t){
+ hold=null;if(missing===null)missing=t;
+ if((lastGood!==null&&t-lastGood>500)||t-missing>500){
+ if(pending)discarded++;reset();missing=t
+ }
+ $('#angle').textContent=$('#bend').textContent='—';status.textContent='Paused · show your full body from the side.'
+}
+function stable(condition,t){
+ if(!condition){hold=null;return false}
+ if(hold===null)hold=t;
+ if(t-hold>=70){hold=null;return true}return false
+}
+function measure(p,t){
+ const a=angle(p[0],p[1],p[2]),bend=180-angle(p[0],p[3],p[4]);
+ if(!Number.isFinite(a)||!Number.isFinite(bend)){invalidate(t);return}
+ if(lastGood!==null&&t-lastGood>500){const currentSide=side;if(pending)discarded++;reset();side=currentSide}
+ lastGood=t;missing=null;
+ $('#angle').textContent=Math.round(a)+'°';$('#bend').textContent=Math.round(bend)+'°';
+ if(phase===0&&stable(a>=155,t))phase=1;
+ else if(phase===1&&a<145){phase=2;pending={start:t,min:a,maxBend:bend};hold=null}
+ else if(phase===2||phase===3){
+ pending.min=Math.min(pending.min,a);pending.maxBend=Math.max(pending.maxBend,bend);
+ if(phase===2){
+ if(stable(a<=105,t))phase=3;
+ else if(a>=155){pending=null;phase=1;hold=null}
+ }else if(stable(a>=155,t)){
+ if(t-pending.start>=350){
+ rows.push({rep:rows.length+1,lowestElbowDeg:Math.round(pending.min),maxBodyBendDeg:Math.round(pending.maxBend),durationSeconds:Number(((t-pending.start)/1000).toFixed(2))});
+ $('#reps').textContent=rows.length
+ }
+ phase=1;pending=null
+ }
+ }
+ status.textContent=(mode==='demo'?'Demo · ':'')+['Extend your arms to begin','Ready · begin repetition','Lowering','Bend detected · return to the top'][phase]
+}
+function track(t){
+ if(!mode)return;
+ try{
+ if(mode==='demo'){
+ const a=125+45*Math.cos((t-started)*Math.PI/1500),off=10*Math.sin((t-started)*Math.PI/3000)**2;guide(a,'DEMO',off);measure(sample(a,off),t)
+ }else if(v.readyState>=2 && v.currentTime!==lastVideo){
+ lastVideo=v.currentTime;
+ if(c.width!==v.videoWidth||c.height!==v.videoHeight){c.width=v.videoWidth;c.height=v.videoHeight}
+ ctx.drawImage(v,0,0);
+ const points=pose.detectForVideo(v,t).landmarks[0];
+ const candidates=[0,1].map(s=>[11,13,15,23,27].map(i=>points?.[i+s]));
+ const scores=candidates.map(row=>Math.min(...row.map(p=>p&&p.x>0&&p.x<1&&p.y>0&&p.y<1?(p.visibility??0):0)));
+ const i=side??(scores[0]>=scores[1]?0:1);
+ const p=candidates[i].map(q=>[q?.x*c.width,q?.y*c.height]);
+ if(scores[i]>=.6&&Math.abs(p[0][0]-p[4][0])>Math.max(c.width*.32,Math.abs(p[0][1]-p[4][1]))&&p[2][1]>p[0][1]){
+ side=i;draw(p);measure(p,t)
+ }else invalidate(t)
+ }
+ frame=requestAnimationFrame(track)
+ }catch{finish('Tracking stopped. Try again in a current browser.')}
+}
+function renderReport(source){
+ if(pending)discarded++;
+ const avg=k=>rows.length?Number((rows.reduce((s,r)=>s+r[k],0)/rows.length).toFixed(2)):null;
+ lastReport={version:2,exercise:'push_up',source,createdAt:new Date().toISOString(),repetitions:rows.length,discardedPartialCycles:discarded,meanLowestElbowDeg:avg('lowestElbowDeg'),meanMaxBodyBendDeg:avg('maxBodyBendDeg'),meanRepTimeSeconds:avg('durationSeconds'),reps:rows.slice()};
+ $('#report').hidden=false;$('#report-title').textContent=source==='demo'?'Demo summary':'Set summary';
+ $('#summary').textContent=rows.length+' completed reps · '+discarded+' interrupted or unfinished cycles excluded';
+ $('#feedback').textContent=rows.length?'Average lowest elbow angle: '+lastReport.meanLowestElbowDeg+'° · Average maximum body bend: '+lastReport.meanMaxBodyBendDeg+'° · Mean rep time: '+lastReport.meanRepTimeSeconds+' s. Compare repeated measurements from the same camera setup. Aim for a steady torso during a standard push-up.':'No complete repetition measured. Try again with the full body visible from the side.';
+ const tbody=$('#results');tbody.replaceChildren();
+ for(const r of rows){const tr=document.createElement('tr');for(const value of [r.rep,r.lowestElbowDeg+'°',r.maxBodyBendDeg+'°',r.durationSeconds+' s']){const td=document.createElement('td');td.textContent=value;tr.append(td)}tbody.append(tr)}
+ $('#download').hidden=!rows.length
+}
+function finish(message){
+ const source=mode;
+ if(!source)return;
+ run++;cancelAnimationFrame(frame);stream?.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;
+ status.textContent=message||((source==='demo'?'Demo':'Set')+' finished · '+rows.length+' counted');mode='';
+ $('#start').hidden=$('#demo').hidden=$('select').disabled=false;$('#stop').hidden=true;guide(165,'SIDE VIEW');renderReport(source)
+}
+async function begin(type){
+ const id=++run;mode=type;reset();rows=[];discarded=0;lastReport=null;lastVideo=-1;$('#report').hidden=true;$('#reps').textContent=0;$('#bend').textContent=$('#angle').textContent='—';
+ $('#start').hidden=$('#demo').hidden=$('select').disabled=true;$('#stop').hidden=false;
+ if(mode==='camera'){
+ try{
+ status.textContent='Allow camera access to start.';
+ const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:$('select').value},width:{ideal:960},height:{ideal:540}},audio:false});
+ if(id!==run){media.getTracks().forEach(t=>t.stop());return}
+ stream=media;v.srcObject=media;await v.play();if(id!==run)return;
+ status.textContent='Loading pose model…';
+ if(!pose){const model=await init();if(id!==run){model.close();return}pose=model}
+ }catch(e){if(id===run)finish(!stream?'Check camera permission and open the page over HTTPS.':'Model or preview unavailable. Check your connection and retry.');return}
+ }
+ started=performance.now();frame=requestAnimationFrame(track)
+}
+$('#start').onclick=()=>begin('camera');$('#demo').onclick=()=>begin('demo');$('#stop').onclick=()=>finish();
+$('#download').onclick=()=>{if(!lastReport)return;const url=URL.createObjectURL(new Blob([JSON.stringify(lastReport,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='hevy-form-'+lastReport.source+'-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode)finish()});
+window.addEventListener('pagehide',()=>{if(mode)finish()});
+guide(165,'SIDE VIEW')
+</script></body></html>
