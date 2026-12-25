@@ -1,6 +1,12 @@
 
+import {
+  encryptToken,
+  createSession,
+  hashSession,
+  database
+} from "../../../lib/hevy-auth.js";
+
 export default async function handler(req, res) {
-  res.setHeader("Content-Type", "text/plain; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Referrer-Policy", "no-referrer");
 
@@ -13,10 +19,10 @@ export default async function handler(req, res) {
   const savedState = (req.headers.cookie || "")
     .match(/(?:^|;\s*)hevy_oauth_state=([a-f0-9]{64})(?:;|$)/)?.[1];
 
-  res.setHeader(
-    "Set-Cookie",
-    "hevy_oauth_state=; HttpOnly; Secure; SameSite=Lax; Path=/api/auth/hevy; Max-Age=0"
-  );
+  const clearState =
+    "hevy_oauth_state=; HttpOnly; Secure; SameSite=Lax; Path=/api/auth/hevy; Max-Age=0";
+
+  res.setHeader("Set-Cookie", clearState);
 
   if (error) {
     return res.status(400).send("Authorization cancelled.");
@@ -31,15 +37,8 @@ export default async function handler(req, res) {
     return res.status(400).send("Invalid OAuth state or code.");
   }
 
-  if (
-    !process.env.HEVY_CLIENT_ID ||
-    !process.env.HEVY_CLIENT_SECRET
-  ) {
-    return res.status(500).send("Missing OAuth configuration.");
-  }
-
   try {
-    const tokenResponse = await fetch(
+    const response = await fetch(
       "https://hevy.com/api/token",
       {
         method: "POST",
@@ -55,46 +54,71 @@ export default async function handler(req, res) {
       }
     );
 
-    if (!tokenResponse.ok) {
-      return res.status(502).send(
-        `Token exchange failed: ${tokenResponse.status}`
-      );
+    if (!response.ok) {
+      return res.status(502).send("Token exchange failed.");
     }
 
-    const tokens = await tokenResponse.json();
+    const tokens = await response.json();
 
-    if (!tokens.access_token) {
-      return res.status(502).send("Missing access token.");
+    if (
+      !tokens.user_id ||
+      !tokens.access_token ||
+      !tokens.refresh_token ||
+      !Number.isFinite(tokens.expires_in) ||
+      tokens.expires_in <= 0
+    ) {
+      throw new Error("Invalid token response");
     }
 
-    const workoutResponse = await fetch(
-      "https://api.hevyapp.com/v1/workouts?page=1&pageSize=5",
+    const userId = tokens.user_id;
+
+    await database(
+      "hevy_connections?on_conflict=hevy_user_id",
       {
+        method: "POST",
         headers: {
-          Authorization: `Bearer ${tokens.access_token}`
-        }
+          Prefer: "resolution=merge-duplicates,return=minimal"
+        },
+        body: JSON.stringify({
+          hevy_user_id: userId,
+          access_token_enc: encryptToken(
+            tokens.access_token, `${userId}:access`
+          ),
+          refresh_token_enc: encryptToken(
+            tokens.refresh_token, `${userId}:refresh`
+          ),
+          token_expires_at: new Date(
+            Date.now() + tokens.expires_in * 1000
+          ).toISOString(),
+          updated_at: new Date().toISOString()
+        })
       }
     );
 
-    if (!workoutResponse.ok) {
-      return res.status(502).send(
-        `Workout request failed: ${workoutResponse.status}`
-      );
-    }
+    const session = createSession();
+    const sessionDuration = 7 * 24 * 60 * 60;
 
-    const data = await workoutResponse.json();
+    await database("hevy_sessions", {
+      method: "POST",
+      body: JSON.stringify({
+        session_hash: hashSession(session),
+        hevy_user_id: userId,
+        expires_at: new Date(
+          Date.now() + sessionDuration * 1000
+        ).toISOString()
+      })
+    });
 
-    if (!Array.isArray(data.workouts)) {
-      return res.status(502).send("Unexpected API response.");
-    }
+    res.setHeader("Set-Cookie", [
+      clearState,
+      `__Host-hevy_session=${session}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${sessionDuration}`
+    ]);
 
-    return res.status(200).send(
-      "Hevy Form connected successfully!\n\n" +
-      `Workouts retrieved: ${data.workouts.length}\n` +
-      "OAuth and Hevy API are working."
-    );
+    return res.redirect(303, "/api/auth/session");
 
   } catch {
-    return res.status(500).send("Connection failed.");
+    return res.status(500).send(
+      "Hevy Form connection setup failed."
+    );
   }
 }
