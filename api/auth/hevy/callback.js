@@ -120,6 +120,7 @@ export default async function handler(req, res) {
         },
         body: JSON.stringify({
           hevy_user_id: userId,
+          refresh_lock_id: null,
           access_token_enc: encryptedAccessToken,
           refresh_token_enc: encryptedRefreshToken,
           token_expires_at: new Date(
