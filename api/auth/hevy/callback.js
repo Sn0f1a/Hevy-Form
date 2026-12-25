@@ -156,7 +156,7 @@ export default async function handler(req, res) {
 
     stage = "Redirect";
 
-    return res.redirect(303, "/api/auth/session");
+    return res.redirect(303, "/");
 
   } catch (error) {
     const message = error?.message || "";
