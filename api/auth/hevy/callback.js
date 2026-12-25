@@ -116,9 +116,16 @@ export default async function handler(req, res) {
 
     return res.redirect(303, "/api/auth/session");
 
-  } catch {
-    return res.status(500).send(
-      "Hevy Form connection setup failed."
-    );
-  }
+  } catch (error) {
+  const message = error.message || "";
+
+  const safeError =
+    /^(Invalid encryption key|Missing database configuration|Invalid token response|Database error: \d{3})$/.test(message)
+      ? message
+      : "Unexpected server error";
+
+  return res.status(500).send(
+    "Hevy Form connection setup failed: " + safeError
+  );
 }
+
