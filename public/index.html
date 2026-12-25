@@ -1,0 +1,306 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+  <title>Hevy Form</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #101113;
+      color: #f5f5f5;
+      font-family: system-ui, sans-serif;
+    }
+
+    main {
+      max-width: 760px;
+      margin: auto;
+      padding: 28px 20px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 48px;
+    }
+
+    .logo {
+      font-weight: 850;
+      font-size: 24px;
+      letter-spacing: -1.5px;
+    }
+
+    .logo span { color: #b7f36a; }
+
+    h1 {
+      font-size: 36px;
+      letter-spacing: -1.8px;
+      margin: 0 0 12px;
+    }
+
+    h2 { font-size: 20px; }
+
+    p { color: #979ba3; line-height: 1.5; }
+
+    .card {
+      background: #191b1e;
+      border: 1px solid #2a2d31;
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 12px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 24px 0;
+    }
+
+    .value {
+      font-size: 36px;
+      font-weight: 750;
+      letter-spacing: -1px;
+      color: #b7f36a;
+    }
+
+    .label {
+      color: #979ba3;
+      font-size: 13px;
+    }
+
+    .button {
+      display: inline-block;
+      background: #b7f36a;
+      color: #101113;
+      border: 0;
+      border-radius: 12px;
+      padding: 14px 22px;
+      font: inherit;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .secondary {
+      background: #24272b;
+      color: #fff;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 650;
+      line-height: 1.5;
+    }
+
+    .exercise {
+      border-top: 1px solid #303236;
+      padding: 12px 0;
+      margin-top: 12px;
+    }
+
+    .set {
+      color: #a4a8ae;
+      font-size: 14px;
+      padding: 5px 0;
+    }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="logo">HEVY<span>FORM</span></div>
+
+      <button id="refresh" class="button secondary" hidden>
+        Refresh
+      </button>
+    </header>
+
+    <section id="welcome" hidden>
+      <h1>Train with purpose.</h1>
+
+      <p>
+        Connect your Hevy account to explore
+        your training history.
+      </p>
+
+      <a class="button" href="/api/auth/hevy/login">
+        Connect Hevy
+      </a>
+    </section>
+
+    <section id="dashboard" hidden>
+      <h1>Your training</h1>
+      <p>Your five most recent workouts.</p>
+
+      <div class="stats">
+        <div class="card">
+          <div class="value" id="workout-count">0</div>
+          <div class="label">Recent workouts</div>
+        </div>
+
+        <div class="card">
+          <div class="value" id="set-count">0</div>
+          <div class="label">Logged sets</div>
+        </div>
+      </div>
+
+      <h2>Workout history</h2>
+
+      <div id="workouts"></div>
+    </section>
+
+    <p id="status" role="status">Loading...</p>
+
+    <a id="reconnect"
+       class="button"
+       href="/api/auth/hevy/login"
+       hidden>
+      Reconnect Hevy
+    </a>
+  </main>
+
+  <script>
+    const byId = id => document.getElementById(id);
+
+    function create(tag, value, className) {
+      const element = document.createElement(tag);
+
+      if (value !== undefined) {
+        element.textContent = value;
+      }
+
+      if (className) {
+        element.className = className;
+      }
+
+      return element;
+    }
+
+    function renderWorkouts(workouts) {
+      const container = byId("workouts");
+      container.replaceChildren();
+
+      let totalSets = 0;
+
+      for (const workout of workouts) {
+        const card = create("details", undefined, "card");
+
+        const date = new Date(
+          workout.start_time
+        ).toLocaleDateString();
+
+        card.append(
+          create("summary", `${workout.title} · ${date}`)
+        );
+
+        for (const exercise of workout.exercises || []) {
+          const section = create(
+            "div", undefined, "exercise"
+          );
+
+          section.append(create("strong", exercise.title));
+
+          for (const set of exercise.sets || []) {
+            totalSets++;
+
+            const values = [];
+
+            if (set.weight_kg != null) {
+              values.push(`${set.weight_kg} kg`);
+            }
+
+            if (set.reps != null) {
+              values.push(`${set.reps} reps`);
+            }
+
+            if (set.duration_seconds != null) {
+              values.push(`${set.duration_seconds} sec`);
+            }
+
+            if (set.distance_meters != null) {
+              values.push(`${set.distance_meters} m`);
+            }
+
+            section.append(create(
+              "div",
+              values.join(" × ") || "Logged set",
+              "set"
+            ));
+          }
+
+          card.append(section);
+        }
+
+        container.append(card);
+      }
+
+      byId("workout-count").textContent = workouts.length;
+      byId("set-count").textContent = totalSets;
+    }
+
+    async function load() {
+      byId("status").textContent = "Loading...";
+      byId("reconnect").hidden = true;
+      byId("dashboard").hidden = true;
+      byId("welcome").hidden = true;
+      byId("refresh").hidden = true;
+
+      try {
+        const session = await fetch(
+          "/api/auth/session",
+          { cache: "no-store" }
+        );
+
+        if (session.status === 401) {
+          byId("welcome").hidden = false;
+          byId("status").textContent = "";
+          return;
+        }
+
+        if (!session.ok) {
+          throw new Error("Could not verify session.");
+        }
+
+        const response = await fetch(
+          "/api/workouts",
+          { cache: "no-store" }
+        );
+
+        if (!response.ok) {
+          byId("reconnect").hidden = false;
+          byId("refresh").hidden = false;
+          throw new Error("Could not load workouts.");
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data.workouts)) {
+          throw new Error("Unexpected workout data.");
+        }
+
+        renderWorkouts(data.workouts);
+
+        byId("dashboard").hidden = false;
+        byId("refresh").hidden = false;
+        byId("status").textContent = "";
+
+      } catch (error) {
+        byId("status").textContent = error.message;
+        byId("refresh").hidden = false;
+      }
+    }
+
+    byId("refresh").addEventListener("click", load);
+
+    window.addEventListener("pageshow", load);
+  </script>
+</body>
+</html>
