@@ -14,7 +14,7 @@ export default async function handler(req, res) {
     return res.status(405).send("Method not allowed");
   }
 
-  const { code, state, error } = req.query;
+  const { code, state, error } = req.query || {};
 
   const savedState = (req.headers.cookie || "")
     .match(/(?:^|;\s*)hevy_oauth_state=([a-f0-9]{64})(?:;|$)/)?.[1];
@@ -37,7 +37,27 @@ export default async function handler(req, res) {
     return res.status(400).send("Invalid OAuth state or code.");
   }
 
+  let stage = "Configuration";
+
   try {
+    const requiredVariables = [
+      "HEVY_CLIENT_ID",
+      "HEVY_CLIENT_SECRET",
+      "HEVY_TOKEN_ENCRYPTION_KEY",
+      "SUPABASE_URL",
+      "SUPABASE_SECRET_KEY"
+    ];
+
+    for (const variable of requiredVariables) {
+      if (!process.env[variable]) {
+        return res.status(500).send(
+          `Missing environment variable: ${variable}`
+        );
+      }
+    }
+
+    stage = "Hevy token exchange";
+
     const response = await fetch(
       "https://hevy.com/api/token",
       {
@@ -55,22 +75,41 @@ export default async function handler(req, res) {
     );
 
     if (!response.ok) {
-      return res.status(502).send("Token exchange failed.");
+      return res.status(502).send(
+        `Hevy token exchange failed: HTTP ${response.status}`
+      );
     }
 
+    stage = "Token validation";
+
     const tokens = await response.json();
+    const expiresIn = Number(tokens.expires_in);
 
     if (
       !tokens.user_id ||
       !tokens.access_token ||
       !tokens.refresh_token ||
-      !Number.isFinite(tokens.expires_in) ||
-      tokens.expires_in <= 0
+      !Number.isFinite(expiresIn) ||
+      expiresIn <= 0
     ) {
       throw new Error("Invalid token response");
     }
 
     const userId = tokens.user_id;
+
+    stage = "Token encryption";
+
+    const encryptedAccessToken = encryptToken(
+      tokens.access_token,
+      `${userId}:access`
+    );
+
+    const encryptedRefreshToken = encryptToken(
+      tokens.refresh_token,
+      `${userId}:refresh`
+    );
+
+    stage = "Save Hevy connection to Supabase";
 
     await database(
       "hevy_connections?on_conflict=hevy_user_id",
@@ -81,19 +120,17 @@ export default async function handler(req, res) {
         },
         body: JSON.stringify({
           hevy_user_id: userId,
-          access_token_enc: encryptToken(
-            tokens.access_token, `${userId}:access`
-          ),
-          refresh_token_enc: encryptToken(
-            tokens.refresh_token, `${userId}:refresh`
-          ),
+          access_token_enc: encryptedAccessToken,
+          refresh_token_enc: encryptedRefreshToken,
           token_expires_at: new Date(
-            Date.now() + tokens.expires_in * 1000
+            Date.now() + expiresIn * 1000
           ).toISOString(),
           updated_at: new Date().toISOString()
         })
       }
     );
+
+    stage = "Create user session";
 
     const session = createSession();
     const sessionDuration = 7 * 24 * 60 * 60;
@@ -109,23 +146,31 @@ export default async function handler(req, res) {
       })
     });
 
+    stage = "Set session cookie";
+
     res.setHeader("Set-Cookie", [
       clearState,
       `__Host-hevy_session=${session}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${sessionDuration}`
     ]);
 
+    stage = "Redirect";
+
     return res.redirect(303, "/api/auth/session");
 
   } catch (error) {
-  const message = error.message || "";
+    const message = error?.message || "";
 
-  const safeError =
-    /^(Invalid encryption key|Missing database configuration|Invalid token response|Database error: \d{3})$/.test(message)
-      ? message
-      : "Unexpected server error";
+    const safeError =
+      /^(Invalid encryption key|Missing database configuration|Invalid token response|Database error: \d{3})$/.test(message)
+        ? message
+        : "Unexpected server error";
 
-  return res.status(500).send(
-    "Hevy Form connection setup failed: " + safeError
-  );
+    console.error("Hevy Form:", stage, safeError);
+
+    return res.status(500).send(
+      `Hevy Form connection setup failed.\n\n` +
+      `Stage: ${stage}\n` +
+      `Error: ${safeError}`
+    );
+  }
 }
-
