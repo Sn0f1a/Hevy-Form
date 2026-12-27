@@ -1,21 +1,57 @@
-H/FORM 4.3.5
-Upload the five HTML and JS files to the existing public/ directory.
-Keep three43.js if already present. Open /coach-v435.html after deployment.
-Motion Coach, feedback and API behavior are unchanged apart from version links.
+H/FORM 4.3.6 — Body + Activity
+INSTALLATION
+1. Upload coach-v436.html, feedback-v436.html, motion-v436.html,
+   model436.js and three43.js to your existing public/ folder.
+   three43.js is unchanged; keep your existing copy if present.
+2. Upload api/body-activity.js to your existing ROOT api/ folder.
+   Do NOT put this API file in public/api/.
+3. Keep all existing lib/, OAuth, Hevy API, Supabase and older version files.
+   Existing read-workouts and read-exercises permissions are used.
+4. Commit, wait for the Vercel production deployment, then open
+   /coach-v436.html#body on the same origin as your OAuth login.
+   Use Sign in if your existing session has expired.
+5. The Body tab starts with seven days of activity. Tap Activity to switch
+   to anatomy mode, and use the selector or refresh to update the view.
 
-Limb orientation uses rotation-minimizing frames on the forward half of
-each symmetric loop. Reverse playback and timeline scrubbing use the same
-reference positions. Controls are conservative visual adjustments relative
-to those moving frames. Upper arms allow up to 32 degrees and thighs up
-to 18 degrees of correction. The shins have up to 8 degrees of extra
-roll with flexion. Forearm offsets depend on grip and reach 35 degrees.
-These are rig settings, not clinical human range limits.
-General reference for forearm mobility
-https://sportsmedref.amssm.org/physical-examination/elbow-forearm/
+MODEL
+One connected, watertight neutral body shell (27,000 triangles, 15 bone
+transforms with blended weights), independent selectable surface muscle
+reliefs and continuous curved digit geometry. A neutral slate body surface
+separates clickable muscles visually; the Form Guide still uses anatomical
+red #D94B45 and secondary orange #E9AD68. The 73 previews were regenerated.
+Group navigation fits the selected region and then a specific area and
+returns smoothly when backing out. Zoom, rotate, pinch and full view remain.
+The stylized anatomy is illustrative, not a medical-grade mesh.
 
-The grip and finger rig is retained. The strict muscle-up has a new
-shoulder trajectory and wrist path. Row, dip, wall, bench and floor
-contacts were adjusted. Checks cover sampled limb rotation, the floor,
-straight bar and support surfaces across 73 movements. The checks do
-not exhaustively test every triangle, finger, accessory or self-contact.
-Physical phones and live Hevy accounts were not tested.
+ACTIVITY
+The endpoint reads workout records and exercise templates through the
+existing OAuth session. It excludes warm-up sets, counts logged sets with
+positive reps, duration or distance, and estimates group workload as
+direct sets + 0.5*secondary sets. No new database or API scope is required.
+Records are kept only in the page memory. Periods: latest workout, today,
+7, 30 and 365 days. The weekly reference defaults to 12 weighted sets
+and is adjustable from 6 to 20; longer periods scale the same reference.
+Today and last workout compare against the weekly reference. No mapped
+sets = white, unavailable group mapping = grey, rising volume = increasingly
+green and then orange/red above the illustrative reference.
+Hevy muscle mappings are group-level; individual heads share group volume.
+Anatomy selection fades other colors back to neutral. These colors do not
+measure fatigue or injury risk and are not a personalized recommendation.
+Future body measurements, recovery, effort and nutrition would require
+further validation rather than assuming high volume means injury.
+
+Method reference (fractional volume, not injury or recovery thresholds):
+Pelland et al., The Resistance Training Dose Response: Meta-Regressions
+Exploring the Effects of Weekly Volume and Frequency on Muscle Hypertrophy
+and Strength Gains. Sports Medicine, 2026.
+https://pubmed.ncbi.nlm.nih.gov/41343037/
+
+CHECKS
+All 73 movements sampled over 33 steps. Sampled continuous-shell vertices
+checked for nonfinite values, floor, straight-bar and bench penetration.
+Mobile-sized Chromium UI tests using mocked Hevy activity covered time
+selection, group details, nested muscle selection, back navigation,
+anatomy/Activity toggle, exercise links, guide autoplay and 73 thumbnails.
+The API was tested against mocked authenticated and unauthenticated calls.
+No live Hevy account or physical phone was used; not an exhaustive
+triangle-by-triangle collision or anatomical/technique validation.
