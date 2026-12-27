@@ -1,0 +1,1033 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<title>Form Coach · Hevy Form</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f5f6f7;background:#0d1012;font:15px/1.5 system-ui,sans-serif;color-scheme:dark;--lime:#bbf66b}main{max-width:870px;margin:auto;padding:20px 16px 70px}header,.row,.bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,.bar{justify-content:space-between}header{margin-bottom:26px;font-size:20px;font-weight:850;letter-spacing:-1px}a{color:inherit;font-size:14px;font-weight:500;letter-spacing:0}em,b{color:var(--lime);font-style:normal}h1,h2,p{margin:8px 0}h1{font-size:clamp(28px,6vw,42px);line-height:1.15;letter-spacing:-1.6px}h2{font-size:21px;letter-spacing:-.7px}small,p,label,details{color:#b4bdc4}small{font-size:12px}button,select,.file{border:1px solid #34393f;background:#202529;color:#fff;padding:12px;border-radius:13px;font:600 14px system-ui;cursor:pointer;min-height:46px;max-width:100%;transition:background .2s,transform .15s}button:active,.file:active{transform:scale(.97)}button:disabled,select:disabled{opacity:.5;cursor:default}.primary{background:var(--lime);color:#15200a;border-color:transparent}.row>*{flex:1 1 auto;text-align:center}.row{margin:12px 0}#exercise{width:100%;font-size:18px;margin:12px 0 2px}#stage{position:relative;background:#070809;border-radius:18px;overflow:hidden;margin-top:12px;max-width:100%}video{display:block;width:100%;height:auto;max-height:58vh;object-fit:contain}canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}#view{transform-origin:center}#stage:has(video:not([src])) video{min-height:120px}#cue{padding:15px;border-left:3px solid var(--lime);background:#19221b;border-radius:4px 12px 12px 4px;margin:10px 0;white-space:pre-line}#cue.warn{border-color:#ffc275;background:#29221a}input{accent-color:var(--lime)}input[type=range],progress{width:100%}.panel,details{background:#161a1e;border:1px solid #292f34;padding:15px;border-radius:17px;margin-top:15px}summary{cursor:pointer;color:#fff;font-weight:600}.event{display:block;text-align:left;width:100%;margin:7px 0;font-weight:450;line-height:1.5}.active{border-color:var(--lime)}#events{max-height:360px;overflow:auto}#status{color:#e1e6eb}#time{font-variant-numeric:tabular-nums}#stats{font-size:17px;color:#fff}#comparison{white-space:pre-line}#cameraList,#past{width:100%}#lamp[aria-pressed=true]{background:#ffe897;color:#111}[hidden]{display:none!important}.sub{color:#c3ccd2;font-size:13px}.file:focus-within{outline:2px solid white}#file{position:absolute;width:1px;height:1px;opacity:0}output{color:white}@media(max-height:500px){main{max-width:none}video{max-height:68vh}#stage{max-width:70%;margin:auto}}
+body{background:#101214;--lime:#b9ef80}main{max-width:640px}h1{letter-spacing:-.05em;margin-bottom:0}#exercise{margin-top:12px}#lenses{display:flex;justify-content:center;align-items:center;gap:14px;margin:12px}#lenses>div{border:2px solid #536066;background:#1c2024;border-radius:20px;display:grid;grid-template-columns:repeat(2,44px);gap:5px;padding:7px;min-height:110px}#lenses>div:last-child{grid-template-columns:44px}#lenses button{width:44px;height:44px;min-height:0;border-radius:50%;padding:0;font-size:12px;border:2px solid #505960;position:relative}#lenses button:disabled:after{content:'';position:absolute;inset:50% -1px auto;height:2px;transform:rotate(-45deg);background:#dbe0e2}button[aria-pressed=true]{color:var(--lime);border-color:var(--lime)}#lamp[aria-pressed=true]{color:#111}#tabs{display:flex;gap:4px}#tabs button{flex:1;padding:8px 3px;font-size:13px}#chart{display:flex;gap:5px;align-items:flex-end;overflow:auto;min-height:125px}#chart button{min-width:42px;padding:4px;font-size:12px;background:#34482c;color:#dbffb5}#voice{margin:12px 0}#tip{line-height:1.65;color:#e3e7ea}#setup .file{background:#2b3036}#review{scroll-margin:15px}#review h2{margin-top:0}
+#tip{font-size:21px;font-weight:650;line-height:1.32;margin:18px 0 14px}
+#overview42 .coaching-card{padding:16px;background:#1a2021;border:1px solid #313936;border-radius:16px;margin:12px 0}
+#overview42 .focus{background:#242b20;border-color:#48563e}
+#overview42 h3{margin:0 0 8px;font-size:12px;color:#b9ef80;text-transform:uppercase;letter-spacing:1px}
+#overview42 p{line-height:1.6;margin:6px 0}
+#overview42 #focus42{font-size:19px;font-weight:650;color:#fff}
+#overview42 #why42{color:#d2d9d4}
+#overview42 #limits42{font-size:13px;color:#b0bab6}
+#overview42 #moment42{width:100%;margin-top:10px}
+#rangechart{display:flex;gap:6px;align-items:flex-end;overflow:auto;min-height:110px}
+#rangechart button{min-width:45px;padding:4px;font-size:12px;background:#283b33;color:#d4ede0}
+#visibility42{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+#visibility42 div{border:1px solid #323a3e;border-radius:10px;padding:9px;font-size:13px}
+#visibility42 b{display:block;color:#b9ef80;font-size:18px}
+#view{position:relative;line-height:0}#view video,#view canvas{object-fit:contain;object-position:center center}#view video{max-height:58vh;min-height:0!important}#view canvas{width:100%;height:100%}
+@media (orientation:landscape) and (max-height:600px){#view video{max-height:70vh}#stage{max-width:100%;margin-inline:auto}}
+</style>
+<main><header><div>H <em>FORM</em></div><a href="/coach-v43.html#exercises">← Exercises</a></header>
+<h1>Form Coach</h1><small id="kind"></small>
+<select id="exercise" aria-label="Exercise"></select>
+<p id="guide"></p>
+<div id="setup"><label>Tracking <select id="quality"><option value="auto">Auto</option><option value="lite">Lite · fast</option><option value="full">Full · balanced</option><option value="heavy">Heavy · slower</option></select></label> <label>Voice guidance <select id="voice"><option value="0">Off</option><option value="1">Setup only</option><option value="2" selected>Balanced</option><option value="3">Detailed</option></select></label><div class="row"><button id="open" class="primary">Open camera</button><label class="file">Choose video<input type="file" id="file" accept="video/*"></label><button id="demo" hidden>Simulation</button></div>
+<small>One person, side view. A wider view unlocks more technique checks. Clips up to 3 minutes. Video stays on this device.</small></div>
+<div id="stage" hidden><div id="view"><video playsinline muted preload="auto"></video><canvas></canvas></div></div>
+<p role="status" id="status"></p><progress id="progress" hidden></progress>
+<div id="cam" hidden><div id="lenses"><div><button id="uw">UW</button><button id="main">M</button><button id="tp">TP</button><button id="flash" aria-label="Torch">ϟ</button></div><div><button id="front">Front</button></div></div><small>Crossed out = not exposed or unidentified by your browser. M / Front can use the default rear / front camera. All detected cameras are listed below.</small><select id="cameraList" aria-label="Camera"></select><div class="row"><button id="flip">Flip camera</button><button id="lamp">Torch</button></div>
+<label id="zl">Zoom</label><input id="zoom" type="range" aria-label="Zoom">
+<button class="primary" id="record" style="width:100%">Record & analyse</button></div>
+<div id="playback" hidden><input type="range" min="0" step=".01" id="seek" aria-label="Timeline"><div class="bar"><button id="play">Play</button><output id="time"></output><select id="speed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select><label><input type="checkbox" checked id="bones"> Skeleton</label></div></div>
+<div id="cue" hidden></div>
+<div class="row"><button hidden id="end" class="primary">Finish set</button><button id="clear" hidden>Close</button></div>
+<section class="panel" hidden id="review"><h2>Set review</h2><div id="tabs"><button>Overview</button><button>Timeline</button><button>Advanced</button></div><p id="stats"></p><p id="tip"></p><div id="overview42">
+ <div class="coaching-card"><h3 id="goodtitle42">What went well</h3><p id="good42"></p></div>
+ <div class="coaching-card focus"><h3>Focus for your next set</h3><p id="focus42"></p><p id="why42"></p><h3 style="margin-top:14px">Try this</h3><p id="action42"></p><button id="moment42" hidden>Review this moment</button></div>
+ <p id="limits42"></p>
+ </div><div id="events"></div><div id="advanced" hidden><section hidden id="squat421"><h3>Squat breakdown</h3><div id="squatData"></div></section><h3>What the camera could see</h3><div id="visibility42"></div><h3>Duration · seconds</h3><div id="chart"></div><div id="rangeblock"><h3>Turnaround angle · degrees</h3><div id="rangechart"></div></div><p id="analysis"></p><small>Tap a bar to replay. Timings cover the detected movement window. Angles are estimates from one camera.</small></div>
+<div class="row"><button id="save">Save on device</button><button id="export">Export report</button><button id="clip">Save video</button></div><p id="saved"></p><a href="/feedback-v43.html">Send feedback about this coach</a>
+<small>Reports include measurements only. Download the video separately to keep a copy.</small></section>
+<details id="history"><summary>Compare sets on this device</summary><p>Saved reports are visible to anyone using this browser profile. Compare the same camera angle and exercise.</p><select id="past" aria-label="Past set"></select><p id="comparison"></p><button id="remove">Delete selected report</button></details>
+<details><summary>How to read the feedback</summary><p>MediaPipe estimates body points locally. A rule engine compares 2D joint angles, alignment and timing. Choose the correct movement and film from the side. Variations share movement rules. Grip, assistance, equipment, force, pain and exact depth cannot be verified. Orange cues are moments to review, not diagnoses.</p><p>Counting gates and hold tolerances are experimental. A missed rep may reflect tracking or range. Hold time is time inside the selected shape. Body bend measures deviation from a straight shoulder–hip–ankle line. Landmarks may drift, especially if limbs overlap. No form score or injury prediction.</p><p>MediaPipe loads from jsDelivr and Google. No video or report is sent to Hevy. Close clears the current review. Saved reports stay in browser storage until deleted or cleared.</p><p>For squats, short knee bends with a visible hip drop can count as attempts. Torso tilt is compared with up to three early reps at similar knee bends. They are a personal reference, not a standard of correct form. Heel movement is estimated from foot angle. <a target="_blank" rel="noopener noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10987311/">Squat biomechanics review</a>. References describe the movement. Detection thresholds and timing rules are experimental estimates by H Form. A repetition count does not certify technique. Auto selects a model based on device capabilities and recording mode. A smaller model may load if needed.</p><a id="ref" target="_blank" rel="noopener noreferrer"></a></details>
+</main>
+<script type="module">
+const $=s=>document.querySelector(s),el=id=>$('#'+id),v=$('video'),canvas=$('canvas'),ctx=canvas.getContext('2d');
+const show=(id,on=true)=>el(id).hidden=!on, say=t=>el('status').textContent=t;
+const groups=[
+['Strength','bench','Bench press (barbell)'],['Legs','back','Squat (barbell)'],['Pull','muscle','Bar muscle-up (strict)'],
+['Push','push','Push-up|Diamond push-up|Wide push-up|Incline push-up|Decline push-up|Close-grip push-up|Pseudo planche push-up|Archer push-up (one side)'],
+['Push','knees','Knee push-up'],['Push','pike','Pike push-up|Elevated pike push-up'],['Push','inverted','Wall handstand push-up|Handstand push-up'],['Push','dip','Parallel bar dip|Bench dip|Ring dip|Straight bar dip'],
+['Pull','pull','Pull-up|Chin-up|Neutral grip pull-up|Assisted pull-up|Weighted pull-up|Commando pull-up'],['Pull','row','Australian pull-up|Ring row|Feet-elevated row'],
+['Legs','squat','Bodyweight squat|Sumo squat|Box squat|Pause squat'],['Legs','single','Pistol squat|Assisted pistol squat|Shrimp squat'],['Legs','lunge','Split squat|Bulgarian split squat|Forward lunge|Reverse lunge'],
+['Core','raise','Hanging leg raise|Toes to bar|Lying leg raise'],['Core','tuck','Hanging knee raise|Seated knee tuck|Reverse crunch'],['Core','sit','Sit-up|V-up'],['Legs','bridge','Glute bridge|Hip thrust'],
+['Holds','plank','Forearm plank|High plank|Side plank|Reverse plank'],['Holds','lever','Front lever|Back lever|Full planche'],['Holds','hand','Handstand|Wall handstand'],['Holds','lsit','L-sit|Hanging L-sit'],['Holds','wall','Wall sit'],['Holds','hang','Dead hang|Active hang'],['Holds','hollow','Hollow body hold']];
+const config={bench:['elbow',150,105,''],back:['knee',155,110,''],muscle:['elbow',150,100,''],
+push:['elbow',155,105,'Keep the torso steady while lowering and pressing.'],knees:['elbow',150,108,'Keep shoulders, hips and knees in line.'],pike:['elbow',150,110,'Keep hips high through the press.'],inverted:['elbow',150,110,'Include hands and feet in frame.'],dip:['elbow',150,110,'Film your arms and torso, from support to support.'],
+pull:['elbow',150,88,'Show the full hang and return. Minimise leg swing.'],row:['elbow',150,100,'Pull and return with the torso steady.'],
+squat:['knee',155,110,'Keep both feet in frame.'],single:['knee',150,110,'Face your supporting leg toward the lens.'],lunge:['knee',150,115,'Keep the working leg nearest the lens. Use one side per set.'],
+raise:['hip',153,112,'Show the full leg path and keep knees extended.'],tuck:['hip',125,85,'Draw the knees in and return.'],sit:['hip',145,103,'Show your whole torso and legs.'],bridge:['hip',135,160,'Start with hips lowered. Lift and return.'],
+plank:['line',0,0,'Hold a straight line. For side plank, face your chest toward the camera.'],lever:['line',0,0,'Hold the body horizontal with arms extended.'],hand:['line',0,0,'Film hands through feet, including the floor.'],lsit:['hip',0,0,'Keep legs extended and near horizontal.'],wall:['knee',0,0,'Show hips, knees and ankles from the side.'],hang:['elbow',0,0,'Keep hands and feet visible.'],hollow:['hip',0,0,'Keep legs and shoulders visible in profile.']};
+let group;
+for(const [category,key,names] of groups){if(group?.label!==category){group=document.createElement('optgroup');group.label=category;el('exercise').append(group)}for(const name of names.split('|')){let option=new Option(name,name);option.dataset.key=key;group.append(option)}}
+let key,name,metric,base,peak,hold;
+const deg=(a,b,c)=>{let x=a[0]-b[0],y=a[1]-b[1],u=c[0]-b[0],w=c[1]-b[1];return Math.hypot(x,y)<5||Math.hypot(u,w)<5?NaN:Math.abs(Math.atan2(x*w-y*u,x*u+y*w))*180/Math.PI};
+const fmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0'),avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function select(){name=el('exercise').value;key=el('exercise').selectedOptions[0].dataset.key;[metric,base,peak]=config[key];hold=!base;el('guide').textContent=config[key][3]+' '+(hold?'Hold timer':'Rep counter')+' · '+metric+' tracking.';setup41();historyList()}
+function features(p){
+ const [s,e,w,h,k,a]=p,elbow=deg(s,e,w),hip=deg(s,h,k),knee=deg(h,k,a),line=180-deg(s,h,key==='knees'?k:a);
+ const tilt=(u,z)=>Math.atan2(Math.abs(u[1]-z[1]),Math.abs(u[0]-z[0]))*180/Math.PI;
+ return {elbow,hip,knee,line,tilt:tilt(s,a),leg:tilt(h,a),trunk:tilt(s,h),up:a[1]<s[1],over:w[1]<s[1]}
+}
+function shape(m){
+ switch(key){
+ case 'plank':return m.line<18&&m.tilt<35;
+ case 'lever':return m.tilt<23&&m.line<18&&m.elbow>145;
+ case 'hand':return m.up&&m.tilt>65&&m.elbow>145&&m.line<22;
+ case 'lsit':return m.leg<25&&m.knee>145&&Math.abs(m.hip-90)<30;
+ case 'wall':return Math.abs(m.knee-90)<25&&m.trunk>60;
+ case 'hang':return m.over&&m.elbow>150&&m.trunk>55;
+ case 'hollow':return m.hip>105&&m.hip<168&&m.tilt<28&&m.knee>145;
+ }
+}
+function feedback(m){
+ let label=Math.round(m[metric])+'° '+(metric==='line'?'body bend':metric);
+ let bad=false,text='';
+ const check=(good,yes,no)=>{bad=!good;text=good?yes:no};
+ switch(key){
+ case 'push':case 'row':case 'knees':case 'inverted':
+ check(m.line<=15,'Shoulders and hips stay aligned with your '+(key==='knees'?'knees.':'ankles.'),'Body bend reaches '+Math.round(m.line)+'°. Check the hip position and move your torso as one unit.');break;
+ case 'pike':check(m.hip<115,'Hips remain folded through the press.','Review your hip height. Try keeping your hips higher through this phase.');break;
+ case 'dip':check(m.trunk>48,'Torso remains relatively upright.','A forward lean is visible. Check whether it matches the dip variation you intended.');break;
+ case 'pull':check(m.trunk>65,'Torso stays close to vertical.','Torso leans here. For a strict rep, pause before the next pull and check for swing.');break;
+ case 'squat':case 'single':case 'lunge':check(m.trunk>40,'Torso stays above 40° from horizontal.','Pronounced forward lean. Review your balance and compare with your earlier reps.');break;
+ case 'raise':check(m.knee>150,'Leg stays extended.','Knee bends here. For straight-leg raises, try a smaller range you can repeat.');break;
+ case 'tuck':check(m.knee<125||m.hip>110,'Knees follow the tuck and return.','Check whether your knees are folding as you bring them in.');break;
+ case 'sit':check(m.hip<105||m.hip>145,'Clear fold or return position.','Check this transition against the previous rep.');bad=false;break;
+ case 'bridge':check(m.hip<150||m.hip>=160,'Hip path is visible.','Check shoulder, hip and knee alignment near the top.');break;
+ default:check(shape(m),'Position held within the tracking window.',config[key][3]+' Check the camera angle too.');
+ }
+ return {label,text,bad}
+}
+let frames=[],rows=[],active,armed,side,last,mode='',job=0,model,clock=0,stream,track,rec,blob,url,duration=0,report,raf,zoom=1,hardware=false,torch=false,demo=false,previous=-1;
+function reset(){active=null;armed=false;side=null;last=-10}
+function closeHold(){if(hold&&active&&active.end-active.start>=.5)rows.push(active);active=null}
+function feed(t,p,other,foot){if(profile)return motion41(t,p,other,null,foot);
+ if(t-last>.46){const currentSide=side;closeHold();reset();if(p)side=currentSide}
+ if(!p){frames.push({t});return}
+ const obs=observation42(p),m=obs.m
+ if(!obs.complete||!Number.isFinite(m[metric])){frames.push({t,p});return}
+ last=t;const a=m[metric],f={t,p,m,...obs,...feedback(m)}
+ if(obs.cropped){
+ f.text='Movement visible. Some technique checks are limited.';f.bad=false
+ }
+ if(['push','plank','row'].includes(key))issues42(f)
+ frames.push(f);
+ if((key==='push'||key==='row')&&(Number.isFinite(m.tilt)?m.tilt>58:Number.isFinite(m.trunk)&&m.trunk>58)||key==='inverted'&&pointOK(p,5)&&!m.up||key==='pull'&&!m.over){
+ frames[frames.length-1]={t,p};armed=false;active=null;return
+ }
+ if(hold){
+ if(shape(m)){active??={start:t,at:t,end:t,extreme:a};active.end=t}
+ else closeHold();return
+ }
+ const sign=peak>base?1:-1,start=sign*(a-base)<=0,deep=sign*(a-peak)>=0;
+ if(start){
+ if(active?.hit&&t-active.start>.36){active.end=t;rows.push(active)}
+ armed=true;active=null
+ }else if(armed&&sign*(a-base)>6){
+ active??={start:t,at:t,extreme:a,hit:false};
+ if(sign*(a-active.extreme)>0){active.extreme=a;active.at=t}
+ if(deep)active.hit=true
+ }
+}
+const isSquat=()=>!!profile&&['back','squat'].includes(key)
+const med=xs=>xs.length?median41(xs):null
+const valid=Number.isFinite
+function foot421(pts,i){
+ const heel=pts?.[29+i],toe=pts?.[31+i]
+ if(![heel,toe].every(q=>q&&q.visibility>=.7&&q.x>.01&&q.x<.99&&q.y>.01&&q.y<.99))return null
+ const dx=(toe.x-heel.x)*canvas.width,dy=(toe.y-heel.y)*canvas.height
+ if(Math.abs(dx)<canvas.width*.045)return null
+ return {angle:Math.atan2(dy,Math.abs(dx))*180/Math.PI,heel:[heel.x*canvas.width,heel.y*canvas.height],toe:[toe.x*canvas.width,toe.y*canvas.height]}
+}
+function setupSquat(f,other,foot){
+ const [s,,,h,k,a]=f.p
+ f.side=side
+ f.leg=dist42(k,a)+dist42(h,k)
+ f.height=(a[1]-h[1])/f.leg
+ f.foot=foot
+ f.lean=pointOK(f.p,0)&&s[1]<h[1]&&dist42(s,h)>.2*f.leg?90-f.m.trunk:null
+ if(valid(f.lean)&&valid(other?.trunk)&&Math.abs(other.trunk-f.m.trunk)>18)f.lean=null
+ f.fold=valid(f.lean)&&valid(f.m.hip)?180-f.m.hip:null
+ f.sq=true
+ f.text='Tracking leg movement.'
+}
+function mark421(f,part,message){
+ f[part]=true;f.bad=true;f.text=message
+}
+function consecutive421(xs,match){
+ let a=[]
+ for(const f of xs){
+ if(!match(f)){a=[];continue}
+ if(a.length&&f.t-a.at(-1).t>.19)a=[]
+ a.push(f)
+ if(a.length>=3&&f.t-a[0].t>=.15)return a
+ }
+ return []
+}
+function evaluateSquat(r){
+ const all=frames.filter(f=>f.t>=r.start&&f.t<=r.end)
+ const seg=all.filter(f=>f.sq&&!f.dispute)
+ const low=seg.filter(f=>Math.abs(f.t-r.at)<=.19)
+ const stable=seg.length>=5&&seg.length>=all.length*.8&&!seg.some((f,i)=>i&&f.t-seg[i-1].t>.25)
+ const ref=rows.filter(q=>q.sq?.stable).slice(0,3)
+ const prev=ref.length>=2?med(ref.map(q=>q.sq.bend)):null
+ const bend=r.origin-r.extreme
+ const measurements=r.sq={stable,bend:Math.round(bend),trunk:null,hip:null,rise:null,heel:null,flags:[]}
+ if(!stable)return
+ const flag=(kind,part,selected,txt)=>{
+ if(!selected.length)return
+ const at=middle42(selected).t
+ measurements.flags.push({kind,at,txt})
+ selected.forEach(f=>mark421(f,part,txt))
+ }
+ if(bend<52||prev!==null&&bend<prev-16)
+ flag('range','legs',low,bend<52?'Short knee bend. Check whether you intended a partial rep.':'Less knee bend than in your early reps.')
+ const torso=seg.filter(f=>valid(f.lean))
+ const near=low.filter(f=>valid(f.lean))
+ if(near.length>=2&&torso.length>=seg.length*.75){
+ measurements.trunk=Math.round(med(near.map(f=>f.lean)))
+ measurements.hip=med(near.map(f=>f.fold).filter(valid))
+ if(valid(measurements.hip))measurements.hip=Math.round(measurements.hip)
+ const changed=consecutive421(seg,f=>f.moreLean)
+ if(changed.length)flag('lean','torso',seg.filter(f=>f.moreLean),'More torso lean than in the early reps at similar knee bend.')
+ const bottom=near.reduce((a,b)=>Math.abs(a.t-r.at)<Math.abs(b.t-r.at)?a:b)
+ const upward=torso.filter(f=>f.side===bottom.side&&f.t>r.at&&f.t<=r.at+.85&&f.m.knee<r.extreme+bend*.75)
+ const gap=f=>((bottom.p[3][1]-f.p[3][1])-(bottom.p[0][1]-f.p[0][1]))/bottom.leg
+ if(upward.length>=3){
+ measurements.rise=Math.round(100*med(upward.map(gap)))
+ const lag=consecutive421(upward,f=>gap(f)>.055&&f.lean>bottom.lean+7&&f.p[3][1]<bottom.p[3][1])
+ if(lag.length)flag('rise','torso',lag,'Hips rose ahead of the shoulders after the turn.')
+ }
+ }
+ if(valid(r.footBase)){
+ const angles=low.filter(f=>f.foot&&f.side===r.startSide).map(f=>f.foot.angle-r.footBase)
+ if(angles.length>=2)measurements.heel=Math.round(med(angles))
+ const lift=consecutive421(seg,f=>f.foot&&f.side===r.startSide&&f.foot.angle-r.footBase>12)
+ if(lift.length)flag('heel','heelFlag',lift,'The heel appears higher relative to the toes. Check the replay.')
+ }
+}
+function compare421(f,r){
+ if(!valid(f.lean)||f.dispute)return
+ const baseline=rows.filter(q=>q.sq?.stable&&valid(q.sq.trunk)).slice(0,3)
+ if(baseline.length<2)return
+ const rising=f.t>r.at&&f.m.knee>r.extreme+7
+ const refs=baseline.map(q=>med(q.trace.filter(z=>z.rising===rising&&Math.abs(z.knee-f.m.knee)<9).map(z=>z.lean))).filter(valid)
+ if(refs.length<2)return
+ f.comparable=true
+ if(f.lean-med(refs)>12){
+ f.moreLean=true
+ const recent=frames.slice(-3)
+ if(recent.length===3&&recent.every(z=>z.moreLean&&z.t>=r.start)&&f.t-recent[0].t<.39)
+ mark421(f,'torso','More forward lean here. Compare with your earlier reps.')
+ }
+}
+function squatReview(c,coverage){
+ const list=rows.map((r,i)=>({...r.sq,i:i+1}))
+ report.squat=list
+ const reliable=list.filter(q=>q.stable)
+ const measured=reliable.filter(q=>valid(q.trunk))
+ const details=el('squatData');details.replaceChildren()
+ const intro=document.createElement('p')
+ intro.textContent='Tap a rep to review it. Angles are side-view estimates. Lean is measured from vertical at the turn. Hip bend is relative to straight. Heel shows change in foot angle. A dash means insufficient data.'
+ details.append(intro)
+ for(const q of list){
+ const b=document.createElement('button');b.className='event'
+ const fmt=x=>valid(x)?x+'°':'—'
+ b.textContent='Rep '+q.i+' · '+(q.stable?'Knee '+fmt(q.bend)+' · Lean '+fmt(q.trunk)+' · Hip '+fmt(q.hip)+' · Heel '+fmt(q.heel):'Limited view')
+ b.onclick=()=>{pause();jump(q.flags[0]?.at??rows[q.i-1].at);el('stage').scrollIntoView({block:'center'})}
+ if(q.flags.length)b.style.color='#ffc275'
+ details.append(b)
+ }
+ c.limits=['Torso tilt describes the shoulder–hip line. Spinal curvature, bracing and foot pressure cannot be verified.']
+ if(demo)c.limits.unshift('Simulated tracking data for testing only.')
+ if(measured.length<list.length)c.limits.unshift('The torso could not be assessed throughout. Keep your shoulders and hips in view.')
+ if(coverage<70||!reliable.length){
+ c.headline='Limited view of this set';c.focus='Check your camera position';c.good='The camera could not follow enough of the movement for a technique comparison.';c.why='Some parts of the movement were unclear.';c.action='Film from the side with shoulders, hips, knees and ankles visible.';c.moment=null;return
+ }
+ const guides={
+ rise:['Let your chest and hips rise together','Your hips appeared to move upward before your shoulders as you came out of the bottom.','Try a slower turnaround at a comfortable depth. Watch whether your shoulders and hips start rising together.'],
+ lean:['Review your torso position','At similar knee bend, your torso tilted further forward than in the first few reps. Some forward lean is normal.','Compare the highlighted rep with an early one. If the change was unintentional, slow the descent and repeat your usual comfortable torso position.'],
+ range:['Check the shorter reps','The highlighted reps used a shorter knee bend. They still count as movement attempts.','If you intended the same depth, use a comfortable, repeatable turnaround. Review a short rep beside an earlier one.'],
+ heel:['Check your foot position','The angle between the heel and toes changed. Camera perspective can affect this reading.','Replay the foot movement. If your heel lifted unintentionally, try a comfortable range where your whole foot stays supported.']
+ }
+ const findings=Object.keys(guides).map(kind=>({kind,items:reliable.filter(q=>q.flags.some(f=>f.kind===kind))})).filter(x=>x.items.length).sort((a,b)=>b.items.length-a.items.length)
+ const short=findings.find(g=>g.kind==='range')?.items.length||0
+ c.headline=list.length+' squat attempts'+(short?' · '+short+' shorter':'')
+ c.good='You returned to the starting position in '+list.length+' tracked '+(list.length===1?'rep.':'reps.')
+ if(reliable.length>=3&&Math.max(...reliable.slice(0,3).map(q=>q.bend))-Math.min(...reliable.slice(0,3).map(q=>q.bend))<10)c.good+=' Your first three readable reps reached a similar knee bend.'
+ if(!findings.length){
+ if(c.focus==='Repeat a controlled movement')c.why='No repeated change stood out in the parts I could compare. Review the turnaround to check whether the depth matches your goal.'
+ return
+ }
+ const first=findings[0],item=first.items[0]
+ ;[c.focus,c.why,c.action]=guides[first.kind]
+ c.moment=item.flags.find(f=>f.kind===first.kind).at
+ c.why+=' Review '+(first.items.length>1?'reps ':'rep ')+first.items.map(q=>q.i).join(', ')+'.'
+ if(findings.length>1)c.why+=findings[1].kind==='range'?' The knee bend was also shorter.':' A second change is marked in the timeline.'
+ c.evidence=findings.map(g=>({type:g.kind,reps:g.items.map(q=>q.i)}))
+}
+
+function draw(f){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ if(!f?.p||!el('bones').checked)return;
+ const p=f.p;ctx.save();
+ // Map saved frame coordinates to the current decoded display size. Do not stretch across a rotation.
+ if(f.fw422&&f.fh422){
+  if(Math.abs(f.fw422/f.fh422-canvas.width/canvas.height)>.08){ctx.restore();return}
+  ctx.scale(canvas.width/f.fw422,canvas.height/f.fh422)
+ }
+ ctx.strokeStyle=!f.m||f.dispute?'#89949b':f.bad?'#ffbf6a':'#baf578';ctx.lineWidth=canvas.width/175;ctx.lineCap='round';
+ for(const [a,b] of [[0,1],[1,2],[0,3],[3,4],[4,5]]){if(!pointOK(p,a)||!pointOK(p,b))continue;
+ if(isSquat()){
+ const part=a===0&&b===3?'torso':a>=3?'legs':null
+ const assessed=part==='torso'?valid(f.lean)&&f.comparable:part==='legs'
+ ctx.strokeStyle=!f.m||f.dispute?'#89949b':part&&f[part]?'#ffbf6a':assessed?'#baf578':'#89949b'
+ }
+ ctx.beginPath();ctx.moveTo(...p[a]);ctx.lineTo(...p[b]);ctx.stroke()}
+ if(f.foot&&isSquat()){ctx.strokeStyle=f.heelFlag?'#ffbf6a':valid(f.footDelta)?'#baf578':'#89949b';ctx.beginPath();ctx.moveTo(...f.foot.heel);ctx.lineTo(...f.foot.toe);ctx.stroke()}
+ for(const pt of p){if(!pt.every(Number.isFinite))continue;ctx.fillStyle='white';ctx.beginPath();ctx.arc(...pt,(f.fw422||canvas.width)/120,0,7);ctx.fill()}
+ ctx.restore();
+}
+function cue(f,t){
+ if(f?.dispute){draw(f);show('cue');el('cue').className='';el('cue').textContent='Camera views disagree. Technique judgement paused.';return}show('cue');el('cue').className=f?.bad?'warn':'';
+ const r=rows.findIndex(x=>x.start<=t&&t<=x.end);
+ el('cue').textContent=f?.m?((r>=0&&!hold?'Rep '+(r+1)+' · ':'')+f.text+(f.cropped?' · Partial view':'')):'Movement tracking paused. Visible joints are still shown.';
+ draw(f)
+}
+const sdk='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304';
+const profiles={
+ 'Push-up':['push','Show shoulders, elbows and wrists for rep counting. Include hips and legs for alignment feedback.','push-up','Lower','Press'],
+ 'Bench press (barbell)':['bench','Film from bench height. Shoulders, elbows and wrists are needed. Include the hips and bar for more useful playback.','bench-press','Lower','Press'],
+ 'Bodyweight squat':['squat','Show hips, knees and ankles from the side. Include your shoulders for more posture context. Start standing. Keep the camera level.','https://www.acefitness.org/resources/everyone/exercise-library/135/bodyweight-squat/','Descend','Stand'],
+ 'Squat (barbell)':['back','Show hips, knees and ankles from the side. Include your shoulders for more posture context. Start standing. The bar is not tracked.','back-squat','Descend','Stand'],
+ 'Pull-up':['pull','Show shoulders, elbows and wrists. Include hips and legs to review swing and body position. Bar clearance cannot be verified.','strict-pull-up','Pull','Return'],
+ 'Bar muscle-up (strict)':['muscle','Start hanging. Allow space above the bar for the press. This estimates transitions, not strictness or bar contact.','strict-bar-muscle-up','Pull','Support'],
+ 'Forearm plank':['plank','Show shoulder, elbow, hip and at least the knee. Include the feet for full-body alignment.','https://www.acefitness.org/resources/everyone/exercise-library/32/front-plank/','Hold','Release']
+}
+let profile,variant,loader=0,stamp,pace=[],prep=[],origin=null,stage41='',since41=0,last41=-100,seen=0
+function setup41(){
+ profile=profiles[name]
+ el('guide').textContent=profile?profile[1]:el('guide').textContent
+ el('kind').textContent=profile?'MOTION 4.2.1 · EXPERIMENTAL':'BASIC ANALYSIS'
+ if(isSquat())el('guide').textContent='Film from the side with a level, fixed camera. Show shoulders through feet. Start standing still. Green tracks the movement, amber marks a change and grey means no comparison.'
+ show('ref',!!profile)
+ if(profile){
+ el('ref').href=profile[2].startsWith('https')?profile[2]:'https://www.crossfit.com/essentials/the-'+profile[2]
+ el('ref').textContent='Movement reference · '+(profile[2].startsWith('https')?'ACE':'CrossFit')
+ }
+}
+function fresh41(){
+ prep=[];origin=null;stage41='';since41=0;last41=-100;seen=0;stamp=null;pace=[]
+}
+async function init(force){
+ const run=++loader,sel=el('quality').value,fast=mode==='preview'
+ const weak=(navigator.deviceMemory||6)<=3||(navigator.hardwareConcurrency||6)<4
+ let choice=force||(sel==='auto'?(weak?'lite':fast?'full':(navigator.deviceMemory>=8&&navigator.hardwareConcurrency>=8?'heavy':'full')):sel)
+ const {FilesetResolver,PoseLandmarker}=await import(sdk+'/vision_bundle.mjs')
+ const files=await FilesetResolver.forVisionTasks(sdk+'/wasm')
+ for(const size of ['heavy','full','lite'].slice(['heavy','full','lite'].indexOf(choice))){
+ if(run!==loader)return
+ if(model&&variant===size)return
+ model?.close();model=null
+ say('Loading '+size+' motion model…')
+ try{
+ const next=await PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_'+size+'/float16/1/pose_landmarker_'+size+'.task'},runningMode:'VIDEO',numPoses:1})
+ if(run!==loader){next.close();return}
+ model=next;variant=size;return
+ }catch(e){if(size==='lite')throw e}
+ }
+}
+const pointOK=(p,i)=>!!p?.[i]&&p[i].every(Number.isFinite)
+const dist42=(a,b)=>a&&b?Math.hypot(a[0]-b[0],a[1]-b[1]):NaN
+const all42=(p,indices)=>indices.every(i=>pointOK(p,i))
+const labels42=['shoulders','elbows','wrists','hips','knees','ankles']
+function required42(p){
+ const arm=[0,1,2],leg=[3,4,5],hip=[0,3,4],line=[0,3,5]
+ if(['push','knees','pike','dip','pull','row','bench','muscle','inverted'].includes(key))return arm
+ if(['squat','back','single','lunge'].includes(key))return leg
+ if(['raise','tuck','sit','bridge'].includes(key))return hip
+ if(key==='plank'&&profile)return pointOK(p,5)?[0,1,3,5]:[0,1,3,4]
+ if(key==='wall')return [0,3,4,5]
+ if(key==='hang')return [0,1,2,3]
+ if(key==='lever'||key==='hand')return [0,1,2,3,5]
+ if(key==='lsit'||key==='hollow')return [0,3,4,5]
+ return line
+}
+function frameFeatures42(p){
+ const m=features(p)
+ const end=pointOK(p,5)?5:pointOK(p,4)?4:null
+ const scope=end===null||!all42(p,[0,3])?null:end===5?'body':'torso-thigh'
+ const tilt=(u,z)=>Math.atan2(Math.abs(u[1]-z[1]),Math.abs(u[0]-z[0]))*180/Math.PI
+ if(scope&&scope!=='body'&&['push','plank','row'].includes(key)){
+ m.line=180-deg(p[0],p[3],p[4])
+ m.tilt=tilt(p[0],p[4])
+ }
+ let hipOffset=null
+ if(scope&&['push','plank','row'].includes(key)){
+ const [a,h,b]=[p[0],p[3],p[end]]
+ const dx=b[0]-a[0],len=dist42(a,b)
+ if(len>10&&Math.abs(dx)>len*.55&&Math.min(a[0],b[0])<h[0]&&h[0]<Math.max(a[0],b[0])){
+ hipOffset=(h[1]-(a[1]+(b[1]-a[1])*(h[0]-a[0])/dx))/len
+ }
+ }
+ return {m,scope,hipOffset}
+}
+function observation42(p,other){
+ const {m,scope,hipOffset}=frameFeatures42(p)
+ const visible=labels42.filter((_,i)=>pointOK(p,i))
+ const core=required42(p)
+ const complete=all42(p,core)
+ return {m,scope,hipOffset,visible,core,complete,cropped:visible.length<6}
+}
+function placement42(f){
+ if(!f?.p)return 'Step into view so I can see the movement.'
+ const required=required42(f.p)
+ const missing=required.filter(i=>!pointOK(f.p,i)).map(i=>labels42[i])
+ if(missing.length)return 'Bring your '+(missing.length>1?missing.slice(0,-1).join(', ')+' and '+missing.at(-1):missing[0])+' into view.'
+ if(f.dispute)return 'Turn the camera to the side of your movement.'
+ if(!f.m)return 'Move into position for this exercise.'
+ const xs=required.map(i=>f.p[i][0]/canvas.width),ys=required.map(i=>f.p[i][1]/canvas.height)
+ const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys)
+ if(Math.max(right-left,bottom-top)<.24)return 'Move a little closer to the camera.'
+ if(Math.min(left,1-right,top,1-bottom)<.025)return 'Move a little farther away from the camera.'
+ if(left+right<.65||left+right>1.35)return 'Move toward the centre of the frame.'
+ if(key==='muscle'&&top<.28)return 'Leave more space above the bar.'
+ if(profile?!f.init:hold?!shape(f.m):Math.sign(peak-base)*(f.m[metric]-base)>10)return 'Move into the starting position.'
+ return f.cropped?'Movement visible. Some technique checks will be limited. Tap record when ready.':'Framing looks ready. Tap record when ready.'
+}
+function issues42(f){
+ if(f.dispute||!f.m)return
+ if(['push','plank','row'].includes(key)&&f.scope&&Number.isFinite(f.m.line)&&f.m.line>18){
+ f.issue=Number.isFinite(f.hipOffset)?f.hipOffset>.035?'hip_low':f.hipOffset<-.035?'hip_high':'alignment':'alignment'
+ f.bad=true
+ f.text=f.issue==='hip_low'?'Lift your hips slightly and brace your core.':f.issue==='hip_high'?'Lower your hips a little. Move your shoulders and hips together.':'Keep your shoulders and hips moving together.'
+ }else if(['push','plank','row'].includes(key)){
+ f.bad=false
+ f.text=f.scope?'Body alignment visible.':'Arm movement visible. Wider framing is needed to assess body alignment.'
+ }
+}
+
+function detect(t){
+ if(!sample422())return;
+ const start=performance.now()
+ clock+=stamp===null?500:Math.max(1,Math.round((t-stamp)*1000));stamp=t
+ const pts=model.detectForVideo(inference422,clock).landmarks[0]
+ const frameIndex422=frames.length
+ pace.push(performance.now()-start)
+ const both=[0,1].map(n=>{
+ const ps=[11,13,15,23,25,27].map(i=>pts?.[i+n])
+ const conf=ps.map(q=>q&&Number.isFinite(q.x)&&Number.isFinite(q.y)&&q.x>0&&q.x<1&&q.y>0&&q.y<1?q.visibility??0:0)
+ const p=ps.map((q,j)=>conf[j]>=.52?[q.x*canvas.width,q.y*canvas.height]:[NaN,NaN])
+ const need=required42(p),score=Math.min(...need.map(j=>conf[j]))
+ return {score,p,seen:conf.filter(x=>x>=.52).length}
+ })
+ let i=both[1].score>both[0].score?1:0
+ if(side!=null&&both[side].score>=.52&&both[i].score-both[side].score<.18)i=side
+ const a=both[i],b=both[1-i]
+ if(a.score<.52){
+ const p=a.seen>=b.seen?a.p:b.p
+ if(profile)motion41(t,null,null,p);else {feed(t,null);frames[frames.length-1].p=p}
+ if(frames.length>frameIndex422)Object.assign(frames.at(-1),{fw422:frameW422,fh422:frameH422});
+ return
+ }
+ const k=t-last>.24||!smooth||i!==side?1:1-Math.exp(-(t-last)/.06)
+ smooth=a.p.map((q,j)=>q.map((v,d)=>k===1||!Number.isFinite(smooth[j][d])?v:smooth[j][d]+k*(v-smooth[j][d])))
+ if(side!==null&&side!==i&&active&&Math.abs(features(smooth)[metric]-(frames.at(-1)?.m?.[metric]??NaN))>32){closeHold();reset();fresh41()}
+ side=i
+ feed(t,smooth,b.score>=.6?b.p:null,isSquat()?foot421(pts,i):null)
+ if(frames.length>frameIndex422)Object.assign(frames.at(-1),{fw422:frameW422,fh422:frameH422});
+}
+const median41=xs=>[...xs].sort((a,b)=>a-b)[Math.floor(xs.length/2)]
+function motion41(t,p,other,visibleOnly,foot){
+ if(t-last41>.38){closeHold();reset();stage41='';prep=[];origin=null;seen=0}
+ if(!p){frames.push({t,p:visibleOnly});return}
+ const {m,scope,hipOffset,cropped,visible,core,complete}=observation42(p)
+ const om=other&&frameFeatures42(other),otherM=om?.m
+ const [s,e,w,h,k,a]=p,measuredTorso=dist42(s,h),torso=Number.isFinite(measuredTorso)?measuredTorso:1.65*dist42(s,e)
+ const squat=key==='squat'||key==='back',hang=key==='pull'||key==='muscle'
+ const horizontal=key==='push'||key==='plank'
+ const angle=m[metric]
+ const eligible=complete&&Number.isFinite(angle)&&
+ (squat||Number.isFinite(torso)&&torso>18)&&
+ (!horizontal||(!Number.isFinite(m.tilt)?key==='push'&&(!Number.isFinite(m.trunk)||m.trunk<43):m.tilt<43))&&
+ (!squat||h[1]<a[1]&&dist42(k,a)>12&&dist42(h,k)>12)&&(!hang||!pointOK(p,3)||s[1]<h[1])&&
+ (key!=='bench'||(!Number.isFinite(m.trunk)||m.trunk<40)&&w[1]<s[1]+torso*.2)
+ if(!eligible){frames.push({t,p,visible,cropped});return}
+ const otherAngle=otherM?.[metric],dual=Number.isFinite(otherAngle)&&(!hold||scope===om?.scope)
+ const diff=dual?Math.abs(angle-otherAngle):null
+ const dispute=dual&&diff>32
+ if(dual&&diff<15)m[metric]=angle*.7+otherAngle*.3
+ const x=m[metric],lift=(w[1]-s[1])/torso
+ const init=key==='plank'?m.line<18:key==='muscle'||key==='pull'?lift<-.53&&x>142:key==='bench'?x>145&&lift<-.52:x>145
+ const xs=core.map(j=>p[j][0]/canvas.width),ys=core.map(j=>p[j][1]/canvas.height)
+ const framed=!canvas.width||Math.min(...xs,...ys)>.025&&Math.max(...xs,...ys)<.975&&Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))>.24&&(key!=='muscle'||Math.min(...ys)>.28)
+ const f={t,p,m,dual,diff,dispute,init:init&&framed,lift,scope,hipOffset,cropped,visible,measuredScale:Number.isFinite(measuredTorso),wrist:Number.isFinite(measuredTorso)?(w[0]-s[0])/measuredTorso:NaN,label:Math.round(x)+'° '+metric,text:'Tracking movement.',bad:false}
+ if(squat)setupSquat(f,otherM,foot)
+ frames.push(f);last=t;last41=t
+ if(dispute){f.text='The two sides disagree. Check the camera angle.';f.init=false}
+ if(mode==='preview')return
+ issues42(f)
+ if(hold){
+ if(shape(m)&&!dispute){
+ active??={start:t,at:t,end:t,extreme:x}
+ active.end=t;f.phase='Hold'
+ }else closeHold()
+ return
+ }
+ if(!stage41){
+ if(!init||dispute){prep=[];return}
+ prep.push(x)
+ if(prep.length>=2){origin=median41(prep);stage41='Ready'}
+ return
+ }
+ if(stage41==='Ready'){
+ if(init&&prep.length<20){prep.push(x);origin=median41(prep)}
+ if(x>origin-(squat?10:14)||dispute)return
+ active={start:t,at:t,extreme:x,hit:false,steps:[]};seen=0;stage41=profile[3]
+ if(squat){
+ const idle=frames.slice(-15,-1).filter(z=>z.sq&&!z.dispute&&z.t>t-1.1&&z.m.knee>=origin-12)
+ active.origin=origin;active.top=med(idle.map(z=>z.height));active.startSide=f.side
+ const feet=idle.filter(z=>z.foot&&z.side===f.side).map(z=>z.foot.angle)
+ active.footBase=feet.length>=3?med(feet):null
+ }
+ }
+ if(!active)return
+ const r=active
+ if(t-r.start>18){active=null;stage41='';prep=[];return}
+ if(dispute){r.uncertain=true;r.lost??=t;if(t-r.lost>.25){active=null;stage41='';prep=[]}return}delete r.lost
+ seen++
+ if(x<r.extreme){r.at=t;r.extreme=x;r.path=f.wrist}
+ if(key==='muscle'){
+ if(stage41==='Pull'&&x<122&&lift>-.72){stage41='Transition';r.steps.push([t,stage41])}
+ else if(stage41==='Transition'&&lift>.12){stage41='Press';r.steps.push([t,stage41])}
+ else if(stage41==='Press'&&lift>.44&&x>145){stage41='Support';since41=t}
+ else if(stage41==='Support'){
+ if(lift<.25||x<132)stage41='Press'
+ else if(t-since41>.1){r.end=t;r.steps.push([t,'Support']);rows.push(r);active=null;stage41='';prep=[]}
+ }
+ if(lift<-.66&&x>150){stage41='';active=null;prep=[]}
+ }else{
+ if(squat){
+ compare421(f,r)
+ if(valid(r.footBase)&&f.foot&&r.startSide===f.side)f.footDelta=f.foot.angle-r.footBase
+ if(origin-x>=20&&valid(r.top)&&r.top-f.height>.014)r.dips=(r.dips||0)+1
+ if(origin-x>=20&&origin-x<52&&r.dips>=2)r.hit=true
+ }
+ const required=key==='pull'?58:squat?52:46
+ if(origin-x>=required&&(!hang||lift>-.68))r.hit=true
+ if(r.hit&&x-r.extreme>8)stage41=profile[4]
+ if(x>=Math.max(140,origin-(squat?9:12))&&(!hang||lift<-.52)&&(key!=='bench'||lift<-.52)){
+ if(r.hit&&seen>=5&&t-r.start>.38&&t-r.at>.07){
+ if(squat){
+ r.end=t
+ evaluateSquat(r)
+ r.trace=frames.filter(z=>z.t>=r.start&&z.sq&&!z.dispute&&valid(z.lean)).map(z=>({lean:z.lean,knee:z.m.knee,rising:z.t>r.at&&z.m.knee>r.extreme+7}))
+ }
+ r.end=t;r.steps=[[r.start,profile[3]],[r.at,profile[4]+' phase begins'],[t,'Return to start']];rows.push(r)
+ }
+ active=null;stage41='Ready'
+ }
+ }
+ f.phase=stage41
+ if(!horizontal&&!f.bad)f.text=f.phase||'Return to the start position.'
+}
+const inference422=document.createElement('canvas'), pixels422=inference422.getContext('2d',{alpha:false});
+let frameW422=0,frameH422=0,orientationChanges422=0;
+function size(){
+ const w=v.videoWidth,h=v.videoHeight;
+ if(!w||!h)return false;
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ return true;
+}
+function sample422(){
+ if(!size())return false;
+ const w=v.videoWidth,h=v.videoHeight;
+ if(frameW422!==w||frameH422!==h){
+  if(frameW422){orientationChanges422++;closeHold();reset();fresh41();smooth=null;stable=badSince=null;readyTime=null;ready=false}
+  frameW422=w;frameH422=h;inference422.width=w;inference422.height=h;
+ }
+ // Copy the decoded and display-oriented pixels. The model never reads a raw camera texture.
+ pixels422.drawImage(v,0,0,w,h);
+ return true;
+}
+v.addEventListener('resize',()=>{if(!demo){size();ctx.clearRect(0,0,canvas.width,canvas.height);if(mode==='review')sync(v.currentTime)}});
+v.addEventListener('loadedmetadata',()=>{if(!demo)size()});
+v.addEventListener('seeked',()=>{if(mode==='review'&&!demo)sync(v.currentTime)});
+
+function stopStream(){stream?.getTracks().forEach(x=>x.stop());stream=track=null;v.srcObject=null}
+function clear(){loader++;fresh41();frameW422=frameH422=orientationChanges422=0;
+ silence();smooth=null;stable=badSince=null;lastMessage="";lastSpoken=-10000;
+ job++;mode='';cancelAnimationFrame(raf);v.pause();if(rec?.state==='recording')rec.stop();rec=null;stopStream();v.removeAttribute('src');v.style.aspectRatio='';v.load();if(url)URL.revokeObjectURL(url);url=blob=report=null;
+ frames=[];rows=[];reset();duration=0;demo=false;previous=-1;ctx.clearRect(0,0,canvas.width,canvas.height);zoom=1;el('view').style.transform='';el('exercise').disabled=false;
+ for(const id of ['stage','cam','cue','clear','review','progress','playback','end'])show(id,false);
+ show('setup');say('');el('saved').textContent='';historyList()
+}
+function start(m){clear();v.playbackRate=1;mode=m;el('exercise').disabled=true;show('setup',false);show('clear');return job}
+function fail(id,text){if(job!==id)return;clear();say(text)}
+function setZoom(z){zoom=z;el('view').style.transform='scale('+z+')';el('zl').textContent='Preview zoom · '+z.toFixed(1)+'× (original frame recorded)'}
+async function camera(choice,expected){
+ const known=cameraInventory422.find(c=>c.deviceId===choice);
+ const kind=classify422(known?.label);
+ expected??=['user','environment'].includes(choice)?choice:kind?kind==='front'?'user':'environment':null;
+ const id=start('preview');say('Opening camera…');
+ try{
+ const constraint=['user','environment'].includes(choice)?{facingMode:{exact:choice}}:{deviceId:{exact:choice}};
+ const s=await navigator.mediaDevices.getUserMedia({video:{...constraint,width:{ideal:960},height:{ideal:540}},audio:false});
+ if(id!==job){s.getTracks().forEach(x=>x.stop());return}
+ const selected=s.getVideoTracks()[0],actual=selected.getSettings(),actualLabel=classify422(selected.label);
+ const observed=actual.facingMode||(actualLabel?actualLabel==='front'?'user':'environment':null);
+ if(expected&&observed&&expected!==observed||!['user','environment'].includes(choice)&&actual.deviceId&&actual.deviceId!==choice){
+  s.getTracks().forEach(x=>x.stop());return fail(id,'This browser returned a different camera. Choose a different lens or the rear/front camera.');
+ }
+ cameraFacing422=observed||expected||'unknown';stream=s;track=selected;v.srcObject=s;show('stage');await v.play();if(id!==job)return;size();
+ const devices=await navigator.mediaDevices.enumerateDevices().catch(()=>[]);if(id!==job)return;
+ const list=el('cameraList');list.replaceChildren();let n=0;
+ for(const d of devices.filter(d=>d.kind==='videoinput'&&d.deviceId))list.add(new Option(d.label||'Camera '+(++n),d.deviceId));
+ const settings=track.getSettings(),caps=track.getCapabilities?.()||{};
+ list.value=settings.deviceId||choice;show('cameraList',!!list.options.length);
+ torch=false;el('lamp').disabled=!(caps.torch===true||caps.torch?.includes?.(true));el('lamp').textContent=el('lamp').disabled?'Torch unavailable':'Torch off';el('lamp').setAttribute('aria-pressed','false');
+ hardware=caps.zoom?.max>caps.zoom?.min;
+ const z=el('zoom');z.min=hardware?caps.zoom.min:1;z.max=hardware?caps.zoom.max:4;z.step=hardware?caps.zoom.step||.1:.1;z.value=hardware?settings.zoom||z.min:1;
+ if(hardware)el('zl').textContent='Camera zoom · '+z.value+'×';else setZoom(1);
+ lenses(devices,settings);show('cam');say((cameraFacing422==='environment'?'Rear camera':cameraFacing422==='user'?'Front camera':'Camera')+' · '+(track.label||'Default lens')+' · Audio off.');
+ el('record').disabled=true;
+ if(!window.MediaRecorder){say('Recording unavailable in this browser. Close and choose an existing clip.');return}
+ try{await init();if(id===job){el('record').disabled=false;preview(id)}}catch{fail(id,'Could not load the pose model. Check your connection.')}
+ }catch{fail(id,'Camera unavailable. Check permission and HTTPS, or choose a video.')}
+}
+el('open').onclick=()=>camera('user');el('cameraList').onchange=e=>camera(e.target.value);
+el('flip').onclick=()=>camera(cameraFacing422==='environment'?'user':'environment');
+el('zoom').oninput=async e=>{const z=+e.target.value;if(!hardware)return setZoom(z);
+ try{await track.applyConstraints({advanced:[{zoom:z,...(torch?{torch:true}:{})}]});el('zl').textContent='Camera zoom · '+(track.getSettings().zoom??z)+'×'}catch{say('Camera zoom unavailable. Try another lens.')}};
+el('lamp').onclick=async()=>{try{await track.applyConstraints({advanced:[{torch:!torch,...(hardware?{zoom:+el('zoom').value}:{})}]});torch=track.getSettings().torch??!torch;el('lamp').textContent=torch?'Torch on':'Torch off';el('lamp').setAttribute('aria-pressed',String(torch))}catch{say('Torch unavailable for this lens.')}};
+el('record').onclick=()=>{
+ cancelAnimationFrame(raf);silence();fresh41();ready=false;readyTime=null;reset();frames=[];rows=[];smooth=null;badSince=null;lastSpoken=-10000;const id=job,chunks=[];try{
+ const type=['video/mp4','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+ rec=new MediaRecorder(stream,type?{mimeType:type}:{});const recorder=rec;
+ recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ recorder.onerror=()=>fail(id,'Recording failed. Try an existing video.');
+ recorder.onstop=()=>{if(id!==job)return;stopStream();blob=new Blob(chunks,{type:recorder.mimeType||chunks[0]?.type});if(!blob.size)return fail(id,'Empty recording. Please retry.');url=URL.createObjectURL(blob);v.src=url;v.load();review()};
+ orientationChanges422=0;recorder.start();mode='live';show('cam',false);show('end');const begin=performance.now();let then=-1;
+ function tick(now){
+ if(mode!=='live'||job!==id)return;const t=(now-begin)/1000;
+ if(t>=180)return end();
+ if(t-then>.08&&v.readyState>=2){then=t;try{detect(t)}catch{return fail(id,'Tracking failed. Try a shorter clip.')}cue(frames.at(-1),t);advise(t);say('● '+fmt(t)+' · '+(hold?'Hold tracking':rows.length+' reps'))}
+ raf=requestAnimationFrame(tick)
+ }
+ raf=requestAnimationFrame(tick);
+ function end(){if(mode!=='live')return;duration=(performance.now()-begin)/1000;mode='finishing';show('end',false);recorder.stop()}
+ el('end').onclick=end
+ }catch{fail(id,'Recording failed. Try choosing an existing clip.')}
+};
+function wait(event,ms=12000){return new Promise((ok,no)=>{const finish=()=>{clearTimeout(timer);v.removeEventListener(event,done);v.removeEventListener('error',bad)},done=()=>{finish();ok()},bad=()=>{finish();no(Error(event))},timer=setTimeout(bad,ms);v.addEventListener(event,done);v.addEventListener('error',bad)})}
+el('file').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ const id=start('upload');blob=file;url=URL.createObjectURL(file);show('stage');say('Reading video…');
+ try{
+ const ready=wait('loadeddata');v.src=url;v.load();await ready;if(id!==job)return;
+ if(v.duration===Infinity){const done=wait('seeked');v.currentTime=1e7;await done;if(id!==job)return}
+ duration=v.duration;if(!(duration>0&&duration<=180.1))return fail(id,'Choose a video between 1 second and 3 minutes with a readable duration.');
+ size();say('Loading pose model…');await init();if(id!==job)return;
+ show('progress');el('progress').max=duration;
+ for(let i=0;i<duration*12;i++){
+ const t=i/12;if(v.currentTime!==t){const ready=wait('seeked');v.currentTime=t;await ready}
+ if(id!==job)return;
+ detect(t);cue(frames.at(-1),t);el('progress').value=t;say('Analysing · '+Math.floor(100*t/duration)+'%');
+ if(i%6===0)await new Promise(r=>setTimeout(r,0));if(id!==job)return
+ }
+ review()
+ }catch(err){fail(id,'Video or model could not be read. Try a short MP4 (H.264) and check your connection.')}
+};
+function sync(t){
+ if(!demo)size();
+ const f=frames[Math.max(0,Math.min(frames.length-1,lower(t)))];
+ el('seek').value=t;el('time').textContent=fmt(t)+' / '+fmt(duration);cue(f&&Math.abs(f.t-t)<.23?f:null,t);
+ for(const btn of el('events').children)btn.classList.toggle('active',Math.abs(+btn.dataset.t-t)<.35)
+}
+function lower(t){let l=0,r=frames.length;while(l<r){const i=(l+r)>>1;if(frames[i].t<=t)l=i+1;else r=i}return l-1}
+let demoTime=0,playing=false;
+function pause(){playing=false;cancelAnimationFrame(raf);v.pause();el('play').textContent='Play'}
+function jump(t){t=Math.max(0,Math.min(duration,t));if(demo){demoTime=t;sync(t)}else if(v.readyState){v.currentTime=t;ctx.clearRect(0,0,canvas.width,canvas.height);if(!v.seeking)sync(t)}else sync(t)}
+el('play').onclick=async()=>{
+ if(playing)return pause();const id=job;
+ if((demo?demoTime:v.currentTime)>=duration-.04)jump(0);
+ if(!demo){try{await v.play()}catch{say('Playback unavailable. Download the clip or try another format.');return}}
+ if(job!==id)return;playing=true;el('play').textContent='Pause';let lastTick=performance.now();
+ function tick(now){if(!playing||mode!=='review')return;if(demo)demoTime+=(now-lastTick)*v.playbackRate/1000;lastTick=now;let t=demo?demoTime:v.currentTime;sync(Math.min(t,duration));if(t>=duration||v.ended&&!demo)return pause();raf=requestAnimationFrame(tick)}
+ raf=requestAnimationFrame(tick)
+};
+el('seek').oninput=e=>jump(+e.target.value);el('bones').onchange=()=>sync(+el('seek').value);el('speed').onchange=e=>v.playbackRate=+e.target.value;
+function review(){
+ silence();closeHold();mode='review';pause();show('review');show('playback');show('progress',false);show('clip',!!blob);show('save',!demo&&!!rows.length);
+ el('seek').max=duration;el('speed').value='1';v.playbackRate=1;demoTime=0;
+ const good=frames.filter(x=>x.m&&!x.dispute),coverage=Math.round(100*good.length/Math.max(1,frames.length));
+ const times=rows.map(r=>r.end-r.start),total=times.reduce((x,y)=>x+y,0);
+ const score=hold?(times.length?Math.max(...times):0):rows.length;
+ report={version:'4.2.2',model:demo?'simulation':variant,exercise:name,date:new Date().toISOString(),demo,coverage,score,unit:hold?'s longest hold':'reps',meanSeconds:times.length?avg(times):null,rows:rows.map(r=>({start:r.start,end:r.end,at:r.at,phases:r.steps,angle:hold?undefined:r.extreme}))};
+ say((demo?'Simulated set · ':'')+'Set review ready');
+ el('stats').textContent=(demo?'Simulation · ':'')+(hold?score.toFixed(1)+' s longest observed hold':rows.length+' tracked '+(key==='muscle'?'sequence'+(rows.length===1?'':'s'):'rep'+(rows.length===1?'':'s')));
+ const events=el('events');events.replaceChildren();
+ function add(t,text){report.moments.push({time:t,feedback:text});const b=document.createElement('button');b.className='event';b.dataset.t=t;b.textContent=fmt(t)+'  ·  '+text;b.onclick=()=>{pause();jump(t);el('stage').scrollIntoView({block:'center',behavior:'smooth'})};events.append(b)}
+ const notes=[];report.moments=[];
+ if(orientationChanges422)notes.push('Camera frame dimensions changed during the set. Counting restarted at each change; pause movement while repositioning the phone.');
+ if(coverage<70)notes.push('Movement tracking was intermittent. Refilm with the required joints in view.');
+ if(hold&&rows.length&&coverage>=70){for(let i=1;i<rows.length;i++){const gap=frames.find(f=>f.t>rows[i-1].end&&f.t<rows[i].start&&f.bad);if(gap)add(gap.t,'Position changed · '+gap.text)}}
+ if(!rows.length)notes.push('No complete '+(hold?'hold':'cycle')+' detected. Check the exercise selection and framing.');
+ if(coverage>=70&&!hold&&rows.length>=3){
+ const a=rows[0],b=rows.at(-1),d=(b.extreme-a.extreme)*(peak>base?1:-1);
+ notes.push('First to last rep · '+Math.round(a.extreme)+'° to '+Math.round(b.extreme)+'° at the '+metric+'. '+(d< -10?'The final rep covered less of the target range. Compare both moments and aim for repeatable movement.':Math.abs(d)<=8?'The two end positions were similar.':'The final rep reached further into the target range.'));
+ const change=times.at(-1)/times[0];if(change>1.3||change<.7)notes.push('The last rep took '+times.at(-1).toFixed(1)+' s versus '+times[0].toFixed(1)+' s on the first. Review whether the tempo change was intentional.')
+ }
+ let flagged=0;
+ for(const [i,r] of rows.entries()){if(coverage<70)break;
+ const seg=good.filter(f=>f.t>=r.start&&f.t<=r.end);if(!seg.length)continue;
+ const target=seg.reduce((a,b)=>Math.abs(a.t-r.at)<Math.abs(b.t-r.at)?a:b);
+ if(r.sq)for(const issue of r.sq.flags)add(issue.at,'Rep '+(i+1)+' · '+issue.txt)
+ const bad=seg.filter(x=>x.bad&&!r.sq);
+ const repeated=bad.length>=3&&bad.length>=seg.length*.25&&bad.at(-1).t-bad[0].t>=.25
+ if(repeated){flagged++;r.flagged=true}
+ add(target.t,(hold?'Hold ':'Rep ')+(i+1)+' · '+times[i].toFixed(1)+' s · '+(hold?'Measured hold position':key==='muscle'?'Review pull-to-support transition':'Turning point of movement')+(repeated?' · Review body position':''));
+ for(const [t,desc] of r.steps||[])if(Math.abs(t-target.t)>.08||key==='muscle')add(t,desc);
+ if(repeated&&!target.bad)add(bad[Math.floor(bad.length/2)].t,'Review · '+bad[Math.floor(bad.length/2)].text)
+ }
+ if(flagged)notes.push('Review the highlighted positions in '+flagged+' of '+rows.length+' cycles. Tap a timestamp to pause there.');
+ else if(rows.length)notes.push('Tap a timestamp to inspect your position. Replay at ½× to compare the transitions.');
+ Array.from(events.children).sort((a,b)=>a.dataset.t-b.dataset.t).forEach(b=>events.append(b))
+ report.moments.sort((a,b)=>a.time-b.time)
+ show('save',!demo&&!!rows.length&&coverage>=70);report.dualFrames=good.filter(f=>f.dual).length
+ report.disputedFrames=frames.filter(f=>f.dispute).length
+ notes.unshift('Model · '+report.model+'. '+(profile?'Both sides usable in '+report.dualFrames+' frames. '+report.disputedFrames+' conflicting frames excluded. ':''))
+ if(key==='bench'&&rows.length&&coverage>=70&&rows.every(r=>Number.isFinite(r.path)))notes.push('Wrist position relative to shoulder at deepest elbow bend, in torso lengths (positive = screen right) · '+rows.map(r=>r.path.toFixed(2)).join(' / '))
+ summary(coverage,notes,flagged,times,good);show('export',true);sync(0);
+ if(!demo){if(v.readyState)v.currentTime=0;else v.addEventListener('loadedmetadata',()=>{if(mode==='review')v.currentTime=0},{once:true})}
+ historyList()
+}
+function download(file,title){const a=document.createElement('a'),u=URL.createObjectURL(file);a.href=u;a.download=title;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+el('clip').onclick=()=>download(blob,blob.name||'form-set.'+(blob.type.includes('mp4')?'mp4':'webm'));
+el('export').onclick=()=>download(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),'form-report.json');
+const store='form-local-42';let prior=[];
+function read(){try{return JSON.parse(localStorage.getItem(store)||'[]').filter(x=>x.exercise===name)}catch{return []}}
+function historyList(){prior=read();const list=el('past');list.replaceChildren();for(const [i,r] of prior.entries())list.add(new Option(new Date(r.date).toLocaleString()+' · '+Number(r.score.toFixed(1))+' '+r.unit,i));if(!prior.length)list.add(new Option('No saved reports for this exercise',''));el('remove').disabled=!prior.length;compare()}
+function compare(){const r=prior[el('past').selectedIndex];el('comparison').textContent=!r?'':('Saved · '+r.coverage+'% tracked'+(report&&!demo?'\nCurrent vs saved · '+Number(report.score.toFixed(1))+' vs '+Number(r.score.toFixed(1))+' '+r.unit+(report.meanSeconds&&r.meanSeconds?'\nMean duration · '+report.meanSeconds.toFixed(2)+' vs '+r.meanSeconds.toFixed(2)+' s':''):'') )}
+el('past').onchange=compare;
+function update(save){try{const all=JSON.parse(localStorage.getItem(store)||'[]'),date=save?report.date:prior[el('past').selectedIndex].date;const kept=all.filter(x=>x.date!==date);if(save)kept.unshift(report);localStorage.setItem(store,JSON.stringify(kept));historyList();el('saved').textContent=save?'Report saved in this browser.':''}catch{say('Local storage unavailable. Export the report instead.')}}
+el('save').onclick=()=>update(true);el('remove').onclick=()=>{if(confirm('Delete this report from this browser?'))update(false)};
+el('demo').textContent='Push-up demo';el('demo').onclick=()=>{
+ el('exercise').value='Push-up';select();start('demo');demo=true;v.style.aspectRatio='2';show('stage');canvas.width=720;canvas.height=360;duration=9;
+ for(let i=0;i<=108;i++){
+ const t=i/12,r=(125+45*Math.cos(2*Math.PI*t/3))*Math.PI/360,x=150+100*Math.cos(r),y=305-100*Math.sin(r),s=2*y-305,o=t>3&&t<6?55*Math.sin(Math.PI*(t-3)/3)**2:0;
+ feed(t,[[150,s],[x,y],[150,305],[360,(s+300)/2+o],[465,s*.25+225],[570,300]])
+ }
+ review()
+};
+el('clear').onclick=()=>{pause();clear()};el('exercise').onchange=select;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode==='live')el('end').click();else if(mode==='preview')clear();else if(mode==='review')pause()}});
+let smooth,stable,badSince,lastMessage='',lastSpoken=-10000
+const synth=window.speechSynthesis
+if(!synth||!window.SpeechSynthesisUtterance){el('voice').value=0;el('voice').disabled=true}
+function silence(){synth?.cancel()}
+function speak(message,delay=6000){
+ if(!+el('voice').value||!synth||synth.speaking||synth.pending||performance.now()-lastSpoken<delay)return
+ const u=new SpeechSynthesisUtterance(message);u.lang='en-US';u.rate=.94
+ lastSpoken=performance.now();synth.speak(u);return true
+}
+const cameraPatterns422={front:/front|fram|främ|selfie|facetime|user.facing|avant|vordere|frontal/i,rear:/back|rear|bak|environment|arrière|rück|trasera|traseira/i,uw:/ultra[\s_-]*(?:wide|vid|weit|gran)|0[.,]5\s*x/i,tp:/telephoto|teleobjektiv|telelens|telefoto|tele[\s-]*camera/i,virtual:/dual|triple|multi.camera|virtual|kombin/i};
+let cameraFacing422='user',cameraInventory422=[];
+function classify422(label){
+ const p=cameraPatterns422,l=label||'';
+ if(p.front.test(l))return 'front';
+ if(!p.rear.test(l))return null;
+ if(p.virtual.test(l))return null;
+ if(p.uw.test(l))return 'uw';
+ if(p.tp.test(l))return 'tp';
+ return 'main';
+}
+function lenses(devices,settings){
+ const cams=devices.filter(x=>x.kind==='videoinput'&&x.deviceId);
+ cameraInventory422=cams;
+ for(const id of ['uw','main','tp','front']){
+  const b=el(id),pool=id==='front'?[...cams].sort((a,b)=>Number(cameraPatterns422.uw.test(b.label))-Number(cameraPatterns422.uw.test(a.label))):cams,d=pool.find(c=>classify422(c.label)===id&&(!settings.deviceId||c.deviceId!==settings.deviceId||!settings.facingMode||settings.facingMode===(id==='front'?'user':'environment')));
+  const fallback=!d&&['front','main'].includes(id)&&!cams.some(c=>classify422(c.label)===(id==='front'?'front':'main'));
+  b.disabled=!d&&!fallback;
+  b.setAttribute('aria-pressed',String(!!d&&settings.deviceId===d.deviceId||fallback&&cameraFacing422===(id==='front'?'user':'environment')&&!['uw','tp'].includes(classify422(cams.find(c=>c.deviceId===settings.deviceId)?.label))));
+  b.title=d?d.label:fallback?'Default '+(id==='front'?'front':'rear')+' camera (physical lens not exposed)':'Camera not exposed by this browser';
+  b.onclick=()=>d?camera(d.deviceId,id==='front'?'user':'environment'):fallback?camera(id==='front'?'user':'environment'):null;
+ }
+ const flash=el('flash');flash.disabled=el('lamp').disabled;flash.onclick=()=>el('lamp').click()
+ function reflect(){flash.setAttribute('aria-pressed',el('lamp').getAttribute('aria-pressed'))}
+ reflect();if(!flash.watch){flash.watch=new MutationObserver(reflect);flash.watch.observe(el('lamp'),{attributes:true})}
+}
+function preview(id){
+ let then=-1000,announced=""
+ function tick(now){
+ if(job!==id||mode!=='preview')return
+ if(now-then>155&&v.readyState>=2){
+ then=now
+ try{detect(now/1000)}catch{return fail(id,'Preview tracking unavailable. Try a video.')}
+ const f=frames.pop();draw(f)
+ if(el('quality').value==='auto'&&variant!=='lite'&&pace.length>=6&&median41(pace.slice(-6))>115){
+ el('record').disabled=true
+ init('lite').then(()=>{if(id===job&&mode==='preview'){fresh41();el('record').disabled=false;preview(id)}}).catch(()=>fail(id,'Try a video or select Lite.'))
+ return
+ }
+ const message=placement42(f)
+ if(message!==lastMessage){stable=now;lastMessage=message;announced=''}
+ if(now-stable>850){say(message+' · '+variant);if(announced!==message&&speak(message,5000))announced=message}
+ }
+ raf=requestAnimationFrame(tick)
+ }
+ raf=requestAnimationFrame(tick)
+}
+let readyTime=null,ready=false
+function advise(t){
+ const level=+el('voice').value
+ if(!level)return
+ const f=frames.at(-1)
+ if(!f?.m||f.dispute){badSince=readyTime=null;return}
+ if(!ready){
+ const ok=profile?f.init:hold?shape(f.m):Math.sign(peak-base)*(f.m[metric]-base)<7&&(!['push','row'].includes(key)||f.m.tilt<35)&&!f.bad
+ if(!ok){readyTime=null;return}
+ readyTime??=t
+ if(t-readyTime>.65){if(speak(f.cropped?'Ready. I can track the movement. Some form checks are limited.':'Ready. You can begin.',0))ready=true}
+ return
+ }
+ if(level<2||f.dispute)return
+ if(isSquat()&&rows.length<2)return
+ if(isSquat()&&rows.length>=2){
+ const recent=rows.at(-1),prior=rows.at(-2)
+ if(t-recent.end<.5&&!recent.spoken){
+ const flag=recent.sq?.flags.find(x=>prior.sq?.flags.some(y=>y.kind===x.kind))
+ if(flag&&speak(({lean:'Your torso is leaning more than earlier.',range:'Your last two knee bends were shorter.',rise:'Your hips are rising before your shoulders.',heel:'Review your foot position after this set.'})[flag.kind],8000))recent.spoken=true
+ }
+ return
+ }
+ if(!f.bad){
+ badSince=null
+ if(level===3&&rows.length&&t-rows.at(-1).end<.14)speak('Movement captured.',6000)
+ return
+ }
+ badSince??=t
+ if(t-badSince>.8&&frames.slice(-6).every(x=>x.bad))speak(f.text.replace(/^Body bend reaches .*?\. /,''),level===3?5000:8000)
+}
+function tab(i){
+ Array.from(el('tabs').children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+ show('events',i===1);show('advanced',i===2);show('tip',i===0);show('overview42',i===0)
+}
+Array.from(el('tabs').children).forEach((b,i)=>b.onclick=()=>tab(i))
+const guides42={
+ push:{action:'Brace your stomach and gently tighten your glutes before lowering. Let your chest and hips rise together.',why:'A steadier body position makes it easier to repeat the intended press.',limit:'Chest-to-floor distance, grip and shoulder comfort cannot be verified from body points.'},
+ knees:{action:'Keep the line from your shoulders to your knees steady as you lower and press.',why:'A repeatable body position makes each press easier to compare.',limit:'The camera cannot verify your contact with the floor.'},
+ pike:{action:'Set a comfortable hip height and keep it steady. Lower and press without repeatedly changing the shape of your body.',why:'A consistent setup helps you compare the pressing range between reps.',limit:'Hip height depends on your proportions and variation; there is no single correct angle.'},
+ inverted:{action:'Move slowly through a range you can control. Review the head, hands and torso in the playback before progressing.',why:'A repeatable path makes the next set easier to assess.',limit:'Balance, assistance, surface contact and head clearance are not verified.'},
+ dip:{action:'Use the same comfortable torso position on each repetition. Pause at the top if you need to reset.',why:'A consistent torso position helps you repeat the intended dip variation.',limit:'Grip, shoulder comfort and bar or bench contact cannot be verified.'},
+ pull:{action:'Begin each rep from a controlled hang and pull without deliberately building swing. Lower under control.',why:'A consistent starting position makes consecutive pulls comparable.',limit:'Chin clearance, grip and leg swing outside the frame cannot be verified.'},
+ row:{action:'Set a repeatable body position before pulling. Keep the torso steady while bringing yourself toward the handles.',why:'Maintaining the setup makes it easier to compare the range between reps.',limit:'The camera cannot confirm chest-to-bar contact or support position.'},
+ squat:{action:'Use a comfortable, repeatable depth. Keep your feet stable and rise smoothly from the bottom.',why:'Repeating the same position helps you compare your squat across the set.',limit:'This side view cannot confirm knee tracking across the toes, balance or exact squat depth.'},
+ back:{action:'Set your stance before the lift. Aim for a comfortable, repeatable depth and a steady ascent.',why:'Consistency helps you compare your repetitions at the same load.',limit:'The actual bar position, foot pressure, front-view knee alignment and precise depth are not measured.'},
+ single:{action:'Use a range where you can stay balanced and smoothly return to the start.',why:'A steady repetition makes your range easier to compare.',limit:'Balance and load on the working foot cannot be verified.'},
+ lunge:{action:'Reset your stance between reps if needed. Lower and rise at a pace you can control.',why:'Keeping the setup consistent helps you compare the working side.',limit:'Foot pressure and front-view alignment are not measured.'},
+ bench:{action:'In a comfortable warm-up set, practise repeating your lowering position and press smoothly from there. Use appropriate safeties or a spotter.',why:'A steady setup and repeatable path make each press easier to compare.',limit:'The wrist is only a proxy for the bar. Grip, bar contact, arch, leg drive and safety cannot be confirmed.'},
+ muscle:{action:'Review the high pull, transition and press in slow motion. Practise a controlled transition with suitable assistance if needed.',why:'Separating these phases helps you locate where the sequence changes.',limit:'Bar contact, strict versus kipping technique, grip and control on the return are not verified.'},
+ plank:{action:'Hold a comfortable position with your shoulders, hips and feet aligned. Reset when you can no longer maintain the position.',why:'A repeatable body position makes the hold easier to compare.',limit:'Breathing, abdominal tension and pain cannot be measured from the camera.'},
+ raise:{action:'Start from a steady position and raise your legs through a range you can control.',why:'A consistent start makes the movement easier to compare.',limit:'The camera cannot verify assistance, grip or abdominal tension.'},
+ tuck:{action:'Keep the movement deliberate as you draw your knees in and return.',why:'A steady pace makes consecutive movements comparable.',limit:'The camera cannot measure muscle tension or support.'},
+ sit:{action:'Use a range and pace you can comfortably repeat, without rushing the return.',why:'Compare the same start and end position across reps.',limit:'Muscle tension and spinal loading cannot be determined.'},
+ bridge:{action:'Lift smoothly, pause briefly at a comfortable top position and lower under control.',why:'A steady top position helps you compare each repetition.',limit:'Foot pressure, muscle activation and external load are not assessed.'},
+ lever:{action:'Use a progression you can hold under control. Try to repeat the same body position.',why:'A consistent shape makes hold duration comparable.',limit:'Grip, assistance, contact and exact force are not measured.'},
+ hand:{action:'Use a safe progression and review your balance and body line in the video.',why:'Repeating a stable setup makes comparisons more useful.',limit:'Balance and hand pressure cannot be verified.'},
+ lsit:{action:'Keep the chosen leg position steady and reset when it changes.',why:'A consistent position makes hold duration comparable.',limit:'Hand support and muscular tension cannot be measured.'},
+ wall:{action:'Repeat the same foot placement and hold at a comfortable depth.',why:'This makes your holds comparable.',limit:'Wall contact and foot pressure cannot be verified.'},
+ hang:{action:'Review your start position and aim for a controlled, repeatable hold.',why:'Consistent setup makes hold duration comparable.',limit:'Grip security and shoulder tension cannot be measured.'},
+ hollow:{action:'Choose a manageable body position and try to hold it steadily.',why:'Consistency makes the duration easier to compare.',limit:'Back contact with the floor and abdominal tension cannot be measured.'}
+}
+const issueGuides42={
+ hip_low:{title:'Keep your hips from dropping',why:'Your hips moved below the visible body line. That changes the position you are pressing or holding from.',action:'Gently brace your stomach and glutes before starting. Let your hips follow your shoulders. Keep the movement comfortable.'},
+ hip_high:{title:'Keep your hips level with your torso',why:'Your hips rose above the visible body line during the movement.',action:'Bring your hips down slightly and keep your torso steady. Try one slow repetition before continuing.'},
+ alignment:{title:'Keep your body position steady',why:'The alignment of the visible body segments changed during the movement.',action:'Set a comfortable starting position and move your shoulders and hips together.'}
+}
+const pct42=(n,d)=>Math.round(n*100/Math.max(1,d))
+const middle42=a=>a[Math.floor(a.length/2)]
+function summarize42(coverage,good,rows,times){
+ const guide=guides42[key]||{action:'Repeat the movement at a comfortable, controlled pace.',why:'Consistent movement makes comparison easier.',limit:'Only visible movement is assessed.'}
+ const partial=pct42(good.filter(f=>f.cropped).length,good.length)
+ const completeLine=pct42(good.filter(f=>f.scope==='body').length,good.length)
+ const count=rows.length
+ const result={headline:'',good:'',focus:'',why:'',action:'',moment:null,limits:[],evidence:[],partial,completeLine}
+ const plausible=coverage>=70&&count>0
+ if(demo)result.limits.push('This is a simulated set, not a real training video.')
+ if(partial>=20){
+ let msg='Some joints were outside the frame. The count is based on the visible movement.'
+ if(['push','plank','row'].includes(key)&&completeLine<70)msg='The lower body was not visible throughout. Full shoulder-to-ankle alignment could not be assessed.'
+ if(['bench','pull','muscle','dip'].includes(key))msg='A close-up can track the arms. Lower-body position and equipment contact may be unassessable.'
+ if(['squat','back','single','lunge'].includes(key))msg='The legs were visible, but some upper-body details could not be assessed.'
+ result.limits.push(msg)
+ }
+ result.limits.push(guide.limit)
+ if(!plausible){
+ result.headline=count?'Only part of this set was clear.':'No complete movement was confirmed.'
+ if(count)result.good='I detected '+count+' '+(hold?'hold interval(s)':'movement cycle(s)')+' in the usable parts of the clip.'
+ else result.good=coverage>=70?'I could follow the visible body points, but the selected movement did not complete its tracking pattern.':'Too much of the movement was outside the frame or unclear.'
+ result.focus='Make the next clip easier to assess'
+ result.why='Missing or conflicting observations can change what I can reliably measure.'
+ result.action=coverage>=70?'Show the starting position, complete one comfortable movement, then return to the start. Confirm that the selected exercise matches the video.':'Film from the side with the required joints visible. Improve lighting if the visible points keep disappearing. '+(key==='push'||key==='bench'||key==='pull'?'Keep shoulders, elbows and wrists in view.':'Follow the exercise-specific framing guide.')
+ return result
+ }
+ result.headline=hold?'Your hold is ready to review.':key==='muscle'?'Your pull-to-support sequence is ready.':'Here’s what stood out in your set.'
+ const productive=times.filter(Number.isFinite)
+ const range=rows.map(r=>r.extreme).filter(Number.isFinite)
+ const steady=productive.length>=3&&Math.max(...productive)-Math.min(...productive)<=Math.max(.4,median41(productive)*.25)
+ if(hold)result.good='I tracked a continuous '+Math.max(...times).toFixed(1)+'-second hold.'+(key==='plank'&&completeLine>=70?' Your shoulders, hips and ankles stayed close to one line in the measured interval.':' This covers the position I could see.')
+ else{
+ const type=key==='muscle'?'pull-to-support sequence':partial>=20?(['squat','back','single','lunge'].includes(key)?'leg movement cycle':['push','pull','bench','dip','row','pike','knees','inverted'].includes(key)?'arm movement cycle':'visible movement cycle'):'movement cycle'
+ result.good='I detected '+count+' '+type+(count===1?'':'s')+'.'
+ if(steady)result.good+=' You kept a similar rhythm across them.'
+ else if(range.length>=3&&Math.max(...range)-Math.min(...range)<=10)result.good+=' You reached similar turning positions across the set.'
+ }
+ // Only use recurring, visible, confident observations; a moment alone is not a diagnosis.
+ const assess=good.filter(f=>f.scope&&!f.dispute&&Number.isFinite(f.m.line))
+ const groups=new Map()
+ for(const f of assess){
+ if(!f.issue)continue
+ if(!hold&&!rows.some(r=>r.start<=f.t&&f.t<=r.end))continue
+ if(!groups.has(f.issue))groups.set(f.issue,[])
+ groups.get(f.issue).push(f)
+ }
+ let chosen=null
+ for(const [id,arr] of groups){
+ const runs=[];let run=[]
+ for(const f of arr){
+ if(run.length&&f.t-run.at(-1).t>.23){runs.push(run);run=[]}
+ run.push(f)
+ }
+ if(run.length)runs.push(run)
+ const sustained=runs.filter(r=>r.length>=3&&r.at(-1).t-r[0].t>=.25).flat()
+ const affected=rows.filter(r=>{
+ const local=assess.filter(f=>f.t>=r.start&&f.t<=r.end)
+ const seen=sustained.filter(f=>f.t>=r.start&&f.t<=r.end)
+ return seen.length>=3&&local.length&&seen.length/local.length>=.22
+ })
+ if((affected.length||hold&&sustained.length>=Math.max(3,Math.ceil(assess.length*.12)))&&(!chosen||sustained.length>chosen.frames.length))chosen={id,frames:sustained,affected:affected.length}
+ }
+ if(chosen){
+ const detail=issueGuides42[chosen.id],f=middle42(chosen.frames)
+ result.focus=detail.title;result.action=detail.action;result.why=detail.why+(chosen.affected&&!hold?' I saw this in '+chosen.affected+' of '+count+' tracked repetitions.':'')
+ if(chosen.frames.some(f=>f.scope!=='body')){result.why+=' This is based on the visible shoulder-to-knee segment where ankles were out of view.'}
+ result.moment=f.t
+ result.evidence.push({type:'alignment',time:f.t,frames:chosen.frames.length,scope:f.scope})
+ }
+ if(!result.focus&&!hold&&count>=3&&range.length===count&&key!=='muscle'){
+ const n=Math.max(1,Math.floor(count/3))
+ const early=median41(range.slice(0,n)),late=median41(range.slice(-n)),delta=(late-early)*Math.sign(peak-base)
+ if(delta<-15||delta>15){
+ result.focus=delta<-15?'Keep the movement range repeatable':'Review the change in range'
+ result.why=delta<-15?'The later repetitions stopped sooner than the earlier ones. Check whether that was intentional or whether the position changed.':'The later repetitions went further into the movement. Check whether you meant to change the range.'
+ result.action=guide.action;result.moment=rows.at(-1).at;result.evidence.push({type:'range-change',early,late})
+ }
+ }
+ if(!result.focus&&key==='bench'&&count>=3&&rows.every(r=>Number.isFinite(r.path))){
+ const paths=rows.map(r=>r.path)
+ if(Math.max(...paths)-Math.min(...paths)>.22){
+ const center=median41(paths),idx=paths.reduce((j,v,i)=>Math.abs(v-center)>Math.abs(paths[j]-center)?i:j,0)
+ result.focus='Repeat your lowering position';result.why='At the turning point, the wrist position shifted relative to the shoulder. The bar is not tracked, so compare those frames before changing technique.'
+ result.action=guide.action;result.moment=rows[idx].at;result.evidence.push({type:'wrist-path',variation:Math.max(...paths)-Math.min(...paths)})
+ }
+ }
+ if(!result.focus&&!hold&&count>=3&&['bench','push','back','squat','pull'].includes(key)){
+ const phases=rows.map(r=>key==='pull'?r.at-r.start:r.end-r.at)
+ const n=Math.max(1,Math.floor(count/3)),early=median41(phases.slice(0,n)),late=median41(phases.slice(-n))
+ if(early>.1&&late>early*1.5&&late-early>.25){
+ result.focus='Review the slower '+(key==='pull'?'pull':key==='back'||key==='squat'?'ascent':'press')
+ result.why='The lifting phase took longer later in the set. That is an observation about timing; the video alone cannot determine the cause.'
+ result.action='Review the earlier and later lifts side by side. Keep your intended range and a comfortable, controlled movement. If needed, use a manageable load or progression.'
+ result.moment=rows.at(-1).at;result.evidence.push({type:'lifting-phase',early,late})
+ }
+ }
+ if(!result.focus&&!hold&&count>=3&&key!=='muscle'){
+ const n=Math.max(1,Math.floor(count/3))
+ const early=median41(times.slice(0,n)),late=median41(times.slice(-n))
+ if(late>early*1.35&&late-early>.25||late<early*.7&&early-late>.25){
+ result.focus='Keep your pace deliberate'
+ result.why='The later repetitions were '+(late>early?'slower':'faster')+' than the early ones. A tempo change can be intentional or can make the positions harder to repeat.'
+ result.action='Pause briefly to reset if needed. Use a comfortable pace you can control through the whole movement.';result.moment=rows.at(-1).start;result.evidence.push({type:'timing',early,late})
+ }
+ }
+ if(!chosen&&['push','row','plank'].includes(key)&&assess.length>=10&&assess.filter(f=>f.scope==='body'&&f.m.line<=18).length/assess.length>=.85&&!hold)result.good+=' Your visible body line stayed steady in most of the readable frames.'
+ if(!result.focus){
+ if(hold&&count>1){
+ result.focus='Review where the hold was interrupted';result.why='The position was captured in separate intervals. The change could come from movement or a brief tracking gap.';result.action=guide.action;result.moment=rows[0].end
+ }else if(key==='muscle'){
+ result.focus='Review the transition';result.why=guide.why;result.action=guide.action;result.moment=rows[0].steps?.find(s=>s[1]==='Transition')?.[0]??rows[0].at
+ }else{
+ result.focus='Repeat a controlled '+(hold?'hold':'movement');result.why='The visible measurements did not establish a clear recurring technique issue. '+guide.why;result.action=guide.action;result.moment=rows[0].at
+ }
+ }
+ return result
+}
+function renderCoach42(result){
+ el('tip').textContent=result.headline
+ el('goodtitle42').textContent=result.headline.startsWith('No complete')||result.headline.startsWith('Only part')?'What I could see':'What went well'
+ el('good42').textContent=result.good
+ el('focus42').textContent=result.focus
+ el('why42').textContent=result.why
+ el('action42').textContent=result.action
+ el('limits42').textContent=result.limits.join(' ')
+ show('moment42',Number.isFinite(result.moment))
+ el('moment42').textContent=Number.isFinite(result.moment)?'Review this moment · '+fmt(result.moment):''
+ el('moment42').onclick=()=>{if(mode==='review'&&Number.isFinite(result.moment)){pause();jump(result.moment);el('stage').scrollIntoView({block:'center',behavior:'smooth'})}}
+}
+
+function summary(coverage,notes,flagged,times,good){
+ tab(0)
+ const c=summarize42(coverage,good,rows,times)
+ show('squat421',isSquat())
+ if(isSquat())squatReview(c,coverage)
+ report.coaching=c
+ report.summary=[c.headline,c.good,c.focus,c.why,c.action,...c.limits].join(' ')
+ renderCoach42(c)
+ const vis=el('visibility42');vis.replaceChildren()
+ const box=(label,value)=>{const a=document.createElement('div'),b=document.createElement('b');b.textContent=value;a.append(b,document.createTextNode(label));vis.append(a)}
+ box('Movement coverage',coverage+'%')
+ for(const [i,name] of labels42.entries())box(name,pct42(frames.filter(f=>pointOK(f.p,i)).length,frames.length)+'%')
+ box('Conflicting frames',String(report.disputedFrames))
+ report.visibility=Object.fromEntries(labels42.map((n,i)=>[n,pct42(frames.filter(f=>pointOK(f.p,i)).length,frames.length)]))
+ el('analysis').textContent=coverage+'% movement coverage. '+notes.join(' ')+' Angle and timing thresholds are experimental. A count does not confirm full range or correct technique.'
+ el('chart').replaceChildren();el('rangechart').replaceChildren()
+ const longest=Math.max(...times,.01)
+ function bar(root,value,height,i,unit){
+ const b=document.createElement('button');b.style.height=height+'px';b.textContent='#'+(i+1)+' · '+value.toFixed(unit==='s'?1:0)+unit
+ b.onclick=()=>{pause();jump(unit==='s'?rows[i].start:rows[i].at);el('stage').scrollIntoView({block:'center'})}
+ root.append(b)
+ }
+ times.forEach((v,i)=>bar(el('chart'),v,40+v/longest*80,i,'s'))
+ show('rangeblock',!hold&&rows.length>0&&key!=='muscle')
+ if(!hold&&key!=='muscle')rows.forEach((r,i)=>{if(Number.isFinite(r.extreme))bar(el('rangechart'),r.extreme,40+r.extreme/180*75,i,'°')})
+ if(!el('events').children.length)el('events').textContent='No complete movement to show.'
+ el('review').scrollIntoView({block:'start'})
+}
+
+window.addEventListener('pagehide',()=>{pause();clear()});select()
+const params=new URLSearchParams(location.search);
+if([...el('exercise').options].some(o=>o.value===params.get('exercise'))){el('exercise').value=params.get('exercise');select()}
+const squatDemo=(exercise,kind)=>{
+ el('exercise').value=exercise;select();start('demo');demo=true;v.style.aspectRatio='640/600';show('stage');canvas.width=640;canvas.height=600;duration=20
+ for(let i=0;i<241;i++){
+ const t=i/12,idx=Math.floor(t/2),q=(1-Math.cos(t*Math.PI))/2,late=idx>=5
+ const short=late&&['both','short'].includes(kind)
+ const bend=(kind==='noise'?6:short?36:89)*q+6
+ const tilt=(late&&['both','lean'].includes(kind)?58:22)*q+4
+ const rad=Math.PI/180
+ const a=[310,520],k=[310+135*Math.sin(bend*.4*rad),520-135*Math.cos(bend*.4*rad)]
+ const h=[k[0]-135*Math.sin(bend*.6*rad),k[1]-135*Math.cos(bend*.6*rad)]
+ const s=kind==='crop'?[NaN,NaN]:[h[0]+156*Math.sin(tilt*rad),h[1]-156*Math.cos(tilt*rad)]
+ side=0;feed(t,[s,[s[0]+72,s[1]+24],[s[0]+140,s[1]+8],h,k,a],null,{angle:kind==='foot'&&late?25*q:0,heel:[283,535],toe:[385,535]})
+ }
+ review()
+
+}
+if(params.get('demo')==='squat')squatDemo('Bodyweight squat','both')
+else if(params.get('demo')==='1')el('demo').click()
+</script></html>
