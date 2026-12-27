@@ -1,44 +1,72 @@
-H FORM V4.3.2 — BODY
-====================
-Installation (Vercel/GitHub):
-1. Extract the ZIP. Put coach-v432.html, model432.js, three43.js,
-   motion-v432.html and feedback-v432.html directly in your existing public/
-   folder (not in a new nested subfolder).
-2. Commit and wait for Vercel deployment. Open /coach-v432.html#body.
-3. Keep the existing API, authentication, environment variables, Supabase
-   tables and old version files. No schema change is required.
-4. Sign in through the existing Hevy login route if needed. If OAuth returns
-   to the old home page, navigate back to /coach-v432.html.
-5. The coach engine in motion-v432.html is unchanged from the supplied v4.3.1
-   build (Motion 4.2.2); only return links were updated.
+H/FORM V4.3.3 — Anatomical Body Guide
+=====================================
+INSTALLATION
+Extract this ZIP and upload the following five files directly into the
+existing public/ folder:
+  coach-v433.html
+  model433.js
+  three43.js (same version as before)
+  motion-v433.html
+  feedback-v433.html
+Commit and wait for Vercel. Open /coach-v433.html#body.
+Do not delete the previous versions. Keep the existing API, OAuth,
+environment variables, Supabase database and repository structure unchanged.
+If OAuth redirects to the older app entry, visit /coach-v433.html again.
 
-Changes: central Body tab; 45 anatomical region entries (36 surface regions,
-9 deep entries accessible through muscle menu), bilateral mesh selection,
-floating exercise list with thumbnails for supported movements; 71 model
-previews (56 moving and 15 static holds), six new preview-only exercises.
-These aren't six new tracking profiles. Motion loops by default unless
-reduced motion is requested in device settings. Preview is real-time 3D,
-not a downloaded GIF. Hevy-only exercises without a preview use an icon.
+WHAT CHANGED
+- Natural neutral stance, sculpted head and limb contours, capped foot and
+  body lofts, closed relief shells and overlapping neutral joint surfaces.
+- 58 anatomical entries; 43 surface regions, 15 deep/partly-covered entries.
+  Original geometry and procedural fiber texture; no third-party mesh.
+  Some regions show muscle compartments as well as subregions.
+- Body picker: region > group > muscle / part. Group selection highlights
+  visible members. Biceps femoris long head is correctly under Hamstrings.
+  Deep or covered muscles are labeled rather than pretending they can be
+  seen separately on the superficial surface.
+- Both the group picker and muscle exercise cards occupy the space below
+  the model. Rotation, pinch, zoom and front/back controls remain usable.
+- User-approved colors: primary #D94B45, secondary #E9AD68. Brand lime
+  #B9EF80 stays. Selected individual muscles are red. The legend has swatches.
+- Light eased rotation and zoom, resized model with a transition, translucent
+  navigation. Final full motion/visual design polish is planned separately.
+- 71 existing visualizations; animation starts automatically except static
+  holds and devices requesting reduced motion. All existing exercise-zone
+  mappings are unchanged. Motion 4.2.2 coach is unchanged; only return links
+  differ from the earlier build.
 
-Anatomical references for region naming/grouping:
-TeachMeAnatomy — Deltoid:
-https://teachmeanatomy.info/ENCYCLOPAEDIA/D/DELTOID/
-Upper arm:
-https://teachmeanatomy.info/upper-limb/muscles/upper-arm/
-Anterior thigh:
-https://teachmeanatomy.info/LOWER-LIMB/MUSCLES/THIGH/ANTERIOR-COMPARTMENT/
-Posterior thigh:
-https://teachmeanatomy.info/lower-limb/muscles/thigh/hamstrings/
+SOURCES / ANATOMICAL SCOPE
+Hu Y, Raja A. Anatomy, Bony Pelvis and Lower Limb, Hamstring Muscle.
+StatPearls, updated Jan 31, 2026.
+https://www.ncbi.nlm.nih.gov/books/NBK546688/
+Elzanie A, Varacallo MA. Anatomy, Shoulder and Upper Limb, Deltoid Muscle.
+StatPearls, updated Jan 30, 2024.
+https://www.ncbi.nlm.nih.gov/books/NBK537056/
+Tiwana MS et al. Anatomy, Shoulder and Upper Limb, Triceps Muscle.
+StatPearls, updated Aug 28, 2023.
+https://www.ncbi.nlm.nih.gov/books/NBK536996/
+Anatomy, Shoulder and Upper Limb, Forearm Muscles. StatPearls.
+https://www.ncbi.nlm.nih.gov/books/NBK536975/
+Walters BB, Varacallo MA. Anatomy, Bony Pelvis and Lower Limb:
+Thigh Sartorius Muscle. StatPearls, updated Aug 28, 2023.
+https://www.ncbi.nlm.nih.gov/books/NBK532889/
+Mitchell B, Imonugo O, Tripp JE. Anatomy, Back, Extrinsic Muscles.
+StatPearls, updated Jan 30, 2024.
+https://www.ncbi.nlm.nih.gov/books/NBK537216/
+Sahrmann AS et al. 3D ultrasound-based determination of skeletal muscle
+fascicle orientations. Biomech Model Mechanobiol 23, 1263–1276 (2024).
+https://doi.org/10.1007/s10237-024-01837-3
+These sources inform terminology, grouping and illustrative fiber families.
+The procedural contours and fiber directions are not derived from individual
+MRI/ultrasound, are not medically validated, and are not an anatomical atlas.
+Exercise associations do not measure isolation or head-specific activation.
 
-Original procedural geometry: an anatomical illustration, not a medical model
-or a calibrated representation of a particular individual's anatomy.
-Exercise suggestions combine curated title hints and the existing exercise
-group mappings. Head-specific muscle activation is not measured; group-level
-matches are labeled. No injury predictions, load estimates or scanning added.
-
-Tests: 390x844 Chromium/SwiftShader with mocked unauthenticated endpoints:
-Body navigation, click on chest mesh, selector, illustrated cards, exercise
-dialog, autoplay/scrubber, Exercises library and navigation. Numerical test
-of 71 poses at 61 phases each: finite non-degenerate transforms; all 36
-surface regions present. Technique quality and real-device GPU performance
-still need physical testing, and imported Hevy data needs a live account.
+VALIDATION
+Numerical test: 111 indexed closed base/relief meshes, every edge shared
+by two triangles; all 43 exposed regions present; 71 movements plus neutral
+pose at 61 phases each had finite non-degenerate transforms. Separate
+intersecting mesh parts are used, not one fused manifold or soft-body model.
+Chromium 390x844 with mocked unauthenticated API:
+direct chest selection, hierarchical group selection, rotation with panel
+open, Hamstrings/Biceps femoris naming, exercise cards, autoplay, red/orange
+legend, all 71 previews, no JS errors. Real devices, live Hevy accounts,
+extreme poses and individual movement/anatomy validation still need testing.
