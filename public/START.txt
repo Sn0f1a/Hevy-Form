@@ -1,77 +1,21 @@
-H/FORM 4.3.4 — Animation fidelity
-=================================
-INSTALLATION
-Extract and upload the following five files directly into the GitHub
-repository's existing public/ folder:
-  coach-v434.html
-  model434.js
-  three43.js (unchanged library; no need to re-upload if already present)
-  motion-v434.html
-  feedback-v434.html
-Commit, wait for Vercel, then visit /coach-v434.html.
-Do not delete the previous version or make any API, OAuth or Supabase changes.
-If the login callback returns to an older entry, visit /coach-v434.html again.
-START.txt is documentation; it does not need to be deployed.
+H/FORM 4.3.5
+Upload the five HTML and JS files to the existing public/ directory.
+Keep three43.js if already present. Open /coach-v435.html after deployment.
+Motion Coach, feedback and API behavior are unchanged apart from version links.
 
-ANIMATION ENGINE
-All existing 71 preview names and zone mappings are kept. Two additional
-local, visual-only previews (Kettlebell deadlift and Cable biceps curl) exercise
-the new independent object support. Neither is a new Motion Coach profile.
-The active muscle colors remain #D94B45 / #E9AD68, inactive colors, original
-neutral anatomy, lighting, navigation, interaction and Hevy API unchanged.
-Only the version info, preview assets and return URLs differ outside the rig.
+Limb orientation uses rotation-minimizing frames on the forward half of
+each symmetric loop. Reverse playback and timeline scrubbing use the same
+reference positions. Controls are conservative visual adjustments relative
+to those moving frames. Upper arms allow up to 32 degrees and thighs up
+to 18 degrees of correction. The shins have up to 8 degrees of extra
+roll with flexion. Forearm offsets depend on grip and reach 35 degrees.
+These are rig settings, not clinical human range limits.
+General reference for forearm mobility
+https://sportsmedref.amssm.org/physical-examination/elbow-forearm/
 
-The new animation implementation uses two-link limb IK with bounded flexion
-(145 degrees elbow; 138 degrees knee in this illustrative rig), fixed limb
-lengths, plane-aligned segment orientation and iterative body adjustment to
-preserve world contact targets. Hands and feet no longer have to slide to
-make the solver reach them. Equipment is independent of bone transforms.
-Handles have axes, fixed anchor points and articulated finger segments.
-Floor contacts are based on the foot silhouette; seated/support positions
-are configured for the equipment. Box squat seat height is measured from
-the pelvis mesh at the bottom of the motion. There are relative muscle
-bulge morphs for selected superficial arm and leg regions. Long, complex
-movements have a slower default playback. Lunges have an airborne stepping
-phase, rather than both feet sliding along the floor.
-Rendering still uses the existing local Three.js engine; the existing
-viewer caps pixel density and renders animation at about 30 fps. There is
-no added physics engine or external runtime dependency.
-
-VALIDATION
-- 73 previews at 61 sample times each (4,453 animation samples), plus neutral.
-- All sampled transforms finite; maximum segment length discrepancy
-  0.19 cm on this illustrative model; max observed elbow flexion 144.89
-  degrees and knee flexion 134.46 degrees. Analytic grip and configured
-  contact point errors near floating-point precision.
-- Floor check: 17 samples per preview, every third vertex of body/hand/foot
-  geometry (base positions, excluding morph offsets). Largest measured
-  penetration below floor approximately 0.38 cm.
-- Box squat bottom pelvis-to-seat error about 0.001 cm by sampled mesh
-  vertices; overlap at intermediate theoretical poses not globally excluded.
-- Six rendered views per preview (start, intermediate and end from two
-  angles) generated for visual review. Static holds repeat the same pose.
-- Mobile-size Chromium 390 x 844, mock unauthorized API: body browsing,
-  raycasting, regional grouping, rotation while panel open, cards,
-  automatic playback, legend and 73 previews all passed without JS errors.
-
-LIMITATIONS
-An original procedural educational rig, not a fully skinned anatomical
-human or a medically validated biomechanics model. The relative morphs
-approximate contractile shape changes, not actual patient-specific muscle
-deformation. Joint limits apply principally to elbows and knees; shoulders,
-hips and wrists use exercise-specific pose trajectories and orientation
-heuristics rather than a full physiological joint simulation.
-Analytic anchors and point/vertex checks are not full mesh collision detection.
-Finger contact, shoulder/wrist motion, equipment clearance, fast transitions
-and self-intersections still need real-device and exercise-by-exercise review,
-especially muscle-up, toes-to-bar, handstand and deep ranges. No claim that
-every pose is anatomically correct or collision-free. Exercise demonstrations
-do not assess individual mobility or injury risk. Motion Coach is unchanged.
-
-REFERENCE BASIS
-ACE Exercise Library (exercise technique and movement families):
-https://www.acefitness.org/resources/everyone/exercise-library/
-CDC Joint Range of Motion Study (population range variability):
-https://www.cdc.gov/ncbddd/jointrom/
-Anatomical terminology and muscle grouping retained from version 4.3.3.
-References are guidance rather than motion-capture or validation data.
+The grip and finger rig is retained. The strict muscle-up has a new
+shoulder trajectory and wrist path. Row, dip, wall, bench and floor
+contacts were adjusted. Checks cover sampled limb rotation, the floor,
+straight bar and support surfaces across 73 movements. The checks do
+not exhaustively test every triangle, finger, accessory or self-contact.
+Physical phones and live Hevy accounts were not tested.
