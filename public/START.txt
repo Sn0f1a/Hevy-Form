@@ -1,14 +1,14 @@
-H/FORM 4.3.7
-Open /coach-v437.html#body after deployment.
+H/FORM 4.3.8
+Open /coach-v438.html#body after deployment.
 
 Copy these files into public/ in your existing repository
-coach-v437.html
-motion-v437.html
-feedback-v437.html
-model437.js
-three43.js (unchanged from 4.3.6)
+coach-v438.html
+motion-v438.html
+feedback-v438.html
+model438.js
+three43.js (unchanged from 4.3.7)
 
-api/body-activity.js is unchanged from 4.3.6. If it is missing, put it
+api/body-activity.js is unchanged from 4.3.7. If it is missing, put it
 in the project's root api/ directory beside exercises.js. Keep existing
 OAuth, database, lib and other project files. There is no new SQL.
 
@@ -20,10 +20,10 @@ to Anatomy and the period selector to review a period. How volume works
 explains the scale. Tap the reference value to adjust it.
 
 Surface
-The underlying connected mesh has 74,000 triangles, 15 bone transforms
+The underlying connected mesh has 100,000 triangles, 15 bone transforms
 and 44 selectable regions. Muscle colors, fibers and local displacement
 follow the same skin weights. Fingers have separate articulated geometry.
-A rim-light shader gives a translucent appearance while keeping the rear
+The 3072 x 3072 anatomy atlas is embedded, with sharper fiber detail, 44 selectable regions, and independent palette lookup. Static and animated rendering resolutions adapt to the device. Squat/lunge palms are aligned to the forearm. The barefoot mesh has a flatter plantar contour and shaped toes. A rim-light shader gives a translucent appearance while keeping the rear
 surface hidden. Deep regions without a visible surface are excluded from
 the menu. The illustration is stylized and has no clinical validation.
 
