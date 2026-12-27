@@ -1,57 +1,47 @@
-H/FORM 4.3.6 — Body + Activity
-INSTALLATION
-1. Upload coach-v436.html, feedback-v436.html, motion-v436.html,
-   model436.js and three43.js to your existing public/ folder.
-   three43.js is unchanged; keep your existing copy if present.
-2. Upload api/body-activity.js to your existing ROOT api/ folder.
-   Do NOT put this API file in public/api/.
-3. Keep all existing lib/, OAuth, Hevy API, Supabase and older version files.
-   Existing read-workouts and read-exercises permissions are used.
-4. Commit, wait for the Vercel production deployment, then open
-   /coach-v436.html#body on the same origin as your OAuth login.
-   Use Sign in if your existing session has expired.
-5. The Body tab starts with seven days of activity. Tap Activity to switch
-   to anatomy mode, and use the selector or refresh to update the view.
+H/FORM 4.3.7
+Open /coach-v437.html#body after deployment.
 
-MODEL
-One connected, watertight neutral body shell (27,000 triangles, 15 bone
-transforms with blended weights), independent selectable surface muscle
-reliefs and continuous curved digit geometry. A neutral slate body surface
-separates clickable muscles visually; the Form Guide still uses anatomical
-red #D94B45 and secondary orange #E9AD68. The 73 previews were regenerated.
-Group navigation fits the selected region and then a specific area and
-returns smoothly when backing out. Zoom, rotate, pinch and full view remain.
-The stylized anatomy is illustrative, not a medical-grade mesh.
+Copy these files into public/ in your existing repository
+coach-v437.html
+motion-v437.html
+feedback-v437.html
+model437.js
+three43.js (unchanged from 4.3.6)
 
-ACTIVITY
-The endpoint reads workout records and exercise templates through the
-existing OAuth session. It excludes warm-up sets, counts logged sets with
-positive reps, duration or distance, and estimates group workload as
-direct sets + 0.5*secondary sets. No new database or API scope is required.
-Records are kept only in the page memory. Periods: latest workout, today,
-7, 30 and 365 days. The weekly reference defaults to 12 weighted sets
-and is adjustable from 6 to 20; longer periods scale the same reference.
-Today and last workout compare against the weekly reference. No mapped
-sets = white, unavailable group mapping = grey, rising volume = increasingly
-green and then orange/red above the illustrative reference.
-Hevy muscle mappings are group-level; individual heads share group volume.
-Anatomy selection fades other colors back to neutral. These colors do not
-measure fatigue or injury risk and are not a personalized recommendation.
-Future body measurements, recovery, effort and nutrition would require
-further validation rather than assuming high volume means injury.
+api/body-activity.js is unchanged from 4.3.6. If it is missing, put it
+in the project's root api/ directory beside exercises.js. Keep existing
+OAuth, database, lib and other project files. There is no new SQL.
 
-Method reference (fractional volume, not injury or recovery thresholds):
-Pelland et al., The Resistance Training Dose Response: Meta-Regressions
-Exploring the Effects of Weekly Volume and Frequency on Muscle Hypertrophy
-and Strength Gains. Sports Medicine, 2026.
+Body
+Hover or touch and hold to preview an area. Click or tap for details.
+Drag to rotate and pinch to zoom. Muscles opens the region browser.
+Back returns to the previous level. Use the Activity button to switch
+to Anatomy and the period selector to review a period. How volume works
+explains the scale. Tap the reference value to adjust it.
+
+Surface
+The underlying connected mesh has 74,000 triangles, 15 bone transforms
+and 44 selectable regions. Muscle colors, fibers and local displacement
+follow the same skin weights. Fingers have separate articulated geometry.
+A rim-light shader gives a translucent appearance while keeping the rear
+surface hidden. Deep regions without a visible surface are excluded from
+the menu. The illustration is stylized and has no clinical validation.
+
+The sartorius travels obliquely across the anterior thigh.
+https://www.ncbi.nlm.nih.gov/books/NBK532889/
+Volume method
 https://pubmed.ncbi.nlm.nih.gov/41343037/
+One direct set counts as one, secondary sets as half, warm-ups excluded.
+Orange corresponds to half of the reference. Red starts at the selected
+reference. The initial 12 sets/week is an adjustable display setting.
+Neither color predicts overtraining or injury. Workload is group-level.
+Today and last workout use the weekly baseline. 30 and 365 days scale
+by the number of days in the selected window.
 
-CHECKS
-All 73 movements sampled over 33 steps. Sampled continuous-shell vertices
-checked for nonfinite values, floor, straight-bar and bench penetration.
-Mobile-sized Chromium UI tests using mocked Hevy activity covered time
-selection, group details, nested muscle selection, back navigation,
-anatomy/Activity toggle, exercise links, guide autoplay and 73 thumbnails.
-The API was tested against mocked authenticated and unauthenticated calls.
-No live Hevy account or physical phone was used; not an exhaustive
-triangle-by-triangle collision or anatomical/technique validation.
+Checks
+73 movement loops at 33 time points. Sampled every other vertex of the
+body mesh with a CPU equivalent of shader contact corrections for floor,
+straight bar and bench. This cannot exclude triangle intersections,
+self-contact, or clipping of fingers and equipment. Physical iOS/Android
+devices and live user data were unavailable. UI tests used Chromium with
+simulated touch and mocked activity data.
