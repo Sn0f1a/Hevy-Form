@@ -1,72 +1,77 @@
-H/FORM V4.3.3 — Anatomical Body Guide
-=====================================
+H/FORM 4.3.4 — Animation fidelity
+=================================
 INSTALLATION
-Extract this ZIP and upload the following five files directly into the
-existing public/ folder:
-  coach-v433.html
-  model433.js
-  three43.js (same version as before)
-  motion-v433.html
-  feedback-v433.html
-Commit and wait for Vercel. Open /coach-v433.html#body.
-Do not delete the previous versions. Keep the existing API, OAuth,
-environment variables, Supabase database and repository structure unchanged.
-If OAuth redirects to the older app entry, visit /coach-v433.html again.
+Extract and upload the following five files directly into the GitHub
+repository's existing public/ folder:
+  coach-v434.html
+  model434.js
+  three43.js (unchanged library; no need to re-upload if already present)
+  motion-v434.html
+  feedback-v434.html
+Commit, wait for Vercel, then visit /coach-v434.html.
+Do not delete the previous version or make any API, OAuth or Supabase changes.
+If the login callback returns to an older entry, visit /coach-v434.html again.
+START.txt is documentation; it does not need to be deployed.
 
-WHAT CHANGED
-- Natural neutral stance, sculpted head and limb contours, capped foot and
-  body lofts, closed relief shells and overlapping neutral joint surfaces.
-- 58 anatomical entries; 43 surface regions, 15 deep/partly-covered entries.
-  Original geometry and procedural fiber texture; no third-party mesh.
-  Some regions show muscle compartments as well as subregions.
-- Body picker: region > group > muscle / part. Group selection highlights
-  visible members. Biceps femoris long head is correctly under Hamstrings.
-  Deep or covered muscles are labeled rather than pretending they can be
-  seen separately on the superficial surface.
-- Both the group picker and muscle exercise cards occupy the space below
-  the model. Rotation, pinch, zoom and front/back controls remain usable.
-- User-approved colors: primary #D94B45, secondary #E9AD68. Brand lime
-  #B9EF80 stays. Selected individual muscles are red. The legend has swatches.
-- Light eased rotation and zoom, resized model with a transition, translucent
-  navigation. Final full motion/visual design polish is planned separately.
-- 71 existing visualizations; animation starts automatically except static
-  holds and devices requesting reduced motion. All existing exercise-zone
-  mappings are unchanged. Motion 4.2.2 coach is unchanged; only return links
-  differ from the earlier build.
+ANIMATION ENGINE
+All existing 71 preview names and zone mappings are kept. Two additional
+local, visual-only previews (Kettlebell deadlift and Cable biceps curl) exercise
+the new independent object support. Neither is a new Motion Coach profile.
+The active muscle colors remain #D94B45 / #E9AD68, inactive colors, original
+neutral anatomy, lighting, navigation, interaction and Hevy API unchanged.
+Only the version info, preview assets and return URLs differ outside the rig.
 
-SOURCES / ANATOMICAL SCOPE
-Hu Y, Raja A. Anatomy, Bony Pelvis and Lower Limb, Hamstring Muscle.
-StatPearls, updated Jan 31, 2026.
-https://www.ncbi.nlm.nih.gov/books/NBK546688/
-Elzanie A, Varacallo MA. Anatomy, Shoulder and Upper Limb, Deltoid Muscle.
-StatPearls, updated Jan 30, 2024.
-https://www.ncbi.nlm.nih.gov/books/NBK537056/
-Tiwana MS et al. Anatomy, Shoulder and Upper Limb, Triceps Muscle.
-StatPearls, updated Aug 28, 2023.
-https://www.ncbi.nlm.nih.gov/books/NBK536996/
-Anatomy, Shoulder and Upper Limb, Forearm Muscles. StatPearls.
-https://www.ncbi.nlm.nih.gov/books/NBK536975/
-Walters BB, Varacallo MA. Anatomy, Bony Pelvis and Lower Limb:
-Thigh Sartorius Muscle. StatPearls, updated Aug 28, 2023.
-https://www.ncbi.nlm.nih.gov/books/NBK532889/
-Mitchell B, Imonugo O, Tripp JE. Anatomy, Back, Extrinsic Muscles.
-StatPearls, updated Jan 30, 2024.
-https://www.ncbi.nlm.nih.gov/books/NBK537216/
-Sahrmann AS et al. 3D ultrasound-based determination of skeletal muscle
-fascicle orientations. Biomech Model Mechanobiol 23, 1263–1276 (2024).
-https://doi.org/10.1007/s10237-024-01837-3
-These sources inform terminology, grouping and illustrative fiber families.
-The procedural contours and fiber directions are not derived from individual
-MRI/ultrasound, are not medically validated, and are not an anatomical atlas.
-Exercise associations do not measure isolation or head-specific activation.
+The new animation implementation uses two-link limb IK with bounded flexion
+(145 degrees elbow; 138 degrees knee in this illustrative rig), fixed limb
+lengths, plane-aligned segment orientation and iterative body adjustment to
+preserve world contact targets. Hands and feet no longer have to slide to
+make the solver reach them. Equipment is independent of bone transforms.
+Handles have axes, fixed anchor points and articulated finger segments.
+Floor contacts are based on the foot silhouette; seated/support positions
+are configured for the equipment. Box squat seat height is measured from
+the pelvis mesh at the bottom of the motion. There are relative muscle
+bulge morphs for selected superficial arm and leg regions. Long, complex
+movements have a slower default playback. Lunges have an airborne stepping
+phase, rather than both feet sliding along the floor.
+Rendering still uses the existing local Three.js engine; the existing
+viewer caps pixel density and renders animation at about 30 fps. There is
+no added physics engine or external runtime dependency.
 
 VALIDATION
-Numerical test: 111 indexed closed base/relief meshes, every edge shared
-by two triangles; all 43 exposed regions present; 71 movements plus neutral
-pose at 61 phases each had finite non-degenerate transforms. Separate
-intersecting mesh parts are used, not one fused manifold or soft-body model.
-Chromium 390x844 with mocked unauthenticated API:
-direct chest selection, hierarchical group selection, rotation with panel
-open, Hamstrings/Biceps femoris naming, exercise cards, autoplay, red/orange
-legend, all 71 previews, no JS errors. Real devices, live Hevy accounts,
-extreme poses and individual movement/anatomy validation still need testing.
+- 73 previews at 61 sample times each (4,453 animation samples), plus neutral.
+- All sampled transforms finite; maximum segment length discrepancy
+  0.19 cm on this illustrative model; max observed elbow flexion 144.89
+  degrees and knee flexion 134.46 degrees. Analytic grip and configured
+  contact point errors near floating-point precision.
+- Floor check: 17 samples per preview, every third vertex of body/hand/foot
+  geometry (base positions, excluding morph offsets). Largest measured
+  penetration below floor approximately 0.38 cm.
+- Box squat bottom pelvis-to-seat error about 0.001 cm by sampled mesh
+  vertices; overlap at intermediate theoretical poses not globally excluded.
+- Six rendered views per preview (start, intermediate and end from two
+  angles) generated for visual review. Static holds repeat the same pose.
+- Mobile-size Chromium 390 x 844, mock unauthorized API: body browsing,
+  raycasting, regional grouping, rotation while panel open, cards,
+  automatic playback, legend and 73 previews all passed without JS errors.
+
+LIMITATIONS
+An original procedural educational rig, not a fully skinned anatomical
+human or a medically validated biomechanics model. The relative morphs
+approximate contractile shape changes, not actual patient-specific muscle
+deformation. Joint limits apply principally to elbows and knees; shoulders,
+hips and wrists use exercise-specific pose trajectories and orientation
+heuristics rather than a full physiological joint simulation.
+Analytic anchors and point/vertex checks are not full mesh collision detection.
+Finger contact, shoulder/wrist motion, equipment clearance, fast transitions
+and self-intersections still need real-device and exercise-by-exercise review,
+especially muscle-up, toes-to-bar, handstand and deep ranges. No claim that
+every pose is anatomically correct or collision-free. Exercise demonstrations
+do not assess individual mobility or injury risk. Motion Coach is unchanged.
+
+REFERENCE BASIS
+ACE Exercise Library (exercise technique and movement families):
+https://www.acefitness.org/resources/everyone/exercise-library/
+CDC Joint Range of Motion Study (population range variability):
+https://www.cdc.gov/ncbddd/jointrom/
+Anatomical terminology and muscle grouping retained from version 4.3.3.
+References are guidance rather than motion-capture or validation data.
