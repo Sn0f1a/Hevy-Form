@@ -1,0 +1,87 @@
+"""Headless WebGL regression sheets. Requires Python Playwright and Chromium."""
+import argparse
+import base64
+import functools
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+import json
+from pathlib import Path
+import shutil
+import threading
+from playwright.sync_api import sync_playwright
+
+public=Path(__file__).resolve().parents[2]/'public'
+args=argparse.ArgumentParser()
+args.add_argument('output',type=Path)
+args.add_argument('--update-covers',action='store_true')
+args.add_argument('--only',nargs='+')
+opts=args.parse_args()
+opts.output.mkdir(exist_ok=True,parents=True)
+
+class Local(SimpleHTTPRequestHandler):
+    def log_message(self,*args):
+        pass
+
+server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Local,directory=public))
+threading.Thread(target=server.serve_forever,daemon=True).start()
+errors=[]
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path=shutil.which("chromium"),args=['--enable-unsafe-swiftshader'])
+    page=browser.new_page(viewport={"width":390,"height":844},reduced_motion="reduce")
+    page.on('pageerror',lambda e: errors.append(str(e)))
+    page.on('console',lambda msg: errors.append(msg.text) if msg.type=='error' else None)
+    page.route("**/api/**",lambda r:r.fulfill(json={"pages":1,"items":[]}))
+    page.goto(f'http://127.0.0.1:{server.server_port}/coach-v4322.html#home',wait_until='domcontentloaded')
+    names=page.evaluate("""async()=>{
+      await hfLoadBody(true);
+      const canvas=document.createElement("canvas");
+      const view=hfScene(canvas);
+      window.capture=(name,cover)=>{
+        const wall=/^Wall /.test(name);
+        const shots=cover?[[name===''?0:.31,/^Weighted|weighted|Assisted pull-up/.test(name)?-.27:0,0]]:
+          [[0,0,0],[1/6,0,0],[1/3,0,0],[.5,0,0],[2/3,-1.06,.1],[5/6,wall?.65:2.08,.12],[1,0,0]];
+        const size=cover?384:204;
+        view.renderer.setSize(size,size,false);
+        view.grid.visible=!cover;
+        const out=document.createElement('canvas'),ctx=out.getContext('2d');
+        out.width=size*shots.length;out.height=size;
+        ctx.fillStyle=cover?'#1a232a':'#101513';
+        ctx.fillRect(0,0,out.width,out.height);
+        for(let i=0;i<shots.length;i++){
+          view.render(name,...shots[i]);
+          ctx.drawImage(canvas,i*size,0)
+        }
+        if(!cover){
+          const first=ctx.getImageData(0,0,size,size).data;
+          const last=ctx.getImageData(out.width-size,0,size,size).data;
+          let changed=0,lit=0;
+          for(let i=0;i<first.length;i+=4){
+            if(Math.abs(first[i]-last[i])>15)changed++;
+            if(first[i]>40)lit++;
+          }
+          if(lit<300||changed>size*size*.02)throw Error('Empty frame or discontinuous loop: '+name);
+        }
+        return out.toDataURL('image/webp',cover?.82:.94)
+      };
+      return Object.keys(hfZones);
+    }""")
+    covers={}
+    selected=opts.only or names
+    for name in selected:
+        index=names.index(name)
+        strip=page.evaluate('n=>capture(n,false)',name)
+        (opts.output/f'{index:02}.webp').write_bytes(base64.b64decode(strip.split(',')[1]))
+        if opts.update_covers:
+            covers[name]=page.evaluate('n=>capture(n,true)',name)
+        if errors: raise RuntimeError(errors)
+        print(index,name,flush=True)
+    (opts.output/'names.json').write_text(json.dumps(names))
+    if opts.update_covers:
+        source=public/'model4322.js'
+        prefix,previous=source.read_text().rsplit('window.hfThumb=',1)
+        images=json.loads(previous.strip().rstrip(';'))
+        images.update(covers)
+        images['']=page.evaluate("capture('',true)")
+        assert all(n in images for n in names)
+        source.write_text(prefix+'window.hfThumb='+json.dumps(images,separators=(',',':'))+';')
+    browser.close()
+server.shutdown()

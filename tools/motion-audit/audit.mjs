@@ -1,0 +1,117 @@
+// Offline triangle intersections. No audit dependencies are imported by the app.
+// Run from this folder with npm ci then npm test -- 60 [optional exercise names].
+import {readFileSync} from 'node:fs';
+import {MeshBVH} from 'three-mesh-bvh';
+import * as T from 'three';
+import {createRig} from '../../tests/rig.mjs';
+
+const {body,names}=createRig();
+const binary=readFileSync(new URL('../../public/body4322.bin',import.meta.url));
+// Rigid-segment assignment from the original mesh, also used by setRigidPull.
+const bone=binary.subarray(11109552,11109552+62678);
+const steps=Number(process.argv[2]||12);
+const moves=process.argv.length>3?process.argv.slice(3):names;
+if(!Number.isInteger(steps)||steps<1||moves.some(move=>!names.includes(move)))throw Error('Invalid audit selection');
+const regions={},cache=new WeakMap(),identity=new T.Matrix4();
+const signs=['-','+'];
+
+function mesh(position,index) {
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.BufferAttribute(position,3));
+  // Building a hierarchy sorts the triangles. Keep the application index intact.
+  geo.setIndex(new T.BufferAttribute(new Uint32Array(index),1));
+  geo.boundsTree=new MeshBVH(geo,{maxLeafTris:6});
+  return geo;
+}
+function partition(geo) {
+  const index=geo.index.array,p=geo.attributes.position.array,groups={};
+  if(bone.length!==p.length/3)throw Error('Update the mesh partition for this model');
+  for(let i=0;i<index.length;i+=3){
+    const a=index[i],d=index[i+1],e=index[i+2];
+    const y=(p[a*3+1]+p[d*3+1]+p[e*3+1])/3,x=(p[a*3]+p[d*3]+p[e*3])/3;
+    const k=bone[a];
+    // The upper-arm caps are intentionally inserted into the shoulder socket.
+    // Isolate those shared surfaces from the chest and abdomen.
+    let id=k===3||k===9?(y>134?'deltoid':'arm'):k===4||k===10?'fore':k?'palm':
+      y>154?'head':y>121&&Math.abs(x)>11?'socket':y>98?'body':y>80?'waist':y>49?'quad':y>14?'shin':'foot';
+    if(!['body','waist','head'].includes(id))id+=x<0?'-':'+';
+    (groups[id]??=[]).push(a,d,e);
+  }
+  for(const [id,triangles] of Object.entries(groups))regions[id]=mesh(geo.attributes.artPosition.array,triangles);
+}
+function refit(geo){
+  geo.boundsTree.refit();
+  geo.boundsTree.getBoundingBox(geo.boundingBox);
+}
+const digits=body.sides.flatMap(s=>s.digitShells);
+function intersections(hit){
+  if(!Object.keys(regions).length)partition(body.shell.geometry);
+  body.root.updateMatrixWorld(true);
+  for(const g of Object.values(regions))refit(g);
+  function check(a,b){
+    const A=regions[a],B=regions[b];
+    if(A.boundingBox.intersectsBox(B.boundingBox)&&A.boundsTree.intersectsGeometry(B,identity))hit(a+':'+b);
+  }
+  for(const s of signs){
+    const other=s==='-'?'+':'-';
+    for(const limb of ['arm','fore','palm']){
+      for(const k of ['body','head','waist','quad'+s,'shin'+s,'foot'+s])check(limb+s,k);
+      if(limb!=='arm')check(limb+s,'socket'+s);
+      if(s==='-')for(const q of ['fore','palm','arm'])check(limb+s,q+other);
+    }
+    for(const k of ['quad','shin','foot']){
+      for(const j of ['body','head','socket'+s])check(k+s,j);
+      if(s==='-')for(const q of ['quad','shin','foot'])check(k+s,q+other);
+    }
+    for(const digit of body.sides[s==='-'?0:1].digitShells){
+      const bounds=digit.geometry.boundingSphere.clone().applyMatrix4(digit.matrixWorld);
+      for(const [key,g] of Object.entries(regions)){
+        if(key==='palm'+s||key==='fore'+s||!g.boundingBox.intersectsSphere(bounds))continue;
+        if(g.boundsTree.intersectsGeometry(digit.geometry,digit.matrixWorld))hit('finger'+s+':'+key);
+      }
+    }
+  }
+  body.root.traverseVisible(o=>{
+    if(!o.isMesh||o.isSkinnedMesh||digits.includes(o))return;
+    if(o.userData.id!==undefined&&o.userData.id!==-2)return;
+    // The small spheres at the wrist and elbow close joints, they are not props.
+    if(o.geometry.type==='SphereGeometry'&&o.scale.x<6)return;
+    const label=o.name||o.geometry.type.replace('Geometry','');
+    let g=cache.get(o);
+    if(!g){
+      g=mesh(o.geometry.attributes.position.array,o.geometry.index.array);
+      cache.set(o,g);
+    }
+    if(label==='Continuous band')refit(g);
+    const mat=new T.Matrix4();
+    for(let j=0;j<(o.isInstancedMesh?o.count:1);j++){
+      if(o.isInstancedMesh){o.getMatrixAt(j,mat);mat.premultiply(o.matrixWorld)}
+      else mat.copy(o.matrixWorld);
+      const box=g.boundingBox.clone().applyMatrix4(mat);
+      for(const [key,region] of Object.entries(regions)){
+        if(region.boundingBox.intersectsBox(box)&&region.boundsTree.intersectsGeometry(g,mat))hit(label+':'+key);
+      }
+      const inv=mat.clone().invert();
+      for(const digit of digits){
+        const bounds=digit.geometry.boundingSphere.clone().applyMatrix4(digit.matrixWorld);
+        if(box.intersectsSphere(bounds)&&g.boundsTree.intersectsGeometry(digit.geometry,inv.clone().multiply(digit.matrixWorld)))hit(label+':finger');
+      }
+    }
+  });
+}
+
+let total=0,failed=0;
+for(const name of moves){
+  const hits=new Map();
+  for(let i=0;i<=steps;i++){
+    // Playback is mirrored: f(t) = f(1-t). The independent unit tests compare
+    // both directions, including exact loop closure and the grip frames.
+    body.pose(name,i/(steps*2));
+    intersections(key=>{if(!hits.has(key))hits.set(key,i)});
+    total++;
+  }
+  if(hits.size)failed++;
+  console.log(name,hits.size?Object.fromEntries(hits):'OK');
+}
+console.log({moves:moves.length,total,failed});
+process.exitCode=Number(failed>0);
