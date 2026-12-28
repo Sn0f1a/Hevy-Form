@@ -28,7 +28,7 @@ test("failure after working volume increases only the recovery estimate", () => 
   ])]).exercises[0];
   assert.equal(logged.sets, 3);
   assert.equal(logged.failureSets, 1);
-  assert.equal(logged.failureAfterVolume, true);
+  assert.equal(logged.lateFailureSets, 1);
   assert.equal(recoveryContribution(logged, 1, 0), 3.5);
   assert.equal(recoveryContribution(logged, .5, 36) - recoveryContribution({ sets: 3 }, .5, 36), .125);
   assert.equal(recoveryContribution({ sets: 3, failureSets: 1 }, 1, 0), 3.25);
@@ -79,4 +79,34 @@ test("a comparable terminal rep drop requests review for both normal and failure
   assert.equal(workout("dropset", 0, [exercise("bench", [set(12), set(2, "dropset", 80)])]).exercises[0].performanceDrop, null);
   assert.equal(workout("changed load", 0, [exercise("bench", [set(12), set(2, "normal", 150)])]).exercises[0].performanceDrop, null);
   assert.equal(workout("continued", 0, [exercise("bench", [set(12), set(2)]), exercise("press", [set(8)])]).exercises[0].performanceDrop, null);
+});
+
+test("the larger failure bonus only applies to the qualifying sets", () => {
+  const logged = workout("mixed", 0, [exercise("bench", [
+    set(10, "failure"), set(10), set(4, "failure")
+  ])]).exercises[0];
+  assert.equal(logged.failureSets, 2);
+  assert.equal(logged.lateFailureSets, 1);
+  assert.equal(recoveryContribution(logged, 1, 0), 3.75);
+});
+
+test("comparison totals all matching blocks and identifies the follow-up workout", () => {
+  const original = workout("first", 48, [
+    exercise("bench", [set(12)], "Skadade höger axel"), exercise("bench", [set(12)])
+  ]);
+  const lighter = workout("later", 3, [exercise("bench", [set(12)])]);
+  const [notice] = signals(lighter, original);
+  assert.equal(notice.comparison.workoutId, "later");
+  assert.equal(notice.comparison.before, 2880);
+  assert.equal(notice.comparison.after, 1440);
+  assert.equal(notice.status, "lower");
+  assert.equal(notice.group, 1);
+});
+
+test("ignore hypothetical notes and check the last completed exercise", () => {
+  const current = workout("end", 12, [
+    exercise("bench", [set(12), set(2)], "If I hurt my shoulder, stop."),
+    exercise("press", [], "Sträckte på mig.")
+  ]);
+  assert.deepEqual(signals(current).map(item => item.status), ["checkIn"]);
 });

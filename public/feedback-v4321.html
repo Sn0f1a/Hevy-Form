@@ -50,7 +50,7 @@ form.onsubmit=async e=>{
  e.preventDefault();if(send.disabled)return;
  send.disabled=true;status.textContent='Sending…';connect.hidden=true;
  try{
-  const r=await fetch('/api/feedback',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg.value})});
+  const r=await fetch('/api/feedback',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg.value,version:'4.3.22'})});
   const data=await r.json();
   if(r.ok&&data.sent===true){form.reset();msg.oninput();status.textContent='Feedback sent. Thank you!';}
   else {status.textContent=data.error||'Could not send feedback.';if(r.status===401)connect.hidden=false;}
