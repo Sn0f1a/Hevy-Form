@@ -1,8 +1,10 @@
 'use strict';
 // H/FORM application view. React, the catalogue and the icons are supplied by the
 // existing local bundle. The motion viewer owns the canvas and its controls.
-window.mountHForm = function ({ React, createRoot, catalog, recommended, tracked, matchEntry, keyOf, icons }) {
+window.mountHForm = function ({ React, createRoot, catalog: raw, recommended: picks, tracked, keyOf, icons }) {
   const { createElement: h, useState, useMemo, useRef, useEffect, useLayoutEffect } = React;
+  const {all: catalog, match: matchEntry, combine} = window.hfNames.catalogFor(raw);
+  const recommended = picks.map(pick => catalog.find(item => item.id === pick.id));
   const tabs = ['Home', 'Coach', 'Body', 'Exercises', 'Profile'];
   const labels = [
     'All',
@@ -82,13 +84,9 @@ window.mountHForm = function ({ React, createRoot, catalog, recommended, tracked
       });
       return () => controller.abort();
     }, [version]);
-    const combined = useMemo(() => {
-      const titles = new Set(library.filter((item) => !item.custom).map((item) => keyOf(item.title)));
-      return [...catalog.filter((item) => !titles.has(keyOf(item.title))), ...library];
-    }, [library]);
+    const combined = useMemo(() => combine(library), [library]);
     useLayoutEffect(() => {
-      const included = new Set(combined.map((item) => item.profile).filter(Boolean));
-      window.hfLibrary = [...combined, ...catalog.filter((item) => !included.has(item.profile))];
+      window.hfLibrary = combined;
     }, [combined]);
     return { library, combined, status, refresh: () => reload((v) => v + 1) };
   }
@@ -217,7 +215,7 @@ window.mountHForm = function ({ React, createRoot, catalog, recommended, tracked
     });
   }
   function Brand({ home }) {
-    return btn('logo', home, h('img', { src: '/hform.svg', width: 155, height: 38, alt: 'H/FORM' }), {
+    return btn('logo', home, h('img', { src: '/hform.svg', width: 155, height: 35, alt: 'H/FORM' }), {
       'aria-label': 'H Form home',
     });
   }
@@ -267,7 +265,7 @@ window.mountHForm = function ({ React, createRoot, catalog, recommended, tracked
         h(
           'article',
           { className: 'account' },
-          h('h2', null, h('img', { src: '/hform-mark.svg', width: 26, height: 24, alt: '' }), 'Hevy · ', status),
+          h('h2', null, h('img', { src: '/hform-mark.svg', width: 30, height: 21, alt: '' }), 'Hevy · ', status),
           h(
             'p',
             { role: 'status' },
@@ -329,7 +327,7 @@ window.mountHForm = function ({ React, createRoot, catalog, recommended, tracked
             null,
             'MediaPipe estimates body points locally. Experimental rules interpret movement from a single view. Basic profiles share rules across variants. No strength or injury predictions.',
           ),
-          h('small', null, 'H/FORM · 4.3.22 · MOTION 4.2.2'),
+          h('small', null, 'H/FORM · 4.3.23 · MOTION 4.2.2'),
         ),
       ),
     );
@@ -360,7 +358,7 @@ window.mountHForm = function ({ React, createRoot, catalog, recommended, tracked
       case 'Custom':
         return item.custom;
       case 'Library only':
-        return !item.profile;
+        return !modelOf(item);
       default:
         return item.group === category;
     }
@@ -373,12 +371,12 @@ window.mountHForm = function ({ React, createRoot, catalog, recommended, tracked
       const needle = keyOf(text);
       const result = combined.filter(
         (item) =>
-          keyOf(item.title).includes(needle) &&
+          [item.title,item.originalTitle,modelOf(item)].some(t => t && keyOf(t).includes(needle)) &&
           (!muscle || item.muscle === muscle) &&
           (!equipment || item.equipment === equipment) &&
           matches(item, category, actions.favorites),
       );
-      const order = sort === 'Recent' ? recents : recommended.map((item) => item.title);
+      const order = sort === 'Recent' ? recents : recommended.map((item) => item.profile);
       const position = (item) => {
         const idx = order.indexOf(item.profile);
         return idx < 0 ? Infinity : idx;
@@ -388,7 +386,7 @@ window.mountHForm = function ({ React, createRoot, catalog, recommended, tracked
           ? a.title.localeCompare(b.title)
           : sort === 'Z–A'
             ? b.title.localeCompare(a.title)
-            : position(a) - position(b),
+            : position(a) - position(b) || a.title.localeCompare(b.title),
       );
     }, [combined, text, category, sort, muscle, equipment, actions.favorites, recents]);
     const reset = () => change(initialFilter);
@@ -660,7 +658,7 @@ window.mountHForm = function ({ React, createRoot, catalog, recommended, tracked
     function open(move, source = document.activeElement) {
       const rect = source?.getBoundingClientRect();
       origin.current = rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : null;
-      setItem(typeof move === 'string' ? window.hfLibrary.find((entry) => entry.title === move) : move);
+      setItem(typeof move === 'string' ? window.hfLibrary.find((entry) => entry.title === move || modelOf(entry) === move || entry.originalTitle === move) : move);
     }
     useLayoutEffect(() => {
       window.hfOpen = open;
@@ -737,8 +735,8 @@ window.mountHForm = function ({ React, createRoot, catalog, recommended, tracked
         ? h('a', { className: 'link', href: window.hfLoginPath() }, 'Connect Hevy ↗')
         : btn('link', refresh, 'Refresh library', { disabled: status === 'Syncing' });
     function home() {
-      const quick = [...new Set([...recents, ...recommended.map((m) => m.title)])]
-        .map((name) => catalog.find((m) => m.title === name))
+      const quick = [...new Set([...recents, ...recommended.map((m) => m.profile)])]
+        .map((name) => catalog.find((m) => m.profile === name))
         .filter(Boolean)
         .slice(0, 4);
       return h(

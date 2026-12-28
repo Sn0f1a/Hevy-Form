@@ -36,18 +36,18 @@ function escapeHtml(value) {
 function retryPage(res, status, title, message) {
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Content-Security-Policy",
-    "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
+    "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
   return res.status(status).send(`<!doctype html>
 <html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>H Form · Hevy connection</title>
+<link rel="icon" href="/H-FORM-app-icon.svg"><title>H/FORM · Hevy connection</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101214;color:#f5f6f7;font:16px/1.6 system-ui,sans-serif}
 main{max-width:480px;margin:12vh auto;padding:24px}b{color:#b9ef80;letter-spacing:1px}
 h1{font-size:28px;line-height:1.2}p{color:#bbc4c8}a{display:block;color:#101214;background:#b9ef80;text-align:center;padding:14px;border-radius:12px;text-decoration:none;font-weight:650;margin-top:22px}
 a.back{background:#24292c;color:#f5f6f7;margin-top:10px}
 </style>
-<main><b>H FORM</b><h1>${escapeHtml(title)}</h1>
+<main><img src="/hform.svg" width="155" height="35" alt="H/FORM"><h1>${escapeHtml(title)}</h1>
 <p>${escapeHtml(message)}</p>
 <a href="/api/auth/hevy/login">Try again with Hevy</a>
 <a class="back" href="${APP_PATH}">Return to H Form</a></main></html>`);

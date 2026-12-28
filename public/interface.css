@@ -422,3 +422,12 @@ main>header>a:not(.brand,.logo) {
   max-width:calc(100% - 96px);color:var(--accent);font-size:12px;gap:6px;
 }
 .moveTop .toast22 svg {flex-shrink:0}
+
+/* The shell replaces this immediately on mount. No timed splash delay. */
+.hfSplash {min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px}
+.hfSplash img {max-width:70vw;height:auto}
+.hfSplash span {font-size:13px;font-weight:470;letter-spacing:.14em;color:#e4ede7}
+@media (prefers-reduced-motion:no-preference) {
+  .hfSplash {animation:loadingMark 1.4s ease-in-out infinite alternate}
+  @keyframes loadingMark {from{opacity:.68}to{opacity:1}}
+}
