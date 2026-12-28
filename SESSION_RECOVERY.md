@@ -9,3 +9,11 @@ Läs MASTER_PROMPT.md, DEVELOPMENT_PROGRESS.md och hela denna fil. Kör `git sta
 - Inventerat 76 profiler i public/model4322.js. THREE, binär kropp, UV-atlas och CPU-artikulering. Utrustning i guide-equipment.js. Katalog, Hevy-anrop, UI och OAuth finns i public/ och api/. Var försiktig med mycket långa rader för inbäddade bilder.
 - Kända problem enligt uppdraget är bland annat rörlig kamera, delade armskarvar, muskelfärg på shorts och generisk last. Fysiska enheter och privata konton är ej verifierade här.
 - Senast skapat MASTER_PROMPT.md (ordagrann), DEVELOPMENT_PROGRESS.md, SESSION_RECOVERY.md och projektrutin i AGENTS.md. Nästa steg är att mäta rigg och granska bindgeometri, lastdata och kontrollpunkter. Kör node --test tests/*.test.mjs och kontrollera tools/motion-audit före och efter. MOTION 4.3 dokumenteras enbart.
+
+## Delmål 1 · Riggyta och data
+
+- Originalprompten jämförd byte för byte. Efter kvotavbrottet fanns endast b4e92f6. Aktuell utvecklingsgren bibehållen. MOTION 4.3 finns nu i ROADMAP.md och är framtida arbete.
+- Modellens bindnät innehåller dubblerade referenser vid handled och armbåge. public/model4322.js återkopplar dessa med gemensam rotationsblandning, tar bort sfärerna och skärmytorna och avgränsar muskelatlasen vid axillen. Shorts är opaka i övningsvyn, Anatomy använder en sammanhängande studieyta. Första WebGL-serier för knäböj, L-sit, curl, planche och pull-up renderades. Utför slutlig kontroll efter poser och utrustning.
+- I samma fil finns nu nya profiler, variantval, lastkoppling och statisk kameravolym. CSS i public/interaction.css. tests/rig.mjs exporterar fönstret för kontroll. tools/motion-audit/framing.mjs beräknar volymerna offline. Testslingan i tests/guide.test.mjs skiljer gång från symmetriska repetitioner.
+- API och lastberäkning sparade i ac97896 och f96e2bf (api/lift.js, lib/hevy-lift.js, public/loads.js, tests/lift.test.mjs). Vikter och upprepningar måste vara loggade. Kontroll av gränssnitt återstår.
+- Nästa steg är tre muskelroller, kontroll av källor och hud, därefter ny generering av kameravolymer och granskning av alla varianter. Källunderlag lokalt i /workspace/scratch/v23/refs. Baslinjemätning i before.log. Inga ändringar i produktion.
