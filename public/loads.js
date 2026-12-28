@@ -17,12 +17,13 @@
     ['Cable biceps curl', 'cable'], ['Reverse biceps curl (cable)', 'cable'], ['Kettlebell deadlift', 'kettlebell'],
   ]);
   const kindFor = name => kinds.get(name);
-  // Dynamic programming in quarter-units. Minimize disc count, prefer matching 20s
+  // Dynamic programming in quarter-units. Minimize disc count, prefer matching 20s or 45s
   // (40 kg per side is 20 + 20, not 25 + 15). Reject impossible sleeve lengths.
   function pack(target, unit, space) {
     const n = Math.round(target * 4);
     if (!stock[unit] || !Number.isFinite(n) || n < 0 || Math.abs(target - n / 4) > 1e-8 ||
         target > stock[unit][0][0] / stock[unit][0][1] * space + 1e-8) return null;
+    const standard = unit === "kg" ? 20 : 45;
     const plans = [{ width: 0, count: 0, plate: 0 }];
     for (let i = 1; i <= n; i++) {
       let best;
@@ -32,7 +33,7 @@
         const nextWidth = previous.width + Math.round(width * 10);
         if (nextWidth > space * 10) continue;
         const count = previous.count + 1;
-        if (!best || count < best.count || (count === best.count && unit === 'kg' && i % 80 === 0 && plate === 20))
+        if (!best || count < best.count || (count === best.count && i % (4 * standard) === 0 && plate === standard))
           best = { width: nextWidth, count, plate };
       }
       plans[i] = best;
