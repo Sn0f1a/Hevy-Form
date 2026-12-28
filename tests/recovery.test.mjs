@@ -37,12 +37,12 @@ test("failure after working volume increases only the recovery estimate", () => 
 
 test("notes produce scoped signals without returning raw notes", () => {
   const current = workout("report", 24, [
-    exercise("bench", [set(12)], "Jag skadade min axel."),
+    exercise("bench", [set(12)], "Jag har skadat min axel."),
     exercise("press", [set(8)], "I did not injure my shoulder.")
   ]);
   assert.equal(current.exercises[0].note.area, "shoulders");
   assert.equal(current.exercises[1].note, null);
-  assert.equal(JSON.stringify(current).includes("Jag skadade"), false);
+  assert.equal(JSON.stringify(current).includes("Jag har skadat"), false);
   assert.equal(signals(current)[0].group, 1);
   assert.equal(signals(current)[0].status, "reported");
 
