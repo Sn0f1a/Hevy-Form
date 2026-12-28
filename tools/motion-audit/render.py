@@ -38,7 +38,8 @@ with sync_playwright() as pw:
       window.capture=(name,cover)=>{
         const wall=/^Wall /.test(name);
         const shots=cover?[[name===''?0:.31,/^Weighted|weighted|Assisted pull-up/.test(name)?-.27:0,0]]:
-          [[0,0,0],[1/6,0,0],[1/3,0,0],[.5,0,0],[2/3,-1.06,.1],[5/6,wall?.65:2.08,.12],[1,0,0]];
+          [[0,0,0],[1/6,0,0],[1/3,0,0],[.5,0,0],[.5,'side'],[.5,'front'],
+           [2/3,-1.06,.1],[5/6,wall?.65:2.08,.12],[1,0,0]];
         const size=cover?384:204;
         view.renderer.setSize(size,size,false);
         view.grid.visible=!cover;
@@ -47,7 +48,12 @@ with sync_playwright() as pw:
         ctx.fillStyle=cover?'#1a232a':'#101513';
         ctx.fillRect(0,0,out.width,out.height);
         for(let i=0;i<shots.length;i++){
-          view.render(name,...shots[i]);
+          const [phase,angle]=shots[i];
+          if(typeof angle==='string'){
+            // Cancel each exercise's own default yaw and elevation.
+            const [,,,,yaw,pitch]=view.render.cam;
+            view.render(name,phase,(angle==='side'?Math.PI/2:0)-yaw,-pitch);
+          }else view.render(name,...shots[i]);
           ctx.drawImage(canvas,i*size,0)
         }
         if(!cover){
