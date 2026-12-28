@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
-<title>Form Coach · Hevy Form</title>
+<link rel="icon" href="/hform-mark.svg" type="image/svg+xml"><link rel="preload" href="/hform.svg" as="image"><title>Form Coach · H/FORM</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#f5f6f7;background:#0d1012;font:15px/1.5 system-ui,sans-serif;color-scheme:dark;--lime:#b5f47a}main{max-width:870px;margin:auto;padding:20px 16px 70px}header,.row,.bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,.bar{justify-content:space-between}header{margin-bottom:26px;font-size:20px;font-weight:850;letter-spacing:-1px}a{color:inherit;font-size:14px;font-weight:500;letter-spacing:0}em,b{color:var(--lime);font-style:normal}h1,h2,p{margin:8px 0}h1{font-size:clamp(28px,6vw,42px);line-height:1.15;letter-spacing:-1.6px}h2{font-size:21px;letter-spacing:-.7px}small,p,label,details{color:#b4bdc4}small{font-size:12px}button,select,.file{border:1px solid #34393f;background:#202529;color:#fff;padding:12px;border-radius:13px;font:600 14px system-ui;cursor:pointer;min-height:46px;max-width:100%;transition:background .2s,transform .15s}button:active,.file:active{transform:scale(.97)}button:disabled,select:disabled{opacity:.5;cursor:default}.primary{background:var(--lime);color:#15200a;border-color:transparent}.row>*{flex:1 1 auto;text-align:center}.row{margin:12px 0}#exercise{width:100%;font-size:18px;margin:12px 0 2px}#stage{position:relative;background:#070809;border-radius:18px;overflow:hidden;margin-top:12px;max-width:100%}video{display:block;width:100%;height:auto;max-height:58vh;object-fit:contain}canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}#view{transform-origin:center}#stage:has(video:not([src])) video{min-height:120px}#cue{padding:15px;border-left:3px solid var(--lime);background:#19221b;border-radius:4px 12px 12px 4px;margin:10px 0;white-space:pre-line}#cue.warn{border-color:#ffc275;background:#29221a}input{accent-color:var(--lime)}input[type=range],progress{width:100%}.panel,details{background:#161a1e;border:1px solid #292f34;padding:15px;border-radius:17px;margin-top:15px}summary{cursor:pointer;color:#fff;font-weight:600}.event{display:block;text-align:left;width:100%;margin:7px 0;font-weight:450;line-height:1.5}.active{border-color:var(--lime)}#events{max-height:360px;overflow:auto}#status{color:#e1e6eb}#time{font-variant-numeric:tabular-nums}#stats{font-size:17px;color:#fff}#comparison{white-space:pre-line}#cameraList,#past{width:100%}#lamp[aria-pressed=true]{background:#ffe897;color:#111}[hidden]{display:none!important}.sub{color:#c3ccd2;font-size:13px}.file:focus-within{outline:2px solid white}#file{position:absolute;width:1px;height:1px;opacity:0}output{color:white}@media(max-height:500px){main{max-width:none}video{max-height:68vh}#stage{max-width:70%;margin:auto}}
 body{background:#101312;--lime:#b5f47a}main{max-width:640px}h1{letter-spacing:-.05em;margin-bottom:0}#exercise{margin-top:12px}#lenses{display:flex;justify-content:center;align-items:center;gap:14px;margin:12px}#lenses>div{border:2px solid #536066;background:#1c2024;border-radius:20px;display:grid;grid-template-columns:repeat(2,44px);gap:5px;padding:7px;min-height:110px}#lenses>div:last-child{grid-template-columns:44px}#lenses button{width:44px;height:44px;min-height:0;border-radius:50%;padding:0;font-size:12px;border:2px solid #505960;position:relative}#lenses button:disabled:after{content:'';position:absolute;inset:50% -1px auto;height:2px;transform:rotate(-45deg);background:#dbe0e2}button[aria-pressed=true]{color:var(--lime);border-color:var(--lime)}#lamp[aria-pressed=true]{color:#111}#tabs{display:flex;gap:4px}#tabs button{flex:1;padding:8px 3px;font-size:13px}#chart{display:flex;gap:5px;align-items:flex-end;overflow:auto;min-height:125px}#chart button{min-width:42px;padding:4px;font-size:12px;background:#34482c;color:#dbffb5}#voice{margin:12px 0}#tip{line-height:1.65;color:#e3e7ea}#setup .file{background:#2b3036}#review{scroll-margin:15px}#review h2{margin-top:0}
@@ -202,8 +202,8 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
-*/</style>
-<main><header><a class="brand" href="/app#home" aria-label="H Form home"><b>H</b> FORM</a><a href="/app#exercises">← Exercises</a></header>
+*/</style><link rel="stylesheet" href="/interface.css"><script src="/interface.js"></script>
+<main class="motionScreen"><header><a class="brand" href="/app#home" aria-label="H Form home"><img src="/hform.svg" width="155" height="38" alt="H/FORM"></a><a href="/app#exercises">← Exercises</a></header>
 <h1>Form Coach</h1><small id="kind"></small>
 <select id="exercise" aria-label="Exercise"></select>
 <p id="guide"></p>
@@ -217,12 +217,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div id="playback" hidden><input type="range" min="0" step=".01" id="seek" aria-label="Timeline"><div class="bar"><button id="play">Play</button><output id="time"></output><select id="speed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select><label><input type="checkbox" checked id="bones"> Skeleton</label></div></div>
 <div id="cue" hidden></div>
 <div class="row"><button hidden id="end" class="primary">Finish set</button><button id="clear" hidden>Close</button></div>
-<section class="panel" hidden id="review"><h2>Set review</h2><div id="tabs"><button>Overview</button><button>Timeline</button><button>Advanced</button></div><p id="stats"></p><p id="tip"></p><div id="overview42">
+<section class="panel" hidden id="review"><h2>Set review</h2><div id="tabs" role="group" aria-label="Set review views"><button>Overview</button><button>Timeline</button><button>Advanced</button></div><p id="stats"></p><p id="tip"></p><div id="overview42">
  <div class="coaching-card"><h3 id="goodtitle42">What went well</h3><p id="good42"></p></div>
  <div class="coaching-card focus"><h3>Focus for your next set</h3><p id="focus42"></p><p id="why42"></p><h3 style="margin-top:14px">Try this</h3><p id="action42"></p><button id="moment42" hidden>Review this moment</button></div>
  <p id="limits42"></p>
  </div><div id="events"></div><div id="advanced" hidden><section hidden id="squat421"><h3>Squat breakdown</h3><div id="squatData"></div></section><h3>What the camera could see</h3><div id="visibility42"></div><h3>Duration · seconds</h3><div id="chart"></div><div id="rangeblock"><h3>Turnaround angle · degrees</h3><div id="rangechart"></div></div><p id="analysis"></p><small>Tap a bar to replay. Timings cover the detected movement window. Angles are estimates from one camera.</small></div>
-<div class="row"><button id="save">Save on device</button><button id="export">Export report</button><button id="clip">Save video</button></div><p id="saved"></p><a href="/app/feedback">Send feedback about this coach</a>
+<div class="row"><button id="save">Save on device</button><button id="export">Export report</button><button id="clip">Save video</button></div><p id="saved" role="status"></p><a href="/app/feedback">Send feedback about this coach</a>
 <small>Reports include measurements only. Download the video separately to keep a copy.</small></section>
 <details id="history"><summary>Compare sets on this device</summary><p>Saved reports are visible to anyone using this browser profile. Compare the same camera angle and exercise.</p><select id="past" aria-label="Past set"></select><p id="comparison"></p><button id="remove">Delete selected report</button></details>
 <details><summary>How to read the feedback</summary><p>MediaPipe estimates body points locally. A rule engine compares 2D joint angles, alignment and timing. Choose the correct movement and film from the side. Variations share movement rules. Grip, assistance, equipment, force, pain and exact depth cannot be verified. Orange cues are moments to review, not diagnoses.</p><p>Counting gates and hold tolerances are experimental. A missed rep may reflect tracking or range. Hold time is time inside the selected shape. Body bend measures deviation from a straight shoulder–hip–ankle line. Landmarks may drift, especially if limbs overlap. No form score or injury prediction.</p><p>MediaPipe loads from jsDelivr and Google. No video or report is sent to Hevy. Close clears the current review. Saved reports stay in browser storage until deleted or cleared.</p><p>For squats, short knee bends with a visible hip drop can count as attempts. Torso tilt is compared with up to three early reps at similar knee bends. They are a personal reference, not a standard of correct form. Heel movement is estimated from foot angle. <a target="_blank" rel="noopener noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10987311/">Squat biomechanics review</a>. References describe the movement. Detection thresholds and timing rules are experimental estimates by H Form. A repetition count does not certify technique. Auto selects a model based on device capabilities and recording mode. A smaller model may load if needed.</p><a id="ref" target="_blank" rel="noopener noreferrer"></a></details>
@@ -867,7 +867,7 @@ function review(){
  say((demo?'Simulated set · ':'')+'Set review ready');
  el('stats').textContent=(demo?'Simulation · ':'')+(hold?score.toFixed(1)+' s longest observed hold':rows.length+' tracked '+(key==='muscle'?'sequence'+(rows.length===1?'':'s'):'rep'+(rows.length===1?'':'s')));
  const events=el('events');events.replaceChildren();
- function add(t,text){report.moments.push({time:t,feedback:text});const b=document.createElement('button');b.className='event';b.dataset.t=t;b.textContent=fmt(t)+'  ·  '+text;b.onclick=()=>{pause();jump(t);el('stage').scrollIntoView({block:'center',behavior:'smooth'})};events.append(b)}
+ function add(t,text){report.moments.push({time:t,feedback:text});const b=document.createElement('button');b.className='event';b.dataset.t=t;b.textContent=fmt(t)+'  ·  '+text;b.onclick=()=>{pause();jump(t);el('stage').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})};events.append(b)}
  const notes=[];report.moments=[];
  if(orientationChanges422)notes.push('Camera frame dimensions changed during the set. Counting restarted at each change; pause movement while repositioning the phone.');
  if(coverage<70)notes.push('Movement tracking was intermittent. Refilm with the required joints in view.');
@@ -910,7 +910,7 @@ function read(){try{return JSON.parse(localStorage.getItem(store)||'[]').filter(
 function historyList(){prior=read();const list=el('past');list.replaceChildren();for(const [i,r] of prior.entries())list.add(new Option(new Date(r.date).toLocaleString()+' · '+Number(r.score.toFixed(1))+' '+r.unit,i));if(!prior.length)list.add(new Option('No saved reports for this exercise',''));el('remove').disabled=!prior.length;compare()}
 function compare(){const r=prior[el('past').selectedIndex];el('comparison').textContent=!r?'':('Saved · '+r.coverage+'% tracked'+(report&&!demo?'\nCurrent vs saved · '+Number(report.score.toFixed(1))+' vs '+Number(r.score.toFixed(1))+' '+r.unit+(report.meanSeconds&&r.meanSeconds?'\nMean duration · '+report.meanSeconds.toFixed(2)+' vs '+r.meanSeconds.toFixed(2)+' s':''):'') )}
 el('past').onchange=compare;
-function update(save){try{const all=JSON.parse(localStorage.getItem(store)||'[]'),date=save?report.date:prior[el('past').selectedIndex].date;const kept=all.filter(x=>x.date!==date);if(save)kept.unshift(report);localStorage.setItem(store,JSON.stringify(kept));historyList();el('saved').textContent=save?'Report saved in this browser.':''}catch{say('Local storage unavailable. Export the report instead.')}}
+function update(save){try{const all=JSON.parse(localStorage.getItem(store)||'[]'),date=save?report.date:prior[el('past').selectedIndex].date;const kept=all.filter(x=>x.date!==date);if(save)kept.unshift(report);localStorage.setItem(store,JSON.stringify(kept));historyList();el('saved').textContent=save?'Report saved in this browser.':'';window.hfNotice(save?'Report saved on device':'Report removed')}catch{say('Local storage unavailable. Export the report instead.')}}
 el('save').onclick=()=>update(true);el('remove').onclick=()=>{if(confirm('Delete this report from this browser?'))update(false)};
 el('demo').textContent='Push-up demo';el('demo').onclick=()=>{
  el('exercise').value='Push-up';select();start('demo');demo=true;v.style.aspectRatio='2';show('stage');canvas.width=720;canvas.height=360;duration=9;
@@ -1173,7 +1173,7 @@ function renderCoach42(result){
  el('limits42').textContent=result.limits.join(' ')
  show('moment42',Number.isFinite(result.moment))
  el('moment42').textContent=Number.isFinite(result.moment)?'Review this moment · '+fmt(result.moment):''
- el('moment42').onclick=()=>{if(mode==='review'&&Number.isFinite(result.moment)){pause();jump(result.moment);el('stage').scrollIntoView({block:'center',behavior:'smooth'})}}
+ el('moment42').onclick=()=>{if(mode==='review'&&Number.isFinite(result.moment)){pause();jump(result.moment);el('stage').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}}
 }
 
 function summary(coverage,notes,flagged,times,good){
@@ -1194,7 +1194,9 @@ function summary(coverage,notes,flagged,times,good){
  el('chart').replaceChildren();el('rangechart').replaceChildren()
  const longest=Math.max(...times,.01)
  function bar(root,value,height,i,unit){
- const b=document.createElement('button');b.style.height=height+'px';b.textContent='#'+(i+1)+' · '+value.toFixed(unit==='s'?1:0)+unit
+ const b=document.createElement('button');b.style.height=height+'px';
+ b.style.setProperty('--delay',Math.min(i,8)*24+'ms');
+ b.setAttribute('aria-label','Review rep '+(i+1)+' · '+value.toFixed(unit==='s'?1:0)+unit);b.textContent='#'+(i+1)+' · '+value.toFixed(unit==='s'?1:0)+unit
  b.onclick=()=>{pause();jump(unit==='s'?rows[i].start:rows[i].at);el('stage').scrollIntoView({block:'center'})}
  root.append(b)
  }
@@ -1226,67 +1228,4 @@ const squatDemo=(exercise,kind)=>{
 }
 if(params.get('demo')==='squat')squatDemo('Bodyweight squat','both')
 else if(params.get('demo')==='1')el('demo').click()
-</script><script>(()=>{
-const make=(tag,cls,label)=>{const a=document.createElement(tag);a.className=cls;if(label)a.textContent=label;if(tag==='button')a.type='button';return a}
-const paths={Activity:'M2 12h5l3-9 4 18 3-9h5',Anatomy:'M9 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M3 9l6 2v3l-2 7m14-12-6 2v3l2 7M9 14h6',Recovery:'M20 6v5h-5M20 11a8 8 0 1 0-1 6M12 7v5l3 2',spark:'M10 3Q10 12 2 13Q10 14 10 22Q11 14 19 13Q11 12 10 3ZM19 2v6m-3-3h6'}
-function icon(k){return '<svg width="'+(k==='spark'?16:21)+'" height="'+(k==='spark'?16:21)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'}
-const names={quality:'Tracking quality',voice:'Voice guidance'},sub={Activity:'Compare training volume by muscle',Anatomy:'Explore muscles and exercises',Recovery:'See time since your last session'}
-let current
-function open(s){
- if(current||!s.isConnected||s.disabled||!s.options.length)return
- const d=current=make('dialog','picker22'),title=s.getAttribute('aria-label')||names[s.id]||'Choose an option',header=make('div','top22',title),close=make('button','close22','×'),list=make('div','options22'),long=s.options.length>7,search=make('input','query22'),empty=make('div','empty22','No matches')
- d.setAttribute('aria-label',title);close.setAttribute('aria-label','Close menu');close.onclick=()=>d.close()
- header.append(close);d.append(header);search.type='search';search.placeholder='Search';search.setAttribute('aria-label','Search '+title);if(long)d.append(search)
- d.append(list);s.setAttribute('aria-expanded','true')
- const buttons=Array.from(s.options,(o,i)=>{
-  const row=make('button','item22'),text=make('div','option22',o.label)
-  if(s.classList.contains('hfMode')&&Object.hasOwn(sub,o.label)){const sym=make('div','symbol22');sym.innerHTML=icon(o.label);row.append(sym);text.append(make('small','',sub[o.label]))}
-  row.append(text);list.append(row);row.setAttribute('aria-pressed',String(o.selected));row.disabled=o.matches(':disabled')
-  row.onclick=()=>{if(!s.contains(o))return d.close();d.close();s.selectedIndex=o.index;for(const ev of ['input','change'])s.dispatchEvent(new Event(ev,{bubbles:true}))}
-  return row
- })
- empty.hidden=true;list.append(empty)
- search.oninput=()=>{for(const r of buttons)r.hidden=!r.textContent.toLowerCase().includes(search.value.trim().toLowerCase());empty.hidden=buttons.some(r=>!r.hidden)}
- d.onkeydown=e=>{
-  const rows=buttons.filter(b=>!b.hidden&&!b.disabled),idx=rows.indexOf(document.activeElement)
-  if(e.target===search&&e.key==='Enter'){e.preventDefault();rows[0]?.click();return}
-  if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key)||e.target===search&&['Home','End'].includes(e.key))return
-  e.preventDefault();const n=rows.length;rows[e.key==='Home'?0:e.key==='End'?n-1:e.key==='ArrowDown'?(idx+1)%n:idx<1?n-1:idx-1]?.focus()
- }
- d.onclick=e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()}}
- function place(){
- const rect=s.getBoundingClientRect(),v=window.visualViewport,w=v?.width||innerWidth,h=v?.height||innerHeight,y=v?.offsetTop||0
- const width=Math.min(w-24,Math.max(rect.width,long?335:260)),sheet=long&&w<600
- d.style.width=(sheet?w-24:width)+'px';d.style.maxHeight=Math.min(h-32,long?540:460)+'px'
- const dh=d.offsetHeight
- d.style.left=(sheet?12:Math.max(12,Math.min(w-width-12,rect.left)))+'px'
- d.style.top=(sheet?y+h-dh-16:Math.max(y+12,Math.min(y+h-dh-12,rect.bottom+dh+20>y+h&&rect.top-dh>y+18?rect.top-dh-7:rect.bottom+7)))+'px'
- }
- d.onclose=()=>{window.visualViewport?.removeEventListener('resize',place);window.removeEventListener('resize',place);s.removeAttribute('aria-expanded');d.remove();if(s.isConnected){if(title==='Weekly volume reference')s.dispatchEvent(new Event('change',{bubbles:true}));else s.focus({preventScroll:true})}current=null}
- document.body.append(d);d.showModal();place();window.addEventListener('resize',place);window.visualViewport?.addEventListener('resize',place)
- const selected=buttons[s.selectedIndex];(selected||close).focus({preventScroll:true});selected?.scrollIntoView({block:'nearest'})
-}
-const target=e=>typeof HTMLDialogElement!=='undefined'&&HTMLDialogElement.prototype.showModal&&e.target.matches?.('select:not([multiple]):not(:disabled)')
-for(const type of ['mousedown','pointerdown','click','keydown','focusin'])document.addEventListener(type,e=>{
- if(!target(e))return
- if(type==='focusin'){if(e.target.getAttribute('aria-label')==='Weekly volume reference')open(e.target);return}
- if(type==='keydown'&&!['Enter',' ','ArrowDown','ArrowUp'].includes(e.key))return
- e.preventDefault()
- if(type==='click'||type==='keydown')open(e.target)
-},true)
-function toast(text,host){
- document.querySelector('.toast22')?.remove()
- const box=make('div','toast22');box.role='status';box.innerHTML=icon('spark');box.append(text);host.append(box);setTimeout(()=>box.remove(),2000)
-}
-document.addEventListener('click',e=>{
- const star=e.target.closest('button[aria-label^="Favorite "]')
- if(star)requestAnimationFrame(()=>toast(star.getAttribute('aria-pressed')==='true'?'Added to favorites':'Removed from favorites',star.closest('dialog')||document.body))
-})
-window.hfTip22=(v,n)=>{
- const btn=make('button','hint22'),tip=make('div','tip22',/push-up|plank|bridge|sit-up|crunch/i.test(n)?'For Coach, place the camera low and side-on. Keep your hands, hips and feet in frame.':/pull-up|chin-up|muscle-up|hang/i.test(n)?'For Coach, include the bar and your feet. Leave room above the bar for the top of the rep.':'For Coach, step back until the whole movement fits in frame. Check both ends of a rep before recording.')
- btn.innerHTML=icon('spark');btn.append('Framing tip');tip.hidden=true;btn.setAttribute('aria-expanded','false')
- btn.onclick=()=>{tip.hidden=!tip.hidden;btn.setAttribute('aria-expanded',String(!tip.hidden))}
- v.append(btn,tip);const cv=v.querySelector('canvas'),hide=()=>{tip.hidden=true;btn.setAttribute('aria-expanded','false')};cv.addEventListener('pointerdown',hide);return ()=>cv.removeEventListener('pointerdown',hide)
-}
-})()
 </script></html>
