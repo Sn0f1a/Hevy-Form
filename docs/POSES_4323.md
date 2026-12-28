@@ -1,0 +1,28 @@
+# Rörelseprofiler i H/FORM 4.3.23
+
+Den här ändringen gäller demonstrationerna i `public/model4322.js`. Måtten i modellen anges i centimeter. De är anpassade till den digitala kroppens proportioner. De anger inga gränser för teknikbedömningen i Form Coach.
+
+## Kinematik och kontakt
+
+- **Gångutfall** har två olika halvcykler. En fot i taget följer mattan 68 cm per steg. Framfotens ledpunkt hålls stilla relativt mattan medan hälen rullar upp. Höften förs mot stödbenet. Positionerna speglas först efter ett helt stegombyte. Den andra halvan av en gångcykel behöver egna beräkningar i cachen.
+- **Utfall framåt och bakåt** skiljer sving, viktöverföring, sänkning och återgång åt. Knäböj, delade knäböj och utfall har handflatorna mot varandra. Den assisterade enbensböjen har ett fast grepp om stolpen. Armbågens läge beräknas utifrån hand och axel.
+- **Stående tåhävning** har golv, full rörelse på steg och nedsänkt häl till neutral. Stödytan byter från hela foten till framfoten när hälen sjunker nedanför steget. **Wall Sit** har händerna ihop eller armar längs väggen. **Stående höftabduktion och Hip Thrust** använder böjda fingrar och ett lokalt handmål vid midjan.
+- **Glute Bridge** har en rullande stödpunkt under skuldrorna som anpassats till modellens yttre kontur. Halsryggen rör sig oberoende av bröstryggen. **Reverse Crunch** skiljer bäckenrotation från bröstkorgens rörelse och håller händerna vid golvet, liksom **Lying Leg Raise**. **Seated Knee Tuck** har handflatorna mot golvet. **Sit-Up** har korsade underarmar i skilda plan eller händer bakom huvudet. **V-Up och Hollow Body Hold** har egen nackvinkel. I Hollow Body Hold hålls armarna mer sträckta.
+- **Armhävningar** använder en sammanhängande linje från fotstöd till axel, med hänsyn till armarnas räckvidd samt sidoförflyttningen i Archer. Toppunkten för bland annat Wide, Incline och Pseudo Planche anpassas innan lederna löses. Därmed behöver bäckenet inte ryckas mot handstödet vid vändningen. Vid **inverterad rodd** har toppläget justerats för att undvika att armbågen slår i böjgränsen.
+- **Dips och L-Sit** har omvänt grepp kring parallella stöd. Fingrarna går runt utsidan och tummen runt insidan. Ringarnas lutning följer belastningsfasen. I bänkdips sitter handlederna längre in på stödet och höften sänks något mer. Den strikta muscle-upens befintliga bana runt den fasta stången har behållits.
+- **Assisterad pull-up** har band under en eller båda fötter. Band mellan handleder bakom ryggen har ingen yttre uppåtriktad kraft mot kroppen. Det visas därför inte som en alternativ avlastning från en stång.
+- **Smith** har egna profiler för knäböj och bänkpress. Grepp och stång följer vertikala skenor. I knäböj styr skenans position höftbanan. Det fria alternativet behåller en egen bana. **Hantlar** följer underarmarna med greppaxeln vinkelrät mot handleden. I omvända flyes flyttas höften bakåt. **Biceps Curl** har genomgående supinerat grepp och **Reverse Biceps Curl** pronerat, både med hantlar och i kabelmaskin.
+- **Full Planche** har händer närmare höftnivå och kan visas med fingrarna utåt eller bakåt. Axelförskjutningen varierar med stödytan. **Front Lever och Back Lever** har stången närmare kroppens uppskattade tyngdpunkt. **Side Plank** använder samma sidovridna axel för bäcken och skuldror. Stödarmens armbåge ligger under axeln och fötterna har förts närmare varandra.
+
+## Källor och tolkning
+
+[Wang m.fl. 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10376746/) undersöker balans i planche med en modell i nio segment och 80 simulerade kroppstyper. Det ger stöd för att axelns horisontella position behöver bero på kroppsproportionerna. Testet här uppskattar tyngdpunktens projektion med avrundade segmentandelar från [de Leva 1996](https://doi.org/10.1016/0021-9290(95)00178-6) och riggens egna ledpunkter. Huvud, händer och fötter har förenklade masscentrum. Syftet är att hitta stora fel i demonstrationen. Testet mäter varken kontakttryck eller individuella balanskrav.
+
+[CrossFit om gångutfall](https://www.crossfit.com/essentials/the-walking-lunge) och [strict bar muscle-up](https://www.crossfit.com/essentials/the-strict-bar-muscle-up) används som rörelsereferenser. [Tidigare källgranskning](ANIMATION_AUDIT.md) beskriver underlag för dips, pull-ups, styrda fotkontakter och alternativa grepp. Ledgränser, steg, placering av utrustning och det exakta antalet centimeter är beslut för den här riggen.
+
+## Avgränsade kontroller
+
+- Kör `node --test tests/poses.test.mjs tests/motion-kinematics.test.mjs`. De nya sex testen täcker gång mot mattan, statiska grepp och skenor, pronation och supination, tåhävningsvarianter, deformerad ryggyta mot golvet och en sagittal uppskattning av planchebalans. Rörelsetesterna kontrollerar även 241 tidpunkter per grundprofil.
+- Vid framtagningen granskades extra bilder i Chromium med WebGL för 21 kombinationer av övning och variant. Bildserierna omfattade sidovy vid start, mitt under rörelsen och vändläge samt framifrån och snett från båda håll. För sidoplankan och gångsteget gjordes ytterligare numeriska justeringar efter bildgranskningen.
+- Efter justering kördes `node tools/motion-audit/audit.mjs 30 'Side plank' 'Walking lunge' 'Glute bridge' 'Reverse crunch'` med 154 kontrollerade lägen utan träff i de testade triangelparen. Närliggande ledytor och vissa utrustningsdelar undantas av kontrollen. Den ger ingen garanti mellan mätpunkterna.
+- Ingen fysisk sensor, patient eller tränande person har använts i dessa kontroller. Rörelserna är kinematiska demonstrationer utan fullständig simulering av kraft, vävnadskompression eller individuella anatomiska förutsättningar.
