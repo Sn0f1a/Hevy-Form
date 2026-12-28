@@ -1,0 +1,424 @@
+/* Shared shell, H/FORM · mobile first */
+:root {
+  --float: cubic-bezier(.18,.84,.24,1);
+  --spring: cubic-bezier(.23,.82,.22,1.14);
+  --surface-lift: #222c26;
+  --hairline: #ffffff10;
+  --nav-height: calc(92px + env(safe-area-inset-bottom,0px));
+}
+html { scroll-padding-bottom:var(--nav-height) }
+html:has(.moveDialog[open],.picker22[open]) { overflow:hidden }
+body { margin:0; min-height:100svh; background-color:#101312; }
+body:not(:has(.hfBody)) {
+  background-image:radial-gradient(ellipse 75% 370px at 50% 0,#22342a50,transparent);
+  background-repeat:no-repeat;
+}
+button,summary { -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor:default; opacity:.6 }
+main header { display:flex;align-items:center;justify-content:space-between;margin:0;height:70px }
+main header :is(.brand,.logo) {
+  display:flex;align-items:center;height:46px;padding:0;position:relative;
+  border:0;background:transparent;outline-offset:4px;border-radius:6px;overflow:hidden;
+}
+header :is(.brand,.logo) img { display:block;width:clamp(120px,35vw,148px);height:auto }
+header .pill {
+  display:flex;align-items:center;min-height:38px;gap:8px;
+  padding:8px 13px;border:1px solid #ffffff17;background:#1a231ede;
+  font-size:12px;letter-spacing:-.01em;color:#e3ebe5;white-space:nowrap;
+}
+.pill em.on { box-shadow:0 0 11px #b5f47a63 }
+.pill[data-state="Sign in"] { color:var(--accent);border-color:#b5f47a42 }
+.pill[data-state="Offline"] em,.pill[data-state="Try later"] em { background:#e9ad68 }
+.pill[aria-busy=true] em { background:transparent;border:2px solid #b5f47a36;border-top-color:var(--accent);width:12px;height:12px }
+.appShell .screen { min-width:0 }
+.appShell :is(.view1,.view2,.view3)>h1 { margin:12px 0 16px;font-weight:745 }
+.appShell .hero {
+  isolation:isolate;position:relative;display:flex;flex-direction:column;align-items:flex-start;
+  padding:clamp(20px,5.6vw,30px);border-radius:26px;
+  background:radial-gradient(ellipse 60% 118% at 108% 63%,#355934 0%,#1b3729a1 45%,transparent 84%),
+    radial-gradient(ellipse at 42% 114%,#303f24,transparent 58%),linear-gradient(124deg,#1d2b22,#16201b 58%,#16261b);
+  border:1px solid #b4eb9626;box-shadow:inset 0 1px 0 #eaffd608;
+}
+.flow {
+  position:absolute;pointer-events:none;z-index:-1;right:-1%;bottom:-4%;width:105%;height:100%;
+  mask-image:linear-gradient(90deg,transparent 0%,#0007 33%,#000 73%);
+}
+.hero .eyebrow {color:#bdfa88;text-transform:uppercase;letter-spacing:.16em;font-size:10px;font-weight:680;gap:8px}
+.hero h1 {margin:16px 0 0;font-weight:730;line-height:1.04;letter-spacing:-.054em;font-size:clamp(31px,9vw,44px)}
+.hero h1 strong {font-weight:inherit;color:#c0fa84}
+main .hero .primary {
+  min-height:46px;max-width:160px;padding:12px 16px;margin-top:clamp(30px,4.5vh,48px);
+  border-radius:15px;box-shadow:0 5px 16px #09160533,inset 0 1px 1px #efffd68c;
+}
+.appShell .bodyLinks {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;
+  gap:4px;padding:4px 2px;margin:12px 0 7px;border-radius:17px;
+  background:#1a211d;border:1px solid #ffffff0f;
+}
+.bodyLinks button {
+  position:relative;justify-content:center;min-height:44px;gap:7px;
+  border-radius:12px;padding:6px 0;color:#e4ece5;font-size:clamp(12px,3.35vw,14px);
+}
+.bodyLinks button+button:before { content:"";position:absolute;left:-2px;height:18px;width:1px;background:#ffffff16 }
+.bodyLinks svg {color:var(--tone);width:19px;height:19px}
+.bodyLinks [data-view=Activity] { --tone:#edb87c }
+.bodyLinks [data-view=Anatomy] { --tone:#baf782 }
+.bodyLinks [data-view=Recovery] { --tone:#80dfaf }
+.appShell .heading {margin:3px 0 0;min-height:50px}
+.appShell .heading h2 {margin:13px 0;font-size:21px}
+.appShell .link {min-height:42px;font-size:13px;font-weight:610;gap:4px}
+.appShell .heading .link {margin-right:1px}
+.appShell .moveList {display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.appShell .item {
+  min-width:0;margin:0;position:relative;background:#1a211d;
+  border-radius:18px;padding:0 7px 0 8px;border-color:#ffffff09;
+}
+.appShell .entry {gap:13px;font-size:15px;line-height:1.22;letter-spacing:-.018em;padding:8px 0}
+.appShell .entry small {margin-top:5px;font-size:12px;font-weight:455;color:#a6b2ab;text-transform:none}
+.appShell .item .entry :is(img,i) {height:59px;width:59px;flex:0 0 59px;border-radius:13px;filter:none;background:#242d28}
+.appShell .saveMove {
+  width:44px;height:44px;display:grid;place-items:center;flex:none;padding:0;
+  color:#98a69e;border-radius:50%;
+}
+.appShell .saveMove[aria-pressed=true] { color:var(--accent) }
+.appShell .item .saveMove[aria-pressed=true] svg {transform:none}
+.appShell .privacy {font-size:12px;margin:16px auto 0;color:#99a79e;gap:7px}
+.appShell .view1>p {font-size:15px;margin:0 0 22px;max-width:56ch}
+.coachActions {display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:16px 0 4px}
+.coachActions .primary {margin:0}
+.appShell nav {
+  background:linear-gradient(128deg,#222e27ed,#17201cec);border:1px solid #e8ffef22;padding:5px;
+  border-radius:25px;box-shadow:0 8px 28px #0006,inset 0 1px 1px #ffffff09;
+  backdrop-filter:blur(24px) saturate(155%);-webkit-backdrop-filter:blur(24px) saturate(155%);
+}
+.appShell nav::before {
+  background:linear-gradient(135deg,#afff7526,#a8ff7c12);
+  box-shadow:inset 0 1px 0 #ceff9b1c,inset 0 0 0 1px #c5ff990f,0 3px 13px #0002;
+}
+.appShell nav button {color:#9eaca3;outline-offset:-1px;border-radius:19px;font-weight:560}
+.appShell nav button[aria-current=page]{color:#bcf989}
+body:has(.appShell) #root::after {
+  content:"";position:fixed;inset:auto 0 0;pointer-events:none;
+  height:var(--nav-height);background:linear-gradient(transparent,#101312 96%);z-index:6;
+}
+.appShell nav {z-index:8}
+.appShell .chips,.hfSibling,.hfRegionChips {position:relative}
+.search input {font-size:16px;flex:1;min-width:0}
+.appShell .search:focus-within {border-color:#9cda70;box-shadow:0 0 0 3px #a9fc660e}
+.appShell .search button.clearSearch {width:30px}
+.search .filterToggle {position:relative}
+.filterToggle[data-count]::after {
+  content:attr(data-count);position:absolute;right:2px;top:3px;font-size:10px;background:var(--accent);
+  color:var(--bg);border-radius:20px;line-height:15px;width:15px;
+}
+.appShell .filters {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:8px;align-items:center;
+  border:1px solid var(--hairline);padding:8px;margin-bottom:8px;
+}
+.appShell .filters select {width:100%;min-width:0;min-height:42px;border-radius:12px;font-size:12px;padding:9px 7px}
+.appShell .filters .link {font-size:12px;padding:2px 3px;justify-content:center}
+.chosenFilters {display:flex;flex-wrap:wrap;gap:6px}
+.chosenFilters button {padding:8px 10px;background:#253429;color:var(--accent);border-radius:10px;font-size:12px;max-width:100%;overflow-wrap:anywhere}
+.view2 .heading b {display:inline-block;font-variant-numeric:tabular-nums;color:#e4ede6}
+.view2 .heading small {margin:0}
+.view2 .heading select {min-height:42px;max-width:60%;font-size:13px}
+.emptyList {display:grid;justify-items:center;gap:7px;margin:28px auto;color:var(--sub)}
+.emptyList strong {color:var(--ink);font-weight:590;font-size:15px}
+.profileGrid {display:grid;gap:12px}
+.profileGrid article {
+  display:flex;flex-direction:column;align-items:flex-start;min-width:0;margin:0;
+  border-radius:21px;gap:10px;padding:20px 19px 14px;
+}
+.profileGrid .account {background:linear-gradient(116deg,#1c2921,#1a211d);border-color:#afed842c}
+.profileGrid h2 {display:flex;font-size:19px;gap:10px;margin:0;align-items:center}
+.profileGrid :is(h2 svg,h2 img) {color:var(--accent)}
+.profileGrid article p {margin:0;flex:1;font-size:14px;line-height:1.55;color:#aebbb2}
+.profileGrid article small {margin:8px 0 7px;font-size:12px}
+.profileActions {display:flex;align-items:center;gap:5px 17px;flex-wrap:wrap}
+.profileGrid .link {padding:6px 0}
+.profileGrid .secondary {color:#bdc9c1}
+.profileGrid .danger {color:#ff988d}
+.appShell .moveDialog {padding:0;border:1px solid #465148;max-height:calc(100dvh - 26px);box-shadow:0 20px 90px #0009}
+.moveDialog article {border:0}
+.moveDialog .moveTop {display:flex;align-items:center;gap:4px;margin:-5px 0 3px}
+.moveTop .eyebrow {flex:1;line-height:1.25}
+.moveTop .close {display:grid;position:static;place-items:center;float:none}
+.moveDialog h2 {margin:0 0 5px;line-height:1.13}
+.moveDialog .inputTypes {display:flex;gap:7px;align-items:center}
+.moveDialog .showMuscle {display:flex;justify-content:center;margin:6px auto 0}
+.moveDialog .showMuscle svg:first-child {margin-right:4px;width:18px}
+.hfBody .hfActivityLine {min-height:22px}
+.hfBody .hfTools button.hfBrowse {width:auto;padding-inline:11px}
+.hfBody .hfSheetHead {gap:9px}
+.hfBody .hfActivityBar {overflow:hidden}
+.hfBody .hfView .hfLabel {pointer-events:none}
+.hfBody .hfSibling,.hfBody .hfRegionChips {scroll-padding:5px}
+.hfBody .hfResults {overscroll-behavior:contain}
+.hfBody .hfDock .hfExercise {border:1px solid var(--hairline)}
+.hfBody .hfGroupRow,.hfBody .hfDock .hfExercise {border-radius:12px}
+.hfBody .hfDock .hfFind input {font-size:16px}
+.hfBody[hidden] {display:none}
+.hfBody .hfDock summary {cursor:pointer}
+.hfBody .hfActivity[data-view=Recovery] .hfMode {box-shadow:inset 0 0 0 1px #86e5ae30}
+.hfBody .hfActivity[data-view=Anatomy] .hfPeriod:disabled {opacity:.55}
+.hfBar button:active {outline:1px solid #b5f47a88}
+.hfBar .hfSpeed {font-variant-numeric:tabular-nums}
+.hfView .hfTools>button:focus-visible {outline-offset:-3px}
+
+/* The analysis, report and feedback screens share the same header and focus states. */
+.motionScreen,.feedbackScreen {padding:0 clamp(16px,4.6vw,23px) calc(48px + env(safe-area-inset-bottom))}
+main>header>a:not(.brand,.logo) {
+  display:inline-flex;align-items:center;justify-content:center;min-height:40px;border:1px solid #ffffff15;
+  background:var(--surface);padding:7px 14px;border-radius:20px;font-size:13px;font-weight:580;color:var(--ink);
+}
+.motionScreen h1,.feedbackScreen h1 {margin:12px 0 7px;font-size:clamp(31px,8.5vw,39px);line-height:1.04}
+.motionScreen #kind {display:block;letter-spacing:.08em;font-size:10px;font-weight:620;color:var(--accent);margin-bottom:20px}
+.motionScreen #exercise {display:block;margin:10px 0 14px;min-height:51px;border-radius:16px;background-color:#202e24;border-color:#485c49}
+.motionScreen #guide {font-size:14px;color:#bfccc3;margin:10px 0 18px}
+.motionScreen :is(#open,.file),.feedbackScreen #send {
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  min-height:49px;line-height:1.22;
+}
+.motionScreen :is(#open,.file):before,.feedbackScreen #send:after {
+  content:"";width:18px;height:18px;flex-shrink:0;background:currentColor;mask:var(--symbol) center/contain no-repeat;
+}
+.motionScreen #open {--symbol:url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M4 6h3l2-3h6l2 3h3q2 0 2 2v11q0 2-2 2H4q-2 0-2-2V8q0-2 2-2Z'/%3E%3Ccircle cx='12' cy='13' r='4'/%3E%3C/svg%3E")}
+.motionScreen .file {--symbol:url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='5' width='20' height='14' rx='3'/%3E%3Cpath d='m10 9 5 3-5 3Z'/%3E%3C/svg%3E")}
+.feedbackScreen #send {--symbol:url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 18 18 6M6 6h12v12'/%3E%3C/svg%3E")}
+.motionScreen [hidden],.feedbackScreen [hidden] {display:none!important}
+.motionScreen .file:focus-within {outline:2px solid var(--accent);outline-offset:3px}
+.motionScreen #setup .row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.motionScreen #setup .row>* {min-width:0;margin:0;padding:10px 4px;font-size:clamp(12px,3.55vw,14px)}
+.motionScreen :is(#setup>small,#limits42) {line-height:1.5;color:#aab8ae;font-size:13px}
+.motionScreen details {padding:0 16px;border-radius:16px}
+.motionScreen details[open] {padding-bottom:14px;border-color:#485c4c}
+.motionScreen summary {display:flex;align-items:center;gap:12px;min-height:54px;padding-block:10px;justify-content:space-between;font-size:14px;list-style:none}
+.motionScreen summary::-webkit-details-marker {display:none}
+.motionScreen summary:after {
+  content:"";width:7px;height:7px;flex-shrink:0;
+  border:solid #aab8af;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin:0 3px 4px 0;
+}
+.motionScreen details[open] summary:after {transform:rotate(225deg);border-color:var(--accent);margin-block:4px 0}
+.motionScreen #review {border-radius:24px;padding:16px;scroll-margin-top:12px}
+.motionScreen #review h2 {margin-top:0;font-size:24px}
+.motionScreen #tabs {
+  --choice:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;
+  gap:0;padding:4px;border-radius:16px;background:#101713;border:1px solid #ffffff0f;isolation:isolate;
+}
+#tabs:has(button:nth-child(2)[aria-pressed=true]) {--choice:1}
+#tabs:has(button:nth-child(3)[aria-pressed=true]) {--choice:2}
+.motionScreen #tabs::before {
+  content:"";position:absolute;inset:4px auto 4px 4px;border-radius:12px;
+  width:calc((100% - 8px)/3);z-index:-1;
+  background:#293a29;box-shadow:inset 0 0 0 1px #b5f47a28;transform:translateX(calc(100% * var(--choice)));
+}
+.motionScreen #tabs button {
+  min-width:0;min-height:41px;padding:8px 0;background:none;color:#b5c3b9;
+  border:0;font-size:clamp(11px,3.15vw,14px);border-radius:12px;
+}
+.motionScreen #tabs button[aria-pressed=true]{color:var(--accent)}
+.motionScreen #stats {font-size:14px;font-weight:570;letter-spacing:.005em;color:#acbeb1}
+.motionScreen #tip {letter-spacing:-.03em}
+.motionScreen #overview42 .coaching-card {padding:16px 0;border-radius:0;border:none;border-top:1px solid var(--stroke);margin:10px 0}
+.motionScreen #overview42 .coaching-card.focus {border:1px solid #e8ad6826;padding:14px;background:#27291f;border-radius:15px}
+.motionScreen #overview42 .coaching-card p {margin-bottom:6px;line-height:1.5}
+.motionScreen #overview42 #focus42 {margin-top:6px}
+.motionScreen :is(#events .event,#chart button,#rangechart button)[aria-current=true] {
+  outline:2px solid var(--accent);outline-offset:-2px;color:var(--accent);background:#253927;
+}
+.motionScreen #saved:not(:empty),.feedbackScreen[data-sent] #status {color:var(--accent)}
+.feedbackScreen>p {font-size:15px}
+.feedbackScreen textarea {padding:15px 16px;line-height:1.5;resize:vertical;min-height:140px;border-radius:16px;caret-color:var(--accent)}
+.feedbackScreen textarea:focus {border-color:#b5f47a88;outline:none;box-shadow:0 0 0 3px #b5f47a12}
+.feedbackScreen #count {position:relative;font-size:12px;margin:6px 0 16px;font-variant-numeric:tabular-nums}
+.feedbackScreen #count:before,.feedbackScreen #count:after {content:"";position:absolute;left:2px;right:91px;height:3px;top:50%;border-radius:5px;background:#28352e}
+.feedbackScreen #count:after {transform-origin:left;transform:scaleX(var(--used,0));background:var(--accent)}
+.feedbackScreen #count[data-near] {color:#ffd39e}
+.feedbackScreen #count[data-near]:after {background:#edb87c}
+.feedbackScreen #send:disabled:after {width:14px;height:14px;background:none;border:2px solid #10131240;border-top-color:#101312;border-radius:50%;mask:none}
+
+/* Give a selected region and the model their own space on larger displays. */
+@media(min-width:740px) and (min-height:521px) {
+  .appShell {max-width:980px;padding-inline:clamp(28px,5vw,52px)}
+  .appShell header {height:84px}
+  .appShell .hero {padding:32px 38px;min-height:270px;justify-content:center;border-radius:30px}
+  .appShell .hero h1 {font-size:clamp(43px,5vw,54px);margin-top:15px}
+  .appShell .hero .primary {margin-top:30px;min-height:50px;max-width:178px}
+  .appShell .flow {width:80%;bottom:-1%;height:111%}
+  .appShell .bodyLinks {padding:6px;gap:8px;margin:15px 0 10px}
+  .appShell .bodyLinks button {gap:10px;min-height:46px;font-size:15px}
+  .bodyLinks button+button:before {left:-4px}
+  .appShell .heading {margin:0;min-height:59px}
+  .appShell .heading h2 {font-size:23px}
+  .appShell .moveList,.appShell .profileGrid {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .appShell .item {padding:2px 12px}
+  .appShell .entry {gap:15px;font-size:16px}
+  .appShell .item .entry :is(img,i) {height:68px;width:68px;flex-basis:68px}
+  .appShell nav {max-width:560px;bottom:calc(18px + env(safe-area-inset-bottom))}
+  .appShell .coachActions {justify-content:flex-start;gap:28px;margin-top:24px}
+  .appShell .coachActions .primary {max-width:260px}
+  .appShell .profileGrid article {padding:24px 24px 17px}
+  .appShell .profileGrid .link {font-size:14px}
+  .appShell .view4 .hfActivity {display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:16px;min-height:46px;margin:0 0 6px}
+  .view4 .hfActivity .hfActivityControls {grid-template-columns:174px 134px 45px;gap:10px}
+  .view4 .hfActivity.hfRecovering .hfActivityControls {grid-template-columns:220px 45px}
+  .view4 .hfActivity .hfActivityLine {justify-content:flex-end;column-gap:12px;text-align:right}
+  .hfBody .hfActivityLegend {max-width:520px;margin-inline:auto}
+  .hfBody hf-model {--height:clamp(320px,calc(100dvh - 262px - env(safe-area-inset-bottom)),800px)}
+  .hfBody hf-model.hfDockOpen {display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+  .hfBody hf-model.hfDockOpen>.hfActivity {grid-column:1/-1}
+  .hfBody hf-model .hfView canvas,.hfBody hf-model .hfView.loadingView,
+  .hfBody hf-model.hfListing.hfDockOpen .hfView canvas,.hfBody hf-model.hfDockOpen .hfView canvas,
+  .hfBody hf-model.hfDockOpen .hfDock:not([hidden]),.hfBody hf-model.hfListing.hfDockOpen .hfDock:not([hidden]) {
+    height:var(--height);max-height:none;min-width:0
+  }
+  .hfBody hf-model.hfDockOpen .hfView {min-width:0}
+  .hfBody hf-model.hfListing.hfDockOpen .hfDock {gap:11px}
+  .hfBody .hfDock.hfDock .hfExercise {padding:9px}
+  .hfBody .hfDock .hfFind input {font-size:14px}
+}
+@media(min-width:740px) and (min-height:521px) and (max-height:765px){
+  .appShell header {height:68px}
+  .appShell .hero {min-height:220px;padding-block:22px}
+  .appShell .hero h1 {font-size:40px}
+  .appShell .hero .primary {margin-top:20px}
+  .appShell .bodyLinks {margin-block:10px 4px;padding-block:2px}
+  .appShell .heading {min-height:48px}
+  .appShell .item {padding-block:0}
+  .appShell .item .entry :is(img,i) {width:56px;height:56px;flex-basis:56px}
+  .hfBody hf-model {--height:clamp(278px,calc(100dvh - 246px),540px)}
+}
+@media(max-width:739px) {
+  .appShell .flow {bottom:-9%}
+  .appShell .hero .primary {margin-top:clamp(27px,4vh,40px)}
+  .appShell .view1 .item .entry {padding-block:7px}
+}
+@media(max-width:365px) {
+  .appShell .filters {grid-template-columns:1fr 1fr}
+  .appShell .filters .link {grid-column:span 2;min-height:34px;background:#28332c;border-radius:10px}
+  .appShell header,.motionScreen header,.feedbackScreen header {height:64px}
+  .appShell .item .entry :is(img,i) {width:50px;height:50px;flex-basis:50px}
+  .appShell .entry {font-size:14px;gap:9px}
+  .appShell .entry small {font-size:11px}
+  .appShell .bodyLinks button {flex-direction:column;gap:4px;font-size:11px}
+  .appShell .pill {padding-inline:10px;font-size:11px}
+  .bodyLinks button+button:before {height:26px}
+  .hfBody .hfDock .hfFind input {font-size:14px}
+  .profileGrid article {padding:15px}
+  .profileActions {column-gap:12px}
+  .profileActions .link {font-size:12px}
+  .motionScreen #open:before,.motionScreen .file:before {width:15px;height:15px}
+  .motionScreen #setup .row>* {gap:5px}
+}
+@media(max-height:520px) and (orientation:landscape) and (min-width:600px){
+  .appShell:has(.hfBody) header {height:46px}
+  .appShell:has(.hfBody) header .logo img {width:113px}
+  body:has(.appShell .hfBody) #root::after {display:none}
+  .appShell:has(.hfBody) nav {width:70px}
+  .appShell:has(.hfBody) nav button {font-size:10px}
+  .hfBody hf-model.hfDockOpen .hfView canvas,.hfBody hf-model.hfDockOpen .hfDock:not([hidden]) {height:max(210px,calc(100dvh - 118px));min-width:0}
+}
+
+/* Feedback has a short lifetime. Only active sync shows continuous movement. */
+@media(hover:hover) {
+  .appShell .item:hover,.hfBody .hfDock .hfExercise:hover {background:#232f27;border-color:#435344}
+  .appShell .item:has(.saveMove:hover) {background:#1b231f}
+  .appShell .saveMove:hover,.appShell .bodyLinks button:hover,.appShell nav button:hover {background:#b5f47a0b;color:var(--accent)}
+  .appShell .bodyLinks button:hover {color:var(--tone)}
+  .motionScreen summary:hover,main>header>a:not(.brand,.logo):hover,.appShell .pill:hover {color:var(--accent)}
+  .hfGroupRow:hover .hfChevron,.hfExercise:hover .hfChevron {color:var(--accent)}
+  .appShell .entry:hover {color:#dcfac2}
+  .appShell .link:hover {color:#dafeb5}
+}
+@media(prefers-reduced-motion:no-preference) {
+  @keyframes hfEnter {from{opacity:.42;transform:translateX(var(--enter,0)) translateY(3px)}}
+  @keyframes hfItem {from{opacity:.45;transform:translateY(7px)}}
+  @keyframes hfIcon {0%{scale:.93}58%{scale:1.13}100%{scale:1}}
+  @keyframes hfSaved {0%{scale:.74;rotate:-9deg}58%{scale:1.23;rotate:4deg}100%{scale:1;rotate:0deg}}
+  @keyframes hfBeat {from{scale:.9;opacity:1}to{scale:1.75;opacity:0}}
+  @keyframes hfSweep {from{transform:translateX(-105%)}to{transform:translateX(105%)}}
+  @keyframes hfFloat {0%{transform:translate(1%,6%) scale(.97)}56%{transform:translate(0,-1%)}100%{transform:none}}
+  @keyframes hfDrift {0%{transform:translateY(-8%);opacity:.28}55%{transform:translateY(3%)}100%{transform:none}}
+  @keyframes hfMeter {from{transform:scaleX(0)}}
+  @keyframes hfBarEnter {from{opacity:.2;transform:scaleY(.75)}}
+  @keyframes hfAnnounce {0%{opacity:0;transform:translateY(11px) scale(.96)}10%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(5px)}}
+  @keyframes hfTurn {to{transform:rotate(360deg)}}
+  @keyframes hfSheet {from{transform:translateY(18px);opacity:.3}}
+  @keyframes hfPicked {from{transform:translateX(-4px);opacity:.65}}
+  @keyframes hfReadout {from{opacity:.35;transform:translateY(2px)}}
+  header :is(.brand,.logo) {view-transition-name:hform-brand}
+  header :is(.brand,.logo)::after {
+    content:"";position:absolute;inset:0;pointer-events:none;
+    mask:url('/hform.svg') center/contain no-repeat;background:linear-gradient(112deg,transparent 35%,#fff9 49%,transparent 65%) -150% 50% / 250% 100% no-repeat;
+    background-position:105% 50%;transition:background-position .62s var(--float);
+  }
+  header :is(.brand,.logo):is(:hover,:focus-visible)::after {background-position:0 50%}
+  .appShell section.screen {animation:hfEnter .29s var(--float)}
+  .appShell section.screen.view4 {animation-duration:.21s}
+  .screen .moveList>.item:nth-child(-n+6),.profileGrid article {
+    animation:hfItem .32s var(--float) calc(26ms * var(--order,0)) backwards;
+  }
+  .profileGrid article:nth-child(2){--order:1}
+  .profileGrid article:nth-child(3){--order:2}
+  .profileGrid article:nth-child(4){--order:3}
+  .appShell nav::before,.motionScreen #tabs::before {transition:transform .39s var(--spring)}
+  .appShell nav button[aria-current=page] svg,.hfSibling button[aria-pressed=true]:focus,
+  #tabs button[aria-pressed=true]:focus,.search .filterToggle[data-count]::after {
+    animation:hfIcon .34s var(--float)
+  }
+  .appShell button:not(:disabled):active,.motionScreen button:not(:disabled):active,
+  .feedbackScreen button:not(:disabled):active {transform:none;scale:.97}
+  .appShell .saveMove {position:relative}
+  .appShell .saveMove[aria-pressed=true]:focus svg {animation:hfSaved .38s var(--float)}
+  .appShell .saveMove[aria-pressed=true]:focus:after {
+    content:"";position:absolute;inset:11px;border:1px solid #b5f47a94;border-radius:50%;pointer-events:none;
+    animation:hfBeat .38s var(--float) both;
+  }
+  .toast22 {animation:hfAnnounce 2.1s var(--float) both}
+  .appShell .pill[aria-busy=true] em,.feedbackScreen #send:disabled:after {animation:hfTurn .86s linear infinite}
+  .flow {transition:transform .65s var(--float);transform:translate(var(--flow-x,0),var(--flow-y,0))}
+  .flow .ribbon {transform-box:fill-box;transform-origin:center}
+  .flow .rise {animation:hfFloat 1.65s var(--float) backwards}
+  .flow .drift {animation:hfDrift 2.1s var(--float) backwards}
+  .appShell .primary,.motionScreen #open,.feedbackScreen #send {position:relative;overflow:hidden}
+  .appShell .primary::after,.motionScreen #open::after {
+    content:"";position:absolute;inset:0;pointer-events:none;transform:translateX(-105%);
+    background:linear-gradient(113deg,transparent 25%,#fff5 49%,transparent 70%);
+  }
+  .appShell .entry :is(img,i),.appShell .bodyLinks svg,.appShell :is(.link,.primary) svg,.hfDock .hfChevron,
+  .hfTools button,.motionScreen summary:after,.feedbackScreen #send:after,.motionScreen .file:before {transition:transform .29s var(--float),color .2s}
+  .appShell .search,.feedbackScreen textarea {transition:box-shadow .24s,border-color .2s}
+  .view2 .heading b,.hfGlowLabel,.hfBody .hfAnatomyLine,.hfBody .hfSheetTitle,.hfWarning:not([hidden]),
+  .motionScreen #saved:not(:empty),.feedbackScreen #status:not(:empty) {animation:hfReadout .2s ease-out}
+  .appShell .moveDialog[open] {animation:none}
+  .appShell .moveDialog[open]::backdrop {animation:veil .23s ease-out}
+  .picker22 .item22[aria-pressed=true] .option22 {animation:hfPicked .22s var(--float)}
+  html body dialog.picker22[open][data-sheet=true] {animation:hfSheet .26s var(--float)!important}
+  .hfBody .hfActivityBar i {transform-origin:left;animation:hfMeter .43s var(--float)}
+  .hfBody .hfStatsFold[open] .hfActivityBar i {animation:hfMeter .44s var(--float)}
+  .hfBody .hfDock .hfSheetHead,.hfBody .hfDock .hfResults {animation-duration:.2s}
+  .motionScreen :is(#chart,#rangechart) button {transform-origin:bottom;animation:hfBarEnter .27s var(--float) var(--delay,0s) backwards}
+  .motionScreen #advanced:not([hidden]),.motionScreen .event[aria-current=true] {animation:hfItem .26s var(--float)}
+  .feedbackScreen #count:after {transition:transform .15s ease-out}
+  @media(hover:hover) {
+    .appShell .entry:hover :is(img,i),.appShell .bodyLinks button:hover svg {transform:translateY(-1px) scale(1.055)}
+    .appShell .primary:hover svg,.feedbackScreen #send:enabled:hover:after {transform:translate(2px,-2px)}
+    .appShell .link:hover svg:last-child,.hfGroupRow:hover .hfChevron,.hfExercise:hover .hfChevron {transform:translateX(2px)}
+    .appShell .primary:hover::after,.motionScreen #open:hover::after {animation:hfSweep .68s var(--float)}
+    .motionScreen .file:hover:before {transform:scale(1.09)}
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  html body *,html body *::before,html body *::after,html body dialog.picker22[open] {animation:none!important;transition:none!important}
+  html body :is(button,a,.file):active {scale:1;transform:none}
+  ::view-transition-old(root),::view-transition-new(root) {animation:none!important}
+}
+.appShell .search:focus-within input:focus-visible {outline:none}
+.moveDialog .moveTop {position:relative}
+.moveTop:has(.toast22) .eyebrow {visibility:hidden}
+.moveTop .toast22 {
+  position:absolute;inset:0 auto 0 0;translate:none;padding:0;
+  background:none;border:0;box-shadow:none;
+  max-width:calc(100% - 96px);color:var(--accent);font-size:12px;gap:6px;
+}
+.moveTop .toast22 svg {flex-shrink:0}

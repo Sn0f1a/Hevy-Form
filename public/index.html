@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport"
         content="width=device-width, initial-scale=1">
-  <title>Hevy Form</title>
+  <link rel="icon" href="/hform-mark.svg" type="image/svg+xml"><link rel="preload" href="/hform.svg" as="image"><title>H/FORM</title>
   <style>
     * { box-sizing: border-box; }
 
@@ -35,7 +35,7 @@
       letter-spacing: -1.5px;
     }
 
-    .logo span { color: #b7f36a; }
+    .logo img { display: block; width: clamp(115px, 38vw, 155px); height: auto; }
 
     h1 {
       font-size: 36px;
@@ -116,7 +116,7 @@
 <body>
   <main>
     <header>
-      <div class="logo">HEVY<span>FORM</span></div>
+      <a class="logo" href="/app#home" aria-label="H Form home"><img src="/hform.svg" width="155" height="38" alt="H/FORM"></a>
 
       <button id="refresh" class="button secondary" hidden>
         Refresh

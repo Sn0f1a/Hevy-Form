@@ -51,6 +51,7 @@ const AID=Object.fromEntries(anatomy.map(o=>[o.label,o.id]));
 const idsByGroup=g=>anatomy.filter(x=>x.group===g&&!x.deep).map(x=>x.id);
 const groupFor=id=>anatomy[id]?.group;
 window.hfAnatomy=anatomy;
+window.hfMuscleNames=fineGroups;
 // Head-specific associations are illustrative and intentionally limited.
 // The other recommendations are explicitly identified as whole-group matches.
 const headHints={
@@ -228,8 +229,8 @@ async function loadBody(move=''){
 const constrained=navigator.connection?.saveData||/^(slow-)?2g$/.test(navigator.connection?.effectiveType);
 function hint(event){
  if(constrained)return;
- const target=event.target.closest?.('.entry,.hfExercise,.bodyNav');
- if(target)loadBody(!target.classList.contains('bodyNav')).catch(()=>{});
+ const target=event.target.closest?.('.entry,.hfExercise,.bodyNav,.bodyLinks button');
+ if(target)loadBody(target.matches('.entry,.hfExercise')).catch(()=>{});
 }
 if(!constrained){
  document.addEventListener('pointerover',hint,{passive:true});
@@ -1354,6 +1355,8 @@ const refs={'Bodyweight squat':'air-squat','Squat (barbell)':'back-squat','Bench
 const isRearFocus=(group,id)=>[7,8,9].includes(group)||id===4;
 function scene(canvas){
  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:false}),world=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,1500),body=rig();
+ // A shortcut may ask for bounds before a reused exercise canvas returns to the resting pose.
+ const restingMesh=body.shell.geometry;
  world.add(body.root,new T.HemisphereLight(0xf7fbff,0x788780,1.07));
  for(const [x,y,z,p] of [[-4,6,6,2.0],[2,4,-5,2.12],[5,1,3,.58]]){let l=new T.DirectionalLight(z<0?0xc0e2ff:0xfffef9,p);l.position.set(x,y,z);world.add(l)}
  const grid=new T.PolarGridHelper(85,0,4,80,0x46584b,0x46584b);grid.material.transparent=true;grid.material.opacity=.52;world.add(grid);
@@ -1387,7 +1390,7 @@ function scene(canvas){
  }
  function focusBounds(group,id,side=0){
   const bilateral=isRearFocus(group,id);if(bilateral)side=0;
-  const geo=body.shell.geometry,areas=body.shell.userData.areas,p=geo.attributes.position,b=new T.Box3(),v=V();
+  const geo=restingMesh,areas=body.shell.userData.areas,p=geo.attributes.position,b=new T.Box3(),v=V();
   for(let i=0;i<areas.length;i++){const k=areas[i];if(k===255||(id===null?groupFor(k)!==group:k!==id))continue;v.fromBufferAttribute(p,i);if(!side||Math.sign(v.x)===side)b.expandByPoint(v)}
   if(b.isEmpty())return [0,91,0,180,60,30,0];
   const c=b.getCenter(V()),d=b.getSize(V());return [bilateral?0:c.x,c.y,c.z,d.y,bilateral?2*Math.max(Math.abs(b.min.x),Math.abs(b.max.x)):d.x,d.z,1]
@@ -1428,6 +1431,7 @@ class Viewer extends HTMLElement{
  connectedCallback(){
  const epoch=this.epoch=(this.epoch||0)+1;
  const move=this.getAttribute('move')||'';
+ this.requestedGroup=Number(this.dataset.focus);
  const shell=document.createElement('div');shell.className='hfView loadingView';
  const img=new Image();img.alt='';if(window.hfThumb?.[move])img.src=window.hfThumb[move];else img.hidden=true;
  const label=document.createElement('span');label.textContent='Preparing 3D view';label.role='status';
@@ -1481,7 +1485,7 @@ class Viewer extends HTMLElement{
   readout.textContent=m?m.label+(score===null?'':' · '+score+(score===1?' weighted set':' weighted sets')):hint
  }
  function tick(now){
-   const dt=Math.min(60,now-stamp||16);stamp=now;
+   const dt=Math.min(map?145:60,now-stamp||16);stamp=now;
    if(personal&&activityOn&&activityState==='ready'&&now>=nextHistoryCheck){
     refreshLocalHistory();
     // Keep an open muscle sheet in sync without losing search, scroll or focus.
@@ -1566,6 +1570,8 @@ class Viewer extends HTMLElement{
    for(const chip of dock.querySelectorAll('.hfSibling button')){
     chip.setAttribute('aria-pressed',Number(chip.dataset.muscle)===id);
    }
+   const chip=dock.querySelector('.hfSibling button[aria-pressed=true]');
+   if(chip)chip.parentElement.scrollTo({left:chip.offsetLeft-(chip.parentElement.clientWidth-chip.offsetWidth)/2,behavior:reduce?'instant':'smooth'});
    updateExercises(muscle);
    return;
   }
@@ -1893,6 +1899,7 @@ class Viewer extends HTMLElement{
    if(ac.signal.aborted||controller!==ac)return;
    refreshLocalHistory();
    activityState='ready';
+   if(refresh)window.hfNotice?.('Training data updated');
   }catch(e){if(ac.signal.aborted||controller!==ac)return;activityState='error';activityError=e.message||'Sync unavailable';activity=null;activityLevels=null;activityColors=null}
   dirty=true;renderActivityStatus();if(mode&&!dock.contains(document.activeElement))info();
  }
@@ -1929,7 +1936,8 @@ class Viewer extends HTMLElement{
   toolbar=el('section','hfActivity');const row=el('div','hfActivityControls');
   toggleMode=el('select','hfMode');toggleMode.setAttribute('aria-label','Body view');
   for(const v of ['Activity','Anatomy','Recovery'])toggleMode.add(new Option(v,v));
-  const initialView=new URLSearchParams(location.search).get('bodyView');
+  const initialView=new URLSearchParams(location.search).get('bodyView')||host.dataset.bodyView;
+  if(periods.some(([key])=>key===host.dataset.period))period=host.dataset.period;
   if(initialView==='Recovery'||initialView==='Anatomy'){
    toggleMode.value=initialView;
    activityOn=initialView==='Recovery';
@@ -1938,7 +1946,9 @@ class Viewer extends HTMLElement{
    url.searchParams.delete('bodyView');
    window.history.replaceState(window.history.state,'',url);
   }
+  toolbar.dataset.view=toggleMode.value;
   toggleMode.onchange=()=>{
+   toolbar.dataset.view=toggleMode.value;
    if(mode==='volume'||mode==='rest'||mode==='notices')closePanel();
    activityOn=toggleMode.value!=='Anatomy';recovery=toggleMode.value==='Recovery';
    if(activityOn&&activity)refreshLocalHistory();
@@ -1983,7 +1993,7 @@ class Viewer extends HTMLElement{
   const redraw=toolsFor('Search exercises',query=>{
    list.replaceChildren();
    const hits=matches.filter(e=>keyName(e.item.title).includes(query)).sort((a,b)=>(sortMode==='latest'?recent(b.item)-recent(a.item):0)||byTitle(a.item.title,b.item.title));
-   for(const {item,why} of hits){const b=button('hfExercise','',()=>window.hfOpen(item));const thumb=window.hfThumb?.[item.profile||item.preview];
+   for(const {item,why} of hits){const b=button('hfExercise','',()=>window.hfOpen(item,b));const thumb=window.hfThumb?.[item.profile||item.preview];
    if(thumb){const img=el('img');img.src=thumb;img.alt='';img.loading='lazy';b.append(img)}else b.append(el('span','hfFallback','↗'));
    const txt=el('div'),last=recent(item);
    if(last&&last===recent(hits[0].item)&&sortMode==='latest')b.classList.add('hfRecent');
@@ -2035,17 +2045,45 @@ class Viewer extends HTMLElement{
     siblings.append(chip);
    }
    dock.append(siblings);
+   const activeChip=siblings.querySelector('[aria-pressed=true]');
+   if(activeChip)siblings.scrollLeft=activeChip.offsetLeft-(siblings.clientWidth-activeChip.offsetWidth)/2;
    appendExerciseList(m)
   }
   if(personal)renderActivityStatus();
   if(!map){
+   const group=selectedGroup??groupFor(selected)??ids[0];
+   host.dispatchEvent(new CustomEvent('hform-focus',{detail:group,bubbles:true}));
    if(light){const legend=el('div','hfLegend');for(const [color,label] of [['#D94B45','Primary muscles'],['#E9AD68','Secondary muscles']]){const entry=el('span'),dot=el('i');dot.style.background=color;entry.append(dot,document.createTextNode(label));legend.append(entry)}detail.append(legend)}
    else detail.append(el('span','','Drag to rotate · Pinch to zoom'));
    detail.append(el('small','','Illustrative 3D preview · Not yet technique-validated'));
    if(ref){const a=el('a','','Technique reference ↗');a.href=ref==='ace'?'https://www.acefitness.org/resources/everyone/exercise-library/32/front-plank/':'https://www.crossfit.com/essentials/the-'+ref;a.target='_blank';a.rel='noopener noreferrer';detail.append(a)}
   }
  }
- initActivity();info();
+ function dismissPanel(event){
+  if(event.key!=='Escape'||!mode||event.defaultPrevented||document.querySelector('dialog[open]'))return;
+  if(event.target.matches('input')&&event.target.value){
+   if(host.contains(event.target)){
+    event.target.value='';
+    event.target.dispatchEvent(new Event('input',{bubbles:true}));
+   }
+   return;
+  }
+  closePanel();
+  find('.hfBrowse')?.focus({preventScroll:true});
+ }
+ initActivity();
+ if(personal){
+  host.showGroup=(name,group)=>{
+   if(name!==toggleMode.value&&['Activity','Anatomy','Recovery'].includes(name)){
+    toggleMode.value=name;
+    toggleMode.dispatchEvent(new Event('change',{bubbles:true}));
+   }
+   if(Number.isInteger(group)&&fineGroups[group])chooseGroup(group);
+  };
+  document.addEventListener('keydown',dismissPanel);
+ }
+ if(personal&&Number.isInteger(host.requestedGroup)&&fineGroups[host.requestedGroup])chooseGroup(host.requestedGroup);
+ else info();
  const clamp=z=>Math.max(.7,Math.min(3.2,z));
  tools[0].onclick=()=>{zoom=clamp(zoom*1.22);dirty=true};tools[1].onclick=()=>{zoom=clamp(zoom/1.22);dirty=true};tools[2].onclick=()=>{fullFocus();yaw=pitch=pan=0;dirty=true;if(map)lightBtn.textContent='Back'};
  c.tabIndex=0;c.setAttribute('aria-label','Interactive 3D model. Arrow keys rotate, plus and minus zoom, Home resets.');
@@ -2062,6 +2100,7 @@ class Viewer extends HTMLElement{
   else{yaw-=dx*.012;pitch=Math.max(-1.3,Math.min(1.3,pitch+dy*.009))}dirty=true};
  c.onpointercancel=e=>{clearHover();pointers.delete(e.pointerId);dist=0;moved=20};c.onlostpointercapture=e=>pointers.delete(e.pointerId);
  c.onpointerup=e=>{clearHover();pointers.delete(e.pointerId);if(moved<7){let r=c.getBoundingClientRect(),id=view.pick((e.clientX-r.left)*2/r.width-1,1-(e.clientY-r.top)*2/r.height);if(id>=0){pickedSide=view.lastPickSide;choose(id,true)}else if(!map)closePanel()}};
+ if(!map)lightBtn.setAttribute('aria-pressed',String(light));
  if(play){play.onclick=()=>{active=!active;if(!active){qualityCap=2;slow=0;resize()}last=0;play.textContent=active?'Pause':'Play'};scrub.oninput=()=>{active=false;play.textContent='Play';t=scrub.value/1000;dirty=true};find('.hfSpeed').onclick=e=>{speed=speed===1?.5:1;e.currentTarget.textContent=speed+'×'}}
  lightBtn.onclick=()=>{if(map){const back=lightBtn.textContent==='Back';yaw=back?pi-.23:-.23;pitch=-.04;lightBtn.textContent=back?'Front':'Back';dirty=true}else{light=!light;lightBtn.setAttribute('aria-pressed',String(light));dirty=true;info()}};
  let stopped=false;
@@ -2072,7 +2111,7 @@ class Viewer extends HTMLElement{
  });visibility.observe(c);
  this.stop=()=>{if(stopped)return;stopped=true;cancelAnimationFrame(raf);visibility.disconnect();observer.disconnect();controller?.abort();
  for(const ev of ['onkeydown','onwheel','onpointerdown','onpointermove','onpointerleave','onpointerup','onpointercancel','onlostpointercapture'])c[ev]=null;
- this.removeTip?.();this.removeTip=null;c.remove();release(view)};
+ document.removeEventListener('keydown',dismissPanel);this.showGroup=null;this.removeTip?.();this.removeTip=null;c.remove();release(view)};
  tick(performance.now());
  }
  disconnectedCallback(){this.epoch++;this.stop?.();this.stop=null}

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
-<title>Feedback · H Form</title>
+<link rel="icon" href="/hform-mark.svg" type="image/svg+xml"><link rel="preload" href="/hform.svg" as="image"><title>Feedback · H/FORM</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101312;color:#f5f6f7;font:16px/1.5 system-ui,sans-serif;color-scheme:dark}main{max-width:620px;margin:auto;padding:24px 20px}a{color:inherit;text-decoration:none}header{display:flex;align-items:center;justify-content:space-between;font-size:15px}header strong{font-size:21px;letter-spacing:-1px}em{color:#b5f47a;font-style:normal}h1{font-size:34px;letter-spacing:-1.3px;margin:36px 0 6px}p,label{color:#b4bdc4}form{margin-top:24px}textarea{display:block;width:100%;margin:8px 0 4px;resize:vertical;min-height:160px;padding:14px;border:1px solid #393f43;background:#191d20;border-radius:15px;color:#fff;font:inherit}button,.connect{display:block;width:100%;border:0;border-radius:14px;background:#b5f47a;color:#14200c;padding:14px;font:700 16px system-ui;text-align:center;margin-top:18px}button:disabled{opacity:.5}#status{min-height:24px;color:#b5f47a}small{color:#a2abb2}header a{color:#b4bdc4}[hidden]{display:none!important}.count{text-align:right;font-size:12px}
 
@@ -186,88 +186,34 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
-*/</style>
-<main><header><a class="brand" href="/app#home" aria-label="H Form home"><b>H</b> FORM</a><a href="/app#profile">← Profile</a></header>
-<h1>Send feedback</h1><p>What could H Form do better?</p>
+*/</style><link rel="stylesheet" href="/interface.css"><script src="/interface.js"></script>
+<main class="feedbackScreen"><header><a class="brand" href="/app#home" aria-label="H Form home"><img src="/hform.svg" width="155" height="38" alt="H/FORM"></a><a href="/app#profile">← Profile</a></header>
+<h1>Send feedback</h1><p>What could H/FORM do better?</p>
 <form id="form"><label for="message">Your message</label><textarea id="message" minlength="3" maxlength="2000" required placeholder="Tell us what happened or what you would change…"></textarea><p class="count" id="count">0 / 2000</p>
 <small>Your message, Hevy account ID and app version go to the H Form developer. No video, workout history or body measurements are attached. Please don't include private information.</small>
 <button id="send" type="submit">Send feedback</button></form>
 <p id="status" role="status" aria-live="polite"></p><a id="connect" class="connect" hidden href="/api/auth/hevy/login?view=feedback">Connect Hevy</a>
 </main><script>
 const form=document.querySelector('#form'),msg=document.querySelector('#message'),send=document.querySelector('#send'),status=document.querySelector('#status'),connect=document.querySelector('#connect');
-msg.oninput=()=>document.querySelector('#count').textContent=msg.value.length+' / 2000';
+const count=document.querySelector('#count');
+msg.setAttribute('aria-describedby','count');
+msg.oninput=()=>{
+  const length=msg.value.length;
+  count.textContent=length+' / '+msg.maxLength;
+  count.style.setProperty('--used',length/msg.maxLength);
+  count.toggleAttribute('data-near',length>=msg.maxLength*.9);
+  form.closest('main').removeAttribute('data-sent');
+};
+msg.oninput();
 form.onsubmit=async e=>{
  e.preventDefault();if(send.disabled)return;
- send.disabled=true;status.textContent='Sending…';connect.hidden=true;
+ send.disabled=true;send.textContent='Sending…';form.setAttribute('aria-busy','true');status.textContent='Sending…';connect.hidden=true;
  try{
   const r=await fetch('/api/feedback',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg.value,version:'4.3.22'})});
   const data=await r.json();
-  if(r.ok&&data.sent===true){form.reset();msg.oninput();status.textContent='Feedback sent. Thank you!';}
+  if(r.ok&&data.sent===true){form.reset();msg.oninput();form.closest('main').setAttribute('data-sent','');status.textContent='Feedback sent. Thank you!';}
   else {status.textContent=data.error||'Could not send feedback.';if(r.status===401)connect.hidden=false;}
  }catch{status.textContent='Could not send feedback. Your message is still here.'}
- finally{send.disabled=false;}
+ finally{send.disabled=false;send.textContent='Send feedback';form.removeAttribute('aria-busy')}
 };
-</script><script>(()=>{
-const make=(tag,cls,label)=>{const a=document.createElement(tag);a.className=cls;if(label)a.textContent=label;if(tag==='button')a.type='button';return a}
-const paths={Activity:'M2 12h5l3-9 4 18 3-9h5',Anatomy:'M9 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M3 9l6 2v3l-2 7m14-12-6 2v3l2 7M9 14h6',Recovery:'M20 6v5h-5M20 11a8 8 0 1 0-1 6M12 7v5l3 2',spark:'M10 3Q10 12 2 13Q10 14 10 22Q11 14 19 13Q11 12 10 3ZM19 2v6m-3-3h6'}
-function icon(k){return '<svg width="'+(k==='spark'?16:21)+'" height="'+(k==='spark'?16:21)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'}
-const names={quality:'Tracking quality',voice:'Voice guidance'},sub={Activity:'Compare training volume by muscle',Anatomy:'Explore muscles and exercises',Recovery:'See time since your last session'}
-let current
-function open(s){
- if(current||!s.isConnected||s.disabled||!s.options.length)return
- const d=current=make('dialog','picker22'),title=s.getAttribute('aria-label')||names[s.id]||'Choose an option',header=make('div','top22',title),close=make('button','close22','×'),list=make('div','options22'),long=s.options.length>7,search=make('input','query22'),empty=make('div','empty22','No matches')
- d.setAttribute('aria-label',title);close.setAttribute('aria-label','Close menu');close.onclick=()=>d.close()
- header.append(close);d.append(header);search.type='search';search.placeholder='Search';search.setAttribute('aria-label','Search '+title);if(long)d.append(search)
- d.append(list);s.setAttribute('aria-expanded','true')
- const buttons=Array.from(s.options,(o,i)=>{
-  const row=make('button','item22'),text=make('div','option22',o.label)
-  if(s.classList.contains('hfMode')&&Object.hasOwn(sub,o.label)){const sym=make('div','symbol22');sym.innerHTML=icon(o.label);row.append(sym);text.append(make('small','',sub[o.label]))}
-  row.append(text);list.append(row);row.setAttribute('aria-pressed',String(o.selected));row.disabled=o.matches(':disabled')
-  row.onclick=()=>{if(!s.contains(o))return d.close();d.close();s.selectedIndex=o.index;for(const ev of ['input','change'])s.dispatchEvent(new Event(ev,{bubbles:true}))}
-  return row
- })
- empty.hidden=true;list.append(empty)
- search.oninput=()=>{for(const r of buttons)r.hidden=!r.textContent.toLowerCase().includes(search.value.trim().toLowerCase());empty.hidden=buttons.some(r=>!r.hidden)}
- d.onkeydown=e=>{
-  const rows=buttons.filter(b=>!b.hidden&&!b.disabled),idx=rows.indexOf(document.activeElement)
-  if(e.target===search&&e.key==='Enter'){e.preventDefault();rows[0]?.click();return}
-  if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key)||e.target===search&&['Home','End'].includes(e.key))return
-  e.preventDefault();const n=rows.length;rows[e.key==='Home'?0:e.key==='End'?n-1:e.key==='ArrowDown'?(idx+1)%n:idx<1?n-1:idx-1]?.focus()
- }
- d.onclick=e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()}}
- function place(){
- const rect=s.getBoundingClientRect(),v=window.visualViewport,w=v?.width||innerWidth,h=v?.height||innerHeight,y=v?.offsetTop||0
- const width=Math.min(w-24,Math.max(rect.width,long?335:260)),sheet=long&&w<600
- d.style.width=(sheet?w-24:width)+'px';d.style.maxHeight=Math.min(h-32,long?540:460)+'px'
- const dh=d.offsetHeight
- d.style.left=(sheet?12:Math.max(12,Math.min(w-width-12,rect.left)))+'px'
- d.style.top=(sheet?y+h-dh-16:Math.max(y+12,Math.min(y+h-dh-12,rect.bottom+dh+20>y+h&&rect.top-dh>y+18?rect.top-dh-7:rect.bottom+7)))+'px'
- }
- d.onclose=()=>{window.visualViewport?.removeEventListener('resize',place);window.removeEventListener('resize',place);s.removeAttribute('aria-expanded');d.remove();if(s.isConnected){if(title==='Weekly volume reference')s.dispatchEvent(new Event('change',{bubbles:true}));else s.focus({preventScroll:true})}current=null}
- document.body.append(d);d.showModal();place();window.addEventListener('resize',place);window.visualViewport?.addEventListener('resize',place)
- const selected=buttons[s.selectedIndex];(selected||close).focus({preventScroll:true});selected?.scrollIntoView({block:'nearest'})
-}
-const target=e=>typeof HTMLDialogElement!=='undefined'&&HTMLDialogElement.prototype.showModal&&e.target.matches?.('select:not([multiple]):not(:disabled)')
-for(const type of ['mousedown','pointerdown','click','keydown','focusin'])document.addEventListener(type,e=>{
- if(!target(e))return
- if(type==='focusin'){if(e.target.getAttribute('aria-label')==='Weekly volume reference')open(e.target);return}
- if(type==='keydown'&&!['Enter',' ','ArrowDown','ArrowUp'].includes(e.key))return
- e.preventDefault()
- if(type==='click'||type==='keydown')open(e.target)
-},true)
-function toast(text,host){
- document.querySelector('.toast22')?.remove()
- const box=make('div','toast22');box.role='status';box.innerHTML=icon('spark');box.append(text);host.append(box);setTimeout(()=>box.remove(),2000)
-}
-document.addEventListener('click',e=>{
- const star=e.target.closest('button[aria-label^="Favorite "]')
- if(star)requestAnimationFrame(()=>toast(star.getAttribute('aria-pressed')==='true'?'Added to favorites':'Removed from favorites',star.closest('dialog')||document.body))
-})
-window.hfTip22=(v,n)=>{
- const btn=make('button','hint22'),tip=make('div','tip22',/push-up|plank|bridge|sit-up|crunch/i.test(n)?'For Coach, place the camera low and side-on. Keep your hands, hips and feet in frame.':/pull-up|chin-up|muscle-up|hang/i.test(n)?'For Coach, include the bar and your feet. Leave room above the bar for the top of the rep.':'For Coach, step back until the whole movement fits in frame. Check both ends of a rep before recording.')
- btn.innerHTML=icon('spark');btn.append('Framing tip');tip.hidden=true;btn.setAttribute('aria-expanded','false')
- btn.onclick=()=>{tip.hidden=!tip.hidden;btn.setAttribute('aria-expanded',String(!tip.hidden))}
- v.append(btn,tip);const cv=v.querySelector('canvas'),hide=()=>{tip.hidden=true;btn.setAttribute('aria-expanded','false')};cv.addEventListener('pointerdown',hide);return ()=>cv.removeEventListener('pointerdown',hide)
-}
-})()
 </script></html>
