@@ -1,10 +1,18 @@
 'use strict';
 // H/FORM application view. React, the catalogue and the icons are supplied by the
 // existing local bundle. The motion viewer owns the canvas and its controls.
-window.mountHForm = function ({ React, createRoot, catalog: raw, recommended: picks, tracked, keyOf, icons }) {
+window.mountHForm = function ({
+  React,
+  createRoot,
+  catalog: raw,
+  recommended: picks,
+  tracked,
+  keyOf,
+  icons,
+}) {
   const { createElement: h, useState, useMemo, useRef, useEffect, useLayoutEffect } = React;
-  const {all: catalog, match: matchEntry, combine} = window.hfNames.catalogFor(raw);
-  const recommended = picks.map(pick => catalog.find(item => item.id === pick.id));
+  const { all: catalog, match: matchEntry, combine } = window.hfNames.catalogFor(raw);
+  const recommended = picks.map((pick) => catalog.find((item) => item.id === pick.id));
   const tabs = ['Home', 'Coach', 'Body', 'Exercises', 'Profile'];
   const labels = [
     'All',
@@ -31,7 +39,8 @@ window.mountHForm = function ({ React, createRoot, catalog: raw, recommended: pi
     h(icons[name] || icons.generic, { size, 'aria-hidden': true, ...options });
   const btn = (className, onClick, children, options = {}) =>
     h('button', { className, type: 'button', onClick, ...options }, children);
-  const primary = (label, action) => btn('primary', action, h(React.Fragment, null, label, icon('arrow', 21)));
+  const primary = (label, action) =>
+    btn('primary', action, h(React.Fragment, null, label, icon('arrow', 21)));
   function getList(key) {
     try {
       const value = JSON.parse(localStorage.getItem(key) || '[]');
@@ -66,7 +75,11 @@ window.mountHForm = function ({ React, createRoot, catalog: raw, recommended: pi
           });
           if (!response.ok) {
             setStatus(
-              [401, 503].includes(response.status) ? 'Sign in' : response.status === 429 ? 'Try later' : 'Offline',
+              [401, 503].includes(response.status)
+                ? 'Sign in'
+                : response.status === 429
+                  ? 'Try later'
+                  : 'Offline',
             );
             return;
           }
@@ -209,10 +222,15 @@ window.mountHForm = function ({ React, createRoot, catalog: raw, recommended: pi
   }
   function favoriteButton(item, favorites, toggle) {
     const active = favorites.includes(favoriteId(item));
-    return btn('saveMove', () => toggle(item), icon('heart', 20, { fill: active ? 'currentColor' : 'none' }), {
-      'aria-label': 'Favorite ' + item.title,
-      'aria-pressed': active,
-    });
+    return btn(
+      'saveMove',
+      () => toggle(item),
+      icon('heart', 20, { fill: active ? 'currentColor' : 'none' }),
+      {
+        'aria-label': 'Favorite ' + item.title,
+        'aria-pressed': active,
+      },
+    );
   }
   function Brand({ home }) {
     return btn('logo', home, h('img', { src: '/hform.svg', width: 155, height: 35, alt: 'H/FORM' }), {
@@ -228,7 +246,11 @@ window.mountHForm = function ({ React, createRoot, catalog: raw, recommended: pi
           name === 'Body' ? 'bodyNav' : '',
           () => go(name),
           h(React.Fragment, null, name === 'Body' ? window.hfSymbol(h, 'Anatomy') : icon(name, 22), name),
-          { key: name, 'aria-pressed': active === name, 'aria-current': active === name ? 'page' : undefined },
+          {
+            key: name,
+            'aria-pressed': active === name,
+            'aria-current': active === name ? 'page' : undefined,
+          },
         ),
       ),
     );
@@ -265,7 +287,13 @@ window.mountHForm = function ({ React, createRoot, catalog: raw, recommended: pi
         h(
           'article',
           { className: 'account' },
-          h('h2', null, h('img', { src: '/hform-mark.svg', width: 30, height: 21, alt: '' }), 'Hevy · ', status),
+          h(
+            'h2',
+            null,
+            h('img', { src: '/hform-mark.svg', width: 30, height: 21, alt: '' }),
+            'Hevy · ',
+            status,
+          ),
           h(
             'p',
             { role: 'status' },
@@ -371,7 +399,7 @@ window.mountHForm = function ({ React, createRoot, catalog: raw, recommended: pi
       const needle = keyOf(text);
       const result = combined.filter(
         (item) =>
-          [item.title,item.originalTitle,modelOf(item)].some(t => t && keyOf(t).includes(needle)) &&
+          [item.title, item.originalTitle, modelOf(item)].some((t) => t && keyOf(t).includes(needle)) &&
           (!muscle || item.muscle === muscle) &&
           (!equipment || item.equipment === equipment) &&
           matches(item, category, actions.favorites),
@@ -467,7 +495,13 @@ window.mountHForm = function ({ React, createRoot, catalog: raw, recommended: pi
         ),
       ),
       expanded &&
-        h('div', { className: 'filters' }, choice('muscle'), choice('equipment'), btn('link', reset, 'Reset')),
+        h(
+          'div',
+          { className: 'filters' },
+          choice('muscle'),
+          choice('equipment'),
+          btn('link', reset, 'Reset'),
+        ),
       !expanded &&
         count > 0 &&
         h(
@@ -505,7 +539,270 @@ window.mountHForm = function ({ React, createRoot, catalog: raw, recommended: pi
     );
   }
 
-  function MoveDialog({ item, close, actions, recents, showBody, origin }) {
+  // Only unit and equipment choices persist. History stays in the open
+  // dialog, and a switch to another exercise cancels outstanding requests.
+  function readSetting(key) {
+    try {
+      return localStorage.getItem('hf-' + key);
+    } catch {
+      return null;
+    }
+  }
+  function rememberSetting(key, value) {
+    try {
+      localStorage.setItem('hf-' + key, value);
+    } catch {}
+  }
+  function WeightUnits({ unit, setUnit }) {
+    return h(
+      'select',
+      {
+        value: unit,
+        'aria-label': 'Weight unit',
+        onChange: (e) => {
+          setUnit(e.target.value);
+          rememberSetting('weight-unit', e.target.value);
+        },
+      },
+      h('option', { value: 'kg' }, 'kg'),
+      h('option', { value: 'lb' }, 'lb'),
+    );
+  }
+  const formatWeight = (n, unit) => {
+    const short = Number(n.toFixed(3));
+    return (Math.abs(short - n) > 1e-8 ? '≈' : '') + short + ' ' + unit;
+  };
+  function Medal() {
+    return h(
+      'svg',
+      {
+        width: 20,
+        height: 20,
+        viewBox: '0 0 24 24',
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 1.75,
+        strokeLinejoin: 'round',
+        'aria-hidden': true,
+      },
+      h('path', { d: 'M9 10 4 2h6l4 7m-1-4 2-3h5l-5 8' }),
+      h('circle', { cx: 12, cy: 15.5, r: 6.5 }),
+      h('path', {
+        fill: 'currentColor',
+        strokeWidth: 0.7,
+        d: 'm12 12 1 2.2 2.5.2-1.9 1.7.6 2.4-2.2-1.3-2.2 1.3.6-2.4-1.9-1.7 2.5-.2Z',
+      }),
+    );
+  }
+  function LoadPanel({ template, viewer, name, status }) {
+    const { plan, convert, kindFor, kgPerLb } = window.hfLoads;
+    const kind = kindFor(name);
+    const [request, setRequest] = useState(0);
+    const [data, setData] = useState(null);
+    const [mode, setMode] = useState('pr');
+    const [expanded, setExpanded] = useState(false);
+    const [unit, setUnit] = useState(() => (readSetting('weight-unit') === 'lb' ? 'lb' : 'kg'));
+    const [pair, setPair] = useState(() => readSetting('dumbbells') === 'pair');
+    const [barKg, setBarKg] = useState(null);
+    const id = template?.id;
+    useEffect(() => {
+      if (!id) return;
+      const controller = new AbortController();
+      fetch('/api/lift?id=' + encodeURIComponent(id), { signal: controller.signal, cache: 'no-store' })
+        .then(async (response) => {
+          if (!response.ok) throw Error();
+          const responseData = await response.json();
+          if (!Object.hasOwn(responseData, 'pr')) throw Error();
+          if (controller.signal.aborted) return;
+          if (responseData.unit) setUnit(responseData.unit);
+          setData(responseData);
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setData({ error: true });
+        });
+      return () => controller.abort();
+    }, [id, request]);
+    const record = data?.[mode];
+    const load = useMemo(
+      () => plan(record?.kg, kind, unit, { pair, barKg }),
+      [record, kind, unit, pair, barKg],
+    );
+    useLayoutEffect(() => {
+      const host = viewer.current;
+      if (!host) return;
+      host.hfLoad = load;
+      host.dispatchEvent(new Event('hform-load'));
+    }, [load, viewer]);
+    const retry = () => {
+      setData(null);
+      setRequest((i) => i + 1);
+    };
+    if (!load) {
+      const loading = status === 'Syncing' || (id && !data);
+      return h(
+        'div',
+        { className: 'liftSlab emptyLift', role: 'status' },
+        h(
+          'span',
+          null,
+          loading
+            ? 'Checking Hevy history…'
+            : data?.error
+              ? 'History unavailable · Example load'
+              : 'H/FORM · Example load',
+        ),
+        data?.error
+          ? btn('link', retry, 'Retry')
+          : status === 'Sign in'
+            ? h('a', { className: 'link', href: window.hfLoginPath() }, 'Connect Hevy ↗')
+            : h(WeightUnits, { unit, setUnit }),
+      );
+    }
+    const bar = kind === 'barbell' || kind === 'smith',
+      needsBar = bar && load.bar == null;
+    const mass = formatWeight(load.weight, unit);
+    const label = kind === 'dumbbell' ? mass + ' each' : kind === 'belt' ? '+' + mass : mass;
+    const pr = mode === 'pr';
+    const setting = barKg == null ? '' : Number(convert(barKg, unit).toFixed(4));
+    const setTare = (e) => {
+      const n = e.target.valueAsNumber;
+      setBarKg(Number.isFinite(n) && n >= 0 ? n * (unit === 'lb' ? kgPerLb : 1) : null);
+    };
+    return h(
+      'div',
+      { className: 'liftSlab' },
+      h(
+        'div',
+        { className: 'liftRow' },
+        h(
+          'div',
+          { className: 'liftModes', role: 'group', 'aria-label': 'Hevy history' },
+          btn('', () => setMode('pr'), 'PR', { 'aria-label': 'Personal record', 'aria-pressed': pr }),
+          btn('', () => setMode('last'), 'Last', {
+            'aria-label': 'Last lifted',
+            'aria-pressed': !pr,
+            disabled: !data.last,
+          }),
+        ),
+        btn(
+          'liftValue',
+          () => setExpanded(!expanded),
+          h(React.Fragment, null, pr && h(Medal), h('strong', null, label), icon('next', 14)),
+          {
+            'aria-expanded': expanded,
+            'aria-label': (pr ? 'Personal record' : 'Last lifted') + ' details, ' + label,
+          },
+        ),
+        h(WeightUnits, { unit, setUnit }),
+      ),
+      !load.exact &&
+        h(
+          'small',
+          { className: 'liftHint', role: 'status' },
+          needsBar
+            ? 'Example plates · Enter the Smith bar weight'
+            : 'Example plates · Exact load unavailable in this setup',
+        ),
+      (expanded || kind === 'smith') &&
+        h(
+          'div',
+          { className: 'liftDetails' },
+          expanded &&
+            h(
+              React.Fragment,
+              null,
+              h('strong', null, template.title),
+              h(
+                'span',
+                null,
+                (pr ? 'Heaviest logged' : 'Last logged') +
+                  ' · ' +
+                  formatWeight(convert(record.kg, unit), unit) +
+                  ' × ' +
+                  record.reps +
+                  ' ' +
+                  (record.reps === 1 ? 'rep' : 'reps') +
+                  (['failure', 'warmup', 'dropset'].includes(record.type) ? ' · ' + record.type : ''),
+              ),
+              h(
+                'span',
+                null,
+                new Date(record.date).toLocaleDateString(undefined, {
+                  year: 'numeric',
+                  month: 'short',
+                  day: 'numeric',
+                }),
+                ' · ',
+                /^[\w-]{1,100}$/.test(record.id)
+                  ? h(
+                      'a',
+                      {
+                        href: 'https://hevy.com/workout/' + encodeURIComponent(record.id),
+                        target: '_blank',
+                        rel: 'noreferrer',
+                      },
+                      record.workout + ' ↗',
+                    )
+                  : record.workout,
+              ),
+              load.exact &&
+                (bar || kind === 'belt') &&
+                h(
+                  'small',
+                  null,
+                  bar
+                    ? formatWeight(load.bar, unit) + ' bar' + (load.plates.length ? ' + each side · ' : '')
+                    : 'External load · ',
+                  load.plates.join(' + '),
+                  load.plates.length ? ' ' + unit : '',
+                ),
+              kind === 'cable' && h('small', null, 'Logged stack setting. Pulley ratios vary by machine.'),
+              !data.last && h('small', null, 'Could not verify the last set order.'),
+            ),
+          bar &&
+            h(
+              'label',
+              null,
+              'Bar included (' + unit + ')',
+              h('input', {
+                key: unit,
+                type: 'number',
+                inputMode: 'decimal',
+                min: 0,
+                step: 'any',
+                placeholder: kind === 'smith' ? 'Unknown' : unit === 'kg' ? '20' : '45',
+                defaultValue: setting,
+                onChange: setTare,
+              }),
+            ),
+          kind === 'smith' &&
+            h('small', null, 'Enter 0 if you logged only the plates. Counterbalances vary.'),
+          kind === 'dumbbell' &&
+            h(
+              'label',
+              null,
+              'Hevy log',
+              h(
+                'select',
+                {
+                  value: pair ? 'pair' : 'each',
+                  'aria-label': 'Dumbbell logging',
+                  onChange: (e) => {
+                    const setting = e.target.value;
+                    setPair(setting === 'pair');
+                    rememberSetting('dumbbells', setting);
+                  },
+                },
+                h('option', { value: 'each' }, 'Per dumbbell'),
+                h('option', { value: 'pair' }, 'Combined pair'),
+              ),
+            ),
+        ),
+    );
+  }
+
+  function MoveDialog({ item, close, actions, recents, showBody, origin, library, status }) {
+    const viewer = useRef(null);
     const modal = useRef(null);
     const [target, setTarget] = useState(null);
     useLayoutEffect(() => {
@@ -537,6 +834,11 @@ window.mountHForm = function ({ React, createRoot, catalog: raw, recommended: pi
       }
     }, [item]);
     const name = item && modelOf(item);
+    const template = !name
+      ? null
+      : item.id.startsWith('local:')
+        ? library.find((row) => !row.custom && modelOf(row) === name)
+        : item;
     const focus = target && target.item === item ? target.group : window.hfZones?.[name]?.[0];
     const label = item?.map
       ? 'H/FORM · 3D'
@@ -577,10 +879,18 @@ window.mountHForm = function ({ React, createRoot, catalog: raw, recommended: pi
               .filter(Boolean)
               .join(' · '),
           ),
+          window.hfLoads.kindFor(name) &&
+            h(LoadPanel, {
+              key: name + (template?.id || ''),
+              name,
+              template,
+              viewer,
+              status,
+            }),
           item.map
             ? h('hf-model', { key: 'map' })
             : window.hfZones?.[name]
-              ? h('hf-model', { key: name, move: name })
+              ? h('hf-model', { key: name, move: name, ref: viewer })
               : null,
           item.map
             ? h(
@@ -620,7 +930,11 @@ window.mountHForm = function ({ React, createRoot, catalog: raw, recommended: pi
                     icon('arrow'),
                   ),
                 )
-              : h('p', null, 'This movement has no reviewed tracking profile yet. You can favorite it for later.'),
+              : h(
+                  'p',
+                  null,
+                  'This movement has no reviewed tracking profile yet. You can favorite it for later.',
+                ),
           Number.isInteger(focus) &&
             btn(
               'link showMuscle',
@@ -658,7 +972,13 @@ window.mountHForm = function ({ React, createRoot, catalog: raw, recommended: pi
     function open(move, source = document.activeElement) {
       const rect = source?.getBoundingClientRect();
       origin.current = rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : null;
-      setItem(typeof move === 'string' ? window.hfLibrary.find((entry) => entry.title === move || modelOf(entry) === move || entry.originalTitle === move) : move);
+      setItem(
+        typeof move === 'string'
+          ? window.hfLibrary.find(
+              (entry) => entry.title === move || modelOf(entry) === move || entry.originalTitle === move,
+            )
+          : move,
+      );
     }
     useLayoutEffect(() => {
       window.hfOpen = open;
@@ -843,7 +1163,7 @@ window.mountHForm = function ({ React, createRoot, catalog: raw, recommended: pi
         pages[active](),
       ),
       h(Nav, { active, go }),
-      h(MoveDialog, { item, close, actions, recents, showBody, origin }),
+      h(MoveDialog, { item, close, actions, recents, showBody, origin, library, status }),
     );
   }
   createRoot(document.getElementById('root')).render(h(App));
