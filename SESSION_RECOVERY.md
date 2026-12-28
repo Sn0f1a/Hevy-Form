@@ -1,0 +1,11 @@
+# Återuppta H/FORM 4.3.23
+
+Läs MASTER_PROMPT.md, DEVELOPMENT_PROGRESS.md och hela denna fil. Kör `git status -sb`, `git log -8 --oneline` och kontrollera diffar innan du fortsätter. Senaste avsnittet styr nästa steg. Bevara lokala ändringar och spara avgränsade commits. Inga nycklar eller pass i dokumentation.
+
+## Baslinje
+
+- GitHub main och Vercel production READY kontrollerade mot 9edbc0770bb7607b32ba7661fed3d956b88f6e57. Återställ från denna commit i egen branch. Arkiv H-Form-Motion-9edbc07.zip finns i /workspace. Utvecklingsgren feature/hform-4-3-23.
+- /app går till public/coach-v4322.html, /app/motion och /app/feedback till respektive v4322-sidor. Befintliga filnamn och tidigare versioner behålls. Läs AGENTS.md, docs/PROJECT_CONTEXT.md och docs/ANIMATION_AUDIT.md.
+- Inventerat 76 profiler i public/model4322.js. THREE, binär kropp, UV-atlas och CPU-artikulering. Utrustning i guide-equipment.js. Katalog, Hevy-anrop, UI och OAuth finns i public/ och api/. Var försiktig med mycket långa rader för inbäddade bilder.
+- Kända problem enligt uppdraget är bland annat rörlig kamera, delade armskarvar, muskelfärg på shorts och generisk last. Fysiska enheter och privata konton är ej verifierade här.
+- Senast skapat MASTER_PROMPT.md (ordagrann), DEVELOPMENT_PROGRESS.md, SESSION_RECOVERY.md och projektrutin i AGENTS.md. Nästa steg är att mäta rigg och granska bindgeometri, lastdata och kontrollpunkter. Kör node --test tests/*.test.mjs och kontrollera tools/motion-audit före och efter. MOTION 4.3 dokumenteras enbart.
