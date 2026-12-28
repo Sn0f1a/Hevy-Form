@@ -37,17 +37,23 @@ test('band wraps bar and sole throughout pull-up, then hides on switching exerci
   assert.equal(object('Assistance loop').visible,false);
   assert.equal(object('Waist load').visible,false);
 });
-test('toe tips reach the underside of the bar without passing through it',()=>{
-  body.pose('Toes to bar',.5);
-  const a=body.shell.geometry.attributes;
-  for(const sign of [-1,1]){
-    let gap=Infinity;
-    for(let i=0;i<a.position.count;i++){
-      if(a.position.getY(i)>14||sign*a.position.getX(i)<0)continue;
-      const foot=new T.Vector3().fromBufferAttribute(a.artPosition,i);
-      gap=Math.min(gap,Math.hypot(foot.y-body.bar.position.y,foot.z-body.bar.position.z)-body.bar.scale.x);
+test('both feet approach the bar from below and touch together only near the peak',()=>{
+  for(let f=0;f<=60;f++){
+    body.pose('Toes to bar',f/120);
+    const {position,artPosition}=body.shell.geometry.attributes;
+    const {position:bar,scale}=body.bar;
+    const gaps=[Infinity,Infinity];
+    for(let i=0;i<position.count;i++){
+      if(position.getY(i)>14)continue;
+      const side=Number(position.getX(i)>0);
+      const dy=artPosition.getY(i)-bar.y,dz=artPosition.getZ(i)-bar.z;
+      gaps[side]=Math.min(gaps[side],Math.hypot(dy,dz)-scale.x);
     }
-    assert.ok(gap>=0&&gap<.25);
+    for(const gap of gaps){
+      assert.ok(gap>=0,'foot crosses bar at '+f);
+      if(f===60)assert.ok(gap<.25,'missed contact at peak');
+      if(f<54)assert.ok(gap>.25,'premature contact at '+f);
+    }
   }
 });
 

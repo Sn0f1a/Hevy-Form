@@ -47,7 +47,10 @@ const digits=body.sides.flatMap(s=>s.digitShells);
 function intersections(hit){
   if(!Object.keys(regions).length)partition(body.shell.geometry);
   body.root.updateMatrixWorld(true);
-  for(const g of Object.values(regions))refit(g);
+  for(const [key,g] of Object.entries(regions)){
+    refit(g);
+    if(g.boundingBox.min.y < -.005)hit(key+':floor');
+  }
   function check(a,b){
     const A=regions[a],B=regions[b];
     if(A.boundingBox.intersectsBox(B.boundingBox)&&A.boundsTree.intersectsGeometry(B,identity))hit(a+':'+b);
@@ -55,16 +58,27 @@ function intersections(hit){
   for(const s of signs){
     const other=s==='-'?'+':'-';
     for(const limb of ['arm','fore','palm']){
-      for(const k of ['body','head','waist','quad'+s,'shin'+s,'foot'+s])check(limb+s,k);
+      for(const k of ['body','head','waist','quad'+s,'shin'+s,'foot'+s,'quad'+other,'shin'+other,'foot'+other])check(limb+s,k);
       if(limb!=='arm')check(limb+s,'socket'+s);
+      check(limb+s,'socket'+other);
       if(s==='-')for(const q of ['fore','palm','arm'])check(limb+s,q+other);
     }
+    check('deltoid'+s,'head');
+    check('palm'+s,'arm'+s);
+    check('foot'+s,'waist');
+    check('foot'+s,'quad'+s);
     for(const k of ['quad','shin','foot']){
-      for(const j of ['body','head','socket'+s])check(k+s,j);
+      for(const j of ['body','head','socket'+s,'socket'+other,'deltoid'+s,'deltoid'+other])check(k+s,j);
       if(s==='-')for(const q of ['quad','shin','foot'])check(k+s,q+other);
     }
     for(const digit of body.sides[s==='-'?0:1].digitShells){
       const bounds=digit.geometry.boundingSphere.clone().applyMatrix4(digit.matrixWorld);
+      if(bounds.center.y<bounds.radius){
+        const p=digit.geometry.attributes.position, v=new T.Vector3();
+        for(let i=0;i<p.count;i++){
+          if(v.fromBufferAttribute(p,i).applyMatrix4(digit.matrixWorld).y<-.005)hit('finger'+s+':floor');
+        }
+      }
       for(const [key,g] of Object.entries(regions)){
         if(key==='palm'+s||key==='fore'+s||!g.boundingBox.intersectsSphere(bounds))continue;
         if(g.boundsTree.intersectsGeometry(digit.geometry,digit.matrixWorld))hit('finger'+s+':'+key);
