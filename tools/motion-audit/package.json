@@ -1,0 +1,11 @@
+{
+  "name": "h-form-offline-motion-audit",
+  "private": true,
+  "scripts": {
+    "test": "node audit.mjs"
+  },
+  "devDependencies": {
+    "three": "0.159.0",
+    "three-mesh-bvh": "0.8.3"
+  }
+}
