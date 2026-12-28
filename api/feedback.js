@@ -19,7 +19,7 @@ export default async function handler(req,res) {
     try {
       await database('hform_feedback',{
         method:'POST',headers:{Prefer:'return=minimal'},
-        body:JSON.stringify({hevy_user_id:userId,message,version:'4.2.2',minute_bucket:bucket})
+        body:JSON.stringify({hevy_user_id:userId,message,version:req.body.version==='4.3.22'?'4.3.22':'legacy',minute_bucket:bucket})
       });
     } catch(e) {
       if(e?.status===409||/Database error: 409/.test(e?.message||'')) return res.status(429).json({error:'Please wait a minute before sending another message'});

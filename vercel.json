@@ -1,0 +1,27 @@
+{
+  "rewrites": [
+    {
+      "source": "/app",
+      "destination": "/coach-v4322.html"
+    },
+    {
+      "source": "/app/motion",
+      "destination": "/motion-v4322.html"
+    },
+    {
+      "source": "/app/feedback",
+      "destination": "/feedback-v4322.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+.hfBody .hfWarning[data-tone="amber"]{border-color:#e9ad689c;background:#322618f2}
+.hfWarning[data-tone="amber"] b,.hfWarning[data-tone="amber"] small{color:#ffd39e}
+.hfSignalCard:not(:last-child){margin-bottom:8px}
+.hfBody .hfWarning[data-tone="neutral"]{background:#1a211df2;border-color:#536257;box-shadow:0 6px 20px #0003}
+.hfWarning[data-tone="neutral"] b,.hfWarning[data-tone="neutral"] small{color:#e0e9e1}
+.hfSignalList{display:grid;gap:8px}
+.hfSignalCard{margin:0;gap:6px;min-width:0;overflow-wrap:anywhere}
+.hfSignalHeading{display:flex;align-items:baseline;gap:8px;justify-content:space-between;font-size:14px}
+.hfSignalCard[data-tone="amber"] strong{color:#efbd81}
+.hfSignalCard[data-tone="red"] strong{color:#ffa097}
+.hfSignalCard a{color:#dfe9df;text-decoration:underline;text-underline-offset:3px;font-size:12px;width:fit-content}
+.hfSignalCard .hfExplain{background:transparent;color:var(--green);padding:6px 0;font-size:12px;border:0}
+.hfSignalCard small,.hfActivityCard .hfFailureDetail{font-size:12px;line-height:1.45;color:#becac0}
+.hfSignalChange{font-size:15px;font-weight:600;letter-spacing:-.02em;border-top:1px solid var(--stroke);padding-top:10px;margin-top:4px}
+.hfBody .hfActivityLine{flex-wrap:wrap;white-space:normal}
+.hfBody .hfWarning span{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+.hfBody .hfActivityLine .hfRetry,.hfActivityLine a{display:inline-flex;align-items:center;min-height:26px}
+.hfBody .hfActivityLine .hfRetry:focus-visible,.hfDock button:focus-visible,.pill:focus-visible{outline:2px solid #b5f47a;outline-offset:2px}
+.hfView.loadingView img{opacity:.94;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+ .hfActivity[aria-busy="true"] .hfRefresh svg{animation:hfSync 1s linear infinite}
+ .hfDock :is(.hfSibling,.hfRegionChips) button{transition:background-color .19s ease,color .19s ease,border-color .19s ease,transform .15s ease}
+ .hfBody .hfDock :is(.hfGroupRow,.hfExercise),.pill,.hfBody .hfRefresh{transition:background-color .2s ease,transform .16s ease}
+ .hfBody .hfDock :is(.hfGroupRow,.hfExercise,.hfSibling button,.hfRegionChips button):active,.pill:active,.hfRefresh:active{transform:scale(.97)}
+ .hfSignalCard,.hfStatsFold[open] .hfActivityCard,.hfActivityLegend:not([hidden]){animation:hfReveal .22s ease-out}
+ .hfWarning{transition:background-color .2s ease,border-color .2s ease}
+ .pill em.on{animation:hfConnect .6s ease-out}
+ @keyframes hfReveal{from{opacity:0;transform:translateY(4px)}}
+ @keyframes hfSync{to{transform:rotate(360deg)}}
+ @keyframes hfConnect{from{box-shadow:0 0 0 0 #b5f47a99}to{box-shadow:0 0 0 7px #b5f47a00}}
+}
+@media (hover:hover){
+ .hfBody .hfDock :is(.hfExercise,.hfGroupRow):hover{background-color:#ffffff08}
+}

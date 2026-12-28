@@ -1,4 +1,5 @@
 import {getAuthenticatedUser,getAccessToken} from '../lib/hevy-api.js';
+import {summarizeWorkout} from '../lib/hevy-recovery.js';
 
 // This additive, read-only endpoint uses the same session and refreshed access
 // token as the existing exercise library. No extra storage or scopes.
@@ -19,6 +20,6 @@ export default async function handler(req,res) {
     const x=await response.json(),items=x[isTemplate?'exercise_templates':'workouts'],pages=x.page_count;
     if(!Array.isArray(items)||!Number.isInteger(pages)||pages<0)throw Error('Invalid data');
     return res.json({pages,items:isTemplate?items.map(t=>({id:String(t.id),primary:t.primary_muscle_group,secondary:Array.isArray(t.secondary_muscle_groups)?t.secondary_muscle_groups:[]})):
-      items.map(w=>({id:String(w.id),date:w.end_time||w.start_time,exercises:(w.exercises||[]).map(e=>({id:String(e.exercise_template_id||''),name:String(e.title||''),sets:(e.sets||[]).filter(s=>s.type!=='warmup'&&(Number(s.reps)>0||Number(s.duration_seconds)>0||Number(s.distance_meters)>0)).length}))}))});
+      items.map(summarizeWorkout)});
   }catch(e){return res.status([401,403,409,429,503].includes(e?.status)?e.status:502).json({error:'Activity unavailable'})}
 }
