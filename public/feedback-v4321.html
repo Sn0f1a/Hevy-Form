@@ -37,7 +37,7 @@ dialog[open]::backdrop{animation:veil .26s}
 #status[role=alert],#cue[data-level=deviation]{color:var(--deviation)}
 @media(prefers-reduced-motion:no-preference){#overview42:not([hidden]),#events:not([hidden]),#stats:not([hidden]),.coaching-card{animation:arrive .32s var(--ease)}}
 button:not(.primary):not([aria-pressed=true]):not(.active),select,.file{background:var(--up);color:var(--ink);border-color:#38463b}#cue.warn{border-color:var(--attention)}#cue:not(.warn){background:var(--surface)}.panel,details{border-radius:19px}#stage{border:1px solid var(--stroke)}.event{border-radius:14px}textarea{color:var(--ink)}header a{color:var(--accent);text-decoration:none}form button{background:var(--accent)!important;color:var(--bg)!important}</style>
-<main><header><strong>H <em>FORM</em></strong><a href="/app#profile">← Profile</a></header>
+<main><header><strong>H <em>FORM</em></strong><a href="/coach-v4321.html#profile">← Profile</a></header>
 <h1>Send feedback</h1><p>What could H Form do better?</p>
 <form id="form"><label for="message">Your message</label><textarea id="message" minlength="3" maxlength="2000" required placeholder="Tell us what happened or what you would change…"></textarea><p class="count" id="count">0 / 2000</p>
 <small>Your message, Hevy account ID and app version go to the H Form developer. No video, workout history or body measurements are attached. Please don't include private information.</small>
@@ -50,7 +50,7 @@ form.onsubmit=async e=>{
  e.preventDefault();if(send.disabled)return;
  send.disabled=true;status.textContent='Sending…';connect.hidden=true;
  try{
-  const r=await fetch('/api/feedback',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg.value,version:'4.3.22'})});
+  const r=await fetch('/api/feedback',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg.value})});
   const data=await r.json();
   if(r.ok&&data.sent===true){form.reset();msg.oninput();status.textContent='Feedback sent. Thank you!';}
   else {status.textContent=data.error||'Could not send feedback.';if(r.status===401)connect.hidden=false;}

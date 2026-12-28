@@ -1,23 +1,16 @@
 {
-  "redirects": [
-    {
-      "source": "/",
-      "destination": "/app",
-      "permanent": false
-    }
-  ],
   "rewrites": [
     {
       "source": "/app",
-      "destination": "/coach-v4321.html"
+      "destination": "/coach-v4322.html"
     },
     {
       "source": "/app/motion",
-      "destination": "/motion-v4321.html"
+      "destination": "/motion-v4322.html"
     },
     {
       "source": "/app/feedback",
-      "destination": "/feedback-v4321.html"
+      "destination": "/feedback-v4322.html"
     }
   ],
   "headers": [

@@ -9,7 +9,12 @@ const COOKIE_PREFIX = "__Host-hevy_oauth_";
 const COOKIE_FLAGS = "HttpOnly; Secure; SameSite=Lax; Path=/";
 const LEGACY_COOKIE = "hevy_oauth_state";
 const LEGACY_FLAGS = "HttpOnly; Secure; SameSite=Lax; Path=/api/auth/hevy";
-const APP_PATH = "/app";
+const APP_PATH = "/coach-v42.html";
+const destinations = new Map([
+  ["home", "/app#home"], ["coach", "/app#coach"], ["exercises", "/app#exercises"],
+  ["profile", "/app#profile"], ["body", "/app#body"], ["feedback", "/app/feedback"],
+  ["recovery", "/app?bodyView=Recovery#body"], ["anatomy", "/app?bodyView=Anatomy#body"]
+]);
 
 function cookieValues(req, name) {
   return (req.headers?.cookie || "")
@@ -62,7 +67,9 @@ export default async function handler(req, res) {
   const cookieName = validState ? COOKIE_PREFIX + state : null;
 
   // Check only the cookie associated with this specific login attempt.
-  const match = cookieName && cookieValues(req, cookieName).includes(state);
+  const attempts = cookieName ? cookieValues(req, cookieName) : [];
+  const view = [...destinations.keys()].find(name => attempts.includes(state + "." + name));
+  const match = Boolean(view) || attempts.includes(state);
   // Accept a matching in-flight login started just before deploying the fix.
   const legacyMatch = validState && cookieValues(req, LEGACY_COOKIE).includes(state);
 
@@ -200,7 +207,7 @@ export default async function handler(req, res) {
     ]);
 
     stage = "Redirect";
-    return res.redirect(303, APP_PATH);
+    return res.redirect(303, destinations.get(view) ?? APP_PATH);
   } catch (error) {
     const message = error?.message || "";
     const safeError =

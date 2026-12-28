@@ -1,3 +1,9 @@
+window.hfLoginPath = function () {
+ const tab = location.hash.slice(1);
+ const view = tab === 'body' ? document.querySelector('.hfBody .hfMode')?.value.toLowerCase() : tab;
+ const route = ['coach', 'exercises', 'profile', 'recovery', 'anatomy'].includes(view) ? view : tab === 'body' ? 'body' : 'home';
+ return '/api/auth/hevy/login?view=' + route;
+};
 
 window.hfSkin439={"p":[0,683076],"i":[683076,1200000],"j":[1883076,455384],"w":[2338460,910768],"matrices":[[1,0,0,0,0,1,0,0,0,0,1,0,0,93,0,1],[1,0,0,0,0,1,0,0,0,0,1,0,0,93,0,1],[1,0,0,0,0,1,0,0,0,0,1,0,0,154,0,1],[-0.977635589759438,0.20979624315286013,0.014635231281462099,0,-0.21030232130564427,-0.9756648676966773,-0.06205642268035402,0,0.0012598766500937731,-0.06374639049680533,0.997965335274455,0,-20,145,0,1],[-0.9821408578566919,0.18746129186461352,0.016049902833725326,0,-0.18132981488599953,-0.9658588099029779,0.18503042335306083,0,0.0501879822460615,0.1788156128117843,0.9826017214786543,0,-26.1,116.7,-1.8,1],[-0.9828295308599464,0.18451588893539211,0,0,-0.18132981488599953,-0.9658588099029779,0.18503042335306075,0,0.03414105304508194,0.18185336417890596,0.9827327929980698,0,-31,90.6,3.2,1],[-0.9985462591337959,0.051959500470077774,-0.014338015232333004,0,-0.05349673746847004,-0.9878792626648103,0.14571431459215245,0,-0.006592984918245939,0.14626952077494193,0.989222805965439,0,-9,93,0,1],[-0.9995242305909575,0.030797560505740448,-0.0016800977500367404,0,-0.030224192764088078,-0.9888649233817015,-0.14571431459215242,0,-0.006149035153068162,-0.14559420858055025,0.9893252831068705,0,-11.300359711144212,50.521191705413166,6.265715527462554,1],[0.984807753012208,0,0.17364817766693033,0,0,1,0,0,-0.17364817766693033,0,0.984807753012208,0,-12.6,8,0,1],[-0.977635589759438,-0.20979624315286013,-0.014635231281462099,0,0.21030232130564427,-0.9756648676966773,-0.06205642268035402,0,-0.0012598766500937731,-0.06374639049680533,0.997965335274455,0,20,145,0,1],[-0.9821408578566919,-0.18746129186461352,-0.016049902833725326,0,0.18132981488599953,-0.9658588099029779,0.18503042335306083,0,-0.0501879822460615,0.1788156128117843,0.9826017214786543,0,26.1,116.7,-1.8,1],[-0.9828295308599464,-0.18451588893539211,0,0,0.18132981488599953,-0.9658588099029779,0.18503042335306075,0,-0.03414105304508194,0.18185336417890596,0.9827327929980698,0,31,90.6,3.2,1],[-0.9985462591337959,-0.051959500470077774,0.014338015232333004,0,0.05349673746847004,-0.9878792626648103,0.14571431459215245,0,0.006592984918245939,0.14626952077494193,0.989222805965439,0,9,93,0,1],[-0.9995242305909575,-0.030797560505740448,0.0016800977500367404,0,0.030224192764088078,-0.9888649233817015,-0.14571431459215242,0,0.006149035153068162,-0.14559420858055025,0.9893252831068705,0,11.300359711144212,50.521191705413166,6.265715527462554,1],[0.984807753012208,0,-0.17364817766693033,0,0,1,0,0,0.17364817766693033,0,0.984807753012208,0,12.6,8,0,1],[0.984807753012208,0.0,0.17364817766693033,0.0,0.0,1.0,0.0,0.0,-0.17364817766693033,0.0,0.984807753012208,0.0,-14.805331856370014,1.8499999999999996,12.50705846325504,1.0],[0.984807753012208,0.0,-0.17364817766693033,0.0,0.0,1.0,0.0,0.0,0.17364817766693033,0.0,0.984807753012208,0.0,14.805331856370014,1.8499999999999996,12.50705846325504,1.0]],"areas":[3249228,56923],"fade":[3306152,56923],"uv":[3363076,227692],"normal":[3590768,341538],"dqMix":[3932308,56923],"outer":[0,683076],"outerNormal":[3590768,341538],"depth":[3989232,56923]};
 window.hfArticulation4314={"p":[4046156,600024],"j":[4646180,400016],"w":[5046196,800032],"c":[5846228,600024],"e":[6446252,1104456],"l":[7550708,552228],"m":[8102936,200008],"inv":[8302944,227692],"i":[8530636,1200000]};
@@ -122,7 +128,7 @@ window.hfActivitySummary=activitySummary;
 window.hfVolumeColor=volumeColor;
 async function activityPage(kind,page,signal){
  const r=await fetch('/api/body-activity?kind='+kind+'&page='+page,{signal,cache:'no-store',credentials:'same-origin'});
- if(!r.ok){const e=new Error(r.status===401?'Connect Hevy':r.status===403?'Read permission needed':r.status===404?'Activity API not installed':r.status===429?'Rate limit · try again':'Sync unavailable');e.status=r.status;throw e}
+ if(!r.ok){const e=new Error([401,503].includes(r.status)?'Connect Hevy':r.status===403?'Read permission needed':r.status===404?'Activity API not installed':r.status===429?'Rate limit · try again':'Sync unavailable');e.status=r.status;throw e}
  const x=await r.json();if(!Array.isArray(x.items)||!Number.isInteger(x.pages)||x.pages<0)throw Error('Invalid activity data');return x
 }
 
@@ -130,40 +136,98 @@ async function activityPage(kind,page,signal){
 const atlasTexture=new T.Texture();
 atlasTexture.colorSpace=T.NoColorSpace;atlasTexture.minFilter=T.NearestFilter;atlasTexture.magFilter=T.NearestFilter;atlasTexture.generateMipmaps=false;atlasTexture.flipY=true;
 const atlasState={ready:0,ids:null,masks:null,size:3072};
-let bodyBytes=null,loading=null,cachedView=null,evict=0;
-function loadBody(){
- if(loading)return loading;
- loading=fetch('/body4322.bin',{cache:'force-cache'}).then(async response=>{
-  if(!response.ok)throw Error('Missing 3D data');
-  const bytes=await response.arrayBuffer();
-  if(bytes.byteLength!==15450348)throw Error('Invalid 3D data');
-  bodyBytes=bytes;
-  const src=URL.createObjectURL(new Blob([new Uint8Array(bytes,12488272,2711362)],{type:'image/png'}));
-  try{
-   const ready=window.hfAtlasReady=new Promise(resolve=>{
+const graphics = {
+  "skin": "/assets/surface-05138a477d96.bin",
+  "motion": "/assets/motion-4d67472f6272.bin",
+  "atlas": "/assets/atlas.000c27cf439b.png"
+};
+let cachedView=null,evict=0;
+let surface, motion, original;
+const resources=new Map();
+const surfaceEnd=4046156, atlasStart=12488272, atlasEnd=15199636;
+
+function once(name, load) {
+ if(!resources.has(name)) resources.set(name,load().catch(error=>{
+  resources.delete(name);
+  throw error;
+ }));
+ return resources.get(name);
+}
+
+async function loadPart(name, expected) {
+ const response=await fetch(graphics[name],{cache:'force-cache'});
+ if(!response.ok)throw Error('Missing model data');
+ const stream=response.body.pipeThrough(new DecompressionStream('gzip'));
+ const bytes=await new Response(stream).arrayBuffer();
+ if(bytes.byteLength!==expected)throw Error('Incomplete model data');
+ return bytes;
+}
+
+async function loadOriginal(){
+ const response=await fetch('/body4322.bin',{cache:'force-cache'});
+ if(!response.ok)throw Error('Missing model data');
+ const bytes=await response.arrayBuffer();
+ if(bytes.byteLength!==15450348)throw Error('Incomplete model data');
+ original=bytes;
+}
+
+// Offsets match the original binary. The split motion buffer omits the atlas.
+function decode([offset,bytes],Type){
+ const count=bytes/Type.BYTES_PER_ELEMENT;
+ if(original)return new Type(original,offset,count);
+ if(offset<surfaceEnd)return new Type(surface,offset,count);
+ const index=offset-surfaceEnd-(offset>=atlasEnd?atlasEnd-atlasStart:0);
+ return new Type(motion,index,count);
+}
+
+async function loadAtlas(){
  const img=new Image();
- img.onload=()=>{
-  atlasTexture.image=img;atlasTexture.needsUpdate=true;
-  const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
-  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
-  const a=ctx.getImageData(0,0,c.width,c.height).data,ids=new Uint8Array(c.width*c.height);
-  const masks=new Uint8Array(ids.length);for(let i=0;i<ids.length;i++){ids[i]=a[4*i];masks[i]=a[4*i+1]}
-  atlasState.ids=ids;atlasState.masks=masks;atlasState.size=c.width;c.width=c.height=1;
-  atlasState.ready=1;resolve(true);
- };
- img.onerror=()=>resolve(false);img.src=src;
-   });
-   if(!await ready)throw Error('Atlas unavailable')
-  }finally{URL.revokeObjectURL(src)}
- }).catch(e=>{loading=null;throw e});
- return loading
+ img.src=graphics.atlas;
+ await img.decode();
+ const canvas=document.createElement('canvas');
+ canvas.width=img.width;
+ canvas.height=img.height;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ ctx.drawImage(img,0,0);
+ const pixels=ctx.getImageData(0,0,img.width,img.height).data;
+ const ids=new Uint8Array(img.width*img.height), masks=new Uint8Array(ids.length);
+ for(let i=0;i<ids.length;i++){
+  ids[i]=pixels[4*i];
+  masks[i]=pixels[4*i+1];
+ }
+ canvas.width=canvas.height=1;
+ atlasTexture.image=img;
+ atlasTexture.needsUpdate=true;
+ Object.assign(atlasState,{ids,masks,size:img.width,ready:1});
 }
-function hint(e){
- if(!loading&&e.target.closest?.('.entry,.hfExercise,.bodyNav')&&!navigator.connection?.saveData)loadBody().catch(()=>{})
+
+async function loadBody(move=''){
+ const jobs=[once('atlas',loadAtlas)];
+ if(typeof DecompressionStream==='undefined'){
+  jobs.push(once('original',loadOriginal));
+ }else{
+  jobs.push(once('surface',async()=>{surface=await loadPart('skin',surfaceEnd)}));
+  if(move)jobs.push(once('motion',async()=>{motion=await loadPart('motion',atlasStart-surfaceEnd+250712)}));
+ }
+ await Promise.all(jobs);
 }
-document.addEventListener('pointerover',hint,{passive:true});
-document.addEventListener('pointerdown',hint,{passive:true});
-document.addEventListener('focusin',hint);
+
+const constrained=navigator.connection?.saveData||/^(slow-)?2g$/.test(navigator.connection?.effectiveType);
+function hint(event){
+ if(constrained)return;
+ const target=event.target.closest?.('.entry,.hfExercise,.bodyNav');
+ if(target)loadBody(!target.classList.contains('bodyNav')).catch(()=>{});
+}
+if(!constrained){
+ document.addEventListener('pointerover',hint,{passive:true});
+ document.addEventListener('pointerdown',hint,{passive:true});
+ document.addEventListener('focusin',hint);
+ window.addEventListener('load',()=>{
+  const warm=()=>{if(!document.hidden)loadBody().catch(()=>{})};
+  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:1500});
+  else setTimeout(warm,450);
+ },{once:true});
+}
 function release(v){
  if(cachedView)cachedView.dispose();
  clearTimeout(evict);cachedView=v;
@@ -363,7 +427,7 @@ function rig(){
  let shell=null,skinBones=[],skinSources=[],hiddenHull=[];
  function setupShell(){
   if(!window.hfSkin439)return;
-  const d=window.hfSkin439, decode=([offset,bytes],Type)=>new Type(bodyBytes,offset,bytes/Type.BYTES_PER_ELEMENT);
+  const d=window.hfSkin439;
   const geometry=new T.BufferGeometry();
   geometry.setAttribute('position',new T.BufferAttribute(decode(d.p,Float32Array),3));geometry.setIndex(new T.BufferAttribute(decode(d.i,Uint32Array),1));
   geometry.setAttribute('skinIndex',new T.BufferAttribute(decode(d.j,Uint16Array),4));
@@ -1283,12 +1347,13 @@ class Viewer extends HTMLElement{
  const shell=document.createElement('div');shell.className='hfView loadingView';
  const img=new Image();img.alt='';if(window.hfThumb?.[move])img.src=window.hfThumb[move];else img.hidden=true;
  const label=document.createElement('span');label.textContent='Preparing 3D view';label.role='status';
- shell.append(img,label);this.replaceChildren(shell);
+ shell.append(img);this.replaceChildren(shell);
+ setTimeout(()=>{if(shell.isConnected&&this.epoch===epoch)shell.append(label)},750);
  const live=()=>this.isConnected&&this.epoch===epoch;
- loadBody().then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+ loadBody(move).then(()=>{
   if(!live())return;
   try{this.mount()}catch(e){this.stop?.();this.textContent='Could not display this model. Please reopen the exercise.';console.error(e)}
- }))).catch(()=>{if(!live())return;const retry=document.createElement('button');retry.type='button';retry.textContent='Retry 3D preview';retry.onclick=()=>this.connectedCallback();shell.replaceChildren(img,retry)})
+ }).catch(()=>{if(!live())return;const retry=document.createElement('button');retry.type='button';retry.textContent='Retry 3D preview';retry.onclick=()=>this.connectedCallback();shell.replaceChildren(img,retry)})
  }
  mount(){
  const host=this,n=this.getAttribute('move')||'',map=!n,ids=zones[n]||[],still=map||holds.test(n),ref=refs[n];
@@ -1359,15 +1424,66 @@ class Viewer extends HTMLElement{
  function button(cls,label,fn,pressed){const b=el('button',cls,label);b.type='button';b.onclick=fn;if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));return b}
  const closePanel=()=>{mode=null;region=null;selectedGroup=selected=null;groupTab='muscles';fullFocus();dirty=true;info()};
  const reframeIfOpening=()=>{if(mode===null){zoom=1;pan=0}};
- const chooseRegion=r=>{region=r;selectedGroup=selected=null;mode='browse';fullFocus();dirty=true;info()};
- function chooseGroup(g){if(g===undefined||g===null)return;reframeIfOpening();region=regionFor(g);selected=null;selectedGroup=g;mode='group';groupTab='muscles';pickedSide=0;setFocus(g);dirty=true;info()}
- function choose(id,fromTap=false){if(id===null||id===undefined||id<0){closePanel();return}const m=anatomy[id];if(!m)return;reframeIfOpening();selected=id;selectedGroup=null;region=regionFor(m.group);mode='muscle';groupTab='muscles';if(!fromTap)pickedSide=1;setFocus(m.group,id,fromTap);dirty=true;info()}
+ let updateExercises=null, updateRegion=null;
+ function chooseRegion(next){
+  region=next;
+  selectedGroup=selected=null;
+  fullFocus();
+  dirty=true;
+  if(mode==='browse'&&updateRegion){
+   updateRegion();
+   return;
+  }
+  mode='browse';
+  info();
+ }
+ function chooseGroup(group){
+  if(group==null)return;
+  reframeIfOpening();
+  region=regionFor(group);
+  selected=null;
+  selectedGroup=group;
+  mode='group';
+  groupTab='muscles';
+  pickedSide=0;
+  setFocus(group);
+  dirty=true;
+  info();
+ }
+ function choose(id,fromTap=false){
+  if(id==null||id<0){closePanel();return}
+  const muscle=anatomy[id];
+  if(!muscle)return;
+  const sameGroup=mode==='muscle'&&anatomy[selected]?.group===muscle.group;
+  reframeIfOpening();
+  selected=id;
+  selectedGroup=null;
+  region=regionFor(muscle.group);
+  mode='muscle';
+  groupTab='muscles';
+  if(!fromTap)pickedSide=1;
+  setFocus(muscle.group,id,fromTap);
+  dirty=true;
+  if(sameGroup&&updateExercises){
+   dock.querySelector('.hfSheetTitle small').textContent=region+' · '+pretty(muscle);
+   dock.querySelector('.hfAnatomyLine').textContent=anatomyLine(muscle);
+   for(const chip of dock.querySelectorAll('.hfSibling button')){
+    chip.setAttribute('aria-pressed',Number(chip.dataset.muscle)===id);
+   }
+   updateExercises(muscle);
+   return;
+  }
+  info();
+ }
  function browse(){if(mode){closePanel();return}reframeIfOpening();region=null;selectedGroup=selected=null;mode='browse';fullFocus();dirty=true;info()}
  if(map){const b=button('hfBrowse','Muscles',browse);b.setAttribute('aria-expanded','false');find('.hfTools').append(b)}
   // Activity mode only lives on the Body tab (the Guide's generic anatomy
- // dialog remains independent). Data is never written to local storage.
+ // dialog remains independent). Only dismissal keys and expiry times persist.
  const personal=map&&!!host.closest('.hfBody');
- let recovery=false,history=[],lastById=new Map(),lastByTitle=new Map(),historyGroups=[],restLegend,sortMode='latest';let activityOn=personal,period='week',reference=12,activity=null,activityColors=null,activityLevels=null,heat=0;
+ const dismissKey='hf-session-notice-dismissals';
+ let dismissed=new Set();
+ try{dismissed=new Set(JSON.parse(localStorage.getItem(dismissKey)||'[]').filter(x=>x.expires>Date.now()).map(x=>x.key))}catch{}
+ let recovery=false,history=[],signals=[],lastById=new Map(),lastByTitle=new Map(),historyGroups=[],restLegend,sortMode='latest';let activityOn=personal,period='week',reference=12,activity=null,activityColors=null,activityLevels=null,heat=0;
  let templates=new Map(),templatesReady=false,workouts=new Map(),loaded=0,pages=1,orderedPages=true,oldest=Infinity,controller=null,activityState='idle',activityError='';
  let warn=null,leader=null,alertGroup=null,rankButton=null;let toolbar=null,selectRange=null,toggleMode=null,activityLine=null,legendBox=null;
   const keyName=s=>String(s||'').toLowerCase().replace(/[^a-z0-9åäö]/g,'');
@@ -1378,7 +1494,7 @@ class Viewer extends HTMLElement{
  }
  function indexHistory(now){
   lastById.clear();lastByTitle.clear();
-  historyGroups=Array.from({length:20},()=>({last:0,load:0,sets:0}));
+  historyGroups=Array.from({length:20},()=>({last:0,load:0,sets:0,failures:0,lateFailures:0}));
   history=[...workouts.values()].filter(w=>{const t=Date.parse(w.date);return t<=now&&t>=now-90*dayMs}).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
   for(const w of history){
    const t=Date.parse(w.date);
@@ -1393,11 +1509,16 @@ class Viewer extends HTMLElement{
      const m=historyGroups[g];if(!m)continue;
      const weighted=sets*(g===primary?1:.5);
      if(!m.last)m.last=t;
-     if(m.last===t)m.sets+=weighted;
-     m.load+=weighted*Math.pow(.5,(now-t)/dayMs)
+     if(m.last===t){
+      m.sets+=weighted;
+      m.failures+=e.failureSets||0;
+      m.lateFailures+=e.lateFailureSets||0;
+     }
+     m.load+=window.hformRecovery.recoveryContribution({...e,sets},g===primary?1:.5,(now-t)/3600000)
     }
    }
   }
+  signals=window.hformRecovery.sessionSignals(history,templates,activityGroup,now);
  }
  function paintHistory(){
   if(!activity)return;
@@ -1412,13 +1533,13 @@ class Viewer extends HTMLElement{
  }
  function showHistory(){
   header('Recovery','Last 90 days · Latest session first',null);
-  dock.append(el('small','hfDistributionNote','Darker green means less recent load. Each weighted set fades by half per day on this display. This is a visual scale, not a readiness test. Consider how you feel and how your warm-up goes.'));
+  dock.append(el('small','hfDistributionNote','Darker green means less recent load. Ordinary set contributions halve each day. Logged failure sets add to estimated load. Failure after two comparable working sets fades more slowly. This is a visual scale, not a readiness test. Consider how you feel and how your warm-up goes.'));
   const rows=historyGroups.map((m,g)=>({...m,g})).filter(m=>m.last).sort((a,b)=>b.last-a.last||b.sets-a.sets);
   if(!rows.length)dock.append(el('p','','No mapped training in the last 90 days.'));
   for(const m of rows){
    const b=button('hfGroupRow hfRestRow','',()=>chooseGroup(m.g));
    const dot=el('span','hfDot');dot.style.background='#'+activityColors[m.g].toString(16).padStart(6,'0');
-   b.append(dot,el('b','',fineGroups[m.g]),el('small','',since(m.last)+' · '+m.sets+' sets'));dock.append(b)
+   b.append(dot,el('b','',fineGroups[m.g]),el('small','',since(m.last)+' · '+m.sets+' sets'+(m.failures?' · '+m.failures+' to failure':'')));dock.append(b)
   }
  }
  function toolsFor(label,update){
@@ -1428,12 +1549,12 @@ class Viewer extends HTMLElement{
   for(const [v,t] of [['latest','Most recent'],['az','A–Z'],['za','Z–A']])order.add(new Option(t,v));
   order.value=sortMode;row.append(input,order);dock.append(row);
   const apply=()=>update(keyName(input.value));
-  input.oninput=apply;order.onchange=()=>{sortMode=order.value;apply()};apply()
+  input.oninput=apply;order.onchange=()=>{sortMode=order.value;apply()};apply();return apply
  }
  const byTitle=(a,b)=>a.localeCompare(b,'en')*(sortMode==='za'?-1:1);
  function muscleIndex(){
   const grid=el('div','hfGroupGrid');
-  toolsFor('Find a muscle',query=>{
+  const redraw=toolsFor('Find a muscle',query=>{
    grid.replaceChildren();
    const gs=(region?regions.filter(r=>r.name===region):regions).flatMap(r=>r.groups);
    const rows=[];
@@ -1449,7 +1570,16 @@ class Viewer extends HTMLElement{
     b.append(txt,el('span','hfChevron','›'));grid.append(b)
    }
    if(!rows.length)grid.append(el('small','','No matching muscles.'))
-  });dock.append(grid)
+  });dock.append(grid);
+  updateRegion=()=>{
+   dock.querySelector('.hfSheetTitle small').textContent=region||'Choose a region';
+   for(const chip of dock.querySelectorAll('.hfRegionChips button')){
+    chip.setAttribute('aria-pressed',chip.textContent===region);
+   }
+   redraw();
+   grid.scrollTop=0;
+   animateResults(grid);
+  };
  }
  function recent(item){return lastById.get(item.id)||lastByTitle.get(keyName(item.title))||lastByTitle.get(keyName(item.profile||item.preview))||0}
  function restControls(){
@@ -1463,7 +1593,11 @@ class Viewer extends HTMLElement{
   return activity.muscles.map((m,g)=>({...m,g})).filter(m=>activity.availableGroups.has(m.g)&&fineGroups[m.g]).sort((a,b)=>b.score-a.score||a.g-b.g)
  }
  function initAlert(){
-  warn=button('hfWarning','',()=>{if(alertGroup!==null)chooseGroup(alertGroup)});
+  warn=button('hfWarning','',()=>{
+   if(warn.dataset.notice==='true'){
+    mode='notices';fullFocus();dirty=true;info()
+   }else if(alertGroup!==null)chooseGroup(alertGroup)
+  });
   warn.hidden=true;
   leader=document.createElementNS('http://www.w3.org/2000/svg','svg');
   leader.setAttribute('class','hfLead');leader.setAttribute('aria-hidden','true');
@@ -1482,6 +1616,32 @@ class Viewer extends HTMLElement{
    status.textContent=first?(over.length===1?'1 group above reference':over.length+' groups above reference')+' · Check recovery':rows.some(m=>m.score>0)?'Within reference · Follow your plan':'No mapped activity in this period';
    status.classList.toggle('above',!!first)
   }
+  const visible=activityOn&&activityState==='ready'&&mode===null
+    ? signals.filter(item=>!dismissed.has(item.key)) : [];
+  const notice=visible.find(item=>item.status!=='checkIn') ?? (recovery ? visible[0] : null);
+  warn.dataset.notice=Boolean(notice);
+  if(notice){
+   if(notice.status==='checkIn'){
+    alertGroup=null;
+    warn.hidden=false;
+    warn.dataset.tone='neutral';
+    warn.replaceChildren(el('b','','Review final set'),el('span','',notice.exercise),el('small','',notice.drop.before+' → '+notice.drop.after+' reps'));
+    warn.title='Review the change in repetitions.';
+    warn.setAttribute('aria-label','Review final set for '+notice.exercise);
+    dirty=true;
+    return
+   }
+   if(status&&!first)status.textContent='Review your workout note';
+   alertGroup=notice.group??null;warn.hidden=false;
+   const lower=notice.status==='lower'||notice.status==='lowerSets';
+   warn.dataset.tone=lower?'amber':'red';
+   warn.replaceChildren(el('b','',lower?'Lower load logged':'Injury note'),el('span','',notice.exercise),el('small','','Review workout'));
+   warn.title='Review the exercise and source workout.';
+   warn.setAttribute('aria-label',(lower?'Lower load logged for ':'Injury note for ')+notice.exercise+'. Open workout notes');
+   dirty=true;
+   return
+  }
+  warn.dataset.tone='red';
   if(!first)return;
   warn.replaceChildren(el('b','',fineGroups[first.g]+' ↗'),el('span','',first.score+' / '+Number(target.toFixed(1))+' sets'),el('small','','Above reference'));
   warn.title='Review your recovery and performance before adding volume.';
@@ -1490,7 +1650,8 @@ class Viewer extends HTMLElement{
  }
  function positionAlert(){
   if(!warn||warn.hidden)return;
-  const xy=view.anchor(alertGroup);
+  const xy=alertGroup===null?null:view.anchor(alertGroup);
+  if(alertGroup===null){warn.style.top='28%';leader.style.display='none';return}
   if(!xy||xy[0]<0||xy[0]>100||xy[1]<0||xy[1]>100){leader.style.display='none';return}
   const [x,y]=xy;
   const canvasW=c.clientWidth,canvasH=c.clientHeight;
@@ -1499,8 +1660,63 @@ class Viewer extends HTMLElement{
   const w=warn.offsetWidth,h=warn.offsetHeight;
   leader.style.display=x*canvasW/100<w+10&&Math.abs(y*canvasH/100-top-h/2)<h/2?'none':'block';
   const line=leader.firstChild,dot=leader.lastChild;
+  const tone=warn.dataset.tone==='amber'?'#e9ad68':'#ff8178';
+  line.setAttribute('stroke',tone);dot.setAttribute('fill',tone);
   line.setAttribute('x1',8+w*.85);line.setAttribute('y1',top+h*.5);
   for(const [a,b,v] of [['x2','cx',x],['y2','cy',y]]){line.setAttribute(a,v+'%');dot.setAttribute(b,v+'%')}
+ }
+ function workoutLink(workout){
+  const date=new Date(workout.date).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  const link=el('a','',workout.title+' · '+date);
+  link.href='https://hevy.com/workout/'+encodeURIComponent(workout.workoutId);
+  link.target='_blank';
+  link.rel='noopener noreferrer';
+  return link
+ }
+ function drawNotices(){
+  header('Workout notes','Recent training signals',null);
+  const list=el('div','hfSignalList');
+  const visible=signals.filter(item=>!dismissed.has(item.key));
+  visible.sort((a,b)=>Number(a.status==='checkIn')-Number(b.status==='checkIn'));
+  for(const signal of visible){
+   const card=el('section','hfActivityCard hfSignalCard');
+   const messages={
+    reported:'Your notes mention an injury. Check how you feel before your next set.',
+    lower:'The later workout shows less volume for this exercise.',
+    lowerSets:'You logged fewer weighted sets for this muscle group.',
+    early:'You returned to a similar or higher volume within three days. Check how the movement feels.',
+    earlySets:'You logged a similar or higher set count for this group within three days.',
+    checkIn:signal.drop&&'The final working set fell from '+signal.drop.before+' to '+signal.drop.after+' reps compared with the previous set. Review whether that was intentional.'
+   };
+   const title=signal.status==='checkIn'?'Review final set':'Injury note';
+   card.dataset.tone=signal.status==='checkIn'?'neutral':signal.status.startsWith('lower')?'amber':'red';
+   const heading=el('div','hfSignalHeading');
+   heading.append(el('strong','',title+' · '+signal.exercise),button('hfExplain','Dismiss',()=>{
+    dismissed.add(signal.key);
+    try{
+     const items=JSON.parse(localStorage.getItem(dismissKey)||'[]').filter(x=>x.expires>Date.now()&&x.key!==signal.key);
+     items.push({key:signal.key,expires:Date.parse(signal.date)+14*dayMs});
+     localStorage.setItem(dismissKey,JSON.stringify(items));
+    }catch{}
+    if(signals.some(item=>!dismissed.has(item.key)))info();
+    else{closePanel();toggleMode.focus()}
+   }));
+   card.append(heading,workoutLink(signal));
+   if(signal.group!==undefined&&signal.status!=='checkIn'){
+    const label=(signal.explicitGroup?'Area in note: ':'Exercise’s primary group: ')+fineGroups[signal.group];
+    card.append(el('small','',label));
+   }
+   const comparison=signal.comparison;
+   if(comparison){
+    const unit={kg:'kg × reps',reps:'reps',sets:'weighted sets'}[comparison.unit];
+    const format=value=>value.toLocaleString(undefined,{maximumFractionDigits:1});
+    const summary=el('div','hfSignalChange',format(comparison.before)+' → '+format(comparison.after)+' '+unit);
+    card.append(summary,workoutLink(comparison));
+   }
+   card.append(el('small','',messages[signal.status]));
+   list.append(card);
+  }
+  dock.append(list);
  }
  function drawRanking(){
   header('Training distribution',periods.find(p=>p[0]===period)[1]+' · Weighted sets',null);
@@ -1525,10 +1741,11 @@ class Viewer extends HTMLElement{
 
  function renderActivityStatus(){
   if(!personal)return;
+  toolbar.setAttribute('aria-busy',activityState==='loading');
   if(hover>=0)updateLabel();
   toggleMode.classList.toggle('resting',recovery);
   selectRange.disabled=!activityOn||recovery;selectRange.hidden=recovery;
-  toolbar.querySelector('.hfRefresh').disabled=!activityOn;
+  toolbar.querySelector('.hfRefresh').disabled=!activityOn||activityState==='loading';
   toolbar.classList.toggle('hfRecovering',recovery);
   const visible=activityOn&&mode===null&&activityState==='ready';
   legendBox.hidden=!visible||recovery;restLegend.hidden=!visible||!recovery;updateAlert();
@@ -1536,16 +1753,20 @@ class Viewer extends HTMLElement{
   if(!activityOn){line.textContent='Explore individual muscles';return}
   if(activityState==='loading'){line.textContent='Syncing Hevy activity…';return}
   if(activityState==='error'){
-   if(activityError==='Connect Hevy'){const link=el('a','','Connect Hevy ↗');link.href='/api/auth/hevy/login';line.append('Local anatomy',link);return}
+   if(activityError==='Connect Hevy'){const link=el('a','','Connect Hevy ↗');link.href=window.hfLoginPath();line.append('Local anatomy',link);return}
    line.append(document.createTextNode(activityError+' · '));
    const b=button('hfRetry','Retry',()=>loadActivity(true));line.append(b);
-   if(activityError==='Connect Hevy'){const link=el('a','','Connect');link.href='/api/auth/hevy/login';line.append(document.createTextNode(' · '),link)}
    return
   }
-  if(recovery&&activity){line.textContent='Time since training · Weighted by sets';return}
+  const showNotices=()=>{
+   if(!signals.some(item=>!dismissed.has(item.key)&&(item.status!=='checkIn'||recovery)))return;
+   line.append(' ',button('hfRetry','Workout notes',()=>{mode='notices';fullFocus();dirty=true;info()}));
+  };
+  if(recovery&&activity){line.textContent='Time, volume and logged failure';showNotices();return}
   if(!activity){line.textContent='Waiting for Hevy';return}
   const coverage=activity.all?Math.round(activity.mapped/activity.all*100):100;
   line.textContent=activity.count+(activity.count===1?' workout · ':' workouts · ')+activity.mapped+(activity.mapped===1?' mapped set':' mapped sets')+(coverage<100?' · '+coverage+'% coverage':'');
+  showNotices();
   if(activity.unmapped.length)line.title='Unmapped: '+activity.unmapped.slice(0,12).join(', ');
  }
  async function loadActivity(refresh=false){
@@ -1553,7 +1774,7 @@ class Viewer extends HTMLElement{
   controller?.abort();const ac=new AbortController();controller=ac;
   const key=period,now=Date.now(),cut=Math.min(periodStart(key,now),now-90*dayMs);
   activityState='loading';activity=null;activityLevels=null;activityColors=null;activityError='';dirty=true;renderActivityStatus();
-  if(refresh){lastById.clear();lastByTitle.clear();historyGroups=[];workouts=new Map();loaded=0;pages=1;oldest=Infinity;orderedPages=true;templates=new Map();templatesReady=false}
+  if(refresh){signals=[];if(mode==='notices')closePanel();lastById.clear();lastByTitle.clear();historyGroups=[];workouts=new Map();loaded=0;pages=1;oldest=Infinity;orderedPages=true;templates=new Map();templatesReady=false}
   try{
    if(!templatesReady){
     const first=await activityPage('templates',1,ac.signal);if(ac.signal.aborted||controller!==ac)return;
@@ -1580,7 +1801,13 @@ class Viewer extends HTMLElement{
   if(!personal||!activityOn||!activity)return;
   if(recovery){
    const r=historyGroups[g],card=el('section','hfActivityCard');
-   card.append(el('strong','',since(r?.last)),el('small','',r?.last?r.sets+' weighted sets in the last session · '+new Date(r.last).toLocaleDateString():'No recent mapped sets'),el('small','','The colour reflects time and volume. It cannot confirm recovery.'));dock.append(card);return
+   card.append(el('strong','',since(r?.last)),el('small','',r?.last?r.sets+' weighted sets in the last session · '+new Date(r.last).toLocaleDateString():'No recent mapped sets'));
+   if(r?.failures){
+    const detail=r.lateFailures?' Extra load fades more slowly after two comparable working sets.':' These sets add to estimated load.';
+    card.append(el('small','hfFailureDetail',r.failures+' '+(r.failures===1?'set':'sets')+' to failure.'+detail));
+   }
+   card.append(el('small','','The colour estimates recent load. Check how you feel during warm-up.'));
+   dock.append(card);return
   }
   const m=activity.muscles[g];if(!m)return;
   const card=el('section','hfActivityCard');
@@ -1600,8 +1827,17 @@ class Viewer extends HTMLElement{
   toolbar=el('section','hfActivity');const row=el('div','hfActivityControls');
   toggleMode=el('select','hfMode');toggleMode.setAttribute('aria-label','Body view');
   for(const v of ['Activity','Anatomy','Recovery'])toggleMode.add(new Option(v,v));
+  const initialView=new URLSearchParams(location.search).get('bodyView');
+  if(initialView==='Recovery'||initialView==='Anatomy'){
+   toggleMode.value=initialView;
+   activityOn=initialView==='Recovery';
+   recovery=activityOn;
+   const url=new URL(location.href);
+   url.searchParams.delete('bodyView');
+   window.history.replaceState(window.history.state,'',url);
+  }
   toggleMode.onchange=()=>{
-   if(mode==='volume'||mode==='rest')closePanel();
+   if(mode==='volume'||mode==='rest'||mode==='notices')closePanel();
    activityOn=toggleMode.value!=='Anatomy';recovery=toggleMode.value==='Recovery';
    if(recovery)indexHistory(Date.now());
    paintHistory();renderActivityStatus();dirty=true;
@@ -1618,6 +1854,7 @@ class Viewer extends HTMLElement{
  const why=button('hfExplain','How to read',()=>{note.hidden=!note.hidden;dirty=true;why.setAttribute('aria-expanded',String(!note.hidden))});why.setAttribute('aria-expanded','false');rankButton=button('hfRank','Breakdown',()=>{mode='volume';fullFocus();dirty=true;info()});sub.append(why,rankButton);initAlert();const settings=button('hfReference','12 sets/wk',()=>{const sel=el('select');sel.setAttribute('aria-label','Weekly volume reference');for(const k of [6,8,10,12,15,18,20]){const o=el('option','',k+' sets/wk');o.value=k;sel.append(o)}sel.value=reference;sel.onchange=()=>{reference=+sel.value;if(activity)paintHistory();settings.textContent=reference+' sets/wk';sel.replaceWith(settings);renderActivityStatus();if(mode)info()};settings.replaceWith(sel);sel.focus()});sub.append(settings);legendBox.append(sub,note);find('.hfView').append(legendBox);renderActivityStatus();loadActivity();
  }
 
+ function anatomyLine(m){return m.latin+(m.deep?' · Deep / partly covered; not individually exposed on the model.':'')}
  function pretty(m){
   if(/^Biceps (long|short) head$/i.test(m.label))return 'Biceps brachii · '+m.label.split(' ')[1].replace(/^./,x=>x.toUpperCase())+' head';
   if(/^Triceps (long|lateral|medial) head$/i.test(m.label))return 'Triceps brachii · '+m.label.split(' ')[1].replace(/^./,x=>x.toUpperCase())+' head';
@@ -1629,12 +1866,19 @@ class Viewer extends HTMLElement{
    const txt=el('div','hfSheetTitle');txt.append(el('strong','',title));if(sub)txt.append(el('small','',sub));h.append(txt);
    const x=button('hfSheetClose','×',closePanel);x.setAttribute('aria-label','Close muscle panel');h.append(x);dock.append(h)
  }
- function appendExerciseList(m,whole=false){
-  const list=el('div','hfResults');const byKey=new Map();
+ function animateResults(list){
+  if(!reduce)list.animate([{opacity:.55,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'});
+ }
+ function exerciseOptions(m,whole){
+  const byKey=new Map();
   const candidates=whole?idsByGroup(m.group).flatMap(id=>exerciseMatches(anatomy[id])):exerciseMatches(m);
   for(const entry of candidates){const k=entry.item.title.toLowerCase(),prev=byKey.get(k);if(!prev||entry.rank<prev.rank)byKey.set(k,entry)}
-  const matches=[...byKey.values()].filter(({item})=>n===''||item.profile!==n&&item.preview!==n).sort((a,b)=>a.rank-b.rank||Number(!(a.item.profile||a.item.preview))-Number(!(b.item.profile||b.item.preview))||a.item.title.localeCompare(b.item.title));
-  toolsFor('Search exercises',query=>{
+  return [...byKey.values()].filter(({item})=>n===''||item.profile!==n&&item.preview!==n).sort((a,b)=>a.rank-b.rank||Number(!(a.item.profile||a.item.preview))-Number(!(b.item.profile||b.item.preview))||a.item.title.localeCompare(b.item.title));
+ }
+ function appendExerciseList(m,whole=false){
+  const list=el('div','hfResults');
+  let matches=exerciseOptions(m,whole);
+  const redraw=toolsFor('Search exercises',query=>{
    list.replaceChildren();
    const hits=matches.filter(e=>keyName(e.item.title).includes(query)).sort((a,b)=>(sortMode==='latest'?recent(b.item)-recent(a.item):0)||byTitle(a.item.title,b.item.title));
    for(const {item,why} of hits){const b=button('hfExercise','',()=>window.hfOpen(item));const thumb=window.hfThumb?.[item.profile||item.preview];
@@ -1644,16 +1888,25 @@ class Viewer extends HTMLElement{
    txt.append(el('b','',item.title),el('small','',last?'Last trained · '+since(last):why+(item.preview?' · 3D preview':thumb?'':' · Library only')));b.append(txt,el('span','hfChevron','›'));list.append(b)
   }
   if(!hits.length)list.append(el('p','','No matching exercises in the current library.'));});
+  updateExercises=muscle=>{
+   matches=exerciseOptions(muscle,whole);
+   redraw();
+   list.scrollTop=0;
+   animateResults(list);
+  };
   dock.append(list,el('small','hfSheetNote','Most recent uses up to 90 days of Hevy history. Matches are group estimates.'));
  }
  function info(){
+  const opening=dock.hidden;
+  updateExercises=null;
+  updateRegion=null;
   tag.replaceChildren();detail.replaceChildren();dock.replaceChildren();dock.scrollTop=0;dock.hidden=mode===null;
   host.classList.toggle('hfDockOpen',mode!==null);
-  if(mode&&!reduce)dock.animate([{opacity:.25,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.8,.2,1)'});
+  if(opening&&mode&&!reduce)dock.animate([{opacity:.25,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.8,.2,1)'});
   find('.hfBrowse')?.setAttribute('aria-expanded',String(mode!==null));
   if(!map)for(const g of ids){const b=button('',fineGroups[g],()=>chooseGroup(g),selectedGroup===g||groupFor(selected)===g);tag.append(b)}
   host.classList.toggle('hfListing',personal&&(mode==='muscle'||(mode==='group'&&groupTab==='exercises')));
-  if(mode==='rest'){showHistory()}else if(mode==='volume'){
+  if(mode==='notices'){drawNotices()}else if(mode==='rest'){showHistory()}else if(mode==='volume'){
    drawRanking()
   }else if(mode==='browse'){
    header('Muscles',region||'Choose a region',region?()=>chooseRegion(null):null);
@@ -1667,12 +1920,18 @@ class Viewer extends HTMLElement{
   }else if(mode==='muscle'){
    const m=anatomy[selected];
    header(fineGroups[m.group],regionFor(m.group)+' · '+pretty(m),()=>chooseGroup(m.group));
-   const subtitle=el('div','hfAnatomyLine',m.latin+(m.deep?' · Deep / partly covered; not individually exposed on the model.':''));dock.append(subtitle);
+   const subtitle=el('div','hfAnatomyLine',anatomyLine(m));dock.append(subtitle);
    if(personal&&activityOn&&activity){
     const detail=el('details','hfStatsFold'),summary=el('summary','',recovery?'Last trained · '+since(historyGroups[m.group]?.last):fineGroups[m.group]+' · '+activity.muscles[m.group].score+' weighted sets');
     detail.append(summary);activityCard(m.group);detail.append(dock.lastElementChild);dock.append(detail)
    }
-   const siblings=el('div','hfSibling');for(const id of idsByGroup(m.group))siblings.append(button('',pretty(anatomy[id]),()=>choose(id),id===selected));dock.append(siblings);
+   const siblings=el('div','hfSibling');
+   for(const id of idsByGroup(m.group)){
+    const chip=button('',pretty(anatomy[id]),()=>choose(id),id===selected);
+    chip.dataset.muscle=id;
+    siblings.append(chip);
+   }
+   dock.append(siblings);
    appendExerciseList(m)
   }
   if(personal)renderActivityStatus();

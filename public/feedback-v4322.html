@@ -187,12 +187,12 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 */</style>
-<main><header><a class="brand" href="/coach-v4322.html#home" aria-label="H Form home"><b>H</b> FORM</a><a href="/coach-v4322.html#profile">← Profile</a></header>
+<main><header><a class="brand" href="/app#home" aria-label="H Form home"><b>H</b> FORM</a><a href="/app#profile">← Profile</a></header>
 <h1>Send feedback</h1><p>What could H Form do better?</p>
 <form id="form"><label for="message">Your message</label><textarea id="message" minlength="3" maxlength="2000" required placeholder="Tell us what happened or what you would change…"></textarea><p class="count" id="count">0 / 2000</p>
 <small>Your message, Hevy account ID and app version go to the H Form developer. No video, workout history or body measurements are attached. Please don't include private information.</small>
 <button id="send" type="submit">Send feedback</button></form>
-<p id="status" role="status" aria-live="polite"></p><a id="connect" class="connect" hidden href="/api/auth/hevy/login">Connect Hevy</a>
+<p id="status" role="status" aria-live="polite"></p><a id="connect" class="connect" hidden href="/api/auth/hevy/login?view=feedback">Connect Hevy</a>
 </main><script>
 const form=document.querySelector('#form'),msg=document.querySelector('#message'),send=document.querySelector('#send'),status=document.querySelector('#status'),connect=document.querySelector('#connect');
 msg.oninput=()=>document.querySelector('#count').textContent=msg.value.length+' / 2000';
@@ -200,7 +200,7 @@ form.onsubmit=async e=>{
  e.preventDefault();if(send.disabled)return;
  send.disabled=true;status.textContent='Sending…';connect.hidden=true;
  try{
-  const r=await fetch('/api/feedback',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg.value})});
+  const r=await fetch('/api/feedback',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg.value,version:'4.3.22'})});
   const data=await r.json();
   if(r.ok&&data.sent===true){form.reset();msg.oninput();status.textContent='Feedback sent. Thank you!';}
   else {status.textContent=data.error||'Could not send feedback.';if(r.status===401)connect.hidden=false;}
