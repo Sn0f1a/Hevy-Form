@@ -1,25 +1,188 @@
-// H/FORM guide accessories. Model units are centimetres. These are illustration
-// dimensions, not equipment settings or estimates of the resistance applied.
+// Accessory coordinates are centimetres. The illustrations are not equipment
+// settings. Only an exact, resolved Hevy load is allowed to label a weight.
 window.hfGuideEquipment = function (T, root) {
   const V = (x=0,y=0,z=0) => new T.Vector3(x,y,z);
   const X = V(1), Y = V(0,1), Z = V(0,0,1);
   const pi = Math.PI;
-  const surface = (color,metalness=0,roughness=.53) =>
-    new T.MeshStandardMaterial({color,metalness,roughness,side:T.DoubleSide});
-  const steel = surface(0xc5cfd4,.53,.35);
-  const graphite = surface(0x303b43);
-  const trim = surface(0xa6c8b3,.25);
-  function add(parent,name,geometry,material) {
-    const mesh = new T.Mesh(geometry,material);
-    mesh.name = name;
-    parent.add(mesh);
+  const permanent=new Set();
+  const surface=(color,metalness=0,roughness=.53,extra={})=>{
+    const m=new T.MeshStandardMaterial({color,metalness,roughness,side:T.DoubleSide,...extra});
+    permanent.add(m);
+    return m;
+  };
+  const steel=surface(0xc5cfd4,.53,.35), iron=surface(0x687881,.46,.39);
+  const graphite=surface(0x303b43), trim=surface(0xa6c8b3,.25), bright=surface(0xb5f47a);
+  const rubber=surface(0x1e292f,0,.79), pad=surface(0x38434c,.06,.65);
+  const boxGeo=new T.BoxGeometry(), rodGeo=new T.CylinderGeometry(1,1,1,24);
+  const labelGeo=new T.PlaneGeometry(1,1);
+  [boxGeo,rodGeo,labelGeo].forEach(g=>permanent.add(g));
+  function add(parent,name,geometry,material,x=0,y=0,z=0){
+    const mesh=new T.Mesh(geometry,material);
+    mesh.name=name;mesh.position.set(x,y,z);parent.add(mesh);
     return mesh;
   }
-  function group(name) {
-    const g = new T.Group();
-    g.name = name;
-    root.add(g);
+  function group(name,parent=root){
+    const g=new T.Group();
+    g.name=name;parent.add(g);
     return g;
+  }
+  function box(parent,name,m,x,y,z,w,h,d){
+    const o=add(parent,name,boxGeo,m,x,y,z);
+    o.scale.set(w,h,d);
+    return o;
+  }
+  function rod(parent,name,m,x,y,z,r,h,axis=Y){
+    const o=add(parent,name,rodGeo,m,x,y,z);
+    o.quaternion.setFromUnitVectors(Y,axis);
+    o.scale.set(r,h,r);
+    return o;
+  }
+  function wire(o,a,b,r=.29){
+    const dir=b.clone().sub(a);
+    o.position.copy(a).lerp(b,.5);
+    o.scale.set(r,dir.length(),r);
+    o.quaternion.setFromUnitVectors(Y,dir.normalize());
+  }
+  // Release everything local to a load when a retained viewer changes guides.
+  // Shared surfaces and unit primitives survive until the rig itself is freed.
+  function release(g){
+    const resources=new Set();
+    g.traverse(o=>{
+      if(!o.isMesh)return;
+      if(o.isInstancedMesh)resources.add(o);
+      if(!permanent.has(o.geometry))resources.add(o.geometry);
+      if(permanent.has(o.material))return;
+      if(o.material.map)resources.add(o.material.map);
+      resources.add(o.material);
+    });
+    resources.forEach(o=>o.dispose());
+    g.clear();
+  }
+
+  // Original HF app icon paths. Draw at native aspect, without the icon tile.
+  function logo(c,x,y,width){
+    c.save();c.translate(x,y);c.scale(width/359,width/359);c.translate(-179.5,-141);
+    c.fillStyle="#F5FAF6";c.fill(new Path2D("M50 38C54 21 70 11 86 16C103 20 114 36 110 53L96 110Q94 119 102 119H140Q155 119 162 101C181 55 213 17 267 17H330C346 17 359 29 359 45C359 60 346 73 330 73H269C242 73 217 91 208 117L185 240C181 256 169 266 153 266C136 266 126 253 131 236L146 175Q148 170 141 170H103Q83 170 78 187L64 240C60 257 48 267 31 267C14 267 1 253 5 237Z"));
+    c.fillStyle="#B5F47A";c.fill(new Path2D("M216 164L220 146Q226 115 253 115H306C320 115 331 126 331 140C331 153 320 164 306 164Z"));
+    c.restore();
+  }
+  function print(draw,size=256){
+    if(typeof document==='undefined'||typeof Path2D==='undefined')return null;
+    const canvas=document.createElement('canvas');
+    canvas.width=canvas.height=size;
+    const c=canvas.getContext('2d');
+    if(!c)return null;
+    draw(c,size);
+    const tex=new T.CanvasTexture(canvas);
+    tex.colorSpace=T.SRGBColorSpace;
+    tex.anisotropy=2;
+    return tex;
+  }
+  function knurl(){
+    const map=print((c,size)=>{
+      c.fillStyle='#98a6ac';c.fillRect(0,0,size,size);
+      c.strokeStyle='#596771';c.lineWidth=2;
+      for(let i=-size;i<2*size;i+=8){
+        c.beginPath();c.moveTo(i,0);c.lineTo(i+size,size);c.moveTo(i,size);c.lineTo(i+size,0);c.stroke();
+      }
+    },128);
+    if(map){map.wrapS=map.wrapT=T.RepeatWrapping;permanent.add(map)}
+    return surface(map?0xffffff:0x9caab2,.45,.46,{map,bumpMap:map,bumpScale:.042});
+  }
+  let grip;
+  function tag(parent,x,y,z,size,weight,unit){
+    const map=print((c,d)=>{
+      c.fillStyle='#172127';c.fillRect(0,0,d,d);
+      if(weight==null)logo(c,d/2,d/2,d*.77);
+      else{
+        c.textAlign='center';c.fillStyle='#eff4f5';c.font='bold 86px sans-serif';c.fillText(String(weight),128,143,224);
+        c.fillStyle='#b5f47a';c.font='bold 46px sans-serif';c.fillText(unit.toUpperCase(),128,204);
+      }
+    });
+    const m=map?new T.MeshStandardMaterial({map,roughness:.7}):rubber;
+    const o=add(parent,'HF badge',labelGeo,m,x,y,z);
+    o.scale.setScalar(size);
+    return o;
+  }
+
+  // Proportions and colour coding: IPF Technical Rules 2026 §2.3. The
+  // thickness table is illustrative. The two faces have independent UVs
+  // so text is right-reading from either end. Geometry includes a true bore,
+  // chamfered hub, recessed face and raised outer lip.
+  const kg=[25,20,15,10,5,2.5,1.25,.5,.25],lb=[55,45,35,25,10,5,2.5,1.25];
+  const sizes=[22.5,22.5,20,16.3,11.5,9.5,8,6.6,5.5];
+  const tones=[0xbb3e42,0x346ab6,0xe9b736,0x257d60,0xd7e2e7,0x536670,0x858d94,0x53785c,0x48576a];
+  const fallback=[2.7,2.5,2.1,1.9,1.6,1.3,1,.8,.6];
+  const rank=(value,unit)=>(unit==='lb'?lb:kg).indexOf(value);
+  function stack(data,capacity){
+    const {unit='kg',plates=[],kind,weight,bar}=data||{};
+    if(!data?.exact||!['kg','lb'].includes(unit)||!Array.isArray(plates)||!Number.isFinite(weight))return null;
+    const items=[],belt=kind==='belt';
+    let span=0,total=belt?0:bar;
+    for(const value of plates){
+      const i=rank(value,unit);
+      if(i<0||items.length&&value>items.at(-1).value)return null;
+      const width=window.hfLoads?.thickness?.(value,unit)??fallback[i];
+      if(!(width>0))return null;
+      total+=value*(belt?1:2);
+      items.push({width,r:sizes[i],color:tones[i],value,unit,offset:span});
+      span+=width;
+    }
+    return span<=capacity+1e-6&&Math.abs(total-weight)<1e-5?{items,span}:null;
+  }
+  function generic(r){
+    return {items:[{offset:0,r,width:3.9,color:0x303b43}],span:3.9};
+  }
+  function label(color,r,value,unit,solid){
+    const map=print((c,d)=>{
+      c.translate(d/2,d/2);c.scale(d/2,d/2);
+      c.fillStyle='#'+color.toString(16).padStart(6,'0');c.fillRect(-1,-1,2,2);
+      function circle(rad,ink,width){
+        c.strokeStyle=ink;c.lineWidth=width;c.beginPath();c.arc(0,0,rad,0,2*pi);c.stroke();
+      }
+      const ink=[0xe9b736,0xd7e2e7].includes(color)?'#10191e':'#f1f6f7';
+      const inner=solid?0:3.55/r;
+      circle(.9,value==null?'#98c7ad':'#dfe9eb87',.018);
+      if(!solid)circle(inner,'#bfcad2',.95/r);
+      if(solid&&value==null){logo(c,0,0,1.02);return}
+      const height=solid?.73:Math.min(.31,(.90-inner)*.58);
+      c.textAlign='center';c.textBaseline='middle';
+      for(let i=0;i<(solid?1:2);i++){
+        const y=solid?-.1:-(.91+inner)/2;
+        if(value==null)logo(c,0,y,.49);
+        else{
+          c.fillStyle=ink;c.font='bold '+height+'px sans-serif';
+          c.fillText(String(value)+(solid?'':' '+unit.toUpperCase()),0,y,solid?1.32:1.04);
+          if(solid){
+            c.font='bold .24px sans-serif';c.fillStyle='#b5f47a';c.fillText(unit.toUpperCase(),0,.47);
+          }
+        }
+        c.rotate(pi);
+      }
+    });
+    return new T.MeshStandardMaterial({color:map?0xffffff:color,metalness:solid?.11:.26,roughness:.47,map});
+  }
+  function disc(parent,{r,width,color,value,unit},x,name='Weight plate',solid=false){
+    const h=width/2,inner=solid?0:2.625,hub=solid?r*.6:3.55;
+    const face=[[inner,h*.78],[inner+.16,h*.96],[hub,h*.96],[hub+.22,h*.76],[r*.84,h*.76],
+      [r*.88,h],[r*.96,h],[r,h*.74]];
+    const path=[...face.slice().reverse().map(([a,b])=>[a,-b]),...face];
+    // Close the outer wall, keeping each side's flat normal at the seam.
+    path.push(path[0]);
+    const geo=new T.LatheGeometry(path.map(p=>new T.Vector2(...p)),solid?12:48);
+    const {position:p,uv,normal}=geo.attributes;
+    for(let i=0;i<p.count;i++){
+      const side=Math.sign(p.getY(i))||1;
+      uv.setXY(i,.5+side*p.getZ(i)/(2*r),.5+p.getX(i)/(2*r));
+      normal.setXYZ(i,-normal.getX(i),-normal.getY(i),-normal.getZ(i));
+    }
+    // LatheGeometry winds outward for a bottom-to-top outer wall.
+    const idx=geo.index.array;
+    for(let i=0;i<idx.length;i+=3)[idx[i],idx[i+1]]=[idx[i+1],idx[i]];
+    const o=add(parent,name,geo,label(color,r,value,unit,solid),x);
+    o.rotation.z=pi/2;
+    o.userData={weight:value,unit,width,r};
+    return o;
   }
   // The belt follows the original waist section just above the iliac crest.
   // Both weighted variants share the same rest mesh and belt frame.
@@ -61,19 +224,7 @@ window.hfGuideEquipment = function (T, root) {
     // The plate has a real central bore. The chain passes through the opening.
     const plate=new T.Group();
     load.add(plate);
-    const profile=[[2.65,-1.7],[3.3,-1.95],[4,-1.95],[4.4,-1.25],[11.3,-1.25],
-      [11.8,-1.9],[13.2,-1.9],[13.7,-1.4],[13.7,1.4],[13.2,1.9],[11.8,1.9],
-      [11.3,1.25],[4.4,1.25],[4,1.95],[3.3,1.95],[2.65,1.7],[2.65,-1.7]];
-    const disc=add(plate,'Weight plate',new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),48),graphite);
-    disc.rotation.z=pi/2;
-    for(const side of [-1,1]){
-      for(const [r,w,x,mat] of [[3,.35,1.86,steel],[12.2,.22,1.94,trim]]){
-        const rim=add(plate,'Plate rim',new T.TorusGeometry(r,w,8,48),mat);
-        rim.rotation.y=pi/2;
-        rim.position.x=x*side;
-      }
-    }
-    const links=new T.InstancedMesh(new T.TorusGeometry(.91,.34,7,14),steel,40);
+    const links=new T.InstancedMesh(new T.TorusGeometry(.91,.34,7,14),steel,66);
     links.name='Load chain';
     links.frustumCulled=false;
     load.add(links);
@@ -89,20 +240,31 @@ window.hfGuideEquipment = function (T, root) {
         links.setMatrixAt(links.count++,matrix);
       }
     };
-    return {load,update(trunk){
+    let stackKey;
+    return {load,update(trunk,data){
+      const key=data?JSON.stringify(data):'';
+      if(key!==stackKey){
+        stackKey=key;
+        release(plate);
+        const plan=stack(data,9.5)||generic(13.7);
+        for(const item of plan.items)disc(plate,item,item.offset+(item.width-plan.span)/2);
+        plate.userData={span:plan.span,r:plan.items[0]?.r||0};
+      }
       belt.position.copy(trunk.position);
       belt.quaternion.copy(trunk.quaternion);
       const ends=clips.map((clip,i)=>clip.position.clone().add(V(0,-1.6,.74))
         .applyQuaternion(belt.quaternion).add(belt.position));
       const center=ends[0].clone().lerp(ends[1],.5);
       // Gravity acts in world space even as the athlete leans into the dip.
-      plate.position.copy(center).add(V(0,-34,0));
-      const a=plate.position.clone().add(V(-4,1.37,0));
-      const b=plate.position.clone().add(V(4,1.37,0));
+      const big=plate.userData.r>13.7||plate.userData.span>4;
+      plate.position.copy(center).add(V(0,big?-52:-34,0));
+      const clearance=Math.max(4,plate.userData.span/2+1.48);
+      const a=plate.position.clone().add(V(-clearance,1.37,0));
+      const b=plate.position.clone().add(V(clearance,1.37,0));
       links.count=0;
-      along(ends[0],a,15);
-      along(a,b,4);
-      along(b,ends[1],15);
+      along(ends[0],a,big?23:15);
+      along(a,b,Math.round(clearance));
+      along(b,ends[1],big?23:15);
       links.instanceMatrix.needsUpdate=true;
     }};
   }
@@ -129,9 +291,11 @@ window.hfGuideEquipment = function (T, root) {
     const guide=add(loop,'Band cinch',new T.TorusGeometry(2.15,.62,8,24),rubber);
     guide.rotation.x=pi/2;
     guide.scale.y=.48;
-    return {loop, update(bar,foot){
-      const top=bar.position.clone().add(V(-9,0,0));
+    return {loop, update(bar,foot,other){
+      const top=bar.position.clone().add(V(other?0:-9,0,0));
       const bottom=foot.position.clone().add(V(0,-8.31,10.6).applyQuaternion(foot.quaternion));
+      if(other)bottom.lerp(other.position.clone().add(V(0,-8.31,10.6).applyQuaternion(other.quaternion)),.5);
+      const half=other?Math.abs(foot.position.x-other.position.x)/2:0;
       guide.position.copy(top).add(V(0,-4,0));
       let section=0;
       function at(center,width,normal){
@@ -147,7 +311,7 @@ window.hfGuideEquipment = function (T, root) {
       }
       for(const s of [-1,1]){
         const upper=top.clone().add(V(0,-4,s*.51));
-        const lower=bottom.clone().add(V(s*6.55,3,0));
+        const lower=bottom.clone().add(V(s*(6.55+half),3,0));
         for(let i=0;i<12;i++){
           const t=(s===-1?i:11-i)/11;
           const twist=(1-(1-t)**4)*pi/2;
@@ -157,22 +321,321 @@ window.hfGuideEquipment = function (T, root) {
         }
         if(s===-1)for(let i=0;i<12;i++){
           const side=i<6?-1:1, a=pi/2*(i<6?i/5:(i-1)/5),normal=V(-Math.cos(a),-Math.sin(a),0);
-          at(bottom.clone().add(V(side*3.55,3,0)).addScaledVector(normal,3),V(0,0,-1),normal);
+          at(bottom.clone().add(V(side*(3.55+half),3,0)).addScaledVector(normal,3),V(0,0,-1),normal);
         }
       }
       positions.needsUpdate=true;
       geo.computeVertexNormals();
     }};
   }
-  let load,band;
-  return function update(name,trunk,bar,foot){
+  function olympic(g,smith,press,bar,data){
+    const moving=group('Olympic bar',g);
+    const plan=stack(data,39)||generic(18);
+    moving.userData={span:plan.span,unit:data?.unit,total:data?.weight};
+    for(const s of [-1,1]){
+      // Grip, indicator rings, sleeve shoulders, stop collar and end button.
+      rod(moving,'81 cm mark',iron,s*40.5,0,0,1.455,.46,X);
+      rod(moving,'Sleeve shoulder',steel,s*64.5,0,0,3.8,3,X);
+      rod(moving,'50 mm sleeve',steel,s*88,0,0,2.5,44,X);
+      for(const item of plan.items)disc(moving,item,s*(66+item.offset+item.width/2));
+      if(plan.items.length){
+        rod(moving,'Lock collar',iron,s*(67.5+plan.span),0,0,3.6,3,X);
+        box(moving,'Clamp',bright,s*(67.5+plan.span),3.7,0,2,1.1,2.6);
+      }
+      rod(moving,'Sleeve end',graphite,s*110,0,0,2.13,.14,X);
+      if(smith){
+        const x=s*59,z=bar.position.z,h=press?137:192;
+        rod(g,'Smith guide rail',steel,x,h/2,z,1.68,h);
+        box(g,'Smith base',iron,x,2.6,z,8,5.2,81);
+        box(g,'Smith upright',graphite,x,h/2,z-12,7,h,7);
+        rod(moving,'Linear bearing',iron,x,0,0,3.68,15);
+        for(const y of [-7,7])rod(moving,'Bearing seal',rubber,x,y,0,3.85,1.4);
+        for(const y of [8,h-4])box(g,'Rail brace',iron,x,y,z-6,7.8,6,20);
+      }
+    }
+    return ()=>{
+      bar.scale.set(1.45,126,1.45);
+      moving.position.copy(bar.position);
+    };
+  }
+  function freeWeights(g,dumbbells,data){
+    const mass=(data?.weight??0)*(data?.unit==='lb'?.45359237:1);
+    const width=data?Math.min(7,3+Math.sqrt(mass)*.65):5;
+    const r=data?Math.min(6.2,3.8+Math.sqrt(mass)*.53):5.3;
+    const heads=dumbbells.map(()=>{
+      const set=group('Dumbbell',g);
+      for(const s of [-1,1]){
+        rod(set,'Dumbbell ferrule',steel,s*7.04,0,0,2.3,.52,X);
+        disc(set,{r,width,color:0x34414b,value:data?.weight,unit:data?.unit},
+          s*(7.3+width/2),'Dumbbell head',true);
+      }
+      return set;
+    });
+    return ()=>dumbbells.forEach(([handle,a,b],i)=>{
+      a.visible=b.visible=false;
+      handle.material=grip;
+      handle.scale.y=13.56;
+      heads[i].position.copy(handle.position);
+      heads[i].quaternion.copy(handle.quaternion).multiply(turn);
+    });
+  }
+  const turn=new T.Quaternion().setFromUnitVectors(X,Y);
+  function kettlebell(g,kb,data){
+    const face=group('Kettlebell face',g);
+    // Keep the handle in its authored grip frame and put a raised weight
+    // stamp on the flat of the bell. Changing mass never moves the handle.
+    kb.group.children[0].material=graphite;
+    kb.group.children[1].material=grip;
+    for(const s of [-1,1]){
+      rod(face,'Cast boss',rubber,0,-21.82,s*9.65,5.7,1.9,Z);
+      tag(face,0,-21.82,s*10.64,7.9,data?.weight,data?.unit).rotation.y=s<0?pi:0;
+    }
+    return ()=>face.position.copy(kb.group.position);
+  }
+
+  // A low pulley with a 1:1 illustrative route. The moving tangent segment
+  // plus its changing wrap drives stack displacement, not the rep timer.
+  function cableStation(g,cable,data){
+    const rig=group('Low pulley station',g);
+    const cord=surfaceForWire();
+    function pulley(x,y,z,axis){
+      rod(rig,'Sheave',iron,x,y,z,3.72,1.6,axis);
+      for(const side of [-1,1]){
+        const v=axis.clone().multiplyScalar(side*1.1);
+        rod(rig,'Flange',graphite,x+v.x,y,z+v.z,4.38,.6,axis);
+      }
+      rod(rig,'Pulley axle',steel,x,y,z,1.25,4,axis);
+    }
+    pulley(0,8,65,X);pulley(0,8,81,X);
+    pulley(4,142,85,Z);pulley(33,142,85,Z);
+    rod(rig,'Low cable run',cord,0,4,73,.29,16,Z);
+    rod(rig,'Return cable run',cord,0,75,85,.29,134);
+    rod(rig,'Overhead cable run',cord,18.5,146,85,.29,29,X);
+    const pull=rod(rig,'Handle cable',cord,0,0,0,.29,1);
+    const lift=rod(rig,'Stack cable',cord,0,0,0,.29,1);
+    for(const x of [-3,3])box(rig,'Pulley fork',iron,x,5,73,3,10,26);
+    for(const x of [0,37]){
+      box(rig,'Base skid',rubber,x,1.5,85,11,3,42);
+      box(rig,'Column',graphite,x,76,90,6.6,148,5.4);
+    }
+    box(rig,'Crosshead',iron,18.5,146,90,43,9,5.5);
+    box(rig,'Base brace',iron,18.5,3.6,93,43,4,5);
+    const count=15, pitch=3.35, base=4.2;
+    const amount=data?.weight,unit=data?.unit;
+    // The source doesn't expose an individual machine's increments or pulley
+    // ratio. Label the actual lift, never an invented mass per slab.
+    const selected=data?Math.max(1,Math.min(count,Math.ceil(amount/(unit==='lb'?10:5)))):5;
+    const stack=group('Moving stack',rig);
+    stack.userData={weight:amount,unit,selected};
+    const slab=(i)=>base+(i+.5)*pitch;
+    const bottom=slab(count-selected);
+    const top=base+count*pitch+1;
+    for(const s of [-1,1])rod(rig,'Stack rail',steel,37+s*7.5,72,85,.86,138);
+    box(rig,'Rubber stop',rubber,37,2,85,22,4,14);
+    for(let i=0;i<count;i++){
+      const row=i>=count-selected?stack:rig;
+      box(row,'Stack slab',i%2?graphite:rubber,37,slab(i),85,20,pitch-.24,11.8);
+    }
+    rod(stack,'Selector pin',bright,37,bottom,92,.72,3.6,Z);
+    box(stack,'Counterweight head',graphite,37,top,85,20,2,12);
+    tag(stack,37,top-4,91.14,8.5,amount,unit);
+    const handle=group('Curl connection',g);
+    cable.group.children[0].material=grip;
+    cable.group.children[1].material=steel;
+    for(const s of [-1,1]){
+      rod(handle,'Cable handle cap',iron,s*29,0,0,2,1.1,X);
+      rod(handle,'Grip stop',trim,s*29.6,0,0,1.74,.22,X);
+    }
+    const latch=add(handle,'Swivel',new T.TorusGeometry(1.38,.35,8,18),steel,0,-4.73,0);
+    latch.rotation.y=pi/2;
+    const pulleyAxis=V(0,8,65),exit=V(37,142,85);
+    return ()=>{
+      handle.position.copy(cable.group.position);
+      const start=handle.position.clone().add(V(0,-6,0));
+      const d=start.clone().sub(pulleyAxis);
+      const d2=Math.max(16.01,d.lengthSq()),len=Math.sqrt(d2-16);
+      const tangent=pulleyAxis.clone().addScaledVector(d,16/d2).addScaledVector(V(0,d.z,-d.y),4*len/d2);
+      wire(pull,start,tangent);
+      // The reference is the unloaded path length at the lower stop (cm).
+      const arc=4*Math.atan2(65-tangent.z,8-tangent.y);
+      stack.position.y=Math.min(81,Math.max(0,len+arc-87));
+      wire(lift,exit,V(37,top+1+stack.position.y,85));
+    };
+  }
+  let cableJacket;
+  function surfaceForWire(){return cableJacket??=surface(0xb9c6c7,.26,.38)}
+  function seating(g,bench,supports,name){
+    const {x,y,z}=bench.position,{x:w,y:h,z:d}=bench.scale;
+    const top=y+h/2;
+    if(/^Wall /.test(name)){
+      bench.material=graphite;
+      for(const s of [-1,1])box(g,'Wall frame',iron,x+s*w/2,y,z,1.7,h,d+1);
+      return;
+    }
+    const frame=/^Bench press/.test(name);
+    bench.material=pad;
+    for(const s of [-1,1]){
+      // Keep seam binding off the contact plane, even in a deep bench dip.
+      box(g,'Edge piping',iron,x+s*(w/2+.03),top-1.6,z,.13,.24,d);
+      box(g,'End piping',iron,x,top-1.6,z+s*(d/2+.03),w,.24,.13);
+      if(frame){
+        const at=z+s*(d/2-13);
+        box(g,'Bench riser',iron,x,17,at,6,26,6);
+        box(g,'Bench cross foot',graphite,x,2.4,at,41,4,6);
+        for(const i of [-1,1])box(g,'Bench boot',rubber,x+i*19,2.5,at,5,5,7);
+      }else{
+        box(g,'Base binding',rubber,x,2,z+s*d/2,w,4,.34);
+        const patch=tag(g,x+s*(w/2+.04),top*.48,z,Math.min(d*.45,top*.48));
+        patch.rotation.y=s*pi/2;
+      }
+    }
+    if(frame){
+      box(g,'Bench spine',graphite,x,31.8,z,8,3.4,d-14);
+      box(g,'Seat backing',rubber,x,33.15,z,w-.3,.78,d-.3);
+      return ()=>supports.forEach(o=>o.visible=false);
+    }
+    box(g,'Cushion seam',rubber,x,top-5.8,z,w+.15,.48,d+.15);
+  }
+
+  function fixture(g,bar,{handles,supports,rings,straps},name){
+    if(rings[0].visible){
+      const tape=rings.map(r=>{
+        r.material=surfaceForRings();
+        const strap=box(g,'Ring webbing',rubber,0,0,0,.42,1,2.8);
+        const clip=box(g,'Adjustment buckle',steel,0,0,0,.95,4,3.24);
+        return {strap,clip};
+      });
+      return ()=>straps.forEach((source,i)=>{
+        source.visible=false;
+        const {strap,clip}=tape[i];
+        strap.position.copy(source.position);
+        strap.quaternion.copy(source.quaternion);
+        strap.scale.y=source.scale.y;
+        clip.quaternion.copy(source.quaternion);
+        clip.position.set(0,12-source.scale.y/2,0).applyQuaternion(source.quaternion).add(source.position);
+      });
+    }
+    if(handles[0].visible){
+      const y=handles[0].position.y,z=handles[0].position.z;
+      const neutral=name==='Neutral grip pull-up';
+      for(const h of handles){
+        const x=h.position.x;
+        h.material=grip;
+        if(!neutral){
+          const foot=z+25;
+          box(g,'Parallel front leg',iron,x,y/2,foot,4,y,5);
+          box(g,'Parallel foot',graphite,x,1.6,z,6,3.2,68);
+          for(const d of [-25,25]){
+            box(g,'Stability foot',rubber,x,1.5,z+d,19,3,7);
+            rod(g,'Support collar',graphite,x,y-3.5,z+d,3.32,3.4);
+            rod(g,'Grip stop',trim,x,y,z+d,2.13,.53,Z);
+          }
+        }
+      }
+      if(neutral)for(const d of [-15,15]){
+        rod(g,'Overhead beam',iron,0,y+1.6,z+d,1.8,130,X);
+        for(const s of [-1,1])box(g,'Overhead mount',graphite,62*s,y+12,z+d,4,20,4);
+      }
+    }else if(bar.visible){
+      bar.material=grip;
+      if(name==='Commando pull-up'){
+        for(const s of [-1,1])box(g,'Ceiling mount',iron,0,242,62*s,4,24,4);
+      }else if(name==='Assisted pistol squat'){
+        rod(g,'Support base',iron,bar.position.x,1.4,bar.position.z,7.7,2.8);
+      }else for(const support of supports){
+        if(!support.visible)continue;
+        const {x,z}=support.position,y=bar.position.y;
+        support.material=iron;
+        box(g,'Rack base',graphite,x,2.3,z,7,4.6,49);
+        box(g,'Bar bracket',graphite,x,y-2,z,5.1,8,5.1);
+        rod(g,'End ferrule',steel,Math.sign(x)*86.5,y,z,1.92,2.85,X);
+      }
+    }
+  }
+  let wood;
+  function surfaceForRings(){return wood??=surface(0xd0ae82,0,.64)}
+  function calfStep(g){
+    box(g,'Heel drop step',graphite,0,7.5,20,56,15,24);
+    box(g,'Traction surface',rubber,0,15.5,20,56,1,24);
+    box(g,'Step edge marker',trim,0,14.6,7.96,56,.57,.07);
+    for(const s of [-1,1])box(g,'Step skid',rubber,s*21,1.4,20,8,2.8,24.6);
+  }
+  function walkingLane(g){
+    // Increasing v is -Z in the horizontal plane. Move the texture backward
+    // by the planted foot's exact displacement. Two 68 cm steps = one loop.
+    const texture=print((c,d)=>{
+      c.fillStyle='#21312e';c.fillRect(0,0,d,d);
+      // Small woven striations. No per-frame canvas redraw or texture upload.
+      c.fillStyle='#263632';
+      for(let i=0;i<d;i+=4)c.fillRect(0,i,d,1);
+      for(const side of [-1,1]){
+        c.fillStyle='#758b80';c.fillRect(d/2+side*(d/2-15),0,3,d);
+        c.fillStyle='#a5d67b';
+        for(let i=0;i<d;i+=d/4)c.fillRect(d/2+side*(d/2-33),i,7,d/9);
+      }
+      c.translate(d/2,d/2);c.scale(1,88/68);
+      logo(c,0,0,d*.27);
+    },512);
+    if(texture){texture.wrapT=T.RepeatWrapping;texture.repeat.y=250/68}
+    const m=texture?new T.MeshStandardMaterial({map:texture,roughness:.92}):graphite;
+    const lane=add(g,'Walking lane',labelGeo,m,0,-.015,0);
+    lane.scale.set(88,250,1);lane.rotation.x=-pi/2;
+    box(g,'Track backing',rubber,0,-.45,0,88,.8,250);
+    return ({travel=0})=>{
+      const offset=-(travel%68)/68;
+      if(texture)texture.offset.y=offset;
+      lane.userData.travel=travel;
+      lane.userData.offset=offset;
+    };
+  }
+
+  const scene=group('Guide equipment');
+  let load,band,lastKey,updates=[];
+  function build(name,bar,props,data){
+    release(scene);
+    updates=[];
+    if(!name||!props.bench)return;
+    const {bench,supports,dumbbells,cable,kb,variant}=props;
+    grip??=knurl();
+    if(bench.visible)updates.push(seating(scene,bench,supports,name));
+    if(/\((barbell|smith machine)\)$/.test(name)){
+      const smith=name.includes('smith');
+      updates.push(olympic(scene,smith,name.startsWith('Bench press'),bar,data?.kind===(smith?'smith':'barbell')?data:null));
+    }else if(dumbbells[0][0].visible)updates.push(freeWeights(scene,dumbbells,data?.kind==='dumbbell'?data:null));
+    else if(cable.group.visible)updates.push(cableStation(scene,cable,data?.kind==='cable'?data:null));
+    else if(kb.group.visible)updates.push(kettlebell(scene,kb,data?.kind==='kettlebell'?data:null));
+    else updates.push(fixture(scene,bar,props,name));
+    if(name==='Walking lunge')updates.push(walkingLane(scene));
+    if(name==='Standing calf raise'&&(variant==='step'||variant==='lower'))calfStep(scene);
+    updates=updates.filter(Boolean);
+  }
+  function update(name,trunk,bar,foot,props={}){
     const weighted=/^Weighted |^Chest dip \(weighted\)/.test(name);
     const assisted=name==='Assisted pull-up';
+    const raw=props.load??root.userData.load;
+    const data=raw?.exact&&['kg','lb'].includes(raw.unit)&&Number.isFinite(raw.weight)&&raw.weight>0?raw:null;
+    const key=name+'|'+(props.variant||'')+'|'+(data?JSON.stringify(data):'');
+    if(lastKey!==key){build(name,bar,props,data);lastKey=key}
     if(weighted)load??=makeBelt();
     if(assisted)band??=makeBand();
     if(load)load.load.visible=weighted;
     if(band)band.loop.visible=assisted;
-    if(weighted)load.update(trunk);
-    if(assisted)band.update(bar,foot);
+    if(weighted)load.update(trunk,data?.kind==='belt'?data:null);
+    if(assisted)band.update(bar,foot,props.variant==='single'?null:props.sides?.[1].foot);
+    props.plates?.forEach(o=>o.visible=false);
+    if(props.cable?.group.visible){
+      props.straps[0].visible=false;
+      props.supports[0].visible=false;
+    }
+    for(const run of updates)run(props);
+  }
+  update.dispose=()=>{
+    release(scene);
+    if(load)release(load.load);
+    if(band)release(band.loop);
+    permanent.forEach(o=>o.dispose());
+    permanent.clear();
+    updates=[];
   };
+  return update;
 };
