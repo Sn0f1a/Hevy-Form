@@ -15,7 +15,7 @@ export default async function handler(req,res) {
     if(!response.ok) return res.status([401,403,429].includes(response.status)?response.status:502).json({error:'Library unavailable'});
     const {exercise_templates:items,page_count:pages}=await response.json();
     if(!Array.isArray(items)||!Number.isInteger(pages)||pages>500||pages<0) throw Error();
-    return res.json({pages,items:items.map(x=>({id:String(x.id),title:x.title,muscle:x.primary_muscle_group,equipment:x.equipment_category,custom:!!x.is_custom}))});
+    return res.json({pages,items:items.map(x=>({id:String(x.id),title:x.title,muscle:x.primary_muscle_group,equipment:x.equipment_category??x.equipment,type:x.type,custom:!!x.is_custom}))});
   } catch(e) {
     return res.status([401,409,503].includes(e?.status)?e.status:502).json({error:'Cannot sync exercises'});
   }
