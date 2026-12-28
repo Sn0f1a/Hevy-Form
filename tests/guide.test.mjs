@@ -50,3 +50,18 @@ test('toe tips reach the underside of the bar without passing through it',()=>{
     assert.ok(gap>=0&&gap<.25);
   }
 });
+
+test('all guides close their loop and retrace the same body surface on return',()=>{
+  for(const name of names){
+    for(const t of [0,.25]){
+      body.pose(name,t);
+      const forward=body.shell.geometry.attributes.artPosition.array.slice();
+      body.pose(name,1-t);
+      const backward=body.shell.geometry.attributes.artPosition.array;
+      let largest=0;
+      for(let i=0;i<forward.length;i++)largest=Math.max(largest,Math.abs(forward[i]-backward[i]));
+      // Pose cache stores 120 samples per centimetre. Allow half a step plus Float32 rounding.
+      assert.ok(largest<=.5/120+.00003,`${name} at ${t}, difference ${largest}`);
+    }
+  }
+});

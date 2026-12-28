@@ -10,10 +10,12 @@ export function createRig(){
  const window={THREE};
  new Function('window',readFileSync(path('guide-equipment.js'),'utf8'))(window);
  const bin=readFileSync(path('body4322.bin'));
- const setup=source.replace('let surface, motion, original;', 'let surface, motion, original=binary;');
+ const setup=source.replace('let surface, motion, original;', 'let surface, motion, original=binary;')
+   .replace('window.hfVolumeColor=volumeColor;', 'window.bodyLighting=bodyLighting;');
  new Function('window','binary','navigator','HTMLElement','customElements',setup)(
    window,bin.buffer.slice(bin.byteOffset,bin.byteOffset+bin.byteLength),
    {connection:{saveData:true}},class {},{define(){}}
  );
- return {body:window.hfRig(),names:Object.keys(window.hfZones),THREE};
+ return {body:window.hfRig(),names:Object.keys(window.hfZones),THREE,
+   lighting:window.bodyLighting,summary:window.hfActivitySummary};
 }

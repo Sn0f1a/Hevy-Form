@@ -105,7 +105,7 @@ for(const name of moves){
   const hits=new Map();
   for(let i=0;i<=steps;i++){
     // Playback is mirrored: f(t) = f(1-t). The independent unit tests compare
-    // both directions, including exact loop closure and the grip frames.
+    // both directions, including loop closure within cache precision and the grip frames.
     body.pose(name,i/(steps*2));
     intersections(key=>{if(!hits.has(key))hits.set(key,i)});
     total++;

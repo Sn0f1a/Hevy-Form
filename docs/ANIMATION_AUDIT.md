@@ -1,6 +1,6 @@
 # H/FORM · Granskning av rörelser
 
-Utgångspunkt är `31d5423`. Versionen kan återställas i Git eller genom föregående Vercel-deploy. Kroppens nät, atlas och skelettdata är oförändrade. Ändringarna berör rörelsebanor, grepp, utrustning, material, övningsnamn och omslag. Ingen ändring av Hevy-inloggning, återhämtning eller serverdata.
+Utgångspunkt är `31d5423`. Versionen kan återställas i Git eller genom motsvarande Vercel-deploy. Kroppens nät, atlas och skelettdata är oförändrade. Ändringarna berör rörelsebanor, grepp, utrustning, material, övningsnamn och omslag. Uppdateringen av [glöden i Body](V4.3.22.md) påverkar hur befintliga träningsdata visas. Hevy-inloggningen, beräkningen av belastning och serverdata är oförändrade.
 
 ## Underlag och avgränsning
 
@@ -11,6 +11,8 @@ Utgångspunkt är `31d5423`. Versionen kan återställas i Git eller genom före
 - Hevys katalog skiljer på Pull Up (Band) och Pull Up (Assisted). Endast bandvarianten kopplas till bandanimationen. Bröst- och tricepsdips med vikt har olika muskelmarkeringar. Glöden är en illustration av muskelgrupper, ingen mätning av muskelaktivitet.
 
 ## Reproducerbara kontroller
+
+Triangeltestet hittade inga skärningar i de undersökta paren vid 4 636 prov för 76 rörelseprofiler. Bildgranskningen omfattade sju lägen per profil från tre kameravinklar. För varje profil jämförde vi också alla positioner på kroppsytan vid start och slut samt vid 25 och 75 procent av cykeln. Den största avvikelsen per koordinat var cirka 0,00417 modellenheter. Mellanlagringen avrundar till närmaste 1/120 enhet.
 
 Kör `node --test tests/*.test.mjs` i projektroten. För triangeltester, kör `npm ci` och `npm test -- 60` i `tools/motion-audit`. Det testar 61 tidslägen från start till vändpunkt per profil. Returen använder samma bana i omvänd ordning. Testet jämför utrustning med kroppen samt utvalda kroppsdelar med varandra. Angränsande leder och delade ytor vid axelfästet måste överlappa i denna rigg och undantas. Resultatet är ett stickprov. Det utesluter inte alla fel mellan bildrutor.
 

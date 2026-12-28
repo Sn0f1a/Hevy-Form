@@ -127,6 +127,18 @@ function volumeColor(score,reference,scale=1){
 }
 window.hfActivitySummary=activitySummary;
 window.hfVolumeColor=volumeColor;
+function bodyLighting(activity,groups,reference,rest){
+ // These bounded curves change display intensity only. Keep the underlying set totals.
+ if(rest){
+  const values=groups.map(m=>m.last?m.load/(m.load+3):0);
+  const colors=groups.map((m,i)=>m.last?new T.Color(0x128353).lerp(new T.Color(0xcbf9dc),values[i]).getHex():0x85918c);
+  return {colors,levels:{rest,values}};
+ }
+ const {muscles,availableGroups,scale}=activity;
+ const values=muscles.map((m,g)=>availableGroups.has(g)?1-Math.exp(-1.6*m.score/(reference*scale)):0);
+ const colors=muscles.map((m,g)=>availableGroups.has(g)?volumeColor(m.score,reference,scale):0xbcc9c9);
+ return {colors,levels:{rest,values}};
+}
 async function activityPage(kind,page,signal){
  const r=await fetch('/api/body-activity?kind='+kind+'&page='+page,{signal,cache:'no-store',credentials:'same-origin'});
  if(!r.ok){const e=new Error([401,503].includes(r.status)?'Connect Hevy':r.status===403?'Read permission needed':r.status===404?'Activity API not installed':r.status===429?'Rate limit · try again':'Sync unavailable');e.status=r.status;throw e}
@@ -717,10 +729,10 @@ function cpuDeform(mesh,i,target){
 }
 
   const contact={barA:{value:new T.Vector4()},barB:{value:new T.Vector4()},seat:{value:new T.Vector4()},extents:{value:V()}};
-  const palette=Array.from({length:64},()=>new T.Vector4()),paletteBytes=new Uint8Array(64*4);
+  const palette=Array.from({length:64},()=>new T.Vector4(0,0,0,0)),paletteBytes=new Uint8Array(64*4);
   const paletteTex=new T.DataTexture(paletteBytes,64,1,T.RGBAFormat);
   paletteTex.colorSpace=T.NoColorSpace;paletteTex.magFilter=paletteTex.minFilter=T.NearestFilter;paletteTex.needsUpdate=true;
-  const bodyMap={value:0},probeLight={value:new T.Vector2(-1,0)},energy=new Float32Array(64);
+  const bodyMap={value:0},probeLight={value:new T.Vector4(-1,0,0,0)},energy=new Float32Array(64);
   const surface=new T.MeshStandardMaterial({roughness:.49,metalness:.025,transparent:false,depthWrite:true,side:T.FrontSide});
   surface.onBeforeCompile=shader=>{
    Object.assign(shader.uniforms,contact);shader.uniforms.bodyMap=bodyMap;
@@ -756,14 +768,16 @@ function cpuDeform(mesh,i,target){
    useDQ(shader);
    shader.fragmentShader=`
    uniform sampler2D anatomyMap,paletteMap;
-   uniform vec2 probeLight;
+   uniform vec4 probeLight; // hover id, hover strength, history mix, recovery mode
    // Sample only the illuminated regions of the anatomy atlas. No fullscreen pass.
-   vec2 signalAt(vec2 uvp){
+   vec3 signalAt(vec2 uvp){
      vec2 cell=texture2D(anatomyMap,uvp).rg;
      float key=floor(cell.r*255.+.5);
-     float power=texture2D(paletteMap,vec2((key+.5)/64.,.5)).a;
+     float code=floor(texture2D(paletteMap,vec2((key+.5)/64.,.5)).a*255.+.5);
+     float selected=step(128.,code);
+     float power=(code-128.*selected)/127.;
      float hot=1.-step(.5,abs(key-probeLight.x));
-     return vec2(power,hot*probeLight.y)*smoothstep(.02,.84,cell.g);
+     return vec3(power,hot*probeLight.y,selected)*smoothstep(.02,.84,cell.g);
    }
    uniform float anatomyReady,bodyMap;
    varying vec3 tint;varying float axillaSoft;varying vec3 kitXYZ;varying float jointMix;varying vec2 anatomyUV;
@@ -836,20 +850,23 @@ function cpuDeform(mesh,i,target){
     }
     if(bodyMap>.5&&anatomyReady>.5){
      vec2 uv0=anatomyUV;
-     vec2 core=signalAt(uv0);
-     vec2 stepUV=clamp(fwidth(uv0)*.94,vec2(.00033),vec2(.0018));
+     vec3 core=signalAt(uv0);
+     vec2 stepUV=clamp(fwidth(uv0)*1.48,vec2(.00045),vec2(.0022));
      vec2 dx=vec2(stepUV.x,0.),dy=vec2(0.,stepUV.y);
-     vec2 around=(signalAt(uv0+dx)+signalAt(uv0-dx)+signalAt(uv0+dy)+signalAt(uv0-dy))*.25;
-     vec2 contour=abs(core-around);
-     // The fibre signal and inner rim come from the same labelled atlas.
-     float detail=clamp(bodyDetail.a*.65+.12*contourEdge,0.,.2);
-     vec2 power=core*(.115+.28*rim+detail)+contour*(.41+.38*integratedMask)+around*.055;
-     vec3 fire=mix(vec3(1.,.37,.07),vec3(1.,.055,.019),smoothstep(.32,.52,bodyDetail.r-bodyDetail.g));
+     vec3 around=(signalAt(uv0+dx)+signalAt(uv0-dx)+signalAt(uv0+dy)+signalAt(uv0-dy))*.25;
+     vec3 contour=abs(core-around);
+     // Keep the brighter focus rim independent of the amount of recorded work.
+     float detail=clamp(bodyDetail.a*.88+.12*contourEdge,0.,.24);
+     vec3 power=core*(.15+.31*rim+detail)+contour*(.46+.40*integratedMask)+around*.064;
+     vec3 warm=mix(vec3(1.,.46,.105),vec3(1.,.068,.032),smoothstep(.32,.50,bodyDetail.r-bodyDetail.g));
+     vec3 training=mix(warm,vec3(.11,.68,.37),probeLight.w);
+     vec3 focusTone=mix(vec3(1.,.125,.074),mix(vec3(.62,.80,.85),training,smoothstep(0.,.12,max(core.x,around.x))),probeLight.z);
+     float edge=contour.z*(.57+.42*integratedMask)+.048*around.z;
+     float focusLight=core.z*(.154+.23*rim+detail)*(1.-.60*core.x);
      vec3 lime=vec3(.48,1.,.16);
-     if(bodyDetail.g>bodyDetail.r+.02 && bodyDetail.g>bodyDetail.b+.02)fire=vec3(.025,.35,.135);
-     outgoingLight+=fire*power.x*(1.-core.y)+lime*power.y*1.07;
-     outgoingLight+=vec3(.19,.26,.12)*contour.y;
-     diffuseColor.a=min(.99,diffuseColor.a+.17*max(core.x,core.y));
+     outgoingLight+=(training*power.x+focusTone*focusLight+mix(focusTone,vec3(1.),.30)*edge)*(1.-core.y);
+     outgoingLight+=lime*power.y*.92+vec3(.19,.26,.12)*contour.y;
+     diffuseColor.a=min(.99,diffuseColor.a+.17*max(max(core.x,core.y),core.z));
     }
     #include <opaque_fragment>`);
   };
@@ -1292,7 +1309,8 @@ function cpuDeform(mesh,i,target){
  const cold=new T.Color(0x99a8af),neutral=new T.Color(0xc0cbd0),dimmed=new T.Color(0x84959e),tint=new T.Color();
  function highlight(ids,sel,specific,colors=null,activityMix=0,isMap=false,hover=-1,lift=0,levels=null){
   const {energy,probeLight}=shell.userData;
-  probeLight.value.set(isMap?hover:-1,isMap?lift:0);
+  const historyMix=isMap&&colors?activityMix:0;
+  probeLight.value.set(isMap?hover:-1,isMap?lift:0,historyMix,levels?.rest?1:0);
   const {palette,contact,paletteBytes,paletteTex,bodyMap}=shell.userData;bodyMap.value=isMap?1:0;shell.userData.mapDepth.visible=isMap;shell.material.depthWrite=!isMap;if(shell.material.transparent!==isMap){shell.material.transparent=isMap;shell.material.needsUpdate=true;}shell.renderOrder=isMap?1:0;
   const axis=V(0,1,0).applyQuaternion(bar.quaternion);
   contact.barA.value.set(...bar.position.toArray(),bar.visible&&!shell.userData.rigidPull?bar.scale.x+.055:0);
@@ -1308,15 +1326,24 @@ function cpuDeform(mesh,i,target){
    const focus=isMap&&(sel!==null||ids.length>0);
    tint.copy(focus&&!match?dimmed:neutral);
    if(match)tint.set(id===sel||specific?.includes(id)||g===ids[0]?0xd94b45:0xe9ad68);
-   if(activityMix&&colors)tint.lerp(new T.Color(colors[g]??0xe5e6e1),activityMix);if(levels?.rest&&focus&&!match)tint.lerp(dimmed,.84);
+   if(historyMix){
+    tint.lerp(new T.Color(colors[g]??0xe5e6e1),historyMix);
+    if(focus&&!match)tint.lerp(dimmed,.84);
+   }
    if(isMap){
-    const ratio=levels?.[g]||0;
-    energy[id]=Math.max(match&&!levels?.rest ? .66:0,activityMix*(1-Math.exp(-1.6*ratio)));
+    energy[id]=historyMix*(levels?.values[g]||0)*(focus&&!match?.16:1);
     if(id===hover)tint.lerp(new T.Color(0x86d849),lift*.86);
    }
-   const axillary=[22,23,24,47].includes(id);palette[id].set(tint.r,tint.g,tint.b,isMap?(match?(axillary?.31:.63):0)+(id===hover?(axillary?.45:.85)*lift:0):0)
+   palette[id].set(tint.r,tint.g,tint.b,isMap&&match?1:0);
   }
-  for(let k=0;k<64;k++){let o=palette[k];paletteBytes[k*4]=Math.round(255*o.x);paletteBytes[k*4+1]=Math.round(255*o.y);paletteBytes[k*4+2]=Math.round(255*o.z);paletteBytes[k*4+3]=Math.round(255*energy[k]);}
+  // Nearest-filtered RGBA8 palette. Alpha holds selection in bit 7 and load in bits 0–6.
+  for(let k=0;k<64;k++){
+   const o=palette[k];
+   paletteBytes[k*4]=Math.round(255*o.x);
+   paletteBytes[k*4+1]=Math.round(255*o.y);
+   paletteBytes[k*4+2]=Math.round(255*o.z);
+   paletteBytes[k*4+3]=128*o.w+Math.round(127*energy[k]);
+  }
   paletteTex.needsUpdate=true;
   for(const side of sides)for(const m of side.digitShells){m.material=isMap?mapDigitMaterial:mat(0x7d8c93);m.renderOrder=isMap?5:0;}
  }
@@ -1455,6 +1482,18 @@ class Viewer extends HTMLElement{
  }
  function tick(now){
    const dt=Math.min(60,now-stamp||16);stamp=now;
+   if(personal&&activityOn&&activityState==='ready'&&now>=nextHistoryCheck){
+    refreshLocalHistory();
+    // Keep an open muscle sheet in sync without losing search, scroll or focus.
+    const card=dock.querySelector('.hfActivityCard');
+    const group=selectedGroup??groupFor(selected);
+    if(card&&group!=null){
+     card.replaceWith(activityCard(group));
+     const summary=dock.querySelector('.hfStatsFold summary');
+     if(summary)summary.textContent=activityLabel(group);
+    }
+    renderActivityStatus();
+   }
    if(probe){const {x,y}=probe;probe=null;want=view.pick(x,y)}
    if(want!==hover&&lift<.045){hover=want;lift=0;updateLabel();dirty=true}
    const target=hover>=0&&want===hover?1:0;
@@ -1471,7 +1510,7 @@ class Viewer extends HTMLElement{
    const move=Math.abs(ry-yaw)+Math.abs(rp-pitch)+Math.abs(rz-zoom)+Math.abs(rpan-pan);
    if(move>.001){ry+=(yaw-ry)*f;rp+=(pitch-rp)*f;rz+=(zoom-rz)*f;rpan+=(pan-rpan)*f;dirty=true}
    else if(move>0){ry=yaw;rp=pitch;rz=zoom;rpan=pan;dirty=true}
-   const desiredHeat=personal&&activityOn&&activityState==='ready'&&(recovery||selected===null&&selectedGroup===null)?1:0;
+   const desiredHeat=personal&&activityOn&&activityState==='ready'?1:0;
    if(Math.abs(heat-desiredHeat)>.002){heat+=(desiredHeat-heat)*(reduce?1:1-Math.exp(-dt/115));dirty=true}else if(heat!==desiredHeat){heat=desiredHeat;dirty=true}
    if(map){for(let i=0;i<focus.length;i++)if(Math.abs(currentFocus[i]-focus[i])>.001){currentFocus[i]+=(focus[i]-currentFocus[i])*f;dirty=true}else if(currentFocus[i]!==focus[i]){currentFocus[i]=focus[i];dirty=true}}
    if(dirty){view.render(n,active&&speed===1?Math.round(t*120)/120:t,ry,rp,rz,selected,light,rpan,selectedGroup,{hover,lift,colors:activityColors,levels:activityLevels,heat,focus:map?currentFocus:null,reserveLegend:personal&&activityOn&&mode===null&&activityState==='ready'?Math.min(116,(recovery?restLegend:legendBox).offsetHeight+10):0});positionAlert();dirty=false}
@@ -1577,20 +1616,24 @@ class Viewer extends HTMLElement{
   }
   signals=window.hformRecovery.sessionSignals(history,templates,activityGroup,now);
  }
+ let nextHistoryCheck=Infinity;
+ function refreshLocalHistory(){
+  const now=Date.now();
+  activity=activitySummary([...workouts.values()],templates,period,now);
+  indexHistory(now);
+  paintHistory();
+  nextHistoryCheck=performance.now()+60000;
+ }
  function paintHistory(){
   if(!activity)return;
-  if(recovery){
-   activityLevels=historyGroups.map(()=>0);activityLevels.rest=true;
-   activityColors=historyGroups.map(m=>m.last?new T.Color(0x128353).lerp(new T.Color(0xcbf9dc),m.load/(m.load+3)).getHex():0x85918c)
-  }else{
-   activityLevels=activity.muscles.map((m,i)=>activity.availableGroups.has(i)?m.score/(reference*activity.scale):0);
-   activityColors=activity.muscles.map((m,i)=>activity.availableGroups.has(i)?volumeColor(m.score,reference,activity.scale):0xbcc9c9)
-  }
+  const {colors,levels}=bodyLighting(activity,historyGroups,reference,recovery);
+  activityColors=colors;
+  activityLevels=levels;
   dirty=true
  }
  function showHistory(){
   header('Recovery','Last 90 days · Latest session first',null);
-  dock.append(el('small','hfDistributionNote','Darker green means less recent load. Ordinary set contributions halve each day. Logged failure sets add to estimated load. Failure after two comparable working sets fades more slowly. This is a visual scale, not a readiness test. Consider how you feel and how your warm-up goes.'));
+  dock.append(el('small','hfDistributionNote','A stronger green glow shows more recent load. It fades with time since training. Ordinary set contributions halve each day. Logged failure sets add to estimated load. Failure after two comparable working sets fades more slowly. Colour alone cannot tell you when to train. Consider how you feel and how your warm-up goes.'));
   const rows=historyGroups.map((m,g)=>({...m,g})).filter(m=>m.last).sort((a,b)=>b.last-a.last||b.sets-a.sets);
   if(!rows.length)dock.append(el('p','','No mapped training in the last 90 days.'));
   for(const m of rows){
@@ -1848,11 +1891,13 @@ class Viewer extends HTMLElement{
     if(!page.items.length&&loaded<pages)throw Error('Incomplete history');
    }
    if(ac.signal.aborted||controller!==ac)return;
-   activity=activitySummary([...workouts.values()],templates,key,now);indexHistory(now);
-   paintHistory();
+   refreshLocalHistory();
    activityState='ready';
   }catch(e){if(ac.signal.aborted||controller!==ac)return;activityState='error';activityError=e.message||'Sync unavailable';activity=null;activityLevels=null;activityColors=null}
   dirty=true;renderActivityStatus();if(mode&&!dock.contains(document.activeElement))info();
+ }
+ function activityLabel(g){
+  return recovery?'Last trained · '+since(historyGroups[g]?.last):fineGroups[g]+' · '+activity.muscles[g].score+' weighted sets';
  }
  function activityCard(g){
   if(!personal||!activityOn||!activity)return;
@@ -1864,20 +1909,20 @@ class Viewer extends HTMLElement{
     card.append(el('small','hfFailureDetail',r.failures+' '+(r.failures===1?'set':'sets')+' to failure.'+detail));
    }
    card.append(el('small','','The colour estimates recent load. Check how you feel during warm-up.'));
-   dock.append(card);return
+   return card
   }
   const m=activity.muscles[g];if(!m)return;
   const card=el('section','hfActivityCard');
   const top=el('div','hfActivityStatsHead');top.append(el('strong','',fineGroups[g]+' · activity'),el('span','',periods.find(p=>p[0]===period)?.[1]||period));
   card.append(top);
-  if(!activity.availableGroups.has(g)){card.append(el('small','','Not separately mapped by Hevy. No individual volume estimate available.'));dock.append(card);return;}
+  if(!activity.availableGroups.has(g)){card.append(el('small','','Not separately mapped by Hevy. No individual volume estimate available.'));return card;}
   const items=el('div','hfActivityNumbers');
   for(const [v,label] of [[m.direct,'Direct sets'],[m.indirect,'Secondary sets'],[m.days,'Training days']]){const k=el('div');k.append(el('b','',String(v)),el('small','',label));items.append(k)}card.append(items);
   const target=reference*activity.scale,bar=el('div','hfActivityBar'),fill=el('i');fill.style.width=Math.min(100,m.score/target*100)+'%';fill.style.background='#'+volumeColor(m.score,reference,activity.scale).toString(16).padStart(6,'0');bar.append(fill);card.append(bar);
   if(m.score>target)card.append(el('small','hfOver','Above your reference. Check recovery before adding more sets.'));const label=m.score===0?'No mapped sets':m.score<=target?'Within reference':'Above reference';
   card.append(el('small','',m.score+' weighted sets · '+label+' · '+Math.round(target*10)/10+' set reference'));
   if(m.last)card.append(el('small','','Last logged '+new Date(m.last).toLocaleDateString(undefined,{month:'short',day:'numeric'})));
-  card.append(el('small','hfActivityCaveat','Group-level estimate. Individual muscle heads share the same activity. Not a recovery or injury prediction.'));dock.append(card)
+  card.append(el('small','hfActivityCaveat','Group-level estimate. Individual muscle heads share the same activity. Not a recovery or injury prediction.'));return card
  }
  function initActivity(){
   if(!personal)return;
@@ -1896,8 +1941,8 @@ class Viewer extends HTMLElement{
   toggleMode.onchange=()=>{
    if(mode==='volume'||mode==='rest'||mode==='notices')closePanel();
    activityOn=toggleMode.value!=='Anatomy';recovery=toggleMode.value==='Recovery';
-   if(recovery)indexHistory(Date.now());
-   paintHistory();renderActivityStatus();dirty=true;
+   if(activityOn&&activity)refreshLocalHistory();
+   renderActivityStatus();dirty=true;
    if(activityOn&&!activity&&activityState!=='loading')loadActivity();
    if(mode)info()
   };
@@ -1907,7 +1952,7 @@ class Viewer extends HTMLElement{
   refresh.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6.4M20 4v7h-7"/></svg>';
   row.append(toggleMode,selectRange,refresh);toolbar.append(row);activityLine=el('div','hfActivityLine');activityLine.setAttribute('role','status');toolbar.append(activityLine);host.prepend(toolbar);
   legendBox=el('div','hfActivityLegend');const label=el('div','hfLegendRange');for(const [color,labelText] of [['#f0f0eb','No sets'],['#e9ad68','Within ref.'],['#d94b45','Above ref.'],['#bcc9c9','No data']]){const a=el('span');const i=el('i');i.style.background=color;a.append(i,document.createTextNode(labelText));label.append(a)}legendBox.append(el('div','hfStatusText'),label);
-  const sub=el('div','hfLegendFoot');const note=el('p','hfVolumeInfo','Weighted sets apply to the whole muscle group. For example, 3 direct sets plus 4 supporting sets count as 5. Pale to orange means recorded volume up to your reference. Red means more than that. Check how you feel and how your performance is trending. A high count alone cannot show overtraining. A direct set counts as 1, a supporting set as ½. For today or one workout we compare with a full week. Longer periods scale by days. Grey means no separate mapping.');note.hidden=true;
+  const sub=el('div','hfLegendFoot');const note=el('p','hfVolumeInfo','Glow increases with weighted sets relative to your reference. Sets apply to the whole muscle group. For example, 3 direct sets plus 4 supporting sets count as 5. Pale to orange means recorded volume up to your reference. Red means more than that. Check how you feel and how your performance is trending. A high count alone cannot show overtraining. A direct set counts as 1, a supporting set as ½. For today or one workout we compare with a full week. Longer periods scale by days. Grey means no separate mapping.');note.hidden=true;
  const why=button('hfExplain','How to read',()=>{note.hidden=!note.hidden;dirty=true;why.setAttribute('aria-expanded',String(!note.hidden))});why.setAttribute('aria-expanded','false');rankButton=button('hfRank','Breakdown',()=>{mode='volume';fullFocus();dirty=true;info()});sub.append(why,rankButton);initAlert();const settings=button('hfReference','12 sets/wk',()=>{const sel=el('select');sel.setAttribute('aria-label','Weekly volume reference');for(const k of [6,8,10,12,15,18,20]){const o=el('option','',k+' sets/wk');o.value=k;sel.append(o)}sel.value=reference;sel.onchange=()=>{reference=+sel.value;if(activity)paintHistory();settings.textContent=reference+' sets/wk';sel.replaceWith(settings);renderActivityStatus();if(mode)info()};settings.replaceWith(sel);sel.focus()});sub.append(settings);legendBox.append(sub,note);find('.hfView').append(legendBox);renderActivityStatus();loadActivity();
  }
 
@@ -1970,7 +2015,8 @@ class Viewer extends HTMLElement{
    const row=el('div','hfRegionChips');for(const r of regions)row.append(button('',r.name,()=>chooseRegion(r.name),region===r.name));dock.append(row);
    muscleIndex();
   }else if(mode==='group'){
-   const g=selectedGroup;header(fineGroups[g],regionFor(g),()=>chooseRegion(regionFor(g)));if(groupTab!=='exercises')activityCard(g);
+   const g=selectedGroup;header(fineGroups[g],regionFor(g),()=>chooseRegion(regionFor(g)));
+   const card=groupTab!=='exercises'&&activityCard(g);if(card)dock.append(card);
    const tabs=el('div','hfSibling');tabs.append(button('','Muscle areas',()=>{groupTab='muscles';info()},groupTab==='muscles'),button('','Exercises',()=>{groupTab='exercises';info()},groupTab==='exercises'));dock.append(tabs);
    if(groupTab==='exercises'){appendExerciseList({group:g},true)}
    else {const list=el('div','hfGroupGrid');for(const id of idsByGroup(g)){const m=anatomy[id],b=button('hfGroupRow','',()=>choose(id));const txt=el('span');txt.append(el('b','',pretty(m)),el('small','',m.deep?'Deep / partly covered':m.latin));b.append(txt,el('span','hfChevron','›'));list.append(b)}dock.append(list)}
@@ -1979,8 +2025,8 @@ class Viewer extends HTMLElement{
    header(fineGroups[m.group],regionFor(m.group)+' · '+pretty(m),()=>chooseGroup(m.group));
    const subtitle=el('div','hfAnatomyLine',anatomyLine(m));dock.append(subtitle);
    if(personal&&activityOn&&activity){
-    const detail=el('details','hfStatsFold'),summary=el('summary','',recovery?'Last trained · '+since(historyGroups[m.group]?.last):fineGroups[m.group]+' · '+activity.muscles[m.group].score+' weighted sets');
-    detail.append(summary);activityCard(m.group);detail.append(dock.lastElementChild);dock.append(detail)
+    const detail=el('details','hfStatsFold'),summary=el('summary','',activityLabel(m.group));
+    detail.append(summary,activityCard(m.group));dock.append(detail)
    }
    const siblings=el('div','hfSibling');
    for(const id of idsByGroup(m.group)){
