@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    { "source": "/", "destination": "/app", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/app", "destination": "/coach-v4321.html" },
+    { "source": "/app/motion", "destination": "/motion-v4321.html" },
+    { "source": "/app/feedback", "destination": "/feedback-v4321.html" }
+  ]
+}

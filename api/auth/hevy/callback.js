@@ -9,7 +9,7 @@ const COOKIE_PREFIX = "__Host-hevy_oauth_";
 const COOKIE_FLAGS = "HttpOnly; Secure; SameSite=Lax; Path=/";
 const LEGACY_COOKIE = "hevy_oauth_state";
 const LEGACY_FLAGS = "HttpOnly; Secure; SameSite=Lax; Path=/api/auth/hevy";
-const APP_PATH = "/coach-v42.html";
+const APP_PATH = "/app";
 
 function cookieValues(req, name) {
   return (req.headers?.cookie || "")
