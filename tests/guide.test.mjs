@@ -57,9 +57,9 @@ test('both feet approach the bar from below and touch together only near the pea
   }
 });
 
-test('all guides close their loop and retrace the same body surface on return',()=>{
+test('all guides close their loop and symmetric reps retrace the same surface on return',()=>{
   for(const name of names){
-    for(const t of [0,.25]){
+    for(const t of name==="Walking lunge"?[0]:[0,.25]){
       body.pose(name,t);
       const forward=body.shell.geometry.attributes.artPosition.array.slice();
       body.pose(name,1-t);

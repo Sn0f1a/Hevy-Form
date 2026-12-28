@@ -19,7 +19,15 @@ const zones={
 Object.assign(zones,{'Box squat':[11,10,12],'Neutral grip pull-up':[8,2,7,4],'Weighted pull-up':[8,2,7,4],'Active hang':[8,4,7],'Wall handstand push-up':[1,3,5],'Handstand push-up':[1,3,5],'Australian pull-up':[7,8,2],'Feet-elevated row':[7,8,2],'Ring row':[7,8,2],'Front lever':[8,5,7],'Back lever':[1,8,5],'Hollow body hold':[5,6],'Reverse plank':[10,12,3]});
 Object.assign(zones,{'Bar muscle-up (strict)':[8,2,0,3,5],'Pseudo planche push-up':[1,0,3],'Archer push-up (one side)':[0,3,1],'Elevated pike push-up':[1,3,0],'Bench dip':[3,1,0],'Ring dip':[3,0,1],'Straight bar dip':[3,0,1],'Assisted pull-up':[8,2,7],'Commando pull-up':[8,2,4],'Pistol squat':[11,10,5],'Assisted pistol squat':[11,10,5],'Shrimp squat':[11,10,5],'Split squat':[11,10,12],'Bulgarian split squat':[11,10,12],'Forward lunge':[11,10,12],'Reverse lunge':[11,10,12],'Toes to bar':[5,8,4],'Seated knee tuck':[5,6],'Reverse crunch':[5,6],'Sit-up':[5,6],'V-up':[5,6],'Hip thrust':[10,12,11],'Side plank':[6,5,1],'Full planche':[1,5,3]});
 Object.assign(zones,{'Weighted dip':[3,0,1],'Chest dip (weighted)':[0,3,1],'Weighted chin-up':[8,2,7,4]});
-const previewMoves={'Lateral raise (dumbbell)':[1],'Front raise (dumbbell)':[1],'Reverse fly (dumbbell)':[1,7],'Biceps curl (dumbbell)':[2,4],'Standing calf raise':[13],'Standing hip abduction':[10],'Kettlebell deadlift':[10,12,11,9],'Cable biceps curl':[2,4]};Object.assign(zones,previewMoves);window.hfPreviewMoves=previewMoves;
+const previewMoves={'Lateral raise (dumbbell)':[1],'Front raise (dumbbell)':[1],'Reverse fly (dumbbell)':[1,7],'Biceps curl (dumbbell)':[2,4],'Standing calf raise':[13],'Standing hip abduction':[10],'Kettlebell deadlift':[10,12,11,9],'Cable biceps curl':[2,4],
+ 'Walking lunge':[11,10,12],'Reverse biceps curl (dumbbell)':[4,2],'Reverse biceps curl (cable)':[4,2],'Squat (smith machine)':[11,10,12,9],'Bench press (smith machine)':[0,3,1]};Object.assign(zones,previewMoves);window.hfPreviewMoves=previewMoves;
+const variants=window.hfMotionVariants={
+ 'Assisted pull-up':[['','Both feet'],['single','One foot']],
+ 'Standing calf raise':[['','Floor'],['step','Full range on step'],['lower','Heel drop to neutral']],
+ 'Wall sit':[['','Hands together'],['wall','Arms by sides']],
+ 'Sit-up':[['','Crossed arms'],['head','Hands behind head']],
+ 'Full planche':[['','Fingers out'],['back','Fingers back']]
+};
 const holds=/plank|L-sit|Wall sit|hang$|handstand$|lever|hold|planche$/i;
 const groups=['Chest','Shoulders','Biceps','Triceps','Forearms','Abs','Obliques','Upper back','Lats','Lower back','Glutes','Quads','Hamstrings','Calves'];
 // Subregions share parent groups used by the existing exercise library.
@@ -453,6 +461,13 @@ function rig(){
   root.updateMatrixWorld(true);
   const skeleton=new T.Skeleton(skinBones,d.matrices.map(m=>new T.Matrix4().fromArray(m).invert()));
   const areas=decode(d.areas,Uint8Array),fade=decode(d.fade,Uint8Array);
+  // Map and articulated views share a tissue boundary in bind space.
+  const region=new Float32Array(areas.length);
+  for(let i=0;i<areas.length;i++){
+   const j=geometry.attributes.skinIndex.getX(i);
+   region[i]=[3,4,5,9,10,11].includes(j)?1:0
+  }
+  geometry.setAttribute('segment',new T.BufferAttribute(region,1));
   geometry.setAttribute('area',new T.BufferAttribute(Float32Array.from(areas,x=>x===255?63:x),1));
   geometry.setAttribute('relief',new T.BufferAttribute(fade,1,true));
   geometry.setAttribute('uv',new T.BufferAttribute(decode(d.uv,Uint16Array),2,true));
@@ -498,13 +513,62 @@ let articulatedLast=null,artTime=-1;
 let fixedPull=null;
 // Only straight, motionless lower bodies can reuse the frozen leg mesh.
 function rigidSquat(name){return !!name&&!/^(Pull-up|Chin-up|Neutral grip pull-up|Commando pull-up|Dead hang|Active hang)$/.test(name)}
+// The motion asset stores a split copy of the rest mesh. Both rims still
+// reference the same bind vertices. Restore those vertices, omit the two cut
+// faces and rotate both copies in one joint frame, independent of UV seams.
+function prepareJoints(g,p,n,refs,bones){
+ const rest=geometry.attributes.position.array,norm=geometry.attributes.normal.array;
+ const joints=[],segment=new Float32Array(refs.length),index=g.index.array,faces=[];
+ for(let i=0;i<index.length;i+=3){
+  const a=index[i],b=index[i+1],c=index[i+2];
+  if(bones[a]&&p[3*a+1]<122&&Math.min(refs[a],refs[b],refs[c])<0)continue;
+  faces.push(a,b,c)
+ }
+ g.setIndex(new T.BufferAttribute(new Uint32Array(faces),1));
+ for(let i=0;i<refs.length;i++){
+  const k=3*i,r=refs[i],arm=bones[i];
+  segment[i]=r<0?-1:arm?1:0;
+  if(r<0||!arm)continue;
+  const h=rest[3*r+1],side=arm>8?9:3,elbow=h>102;
+  const distal=side+(elbow?1:2),center=d.matrices[distal];
+  const span=elbow?8.2:3.85;
+  if(Math.abs(h-center[13])>span)continue;
+  for(let j=0;j<3;j++){
+   p[k+j]=rest[3*r+j];
+   n[k+j]=norm[3*r+j]
+  }
+  const u=.5+.5*(center[13]-h)/span,w=u*u*(3-2*u);
+  joints.push({k,distal,w,x:p[k]-center[12],y:h-center[13],z:p[k+2]-center[14]})
+ }
+ g.setAttribute('segment',new T.BufferAttribute(segment,1));
+ return joints
+}
+function bendJoints({joints,n},positions,normals){
+ for(let i=0;i<joints.length;i++){
+  const {k,distal,w,x,y,z}=joints[i],a=dqReal[distal-1],b=dqReal[distal];
+  const center=skinBones[distal].position;
+  const s=a.dot(b)<0?-w:w,t=1-w;
+  let qx=t*a.x+s*b.x,qy=t*a.y+s*b.y,qz=t*a.z+s*b.z,qw=t*a.w+s*b.w;
+  const k2=2/(qx*qx+qy*qy+qz*qz+qw*qw);
+  const ax=1-k2*(qy*qy+qz*qz),ay=k2*(qx*qy-qz*qw),az=k2*(qx*qz+qy*qw);
+  const bx=k2*(qx*qy+qz*qw),by=1-k2*(qx*qx+qz*qz),bz=k2*(qy*qz-qx*qw);
+  const cx=k2*(qx*qz-qy*qw),cy=k2*(qy*qz+qx*qw),cz=1-k2*(qx*qx+qy*qy);
+  positions[k]=center.x+ax*x+ay*y+az*z;
+  positions[k+1]=center.y+bx*x+by*y+bz*z;
+  positions[k+2]=center.z+cx*x+cy*y+cz*z;
+  const nx=n[k]/32767,ny=n[k+1]/32767,nz=n[k+2]/32767;
+  normals[k]=ax*nx+ay*ny+az*nz;
+  normals[k+1]=bx*nx+by*ny+bz*nz;
+  normals[k+2]=cx*nx+cy*ny+cz*nz;
+ }
+}
 function setRigidPull(name){
  const squatMode=rigidSquat(name),enabled=!!name;
  shell.userData.rigidPull=enabled&&!squatMode;
- if(!enabled){shell.geometry=geometry;if(fixedPull)fixedPull.joints.forEach(o=>o.visible=false);return false}
+ if(!enabled){shell.geometry=geometry;return false}
  if(!fixedPull){
  const data={"p":[9730636,752136],"n":[10482772,376068],"r":[10858840,250712],"b":[11109552,62678],"i":[11172232,1316040]};
- const p=decode(data.p,Float32Array),n=decode(data.n,Int16Array),refs=decode(data.r,Int32Array),bones=decode(data.b,Uint8Array),g=new T.BufferGeometry();
+ const p=decode(data.p,Float32Array).slice(),n=decode(data.n,Int16Array).slice(),refs=decode(data.r,Int32Array),bones=decode(data.b,Uint8Array),g=new T.BufferGeometry();
  g.setIndex(new T.BufferAttribute(decode(data.i,Uint32Array),1));
  // Smooth the closed cut surfaces into the surrounding rigid segments.
  g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(n,3,true));
@@ -514,14 +578,12 @@ function setRigidPull(name){
  for(let k=0;k<size;k++)a[i*size+k]=src.array[j*size+k]}
  g.setAttribute(key,new T.BufferAttribute(a,size,src.normalized))}
  for(const key of ['artPosition','artNormal'])g.setAttribute(key,new T.BufferAttribute(new Float32Array(p.length),3).setUsage(T.DynamicDrawUsage));
- const joints=[];
- for(const side of sides)for(const [part,r] of [[side.fore,4.9],[side.hand,2.95]]){
- const o=new T.Mesh(sphere,mat(0x99a8af));o.scale.setScalar(r);part.add(o);joints.push(o)}
+ const joints=prepareJoints(g,p,n,refs,bones);
  // Feather the joint tone inward, keeping all muscle IDs intact.
  g.attributes.envelopeGap.array.set(decode([15199636, 250712],Float32Array));
  fixedPull={g,p,n,bones,joints,refs};shell.userData.pullGeometry=g;
  }
- const {g,p,n,bones,joints,refs}=fixedPull;for(const o of joints)o.visible=true;
+ const {g,p,n,bones,refs}=fixedPull;
  shell.geometry=g;const pos=g.attributes.artPosition,normal=g.attributes.artNormal;
  const a=pos.array,b=normal.array;
  for(let i=0;i<bones.length;i++){
@@ -544,6 +606,7 @@ function setRigidPull(name){
   }
  }
  }
+ bendJoints(fixedPull,a,b);
  pos.needsUpdate=normal.needsUpdate=true;return true
 }
 
@@ -554,10 +617,11 @@ function solveArticulation(name,time){
  if(!squatMode&&setRigidPull(name)){activePose.value=1;articulatedLast=null;return}
  if(!name){activePose.value=0;articulatedLast=null;return}
  activePose.value=1;
- if(articulatedLast===name&&Math.abs(artTime-time)<1e-9)return;
- initArt();articulatedLast=name;artTime=time;
- if(cycleName!==name){cycleName=name;cycle=[]}
- const tick=Math.min(time,1-time)*120,frame=Math.round(tick);
+ const key=name+'|'+(audit.variant||'');
+ if(articulatedLast===key&&Math.abs(artTime-time)<1e-9)return;
+ initArt();articulatedLast=key;artTime=time;
+ if(cycleName!==key){cycleName=key;cycle=[]}
+ const tick=(name==='Walking lunge'?time%1:Math.min(time,1-time))*120,frame=Math.round(tick);
  const reusable=Math.abs(frame-tick)<1e-6;
  if(!cycleIndices){
   const indices=new Set();
@@ -669,7 +733,7 @@ function solveArticulation(name,time){
  for(let i=0;i<am.length;i++){const k=i*3,len=1/Math.max(1e-10,Math.sqrt(solvedNormal[k]**2+solvedNormal[k+1]**2+solvedNormal[k+2]**2));solvedNormal[k]*=len;solvedNormal[k+1]*=len;solvedNormal[k+2]*=len}
  for(let i=0;i<ai.length;i++){const a=ai[i]*3,b=i*3;posePosition[b]=solvedPose[a];posePosition[b+1]=solvedPose[a+1];posePosition[b+2]=solvedPose[a+2];poseNormal[b]=solvedNormal[a];poseNormal[b+1]=solvedNormal[a+1];poseNormal[b+2]=solvedNormal[a+2]}
  geometry.attributes.artPosition.needsUpdate=true;geometry.attributes.artNormal.needsUpdate=true;
- if(reusable && cycleIndices.length*12*61<26*1024*1024){
+ if(reusable && cycleIndices.length*12*(name==='Walking lunge'?120:61)<48*1024*1024){
   const saved=new Int16Array(cycleIndices.length*6);let valid=true;
   for(let i=0;i<cycleIndices.length;i++){
    const k=cycleIndices[i],o=i*6;
@@ -734,15 +798,15 @@ function cpuDeform(mesh,i,target){
   const paletteTex=new T.DataTexture(paletteBytes,64,1,T.RGBAFormat);
   paletteTex.colorSpace=T.NoColorSpace;paletteTex.magFilter=paletteTex.minFilter=T.NearestFilter;paletteTex.needsUpdate=true;
   const bodyMap={value:0},probeLight={value:new T.Vector4(-1,0,0,0)},energy=new Float32Array(64);
-  const surface=new T.MeshStandardMaterial({roughness:.49,metalness:.025,transparent:false,depthWrite:true,side:T.FrontSide});
+  const surface=new T.MeshStandardMaterial({roughness:.65,metalness:.018,transparent:false,depthWrite:true,side:T.FrontSide});
   surface.onBeforeCompile=shader=>{
    Object.assign(shader.uniforms,contact);shader.uniforms.bodyMap=bodyMap;
    shader.uniforms.probeLight=probeLight;shader.uniforms.palette={value:palette};shader.uniforms.anatomyMap={value:atlasTexture};shader.uniforms.paletteMap={value:paletteTex};shader.uniforms.anatomyReady={get value(){return atlasState.ready}};
-   shader.vertexShader='uniform vec4 palette[64];attribute float area,relief,envelopeGap;varying vec3 tint;varying float axillaSoft;varying vec3 kitXYZ;varying float jointMix;varying vec2 anatomyUV;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+   shader.vertexShader='uniform vec4 palette[64];attribute float area,relief,envelopeGap,segment;varying float armMask;varying vec3 tint;varying float axillaSoft;varying vec3 kitXYZ;varying float jointMix;varying vec2 anatomyUV;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
    vec4 layer=palette[int(area)];
    float edge=smoothstep(.03,.85,relief);
    tint=mix(palette[63].rgb,layer.rgb,.2+.8*edge);
-   anatomyUV=uv;kitXYZ=position;jointMix=envelopeGap;
+   armMask=segment;anatomyUV=uv;kitXYZ=position;jointMix=envelopeGap;
    float x=abs(position.x),y=position.y,z=position.z;
    axillaSoft=smoothstep(14.5,17.,x)*(1.-smoothstep(24.8,28.5,x))*smoothstep(113.,119.,y)*(1.-smoothstep(145.,151.,y));
    vec3 transformed=position;`);
@@ -782,16 +846,27 @@ function cpuDeform(mesh,i,target){
    }
    uniform float anatomyReady,bodyMap;
    varying vec3 tint;varying float axillaSoft;varying vec3 kitXYZ;varying float jointMix;varying vec2 anatomyUV;
+   varying float armMask;
+   // Keep the insertions short at the posterior axillary fold. Cut caps do
+   // not have valid atlas coordinates, so their interpolated IDs are ignored.
+   float tissueMask(float id){
+     float x=abs(kitXYZ.x),y=kitXYZ.y;
+     if(armMask<-.01)return 0.;
+     if(id>=5.&&id<=10.)return smoothstep(.20,.75,armMask)*smoothstep(16.5,20.8,x);
+     if(id==22.||id==23.||id==24.||id==47.||id==44.||id<=1.)return (1.-smoothstep(.1,.55,armMask))*(1.-smoothstep(16.,19.5,x));
+     if(id==55.)return smoothstep(50.,59.,y)*(1.-smoothstep(89.,97.,y));
+     return 1.;
+   }
    vec4 decodeAnatomy(vec4 sampleData,float sharpness){
      float id=floor(sampleData.r*255.+.5);
      vec3 shellCol=texture2D(paletteMap,vec2(63.5/64.,.5)).rgb;
      vec3 muscleCol=texture2D(paletteMap,vec2((id+.5)/64.,.5)).rgb;
-     float mask=smoothstep(.0,1.,sampleData.g);
+     float mask=smoothstep(.0,1.,sampleData.g)*tissueMask(id);
      float strand=(sampleData.b-.5)*sharpness;
      vec3 c=mix(shellCol,muscleCol,mask);
      float crease=4.*mask*(1.-mask);
-     c*=1.-.084*crease*sharpness;
-     c*=1.+strand*.39*mask;
+     c*=1.-.115*crease*sharpness;
+     c*=1.+strand*.28*mask;
      // No engraved outline: color and fiber direction live on the continuous surface.
      float height=mask*(.082*strand+.095*sharpness);
      return vec4(c,height);
@@ -808,22 +883,26 @@ function cpuDeform(mesh,i,target){
    `+shader.fragmentShader.replace('#include <color_fragment>',`
     vec4 bodyDetail=anatomyReady>.5?anatomySample(anatomyUV):vec4(tint,0.);
     vec4 areaSample=texture2D(anatomyMap,anatomyUV);
-    float integratedMask=smoothstep(.04,.96,areaSample.g);
+    float integratedMask=smoothstep(.04,.96,areaSample.g)*tissueMask(floor(areaSample.r*255.+.5));
     float neutralMask=1.-smoothstep(.055,.23,max(bodyDetail.r,bodyDetail.g)-bodyDetail.b);
     float seam=clamp(jointMix,0.,1.)*neutralMask;
     diffuseColor.rgb=mix(bodyDetail.rgb,vec3(.36,.43,.47),seam*.90);
     // Keep the kit in bind coordinates, including when the hip rotates.
     float kitY=kitXYZ.y, side=abs(kitXYZ.x);
-    if(side<21. && kitY>76. && kitY<99.){
-      float activeColor=smoothstep(.06,.22,max(bodyDetail.r,bodyDetail.g)-bodyDetail.b);
-      vec3 fabric=mix(vec3(.038,.061,.074),bodyDetail.rgb,.065+.89*activeColor);
-      float piping=1.-smoothstep(.10,.36,abs(kitY-96.9));
-      float hem=1.-smoothstep(.20,.52,abs(kitY-77.2));
-      if(kitY>97.||kitY<76.6)fabric*=.59;
-      diffuseColor.rgb=fabric+vec3(.058,.093,.092)*(piping+.45*hem);
+    float hemY=80.+.017*(side-10.)*(side-10.);
+    // The animation wears opaque shorts. Anatomy mode uses a single
+    // continuous anatomical study surface, including the gluteal region.
+    float shorts=bodyMap<.5&&side<21.&&kitY>hemY&&kitY<99.?1.:0.;
+    if(shorts>.5){
+      float seamLine=1.-smoothstep(.12,.28,abs(kitY-96.9));
+      float hem=1.-smoothstep(.14,.43,abs(kitY-hemY-.92));
+      float panel=smoothstep(14.,17.5,side);
+      vec3 fabric=mix(vec3(.016,.023,.031),vec3(.034,.051,.056),panel);
+      diffuseColor.rgb=fabric*(kitY>97.?.58:1.)+vec3(.048,.062,.060)*(seamLine+.44*hem);
+      bodyDetail.a=0.; integratedMask=0.;
     }
     if(bodyMap>.5&&anatomyReady>.5){
-     diffuseColor.a=mix(.78,.89,integratedMask);
+     diffuseColor.a=mix(.75,.91,integratedMask);
     }
    `).replace('#include <normal_fragment_maps>',`
     #include <normal_fragment_maps>
@@ -834,27 +913,35 @@ function cpuDeform(mesh,i,target){
     vec3 grad=sign(det)*(dFdx(bodyDetail.a)*r1+dFdy(bodyDetail.a)*r2);
     normal=normalize(normal*max(abs(det),.0000001)-grad*mix(.54,.12,axillaSoft));
    `).replace('#include <opaque_fragment>',`
-    float rim=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),4.);
-    outgoingLight*=1.-.11*axillaSoft*(1.-rim);
+    float rim=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.4);
+    outgoingLight*=1.-.15*axillaSoft*(1.-rim);
+    // Bind-space shading softens the axillary junction and follows the toes.
+    if(kitXYZ.y<4.2&&kitXYZ.z>12.){
+     float toe=abs(kitXYZ.x)+.20*(kitXYZ.z-14.);
+     float grooves=min(abs(toe-13.35),min(abs(toe-15.15),min(abs(toe-16.72),abs(toe-18.1))));
+     outgoingLight*=1.-.23*(1.-smoothstep(.015,.23,grooves))*smoothstep(12.6,15.2,kitXYZ.z);
+    }
     // Soft cool silhouette, with a tighter inner edge on individual muscles.
     float incidence=clamp(dot(normal,normalize(vViewPosition)),0.,1.);
     float contourEdge=4.*integratedMask*(1.-integratedMask);
-    outgoingLight+=vec3(.048,.078,.093)*rim;
+    outgoingLight+=vec3(.062,.095,.105)*rim*(1.-.8*shorts);
     outgoingLight*=1.-.08*contourEdge*neutralMask;
     outgoingLight+=vec3(.018,.026,.03)*pow(1.-incidence,2.)*integratedMask;
-    if(bodyMap<.5&&anatomyReady>.5){
-     // Use the existing colour and fibre samples for the animation glow.
-     float warmth=smoothstep(.03,.26,bodyDetail.r-bodyDetail.b);
-     vec3 emissiveTone=mix(vec3(1.,.34,.046),vec3(1.,.045,.023),smoothstep(.20,.41,bodyDetail.r-bodyDetail.g));
-     float edgeLight=min(1.,length(fwidth(bodyDetail.rgb))*1.35+.44*contourEdge);
-     outgoingLight+=warmth*emissiveTone*(.115+.30*rim+.27*edgeLight+bodyDetail.a*.72);
+    if(bodyMap<.5&&anatomyReady>.5&&shorts<.5){
+     vec3 tone=bodyDetail.rgb;
+     float chroma=max(tone.r,max(tone.g,tone.b))-min(tone.r,min(tone.g,tone.b));
+     float activeMask=smoothstep(.14,.42,chroma);
+     float edgeLight=min(1.,length(fwidth(tone))*1.13+.38*contourEdge);
+     outgoingLight+=activeMask*tone*(.12+.32*rim+.25*edgeLight+bodyDetail.a*.65);
     }
     if(bodyMap>.5&&anatomyReady>.5){
      vec2 uv0=anatomyUV;
-     vec3 core=signalAt(uv0);
+     float signalMask=tissueMask(floor(areaSample.r*255.+.5));
+     vec3 core=signalAt(uv0)*signalMask;
      vec2 stepUV=clamp(fwidth(uv0)*1.48,vec2(.00045),vec2(.0022));
      vec2 dx=vec2(stepUV.x,0.),dy=vec2(0.,stepUV.y);
      vec3 around=(signalAt(uv0+dx)+signalAt(uv0-dx)+signalAt(uv0+dy)+signalAt(uv0-dy))*.25;
+     around*=signalMask;
      vec3 contour=abs(core-around);
      // Keep the brighter focus rim independent of the amount of recorded work.
      float detail=clamp(bodyDetail.a*.88+.12*contourEdge,0.,.24);
@@ -930,8 +1017,9 @@ function cpuDeform(mesh,i,target){
     normal=axis.clone().addScaledVector(tangent,-axis.dot(tangent)).normalize();
    }prior=tangent.clone();
    const bin=tangent.clone().cross(normal).normalize(),tip=t>.86?Math.sqrt(Math.max(.004,1-((t-.86)/.14)**2)):1;
-   const w=r*(1-.19*t)*tip;
-   for(let i=0;i<N;i++){const a=i*2*pi/N,P=center.clone().addScaledVector(normal,w*Math.cos(a)).addScaledVector(bin,w*.88*Math.sin(a));p.setXYZ(j*N+i,P.x,P.y,P.z)}
+   // Small knuckles, flattened finger pads and a narrower terminal phalanx.
+   const w=r*(1-.21*t+.075*Math.exp(-(((t-.47)/.08)**2))+.052*Math.exp(-(((t-.73)/.065)**2)))*tip;
+   for(let i=0;i<N;i++){const a=i*2*pi/N,P=center.clone().addScaledVector(normal,w*Math.cos(a)).addScaledVector(bin,w*(.92-.12*t)*Math.sin(a));p.setXYZ(j*N+i,P.x,P.y,P.z)}
   }
   p.needsUpdate=true;mesh.geometry.computeVertexNormals();mesh.geometry.computeBoundingSphere();
  }
@@ -966,7 +1054,7 @@ function cpuDeform(mesh,i,target){
  const bar=prop(cylinder,metal),plates=[-1,1].map(()=>prop(cylinder,shorts)),bench=prop(cube,shorts),supports=[-1,1].map(()=>prop(cube,metal)),handles=[-1,1].map(()=>prop(cylinder,metal));
  function box(o,x,y,z,w,h,d){o.visible=true;o.position.set(x,y,z);o.quaternion.identity();o.scale.set(w,h,d)}
  function rod(o,a,b,r){o.visible=true;place(o,a,b);o.position.lerp(b,.5);o.scale.set(r,Math.max(.001,a.distanceTo(b)),r)}
- function barbell(y,z,loaded){rod(bar,V(-88,y,z),V(88,y,z),1.6);if(loaded)plates.forEach((o,j)=>{let x=j?68:-68;rod(o,V(x-4,y,z),V(x+4,y,z),18)})}
+ function barbell(y,z,loaded){rod(bar,V(-88,y,z),V(88,y,z),1.6);if(loaded)bar.scale.x=bar.scale.z=1.45;if(loaded)plates.forEach((o,j)=>{let x=j?68:-68;rod(o,V(x-4,y,z),V(x+4,y,z),18)})}
  const dumbbells=[-1,1].map(()=>[prop(cylinder,metal),prop(cylinder,shorts),prop(cylinder,shorts)]);
  const straps=[-1,1].map(()=>prop(cylinder,metal)),rings=[-1,1].map(()=>prop(new T.TorusGeometry(9,1.3,10,36),metal));
  function barSupport(y,z){barbell(y,z,false);supports.forEach((o,i)=>box(o,i?82:-82,y/2,z,3,y,3))}
@@ -1017,23 +1105,34 @@ function cpuDeform(mesh,i,target){
     points=[V(x,4.7,cz-R),V(x,cy+R*.86,cz-R*.50),V(x,cy+R*.86,cz+R*.50),V(x,cy+R*.12,cz+R*.99)];
    }else{points=[V(x,4.6,.12),V(x*1.075,5.4+ln*.43,kind==="flat"?.87:.12),V(x*1.09,5.4+ln*.77,kind==="flat"?1.07:.65),V(x*1.12,5.4+ln,kind==="flat"?1.13:1.55)]}
    if(kind==='flat')seatDigits(points);
+   if(kind==='together'){
+    // Opposed fingers curl towards one another without crossing.
+    points[2].z=1.42;points[3].z=2.03;points[3].y-=1.2;
+   }
+   if(kind==='waist'){
+    points[2].z=.95;points[3].z=1.46;points[3].y-=1.45;
+   }
    for(let j=0;j<3;j++)segmentDigit(fingers[i][j],points[j],points[j+1],w*(1-j*.10));if(!recording)drawDigit(side.digitShells[i],points,w*1.06)
   }
   const sign=-s;
   const pts=kind==='grip'?[V(sign*1.15,.85,.25),V(sign*3.35,3.66-r,1.39+r),V(sign*2.7,3.75-r,2.59+2*r),V(sign*2.0,4.25,2.65+2*r)]:[V(sign*1.15,.85,.20),V(sign*3.65,3.4,kind==='flat'?.83:.55),V(sign*5.05,6.45,kind==='flat'?1.13:1.5)];
   if(kind==='flat')seatDigits(pts);
+  if(kind==='waist'){pts[1].set(sign*4,2.1,1.1);pts[2].set(sign*7,2.4,1.9)}
   for(let j=0;j<thumb.length;j++)segmentDigit(thumb[j],pts[j],pts[j+1],.82-j*.13);if(!recording)drawDigit(side.digitShells[4],pts,1.07)
  }
  const audit={legs:[],arms:[],grips:[],contacts:[],name:''};
  let track,recording=false,lastMove=null;
- function pose(n,t){
-  if(lastMove!==n){track=Array.from({length:8},()=>[]);recording=true;
-   for(let i=0;i<=60;i++)evaluate(n,i/120);
-   recording=false;lastMove=n;
+ function pose(n,t,variant=''){
+  const key=n+'|'+variant;
+  audit.variant=variant;
+  if(lastMove!==key){track=Array.from({length:8},()=>[]);recording=true;
+   for(let i=0;i<=(n==='Walking lunge'?120:60);i++)evaluate(n,i/120,variant);
+   recording=false;lastMove=key;
   }
-  const cam=evaluate(n,C(t,0,1));audit.phase=C(t,0,1);syncShell();return cam;
+  const cam=evaluate(n,C(t,0,1),variant);audit.phase=C(t,0,1);syncShell();return cam;
  }
- function evaluate(n,t){
+ function evaluate(n,t,variant){
+  let travel=0;
   props.forEach(o=>o.visible=false);root.rotation.set(0,0,0);root.position.set(0,0,0);
   let q=(1-Math.cos(2*pi*t))/2;if(/Pause squat|Box squat/.test(n))q=smooth(C(q*1.13,0,1));
   let H=V(0,93,0),angle=0,cam=[0,91,0,202,n?.36:.23,.04],headAngle=null;
@@ -1070,11 +1169,12 @@ function cpuDeform(mesh,i,target){
   const shoulder=()=>H.clone().add(spine());
   const fromShoulder=(S,a)=>{angle=a;H=S.clone().sub(spine())};
   const boxAt=(z,top,w=60,d=38)=>box(bench,0,top/2,z,w,top,d);
-  const squat=/^(Bodyweight squat|Squat \(barbell\)|Pause squat|Sumo squat|Box squat|Wall sit)$/.test(n);
+  const smith=n?.endsWith('(smith machine)');
+  const squat=/^(Bodyweight squat|Squat \((?:barbell|smith machine)\)|Pause squat|Sumo squat|Box squat|Wall sit)$/.test(n);
   const split=/split squat|lunge/i.test(n),single=/pistol|Shrimp/i.test(n);
   const mu=n==='Bar muscle-up (strict)',dip=/dip( \(weighted\))?$/i.test(n),push=/push-up|plank/i.test(n)&&!/handstand|Side plank|Reverse plank/i.test(n);
   const hang=/pull-up|chin-up|hang|Hanging/i.test(n)&&!/Australian/i.test(n),row=/row|Australian/i.test(n),lever=/lever/i.test(n);
-  const bridge=n==='Glute bridge'||n==='Hip thrust',press=n==='Bench press (barbell)',inverted=/handstand/i.test(n),toe=n==='Toes to bar';
+  const bridge=n==='Glute bridge'||n==='Hip thrust',press=n==='Bench press (barbell)'||n==='Bench press (smith machine)',inverted=/handstand/i.test(n),toe=n==='Toes to bar';
   const core=/^(Lying leg raise|Sit-up|V-up|Reverse crunch|Seated knee tuck|Hollow body hold)$/.test(n);
   let style='standing',footFree=null,armFree=null,seatContact=null;
   const weighted=/^Weighted |^Chest dip \(weighted\)/.test(n);
@@ -1084,27 +1184,66 @@ function cpuDeform(mesh,i,target){
     o.explicitK=B.clone().add(thigh);
     return o.explicitK.clone().add(V(0,-Math.sqrt(43**2-13**2),-13));
   };
+  // The hands share a sternum-relative target. Elbow poles point out
+  // and down instead of turning the fingertips into the line of travel.
+  const together=o=>{
+   const f=V(0,-Math.sin(angle*rad),Math.cos(angle*rad));
+   o.kind='together';o.elbow=V(o.s*.75,-1,-.12);
+   o.handDirection=dir(angle+34);o.palm=V(-o.s,0,0);
+   return shoulder().add(V(o.s*3.48)).addScaledVector(dir(angle),-13).addScaledVector(f,31);
+  };
+  const atWaist=o=>{
+   const f=V(0,-Math.sin(angle*rad),Math.cos(angle*rad));
+   o.kind='waist';o.elbow=V(o.s*1.35,0,-.4);
+   o.handDirection=dir(angle+192);o.palm=V(-o.s,0,0);
+   return H.clone().add(V(o.s*20.8)).addScaledVector(dir(angle),15).addScaledVector(f,5);
+  };
   if(squat){
    const wall=n==='Wall sit',sumo=n==='Sumo squat',bx=n==='Box squat';if(wall)q=1;
    H=V(0,93-(wall?42:bx?43:48)*q,-(wall?40:bx?30:24)*q);angle=wall?0:(bx?26:sumo?28:26)*q;style='squat';feetSpan(sumo?27:16);
    targets.forEach(o=>{o.knee=V(o.s*(sumo?.53:.30),0,1);o.footYaw=o.s*(sumo?25:10)});
    if(bx){const seatY=36.46;boxAt(-42,seatY,51,39);seatContact={y:seatY,q}}
    if(wall)box(bench,0,85,-54.88,80,170,4);
-   if(n==='Squat (barbell)'){const S=shoulder().addScaledVector(dir(angle),2).addScaledVector(V(0,-Math.sin(angle*rad),Math.cos(angle*rad)),-10.8);barbell(S.y,S.z,true);grips(39,S.y,S.z,X,V(0,.96,-.48));targets.forEach(o=>o.elbow=V(o.s*.75,-1,-.4))}
-   else armFree=o=>{const A=shoulder().add(V(o.s*20));return A.add(V(-o.s*1.5,-8,53.6))};
+   if(n==='Squat (barbell)'||smith){
+    // Solve the hip path from the fixed rail rather than allowing a
+    // sliding hand or a bar that leaves the trapezius in the hole.
+    const S=shoulder().addScaledVector(dir(angle),2).addScaledVector(V(0,-Math.sin(angle*rad),Math.cos(angle*rad)),-10.68);
+    if(smith){H.z+=-9-S.z;S.z=-9}
+    barbell(S.y,S.z,true);grips(39,S.y,S.z,X,V(0,.96,-.48),1.45);targets.forEach(o=>o.elbow=V(o.s*.75,-1,-.4))
+   }
+   else if(wall&&variant==='wall')armFree=o=>{
+    o.handDirection=V(0,-1,0);o.palm=V(0,0,-1);o.elbow=V(o.s*.85,0,1);
+    return shoulder().add(V(o.s*27,-53,-9));
+   };
+   else armFree=together;
    cam=[0,88,0,203,1.06,.07]
+  }else if(n==='Walking lunge'){
+   // Two single-support phases per cycle. The planted forefoot and
+   // mat have the same world displacement, including the heel roll.
+   const half=t<.5?0:1,u=t*2-half,lead=half?-1:1,step=68;
+   const lift=Math.sin(pi*u)**2,progress=smooth(u),swing=smooth((u-.16)/.68);
+   travel=step*(half+progress);style='squat';angle=10-6*lift;
+   H=V(lead*5*lift,49+40*lift,1.5*Math.sin(2*pi*u));
+   for(const o of targets){
+    const support=o.s===lead,roll=support?smooth((u-.54)/.43):1-smooth((u-.12)/.5);
+    const z=step*((support?.5:-.5+2*swing)-progress);
+    const height=support?0:14*Math.sin(pi*swing);
+    setFoot(o,o.s*11,z,height,73*roll,o.s*4);
+    pivotFoot(o);o.swing=height>.00001;o.knee=V(o.s*.05,0,1);
+   }
+   armFree=together;cam=[0,88,0,203,1.12,.07]
   }else if(split){
    style='squat';const lunge=/lunge/i.test(n),bul=n==='Bulgarian split squat',rev=n==='Reverse lunge',step=2*Math.min(t,1-t);
-   const stride=lunge?smooth(step/.48):1,drop=lunge?smooth((step-.30)/.70):q;
-   H=V(0,mix(90,bul?57:49,drop),lunge?(rev?-17:14)*stride:0);angle=9*drop;
-   for(const o of targets){const lead=o.s===1,frontZ=lunge?(rev?0:42)*stride:30,backZ=lunge?(rev?-52:0)*stride:bul?-52:-37;
-    const swing=lunge&&((rev&&!lead)||(!rev&&lead))?12*Math.sin(pi*stride):0;setFoot(o,o.s*11,lead?frontZ:backZ,(bul&&!lead?32:0)+swing,lead?0:bul?106:mix(0,rev?77:70,stride),o.s*6);o.swing=swing>.05;o.knee=bul&&!lead?V(0,-1,.12):V(o.s*.08,0,1)}
-   if(lunge&&!rev){
-    const shift=pivotFoot(targets[0]);
-    H.z+=shift;
-    targets[1].foot.z+=shift;
+   const stride=lunge?smooth(step/.58):1,drop=lunge?smooth((step-.32)/.68):q;
+   H=V(lunge?(rev?1:-1)*3.2*Math.sin(pi*stride):0,mix(90,bul?57:49,drop),lunge?(rev?-22:28)*stride:0);angle=9*drop;
+   for(const o of targets){
+    const lead=o.s===1,frontZ=lunge?(rev?0:60)*stride:30,backZ=lunge?(rev?-64:0)*stride:bul?-52:-37;
+    const swing=lunge&&((rev&&!lead)||(!rev&&lead))?10*Math.sin(pi*stride):0;
+    setFoot(o,o.s*11,lead?frontZ:backZ,(bul&&!lead?32:0)+swing,lead?0:bul?106:mix(0,rev?77:70,stride),o.s*6);
+    if(lunge&&!lead)pivotFoot(o);
+    o.swing=swing>.0001;o.knee=bul&&!lead?V(0,-1,.12):V(o.s*.08,0,1)
    }
-   if(bul)boxAt(-61,32,55,26);armFree=o=>shoulder().add(V(o.s*20)).add(V(-o.s*8,-23,34));cam=[0,88,0,203,1.12,.07]
+   if(bul)boxAt(-61,32,55,26);armFree=together;cam=[0,88,0,203,1.12,.07]
   }else if(single){
    H=V(0,92-46*q,-20*q);angle=27*q;style='squat';setFoot(targets[1],11,0);targets[1].knee=V(.07,0,1);
    footFree=(o,B)=>{if(o.s===1)return o.foot;if(n==='Shrimp squat'){const K=B.clone().add(V(0,-43*Math.cos(.58*q),-43*Math.sin(.58*q)));o.explicitK=K;return K.clone().add(V(0,43*Math.sin(.95*q),-43*Math.cos(.95*q)))}
@@ -1114,7 +1253,7 @@ function cpuDeform(mesh,i,target){
     o.knee=V(0,Math.sin(a),Math.cos(a));o.footTilt=-a/rad;
     return B.clone().add(V(0,-85.9*Math.cos(a),85.9*Math.sin(a)))};
    armFree=o=>shoulder().add(V(o.s*20)).add(V(-o.s*4,-5,50));
-   if(n==='Assisted pistol squat'){rod(bar,V(-25,0,43),V(-25,166,43),2);setGrip(targets[0],-25,Math.max(68,shoulder().y-12),43,Y,V(0,0,1),2)}
+   if(n==='Assisted pistol squat'){rod(bar,V(-30,0,38),V(-30,166,38),2);setGrip(targets[0],-30,118,38,V(0,-1,0),V(0,0,1),2);targets[0].elbow=V(-1.25,-.6,-.4)}
    cam=[0,88,6,205,1.1,.07]
   }else if(mu){
    // The shoulders travel behind the bar, then clear it before the press.
@@ -1123,12 +1262,12 @@ function cpuDeform(mesh,i,target){
    const gr=pi*smooth((q-.21)/.65);grips(27,228,0,X,V(0,Math.cos(gr),Math.sin(gr)));targets.forEach(o=>o.elbow=V(o.s*.85,-.35,-1));footFree=(o,B)=>B.clone().add(V(0,-86,2));cam=[0,157,0,344,1.06,.05];
   }else if(dip){
    const bd=n==='Bench dip',ring=n==='Ring dip',straight=n==='Straight bar dip';
-   if(bd){boxAt(-27,43,82,37);H=V(0,49-24*q,5+3*q);angle=-6+9*q;feetSpan(11,82,0,-12);targets.forEach(o=>setHand(o,o.s*27,-10,43,V(0,0,1)));cam=[0,60,21,169,1.14,.08]}
+   if(bd){boxAt(-27,43,82,37);H=V(0,49-26*q,5+3*q);angle=-6+9*q;feetSpan(11,82,0,-12);targets.forEach(o=>setHand(o,o.s*27,-14,43,V(0,0,1)));cam=[0,60,21,169,1.14,.08]}
    else{const gy=130;const chest=n==='Chest dip (weighted)';
     fromShoulder(V(0,gy+mix(straight?60.8:chest?59.2:60.2,straight?28:26,q),straight?1-5*q:chest?10+12*q:4+12*q),straight?20+12*q:chest?16+10*q:9+9*q);
     if(straight){barSupport(gy,0);grips(28,gy,0,X,V(0,-1,.4))}
-    else if(ring){ringSupport(gy,0,30,.49);grips(30,gy,0,V(0,0,1),V(0,-1,0),1.62)}
-    else{parallel(gy);grips(29,gy,0,V(0,0,1),V(0,-1,0),2)}
+    else if(ring){ringSupport(gy,0,30,.49-.13*q);grips(30,gy,0,V(0,0,-1),V(0,-1,0),1.62)}
+    else{parallel(gy);grips(29,gy,0,V(0,0,-1),V(0,-1,0),2)}
     footFree=weighted?loadedStance:(o,B)=>B.clone().add(V(0,-84,-9));cam=[0,112,0,236,1.02,.08]
    }targets.forEach(o=>o.elbow=V(o.s*(ring?.06:.23),0,-1));
   }else if(inverted){
@@ -1148,11 +1287,22 @@ function cpuDeform(mesh,i,target){
      o.foot=o.explicitK.clone().add(V(0,21.5,-43*Math.cos(pi/6)));
     })}
    else if(pike){const S=V(0,58.2-24.2*q,40+4*q);const r=solve(S,F,52,86,V(0,1,0),153*rad,true);H=r.joint;const up=S.clone().sub(H).normalize();angle=Math.atan2(up.z,up.y)/rad;}
-   else{const a=90-Math.asin(C((sy-F.y)/138,-.99,.99))/rad;fromShoulder(V(n.startsWith('Archer')?10*q:0,sy,sz),a)}
-   let width=n==='Diamond push-up'?7.2:n==='Wide push-up'?37:n==='Close-grip push-up'?16:n.startsWith('Archer')?44:23;
+   else{
+    // Solve the whole straight body on a constant radius about the
+    // toes. Limit the starting height before IK so a wide hand stance
+    // cannot bend the knees or snap the pelvis on the return.
+    const archer=n.startsWith('Archer'),offset=archer?17*q:0;
+    const top=archer?47.3:n==='Wide push-up'?55.3:incline?58.35:n.startsWith('Pseudo')?56.2:null;
+    if(top)sy=hs+mix(top,26,q);
+    const reach=52+Math.sqrt(85.62**2-(offset+3)**2);
+    const a=90-Math.asin(C((sy-F.y)/reach,-.99,.99))/rad;
+    sz=F.z+Math.sqrt(reach**2-(sy-F.y)**2);
+    fromShoulder(V(offset,sy,sz),a);
+   }
+   let width=n==='Diamond push-up'?7.2:n==='Wide push-up'?37:n==='Close-grip push-up'?16:n.startsWith('Archer')?53:23;
    if(pl){const top=elbowRest+29,dz=Math.sqrt(137.7**2-(top-F.y)**2),base=F.z+dz;
     fromShoulder(V(0,top,base),Math.atan2(dz,top-F.y)/rad);
-    targets.forEach(o=>forearmFlat(o,o.s*20,base,hs))}else targets.forEach(o=>setHand(o,o.s*width,pike?40:n.startsWith('Pseudo')?45:decline?54:48,hs,n==='Diamond push-up'?V(-o.s*.32,0,1).normalize():n.startsWith('Pseudo')?V(o.s*.75,0,.66).normalize():V(0,0,1)));
+    targets.forEach(o=>forearmFlat(o,o.s*20,base,hs))}else targets.forEach(o=>setHand(o,o.s*width,pike?40:n.startsWith('Pseudo')?40:incline?44:decline||n.startsWith('Archer')?54:48,hs,n==='Diamond push-up'?V(-o.s*.32,0,1).normalize():n.startsWith('Pseudo')?V(o.s*.92,0,.39).normalize():V(0,0,1)));
    targets.forEach(o=>o.elbow=V(o.s*(width>=35?1.1:n==='Diamond push-up'?.74:.48),0,-1));
    if(incline)boxAt(56,34,88,43);if(decline||elev)boxAt(footZ-3,34,70,42);cam=[0,pike?56:incline?59:pl?31:43,0,pike?162:150,1.22,.13];style='horizontal';
   }else if(hang||toe){
@@ -1170,6 +1320,7 @@ function cpuDeform(mesh,i,target){
     a=mix(-1,-18.76,q);
    }
    fromShoulder(V(comm?12.5*smooth(q/.78):0,sy+23,sz),a);
+   headAngle=a-(pull?6*f:0)+(toe?10*q:0);
    if(comm){rod(bar,V(0,230,-65),V(0,230,65),1.6);targets.forEach(o=>setGrip(o,0,230,o.s*7,V(0,0,1),V(-o.s*1.6*f,1,0)))}
    else if(neutral){handles.forEach((o,j)=>rod(o,V(j?27:-27,230,-16),V(j?27:-27,230,16),1.6));targets.forEach(o=>setGrip(o,o.s*27,230,0,V(0,0,1),V(0,1,0)))}
    else{barSupport(230,0);grips(/chin-up/i.test(n)?19:28,230,0,/chin-up/i.test(n)?V(-1,0,0):X,V(0,1,0))}
@@ -1177,7 +1328,7 @@ function cpuDeform(mesh,i,target){
    footFree=(o,B)=>{
     if(weighted)return loadedStance(o,B);
     if(banded){
-     const reach=o.s<0?22:5;
+     const reach=o.s<0||variant!=='single'?22:5;
      o.footYaw=0;
      return B.clone().add(V(0,-Math.sqrt(85.88**2-reach**2),reach));
     }
@@ -1193,15 +1344,34 @@ function cpuDeform(mesh,i,target){
     if(n==='Hanging knee raise'){const K=B.clone().add(V(0,-43*Math.cos(r),43*Math.sin(r)));o.explicitK=K;return K.clone().add(V(0,-43*Math.cos(r*.28),-43*Math.sin(r*.28)))}return B.clone().add(V(0,-86*Math.cos(r),86*Math.sin(r)))};
    targets.forEach(o=>o.elbow=V(o.s*(comm?2.2:.20-.14*f),-1,comm?.62:.39*(1-f)));cam=[0,130,0,275,1.0,.05]
   }else if(row||lever||n==='Reverse plank'||n==='Full planche'||n==='L-sit'||n==='Side plank'){
-   if(n==='L-sit'){H=V(0,58.4,0);parallel(49,0,26);grips(26,49,0,V(0,0,1),V(0,-1,0),2);footFree=(o,B)=>B.clone().add(V(0,0,85.9));cam=[0,56,28,145,1.15,.1]}
-   else if(n==='Full planche'){fromShoulder(V(0,53,28),90);targets.forEach(o=>setHand(o,o.s*23,10));footFree=(o,B)=>B.clone().add(V(0,0,-85.9));cam=[0,36,-32,145,1.25,.12]}
+   if(n==='L-sit'){H=V(0,58.4,0);parallel(49,0,26);grips(26,49,0,V(0,0,-1),V(0,-1,0),2);footFree=(o,B)=>B.clone().add(V(0,0,85.9));cam=[0,56,28,145,1.15,.1]}
+   else if(n==='Full planche'){
+    // Straight-arm support. Shift the shoulders beyond the wrists
+    // until the mass of the trunk and legs balances over the palms.
+    const turned=variant==='back',offset=turned?41:46;
+    fromShoulder(V(0,wristHeight+Math.sqrt(55.76**2-offset**2-4**2),28),90);
+    headAngle=82;
+    for(const o of targets){
+     setHand(o,o.s*24,28-offset,0,turned?V(o.s*.28,0,-.96):V(o.s*.98,0,-.2).normalize());
+     o.elbow=V(o.s*.15,0,-1);
+    }
+    footFree=(o,B)=>B.clone().add(V(0,0,-85.9));cam=[0,36,-32,145,1.25,.12]
+   }
    else if(n==='Side plank'){// True side-lying frame, no rotation of equipment or floor.
-    fromShoulder(V(0,49+elbowRest,40),73.24);style='side';cam=[0,40,0,153,1.15,.12];
+    const tilt=73.40;fromShoulder(V(0,29+elbowRest+20*Math.sin(tilt*rad),40),tilt);style='side';cam=[0,40,0,153,1.15,.12];
     footFree=(o,B)=>B.clone().add(V(o.s*1,0,-85.9));
    }
-   else if(lever){const back=n==='Back lever',gy=165;fromShoulder(V(0,110,back?26:-26),back?90:-90);barSupport(gy,0);grips(26,gy,0);footFree=(o,B)=>B.clone().addScaledVector(dir(angle),-85.9);cam=[0,123,0,177,1.27,.1]}
+   else if(lever){
+    const back=n==='Back lever',gy=165,z=back?43:-43;
+    // Keep the bar over the trunk rather than over the shoulders.
+    // The wrist is offset from the rod in the plane of the grip.
+    fromShoulder(V(0,gy-Math.sqrt(60.56**2-z**2-6**2),z),back?90:-90);
+    barSupport(gy,0);grips(26,gy,0);
+    targets.forEach(o=>o.elbow=V(o.s*.6,0,back?-1:1));
+    footFree=(o,B)=>B.clone().addScaledVector(dir(angle),-85.9);cam=[0,123,0,177,1.27,.1]
+   }
    else{const elevated=n==='Feet-elevated row',rev=n==='Reverse plank',ring=n==='Ring row';feetSpan(11,80,elevated?32:0,-45);
-    const F=targets[0].foot,sy=rev?58.5:mix(elevated?41:ring?51.9:48.9,elevated?85.6:90.8,q),sz=F.z-Math.sqrt(Math.max(1,138*138-(sy-F.y)**2));fromShoulder(V(0,sy,sz),-90+Math.asin(C((sy-F.y)/138,-.98,.98))/rad);
+    const F=targets[0].foot,sy=rev?58.5:mix(elevated?41:ring?51.9:48.9,elevated?85.6:88.5,q),sz=F.z-Math.sqrt(Math.max(1,138*138-(sy-F.y)**2));fromShoulder(V(0,sy,sz),-90+Math.asin(C((sy-F.y)/138,-.98,.98))/rad);
     if(rev)targets.forEach(o=>setHand(o,o.s*22,sz,0,V(0,0,1)));
     else{
      // Pull the sternum toward the handle, leaving the face clear. The
@@ -1215,19 +1385,25 @@ function cpuDeform(mesh,i,target){
    }
   }else if(press){
    H=V(0,54,-8);angle=-90;headAngle=-90;box(bench,0,36.85,-40,37,6.6,106);supports.forEach((o,j)=>box(o,0,17,j?-77:0,25,35,6));feetSpan(26,49);
-   const S=shoulder(),gy=111.9-36.9*q,gz=S.z+12*q+2;barbell(gy,gz,true);grips(37,gy,gz,X,V(0,1,0));targets.forEach(o=>o.elbow=V(o.s*.95,0,.5));cam=[0,67,-13,181,1.10,.25]
+   const S=shoulder(),gy=111.9-36.9*q,gz=S.z+(smith?8:12*q+2);barbell(gy,gz,true);grips(37,gy,gz,X,V(0,1,0),1.45);targets.forEach(o=>o.elbow=V(o.s*.95,0,.5));cam=[0,67,-13,181,1.10,.25]
   }else if(bridge){
    const thrust=n==='Hip thrust';
    // Preserve the upper-back contact as the scapular contour rolls
    // across the front edge of the pad.
-   const S=V(0,thrust?48-4.77*q:14.25,thrust?-54:-52);angle=thrust?mix(-62,-90,q):mix(-90,-113,q);H=S.clone().addScaledVector(dir(angle),-52);headAngle=-90;feetSpan(13,thrust?56:53);targets.forEach(o=>o.knee=V(0,1,.12));
-   if(thrust){boxAt(-62,32.14,82,24);armFree=o=>H.clone().add(V(o.s*25,10,-4))}else targets.forEach(o=>setHand(o,o.s*23,7,0,V(0,0,1)));
+   const S=V(0,thrust?48-4.77*q:12.22-3.1*q,thrust?-54:-52);angle=thrust?mix(-62,-90,q):mix(-92,-113,q);H=S.clone().addScaledVector(dir(angle),-52);headAngle=-90+20*q;feetSpan(13,thrust?56:53);targets.forEach(o=>o.knee=V(0,1,.12));
+   if(thrust){boxAt(-62,32.14,82,24);armFree=atWaist;headAngle=angle+12}
+   else targets.forEach(o=>{setHand(o,o.s*26,2,0);o.elbow=V(o.s*.94,.28,-.24)});
    cam=[0,thrust?43:31,0,144,1.26,.12]
   }else if(core){
    const sit=n==='Sit-up',cr=n==='Reverse crunch',v=n==='V-up',tuck=n==='Seated knee tuck',hollow=n==='Hollow body hold';// Pelvis support height from the deformed glute contour during free holds.
    const seated=tuck?14.23-1.31*smooth(q):v?13.60+1.93*q-2.67*q*q:hollow?13.84:14;
    H=V(0,cr?16+12*q:seated,0);
    angle=sit?mix(-90,-20,q):v?mix(-90,-40,q):tuck?mix(-56,-38,q):cr?mix(-90,-105,q):hollow?-76:-90;
+   if(cr){
+    curl=19*q;fromShoulder(V(0,12.25-1.6*q,-52),-92-8*q);
+    headAngle=-87+5*q;
+   }else if(sit)headAngle=angle+17-11*q;
+   else if(v||tuck||hollow)headAngle=angle+(tuck?12:hollow?16:14-6*q);
    if(sit)feetSpan(12,54);else footFree=(o,B)=>{const a=hollow?.23:tuck?mix(.24,1.05,q):v?1.08*q:cr?mix(pi/2,2.1,q):1.43*q;
     if(cr||tuck){
      const shin=cr?a-pi/2:-a*.52;
@@ -1235,17 +1411,28 @@ function cpuDeform(mesh,i,target){
      return o.explicitK.clone().add(V(0,43*Math.sin(shin),43*Math.cos(shin)));
     }
     return B.clone().add(V(0,86*Math.sin(a),86*Math.cos(a)))};
-   if(n==='Lying leg raise'||cr)targets.forEach(o=>{setHand(o,o.s*23,0,0);o.elbow=V(o.s*.15,1,0)});
+   if(n==='Lying leg raise'||cr)targets.forEach(o=>{setHand(o,o.s*26,2,0);o.elbow=V(o.s*.94,.28,-.24)});
+   if(tuck)targets.forEach(o=>{setHand(o,o.s*28,-46,0,V(o.s*.92,0,.39).normalize());o.elbow=V(o.s*.55,0,-1)});
    armFree=o=>{
     const S=shoulder();
-    if(sit)return S.clone().add(V(o.s*22,mix(29,2,q),mix(44,55.5,q)));
+    if(sit){
+     const u=dir(angle),f=dir(angle+90);
+     if(variant==='head'){
+      // Cradle the sides of the head, keeping the neck free to flex.
+      o.elbow=V(o.s,0,0).addScaledVector(f,.5);
+      o.handDirection=V(-o.s*.88,0,0).addScaledVector(u,.1).addScaledVector(f,-.44);o.palm=f;
+      return S.add(V(o.s*13,0,0)).addScaledVector(u,18).addScaledVector(f,-5)
+     }
+     o.elbow=V(o.s*.65,0,0).addScaledVector(u,-1).addScaledVector(f,o.s>0?1.26:.58);
+     o.palm=f.clone().negate();o.handDirection=V(-o.s*.87,0,0).addScaledVector(u,.38);
+     return S.add(V(-o.s*3,0,0)).addScaledVector(u,-8+o.s*5).addScaledVector(f,o.s>0?26:16.5);
+    }
     if(v){
      // Reach from overhead to the shins, keeping the elbows extended.
      const arc=mix(-1.48,1.08,q);
      return S.clone().add(V(o.s*21,55.7*Math.cos(arc),55.7*Math.sin(arc)));
     }
-    if(tuck)return S.clone().add(V(o.s*26,-5,44));
-    if(hollow)return S.clone().add(V(o.s*17,4,-47));
+    if(hollow){o.elbow=V(o.s*.7,0,-1);return S.clone().add(V(o.s*21,8,-54.98))}
     return S.clone().add(V(o.s*19,-6,39));
    };
    cam=[0,44,0,153,1.25,.12];style='core';
@@ -1257,17 +1444,27 @@ function cpuDeform(mesh,i,target){
    for(const o of targets){o.knee=V(o.s*.69,0,1);o.elbow=V(o.s*2.35,0,-.27)}
    grips(5.3,y,z,X,V(0,-1,0));kb.group.visible=true;kb.group.position.set(0,y,z);cam=[0,88,0,203,1.06,.07];
   }else if(n in previewMoves){
-   if(n==='Reverse fly (dumbbell)'){H.y=87;angle=61;cam=[0,87,9,202,.83,.13]}
+   if(n==='Reverse fly (dumbbell)'){H=V(0,84,-20);angle=61;cam=[0,87,9,202,.83,.13]}
    if(n==='Standing calf raise'){
-    const tilt=27*q;
-    H.y=93+sole(tilt)-sole(0);
-    feetSpan(11,0,0,tilt);
-    for(const o of targets)H.z+=pivotFoot(o)*.5;
+    const raised=variant==='step'||variant==='lower';
+    const tilt=raised?mix(-14,variant==='lower'?0:31,q):30*q;
+    const surface=raised?16:0;
+    feetSpan(11,0,surface,tilt);
+    for(const o of targets){
+     // During a heel drop, use the metatarsal head, not the heel, as
+     // the height constraint. The rear half of the foot clears the step.
+     if(tilt<0){
+      o.soleHeight=sole(0)+.035+9.02*Math.sin(tilt*rad)+6.15*(Math.cos(tilt*rad)-1);
+      o.foot.y=surface+o.soleHeight;
+     }
+     H.z+=pivotFoot(o)*.5;
+    }
+    H.y=93+targets[0].foot.y-sole(0)-.035;
    }
-   else if(n==='Standing hip abduction'){armFree=o=>shoulder().add(V(o.s*(34+12*q),-49+3*q,6));setFoot(targets[0],-11,0);footFree=(o,B)=>{if(o.s<0)return o.foot;const a=.05+.56*q;
-    return B.clone().add(V(84.1*Math.sin(a),-84.1*Math.cos(a),0))}}
+   else if(n==='Standing hip abduction'){armFree=atWaist;H.x=-7.6-2*q;setFoot(targets[0],-11,0);footFree=(o,B)=>{if(o.s<0)return o.foot;const a=.08+.59*q;
+    return B.clone().add(V(83.8*Math.sin(a),-83.8*Math.cos(a),0))}}
    else feetSpan(11,0);
-   if(n.includes('(dumbbell)'))style='dumbbell';if(n==='Cable biceps curl')style='cableCurl';
+   if(n.includes('(dumbbell)'))style='dumbbell';if(n==='Cable biceps curl'||n==='Reverse biceps curl (cable)')style='cableCurl';
   }else{feetSpan(n?14:12.6);style='neutral';if(!n)for(const o of targets){o.footYaw=o.s*10;o.explicitE=V(o.s*26.1,116.7,-1.8);o.hand=V(o.s*31,90.6,3.2)}}
   // Resolve fixed contact targets jointly. Body translation is the adjustable degree of freedom;
   // the platform, hand anchor and planted foot remain in world space.
@@ -1299,9 +1496,9 @@ function cpuDeform(mesh,i,target){
     t.quaternion.copy(f.quaternion).multiply(new T.Quaternion().setFromAxisAngle(X,-flex*rad));
    };
   function handOpen(o,W,E,kind){
-   const g=o.side.hand;let y=kind==='flat'?(o.handDirection||V(0,0,1)):W.clone().sub(E);if(y.lengthSq()<.001)y=V(0,-1,0);
+   const g=o.side.hand;let y=o.handDirection||(kind==='flat'?V(0,0,1):W.clone().sub(E));if(y.lengthSq()<.001)y=V(0,-1,0);
    if(n==='V-up'){g.position.copy(W);g.quaternion.copy(o.side.fore.quaternion)}
-   else orient(g,W,W.clone().add(y),kind==='flat'||style==='squat'?V(0,-1,0):front);
+   else orient(g,W,W.clone().add(y),o.palm||(kind==='flat'||style==='squat'?V(0,-1,0):front));
    if(kind==='flat')g.rotateX(palmPitch);
    digits(o.side,kind);
   }
@@ -1315,20 +1512,24 @@ function cpuDeform(mesh,i,target){
    let lk=o.explicitK?{joint:o.explicitK,end:F,error:Math.abs(B.distanceTo(o.explicitK)-43)+Math.abs(o.explicitK.distanceTo(F)-43)}:solve(B,F,43,43,o.knee,LIM.knee,o.footFixed);
    const K=lk.joint;F=lk.end;
    if(style==='dumbbell'||style==='cableCurl'){
-    let ad,fd;if(n==='Lateral raise (dumbbell)'){const r=.10+1.36*q;ad=V(o.s*Math.sin(r),-Math.cos(r),.13).normalize();fd=ad.clone().add(V(0,0,.15)).normalize()}
-    else if(n==='Front raise (dumbbell)'){const r=.21+1.25*q;ad=V(o.s*.11,-Math.cos(r),Math.sin(r)).normalize();fd=V(o.s*.04,-Math.cos(r+.19),Math.sin(r+.19)).normalize();cam=[0,93,13,205,.87,.08]}
+    let ad,fd;if(n==='Lateral raise (dumbbell)'){const r=.23+1.23*q;ad=V(o.s*Math.sin(r),-Math.cos(r),.13).normalize();fd=ad.clone().add(V(0,0,.15)).normalize()}
+    else if(n==='Front raise (dumbbell)'){const r=.285+1.175*q;ad=V(o.s*.11,-Math.cos(r),Math.sin(r)).normalize();fd=V(o.s*.04,-Math.cos(r+.19),Math.sin(r+.19)).normalize();cam=[0,93,13,205,.87,.08]}
     else if(n==='Reverse fly (dumbbell)'){const r=1.36*q;ad=V(o.s*Math.sin(r),-Math.cos(r),.10).normalize();fd=ad.clone().add(V(0,0,.12)).normalize()}
-    else{ad=V(o.s*.09,-1,.18).normalize();const r=.5+1.82*q;fd=V(0,-Math.cos(r),Math.sin(r))}
+    else{ad=V(o.s*.15,-1,.18).normalize();const r=(n.startsWith('Reverse')?.58:.5)+(n.startsWith('Reverse')?1.74:1.82)*q;fd=V(0,-Math.cos(r),Math.sin(r))}
     o.explicitE=A.clone().addScaledVector(ad,29);W=o.explicitE.clone().addScaledVector(fd,27);
-    const axis=n==='Front raise (dumbbell)'||n==='Biceps curl (dumbbell)'||style==='cableCurl'?X:V(0,0,1),f=frame(axis,fd,o.s),anchor=W.clone().addScaledVector(f.y,5).addScaledVector(f.z,3.04);
+    // The grip travels with the forearm. Keep the handle perpendicular
+    // to the wrist. The reverse curl uses a pronated grip throughout.
+    const axis=/curl/i.test(n)?(/Reverse/i.test(n)?X:V(-1,0,0)):n==='Front raise (dumbbell)'?X.clone():V(0,0,-1);
+    if(!/curl/i.test(n))axis.addScaledVector(fd,-axis.dot(fd)).normalize();
+    const f=frame(axis,fd,o.s),anchor=W.clone().addScaledVector(f.y,5).addScaledVector(f.z,3.04);
     o.grip=gripPoint(anchor,axis,fd,o.s,1.6);o.kind='grip';W=o.grip.W;
     if(style==='cableCurl'){cable.group.visible=true;cable.group.position.set(0,anchor.y,anchor.z);rod(straps[0],V(0,anchor.y-3,anchor.z),V(0,8,65),.5);box(supports[0],0,70,69,6,140,6)}else{const d=dumbbells[o.s>0?1:0];rod(d[0],anchor.clone().addScaledVector(axis,-7.75),anchor.clone().addScaledVector(axis,7.75),1.6);
     for(let j=1;j<=2;j++){const pos=anchor.clone().addScaledVector(axis,j===1?-7.75:7.75);rod(d[j],pos.clone().addScaledVector(axis,-2.5),pos.clone().addScaledVector(axis,2.5),4.3)}}
    }
    if(style==='side'){ // body lying on side, supporting elbow and stacked feet
     // local x offsets are rotated around the long axis so left/right shoulders stack.
-    const S=shoulder();A.copy(S).add(V(0,o.s*20,0));B.copy(H).add(V(0,o.s*9,0));F=B.clone().addScaledVector(up,-85.9);lk=solve(B,F,43,43,V(1,0,0),LIM.knee,false);K.copy(lk.joint);F=lk.end;
-    if(o.s<0){o.explicitE=V(0,elbowRest,S.z);W=V(Math.sqrt(27*27-(elbowRest-wristHeight)**2),wristHeight,S.z);o.kind='flat';o.handDirection=V(1,0,0)}else W=A.clone().add(V(0,55.8,1));
+    const S=shoulder(),lateral=up.clone().cross(X);A.copy(S).addScaledVector(lateral,o.s*20);B.copy(H).addScaledVector(lateral,o.s*9);F=B.clone().addScaledVector(up,-85.9);lk=solve(B,F,43,43,V(1,0,0),LIM.knee,false);K.copy(lk.joint);F=lk.end;
+    if(o.s<0){o.explicitE=V(0,elbowRest,A.z);W=V(Math.sqrt(27*27-(elbowRest-wristHeight)**2),wristHeight,A.z);o.kind='flat';o.handDirection=V(1,0,0)}else W=A.clone().add(V(0,55.8,1));
    }
    let ak=o.explicitE?{joint:o.explicitE,end:W,error:Math.abs(A.distanceTo(o.explicitE)-29)+Math.abs(o.explicitE.distanceTo(W)-27)}:solve(A,W,29,27,o.elbow,LIM.elbow,o.handFixed);
    const E=ak.joint;W=ak.end;
@@ -1339,7 +1540,7 @@ function cpuDeform(mesh,i,target){
     const u=j.clone().sub(a).normalize(),v=b.clone().sub(j).normalize();
     const bend=Math.acos(C(u.dot(v),-1,1));
     const key=(leg?0:2)+(o.s>0?4:0);
-    const ref=track[key],idx=Math.round(Math.min(t,1-t)*120);
+    const ref=track[key],idx=Math.round((n==='Walking lunge'?t:Math.min(t,1-t))*120);
     const transport=(z,from,to)=>z.clone().applyQuaternion(new T.Quaternion().setFromUnitVectors(from,to));
     const project=(z,d)=>z.clone().addScaledVector(d,-z.dot(d));
     const pole=project(v,u).multiplyScalar(leg?-1:1);
@@ -1368,6 +1569,7 @@ function cpuDeform(mesh,i,target){
     }else if(pole.lengthSq()>1e-8){
      const axis=pole.clone().normalize();
      if(!leg)z=axis;
+     else if(n==='Walking lunge')z=axis;
      else z.lerp(axis,smooth(bend/(45*rad))).normalize();
     }
     let distal=transport(z,u,v);
@@ -1388,6 +1590,10 @@ function cpuDeform(mesh,i,target){
     if(!leg&&style==='squat'&&!o.grip&&o.kind!=='flat'){
      const palm=project(V(0,-1,0),v);
      if(palm.lengthSq()>.035)distal=palm.normalize();
+    }
+    if(!leg&&o.palm){
+     const wanted=project(o.palm,v);
+     if(wanted.lengthSq()>.035)distal=wanted.normalize();
     }
     if(!leg&&(o.grip||o.kind==='flat')){
      let lateral=o.grip?o.grip.f.x.clone():Y.clone().cross(o.handDirection||V(0,0,1));
@@ -1412,7 +1618,10 @@ function cpuDeform(mesh,i,target){
    if(o.footFixed&&!o.swing)audit.contacts.push({kind:'foot',point:F.clone(),surface:o.surface,bottom:F.y-o.soleHeight});
    if(o.handFixed&&o.kind==='flat')audit.contacts.push({kind:'palm',point:W.clone(),surface:o.handSurface,bottom:W.y-wristHeight});
   }
-  if(!recording)updateGear(n,trunk,bar,sides[0].foot);
+  if(!recording){
+   audit.travel=travel;
+   updateGear(n,trunk,bar,sides[0].foot,{sides,plates,bench,supports,handles,dumbbells,straps,rings,kb,cable,q,t,variant,travel,load:root.userData.load});
+  }
   return cam
  }
  setupShell();
@@ -1463,11 +1672,103 @@ function cpuDeform(mesh,i,target){
   paletteTex.needsUpdate=true;
   for(const side of sides)for(const m of side.digitShells){m.material=isMap?mapDigitMaterial:mat(0x7d8c93);m.renderOrder=isMap?5:0;}
  }
- return {root,pose,parts,audit,sides,bar,bench,trunk,pelvis,head,shell,skinBones,makeKettlebell,makeCableHandle,dispose(){materials.forEach(m=>m.dispose());fiber.dispose();shell.userData.pullGeometry?.dispose();mapDigitMaterial.dispose();shell.userData.paletteTex.dispose()},highlight}
+ return {root,pose,parts,audit,sides,bar,bench,trunk,pelvis,head,shell,skinBones,makeKettlebell,makeCableHandle,dispose(){updateGear.dispose?.();materials.forEach(m=>m.dispose());fiber.dispose();shell.userData.pullGeometry?.dispose();mapDigitMaterial.dispose();shell.userData.paletteTex.dispose()},highlight}
 
 }
 const refs={'Bodyweight squat':'air-squat','Squat (barbell)':'back-squat','Bench press (barbell)':'bench-press','Push-up':'push-up','Pull-up':'strict-pull-up','Parallel bar dip':'dip','Forearm plank':'ace'};
 const isRearFocus=(group,id)=>[7,8,9].includes(group)||id===4;
+const motionBounds={"Bodyweight squat":[-31,0,-37,31,175,42,1.06,0.07],
+"Squat (barbell)":[-110,0,-37,110,175,28,1.06,0.07],
+"Pause squat":[-31,0,-37,31,175,42,1.06,0.07],
+"Sumo squat":[-38,0,-37,38,174,42,1.06,0.07],
+"Push-up":[-38,-5,-85,38,74,92,1.22,0.13],
+"Wide push-up":[-47,-5,-85,47,71,92,1.22,0.13],
+"Close-grip push-up":[-36,-5,-85,36,74,92,1.22,0.13],
+"Diamond push-up":[-33,-5,-85,33,70,92,1.22,0.13],
+"Knee push-up":[-38,-5,-97,38,67,81,1.22,0.13],
+"Incline push-up":[-38,0,-85,38,112,84,1.22,0.13],
+"Decline push-up":[-38,-5,-85,38,70,92,1.22,0.13],
+"Forearm plank":[-29,-5,-85,29,48,102,1.22,0.13],
+"High plank":[-31,-5,-85,31,74,85,1.22,0.13],
+"Bench press (barbell)":[-110,0,-90,110,135,68,1.1,0.25],
+"Pull-up":[-41,24,-36,41,252,15,1,0.05],
+"Chin-up":[-29,24,-36,29,252,19,1,0.05],
+"Dead hang":[-35,24,-19,35,235,15,1,0.05],
+"Hanging knee raise":[-35,21,-19,35,235,44,1,0.05],
+"Hanging leg raise":[-35,21,-19,35,235,93,1,0.05],
+"Hanging L-sit":[-35,105,-19,35,235,92,1,0.05],
+"Glute bridge":[-33,-5,-82,33,54,72,1.26,0.12],
+"Wall sit":[-35,0,-56,35,133,19,1.06,0.07],
+"Pike push-up":[-37,-5,-54,37,102,67,1.22,0.13],
+"Parallel bar dip":[-36,8,-21,36,219,32,1.02,0.08],
+"L-sit":[-33,43,-13,33,140,97,1.15,0.1],
+"Handstand":[-31,-5,-18,31,205,15,0.8,0.03],
+"Wall handstand":[-31,-5,-21,31,205,15,0.8,0.03],
+"Lying leg raise":[-33,-5,-82,33,112,97,1.25,0.12],
+"Box squat":[-31,0,-43,31,175,42,1.06,0.07],
+"Neutral grip pull-up":[-42,25,-36,42,252,15,1,0.05],
+"Weighted pull-up":[-41,26,-44,41,251,13,1,0.05],
+"Active hang":[-35,25,-19,35,235,15,1,0.05],
+"Wall handstand push-up":[-47,-5,-21,47,205,15,0.8,0.03],
+"Handstand push-up":[-40,-5,-26,40,205,15,0.8,0.03],
+"Australian pull-up":[-42,0,-82,42,110,98,1.22,0.12],
+"Feet-elevated row":[-43,27,-88,44,102,98,1.22,0.12],
+"Ring row":[-43,0,-81,43,110,98,1.22,0.12],
+"Front lever":[-33,109,-73,33,170,110,1.27,0.1],
+"Back lever":[-33,109,-110,33,170,73,1.27,0.1],
+"Hollow body hold":[-30,0,-120,30,52,92,1.25,0.12],
+"Reverse plank":[-30,-5,-78,30,75,98,1.22,0.12],
+"Bar muscle-up (strict)":[-52,19,-47,52,318,29,1.06,0.05],
+"Pseudo planche push-up":[-38,-5,-85,38,72,92,1.22,0.13],
+"Archer push-up (one side)":[-52,-5,-85,58,65,91,1.22,0.13],
+"Elevated pike push-up":[-37,-5,-54,37,119,58,1.22,0.13],
+"Bench dip":[-35,0,-24,35,130,101,1.14,0.08],
+"Ring dip":[-36,8,-22,36,219,32,1.02,0.08],
+"Straight bar dip":[-37,15,-49,37,220,18,1.02,0.08],
+"Assisted pull-up":[-39,25,-37,39,251,27,1,0.05],
+"Commando pull-up":[-35,28,-26,41,245,21,1,0.05],
+"Pistol squat":[-34,0,-33,34,174,78,1.1,0.07],
+"Assisted pistol squat":[-52,0,-33,34,174,78,1.1,0.07],
+"Shrimp squat":[-34,0,-88,34,174,68,1.1,0.07],
+"Split squat":[-30,0,-46,30,171,49,1.12,0.07],
+"Bulgarian split squat":[-30,0,-64,30,171,49,1.12,0.07],
+"Forward lunge":[-32,0,-14,30,172,79,1.12,0.07],
+"Reverse lunge":[-30,0,-57,32,172,42,1.12,0.07],
+"Toes to bar":[-35,23,-56,35,235,81,1,0.05],
+"Seated knee tuck":[-42,-5,-69,42,81,97,1.25,0.12],
+"Reverse crunch":[-33,-5,-82,33,106,54,1.25,0.12],
+"Sit-up":[-42,0,-82,42,92,73,1.25,0.12],
+"V-up":[-29,0,-122,29,111,97,1.25,0.12],
+"Hip thrust":[-46,0,-84,46,69,75,1.26,0.12],
+"Side plank":[-14,-5,-104,42,145,70,1.15,0.12],
+"Full planche":[-39,-5,-125,39,55,58,1.25,0.12],
+"Weighted dip":[-36,15,-28,36,219,32,1.02,0.08],
+"Chest dip (weighted)":[-36,17,-29,36,218,40,1.02,0.08],
+"Weighted chin-up":[-29,26,-44,29,251,19,1,0.05],
+"Lateral raise (dumbbell)":[-93,0,-14,93,175,27,0.36,0.04],
+"Front raise (dumbbell)":[-39,0,-14,39,175,75,0.87,0.08],
+"Reverse fly (dumbbell)":[-93,0,-33,93,129,54,0.83,0.13],
+"Biceps curl (dumbbell)":[-37,0,-14,37,175,52,0.36,0.04],
+"Standing calf raise":[-36,0,-15,36,197,19,0.36,0.04],
+"Standing hip abduction":[-55,0,-14,61,175,19,0.36,0.04],
+"Kettlebell deadlift":[-39,0,-37,39,175,32,1.06,0.07],
+"Cable biceps curl":[-37,0,-14,37,175,108,0.36,0.04],
+"Walking lunge":[-34,0,-36,34,171,58,1.12,0.07],
+"Reverse biceps curl (dumbbell)":[-37,0,-14,37,175,52,0.36,0.04],
+"Reverse biceps curl (cable)":[-37,0,-14,37,175,108,0.36,0.04],
+"Squat (smith machine)":[-88,0,-36,88,192,29,1.06,0.07],
+"Bench press (smith machine)":[-88,0,-90,88,137,68,1.1,0.25]};// baked
+// Project the swept volume onto the manual view axes. This never depends on t.
+function frameGuide(n,w,yaw=0,pitch=0){
+ const [x0,y0,z0,x1,y1,z1,a,e]=motionBounds[n]||[-110,0,-115,110,270,115,.36,.04];
+ const theta=a+yaw,phi=Math.min(1.43,Math.max(-1.43,e+pitch));
+ const dx=x1-x0,dy=y1-y0,dz=z1-z0;
+ const c=Math.abs(Math.cos(theta)),s=Math.abs(Math.sin(theta));
+ const width=dx*c+dz*s,height=(dx*s+dz*c)*Math.abs(Math.sin(phi))+dy*Math.cos(phi);
+ return [(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,Math.max(112,(width+9)/(.92*w),(height+9)/.90),a,e]
+}
+window.hfFrameGuide=frameGuide;
+window.hfMotionBounds=motionBounds;
 function scene(canvas){
  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:false}),world=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,1500),body=rig();
  // A shortcut may ask for bounds before a reused exercise canvas returns to the resting pose.
@@ -1476,30 +1777,22 @@ function scene(canvas){
  for(const [x,y,z,p] of [[-4,6,6,2.0],[2,4,-5,2.12],[5,1,3,.58]]){let l=new T.DirectionalLight(z<0?0xc0e2ff:0xfffef9,p);l.position.set(x,y,z);world.add(l)}
  const grid=new T.PolarGridHelper(85,0,4,80,0x46584b,0x46584b);grid.material.transparent=true;grid.material.opacity=.52;world.add(grid);
  function render(n,t,yaw=0,pitch=0,zoom=1,selected=null,lit=true,pan=0,selectedGroup=null,extra=null){
- if(render.move!==n||render.at!==t){render.cam=body.pose(n,t);render.move=n;render.at=t}
- const [x,y,z,h,a,e]=render.cam,w=canvas.width/canvas.height;
+ const variant=extra?.variant||'';
+ if(render.move!==n||render.at!==t||render.variant!==variant||body.root.userData.load!==extra?.load){
+  body.root.userData.load=extra?.load;
+  body.audit.variant=variant;
+  render.rest=body.pose(n,t,variant);render.move=n;render.at=t;render.variant=variant
+ }
+ const w=canvas.width/canvas.height;
+ render.cam=n?frameGuide(n,w,yaw,pitch):render.rest;
+ const [x,y,z,h,a,e]=render.cam;
  body.highlight(selectedGroup!==null?[selectedGroup]:lit&&selected===null?zones[n]||[]:[],selected,selectedGroup===null&&lit&&selected===null?({'Lateral raise (dumbbell)':[3],'Front raise (dumbbell)':[2],'Reverse fly (dumbbell)':[4],'Standing hip abduction':[27]}[n]||null):null,extra?.colors,extra?.heat||0,!n,extra?.hover,extra?.lift,extra?.levels);
  const theta=a+yaw,phi=Math.min(1.43,Math.max(-1.43,e+pitch)),center=V(x,y+pan,z);
- const baseline=Math.max(h,(n?(/push-up|plank|bench|raise|bridge|sit|row|Australian|lever|Hollow|planche|Sit-up|V-up|crunch|tuck|thrust/i.test(n)?205:140):92)/w);
+ const baseline=n?h:Math.max(h,92/w);
  let length=baseline/zoom;
  const reserve=extra?.reserveLegend?Math.min(.43,extra.reserveLegend/Math.max(1,canvas.clientHeight)):0;
  if(reserve){center.y-=baseline*.5*reserve/(1-reserve)/zoom;length/=1-reserve}
  if(extra?.focus){const f=extra.focus,blend=f[6];center.lerp(V(f[0],f[1]+pan,f[2]),blend);const desired=Math.max(29,f[3]*1.35,Math.max(f[4],f[5])*1.38/w);length=(baseline*(1-blend)+desired*blend)/zoom+(reserve?baseline*reserve/(1-reserve)*(1-blend)/zoom:0);}
- // Keep all limbs visible at 1x, including rotated and low poses.
- if(n){
-  const pos=body.shell.geometry.attributes.artPosition.array;
-  const u=V(Math.cos(theta),0,-Math.sin(theta)),v=V(-Math.sin(theta)*Math.sin(phi),Math.cos(phi),-Math.cos(theta)*Math.sin(phi));
-  let l=Infinity,r=-Infinity,b=Infinity,h=-Infinity;
-  for(let i=0;i<pos.length;i+=3){
-   const X=pos[i]-x,Y=pos[i+1]-y,Z=pos[i+2]-z;
-   const a=X*u.x+Z*u.z,d=X*v.x+Y*v.y+Z*v.z;
-   l=Math.min(l,a);r=Math.max(r,a);b=Math.min(b,d);h=Math.max(h,d)
-  }
-  const span=Math.max(baseline,(r-l+18)/(.90*w),(h-b+18)/.9);
-  const sx=span*w*.45-9,sy=span*.45-9;
-  center.addScaledVector(u,Math.min(l+sx,Math.max(0,r-sx))).addScaledVector(v,Math.min(b+sy,Math.max(0,h-sy)));
-  length=span/zoom;
- }
  camera.position.copy(center).addScaledVector(V(Math.sin(theta)*Math.cos(phi),Math.sin(phi),Math.cos(theta)*Math.cos(phi)),500);camera.lookAt(center);
  camera.top=length/2;camera.bottom=-length/2;camera.right=length*w/2;camera.left=-length*w/2;camera.updateProjectionMatrix();renderer.render(world,camera)
  }
@@ -1512,7 +1805,7 @@ function scene(canvas){
  }
  const proxy=new T.Mesh(body.shell.userData.outer.geometry,body.shell.material);
  const pins=new Map();
- const api={render,renderer,grid,focusBounds,lastPickSide:0,
+ const api={render,renderer,grid,camera,body,focusBounds,lastPickSide:0,
  anchor(g){
   if(!pins.has(g)){
    const pts=[],geo=body.shell.geometry,areas=body.shell.userData.areas;
@@ -1587,6 +1880,26 @@ class Viewer extends HTMLElement{
 
  if(play)play.textContent=active?'Pause':'Play';
  if(map){tag.hidden=true;detail.hidden=true;find('.hfView').append(lightBtn);find('.hfBar').hidden=true}
+ let variant='';
+ const newLoad=()=>{dirty=true};
+ host.addEventListener('hform-load',newLoad);
+ if(variants[n]){
+  const choices=variants[n],switcher=el('div','hfVariant'),caption=el('span');
+  let index=0;
+  caption.setAttribute('aria-live','polite');
+  function select(indexChange){
+   index=(index+choices.length+indexChange)%choices.length;
+   variant=choices[index][0];caption.textContent=choices[index][1]+' · '+(index+1)+'/'+choices.length;
+   dirty=true;
+  }
+  for(const [delta,glyph,label] of [[-1,'‹','Previous variant'],[1,'›','Next variant']]){
+   const arrow=button('',glyph,()=>select(delta));
+   arrow.setAttribute('aria-label',label);
+   switcher.append(arrow);
+   if(delta<0)switcher.append(caption)
+  }
+  select(0);find('.hfView').after(switcher);
+ }
  let qualityCap=2,slow=0;const resize=()=>{const d=Math.min(map?3:qualityCap,Math.max(map?1.95:1.45,devicePixelRatio||1),Math.sqrt((map?2500000:850000)/Math.max(1,c.clientWidth*c.clientHeight)));view.renderer.setSize(Math.max(1,c.clientWidth*d),Math.max(1,c.clientHeight*d),false);dirty=true};
  const observer=new ResizeObserver(resize);observer.observe(c);resize();window.hfAtlasReady?.then(()=>{dirty=true});
  let hover=-1,lift=0,want=-1,stamp=0,probe=null;
@@ -1632,7 +1945,7 @@ class Viewer extends HTMLElement{
    const desiredHeat=personal&&activityOn&&activityState==='ready'?1:0;
    if(Math.abs(heat-desiredHeat)>.002){heat+=(desiredHeat-heat)*(reduce?1:1-Math.exp(-dt/115));dirty=true}else if(heat!==desiredHeat){heat=desiredHeat;dirty=true}
    if(map){for(let i=0;i<focus.length;i++)if(Math.abs(currentFocus[i]-focus[i])>.001){currentFocus[i]+=(focus[i]-currentFocus[i])*f;dirty=true}else if(currentFocus[i]!==focus[i]){currentFocus[i]=focus[i];dirty=true}}
-   if(dirty){view.render(n,active&&speed===1?Math.round(t*120)/120:t,ry,rp,rz,selected,light,rpan,selectedGroup,{hover,lift,colors:activityColors,levels:activityLevels,heat,focus:map?currentFocus:null,reserveLegend:personal&&activityOn&&mode===null&&activityState==='ready'?Math.min(116,(recovery?restLegend:legendBox).offsetHeight+10):0});positionAlert();dirty=false}
+   if(dirty){view.render(n,active&&speed===1?Math.round(t*120)/120:t,ry,rp,rz,selected,light,rpan,selectedGroup,{variant,load:host.hfLoad,hover,lift,colors:activityColors,levels:activityLevels,heat,focus:map?currentFocus:null,reserveLegend:personal&&activityOn&&mode===null&&activityState==='ready'?Math.min(116,(recovery?restLegend:legendBox).offsetHeight+10):0});positionAlert();dirty=false}
    raf=requestAnimationFrame(tick)
  }
  function el(tag,cls,content){const a=document.createElement(tag);if(cls)a.className=cls;if(content)a.textContent=content;return a}
@@ -2171,6 +2484,7 @@ class Viewer extends HTMLElement{
    if(light){const legend=el('div','hfLegend');for(const [color,label] of [['#D94B45','Primary muscles'],['#E9AD68','Secondary muscles']]){const entry=el('span'),dot=el('i');dot.style.background=color;entry.append(dot,document.createTextNode(label));legend.append(entry)}detail.append(legend)}
    else detail.append(el('span','','Drag to rotate · Pinch to zoom'));
    detail.append(el('small','','Illustrative 3D preview · Not yet technique-validated'));
+   if(n==='Sit-up')detail.append(el('small','','If your feet lift, slow down, bend your knees and shorten the range. Keep your hands light behind your head.'));
    if(ref){const a=el('a','','Technique reference ↗');a.href=ref==='ace'?'https://www.acefitness.org/resources/everyone/exercise-library/32/front-plank/':'https://www.crossfit.com/essentials/the-'+ref;a.target='_blank';a.rel='noopener noreferrer';detail.append(a)}
   }
  }
@@ -2224,7 +2538,7 @@ class Viewer extends HTMLElement{
    if(!entries[0].isIntersecting){cancelAnimationFrame(raf);raf=0;last=0}
    else if(!raf){dirty=true;raf=requestAnimationFrame(tick)}
  });visibility.observe(c);
- this.stop=()=>{if(stopped)return;stopped=true;cancelAnimationFrame(raf);visibility.disconnect();observer.disconnect();controller?.abort();
+ this.stop=()=>{if(stopped)return;stopped=true;host.removeEventListener('hform-load',newLoad);cancelAnimationFrame(raf);visibility.disconnect();observer.disconnect();controller?.abort();
  for(const ev of ['onkeydown','onwheel','onpointerdown','onpointermove','onpointerleave','onpointerup','onpointercancel','onlostpointercapture'])c[ev]=null;
  document.removeEventListener('keydown',dismissPanel);this.showGroup=null;this.removeTip?.();this.removeTip=null;c.remove();release(view)};
  tick(performance.now());

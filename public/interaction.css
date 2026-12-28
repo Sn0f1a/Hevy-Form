@@ -33,3 +33,10 @@
 @media (hover:hover){
  .hfBody .hfDock :is(.hfExercise,.hfGroupRow):hover{background-color:#ffffff08}
 }
+
+/* Motion variants stay outside the drag surface. */
+.hfVariant{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px auto 0;color:#dfe9e3;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.hfVariant span{text-align:center;min-width:min(165px,48vw)}
+.hfVariant button{background:#202b27;border:1px solid #ffffff16;border-radius:14px;color:#b5f47a;width:44px;height:44px;font:22px/1 system-ui}
+.hfVariant button:focus-visible{outline:2px solid #b5f47a}
+.hfVariant button:active{background:#364d3d}
