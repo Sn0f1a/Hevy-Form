@@ -38,3 +38,7 @@ Behåll kabelns utväxling och greppets bana. Placera styrstängerna i riktiga g
 ## Fas 2c · Anatomisk detalj
 
 Generera etikett, täckning och fiberriktning i samma förberäknade textur för muskelval, glöd och övningar. Behåll neutral stil, grundgeometri, ursprunglig UV-karta och separata färgroller. Fyra synliga flikar på sidan av bröstkorgen är ett urval för illustrationen. Undvik att lägga lösa ribbor ovanpå huden. Flytta befintlig yta vid ansikte, fotvalv, häl och tåmellanrum och uppdatera normaler och vilolängder. Gör plats för tummarna genom justerad riktning samt små förändringar av handavståndet i Diamond push-up och Sit-up med händer bakom huvudet. Måtten är anpassade för denna rigg.
+
+## Fas 2d · Kostnad och kvarstående veck
+
+Utjämning vid nedre delen av överarmen förvärrade veck när armbågen böjdes. Behåll utjämningen ovanför axelleden och korrigera två områden i det asymmetriska greppet, där kroppen går till höger om stången. Stöd i planka höjdes ytterligare 1,4 mm till 6,90 cm i riggen. De två lokala vecken som återstår i täta prov dokumenteras för fas 6. Behåll rörelseomfång, grepp och framsidesrendering. Prioritera mätning av förhöjd CPU-kostnad och väntetid på riktiga telefoner vid början av fas 3. Ingen ny LOD, extra textur för normaler eller ändrad muskelpalett infördes.

@@ -4,7 +4,7 @@ import * as T from 'three';
 import {createRig} from '../../tests/rig.mjs';
 const {body,window,names}=createRig();
 body.shell.userData.solveArticulation=()=>{};
-const cache=new WeakMap();
+const cache=new WeakMap(),local=new Map();
 let tested=0,failed=0;
 for(const name of ['',...names])for(const [variant] of window.hfMotionVariants[name]||[['']]){
   const hits=new Set();
@@ -16,6 +16,13 @@ for(const name of ['',...names])for(const [variant] of window.hfMotionVariants[n
     for(let i=0;i<digits.length;i++)for(let j=i+1;j<digits.length;j++){
       const a=digits[i],b=digits[j];
       if(!boxes[i].intersectsBox(boxes[j]))continue;
+      // Two digits on the same hand share one rigid transformation.
+      // Re-test on any shape change, including the radius of a new grip.
+      const key=a.parent===b.parent?i+'/'+j+':'+body.sides[Math.floor(i/5)].lastShape:null;
+      if(key&&local.has(key)){
+        if(local.get(key))hits.add(i+'/'+j);
+        continue;
+      }
       if(!cache.has(a)){
         const clone=a.geometry.clone();
         clone.setAttribute('position',a.geometry.attributes.position);
@@ -24,7 +31,9 @@ for(const name of ['',...names])for(const [variant] of window.hfMotionVariants[n
       const tree=cache.get(a);
       tree.refit();
       const xf=new T.Matrix4().copy(a.matrixWorld).invert().multiply(b.matrixWorld);
-      if(tree.intersectsGeometry(b.geometry,xf))hits.add(i+'/'+j);
+      const contact=tree.intersectsGeometry(b.geometry,xf);
+      if(key)local.set(key,contact);
+      if(contact)hits.add(i+'/'+j);
     }
     tested++;
   }

@@ -6,14 +6,15 @@ const {body}=createRig();
 const binary=readFileSync(new URL('../../public/body4322.bin',import.meta.url));
 const inv=new Uint32Array(binary.buffer,binary.byteOffset+8302944,56923);
 const moves=process.argv.slice(2);
+const steps=Number(process.env.HF_FOLD_STEPS||4);
 for(const name of moves.length?moves:['Pull-up','Chin-up','Parallel bar dip','Push-up','Bench press (barbell)','Lateral raise (dumbbell)','Cable biceps curl']){
-for(let frame=0;frame<=4;frame++){
- body.pose(name,frame/8);
+for(let frame=0;frame<=steps;frame++){
+ body.pose(name,frame/(steps*2));
  const g=body.shell.geometry,idx=g.index.array,p=g.attributes.position.array;
  const geo=new T.BufferGeometry(),indices=[];
  for(let i=0;i<idx.length;i+=3){
   const k=idx[i]*3;
-  if(p[k]>6&&p[k+1]>117&&p[k+1]<155)indices.push(idx[i],idx[i+1],idx[i+2])
+  if(Math.abs(p[k])>6&&p[k+1]>117&&p[k+1]<155)indices.push(idx[i],idx[i+1],idx[i+2])
  }
  geo.setAttribute('position',g.attributes.artPosition);
  geo.setIndex(indices);

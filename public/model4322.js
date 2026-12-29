@@ -756,25 +756,33 @@ function shoulderPatch(p,bones){
   weights[j]=3*reps[v];mask[v]=weights[j+1]=(records[j+1]&65535)/65535;
   for(let n=2;n<14;n++)weights[j+n]=records[j+n]/768;
  }
- const faces=[],alias=[],edge=[],ring=[],degree=new Uint8Array(reps.length);
+ const faces=[],alias=[],edge=[],ring=[],tandem=[],degree=new Uint8Array(reps.length);
  for(let k=0;k<tri.length;k+=3){
   if(!mask[tri[k]]&&!mask[tri[k+1]]&&!mask[tri[k+2]])continue;
   faces.push(3*reps[tri[k]],3*reps[tri[k+1]],3*reps[tri[k+2]]);
   for(let r=0;r<3;r++){
    const v=tri[k+r],i=3*reps[v];
-   if(!mask[v]||(p[i+1]>123&&p[i+1]<147))continue;
+   if(!mask[v]||p[i+1]<147)continue;
    edge.push(i,3*reps[tri[k+(r+1)%3]]);degree[v]++;
   }
  }
  for(let v=0;v<degree.length;v++)if(degree[v]){
   const i=3*reps[v],y=p[i+1];
-  ring.push(i,1/degree[v],.74*mask[v]*Math.max(smooth((123-y)/3),smooth((y-147)/4)));
+  ring.push(i,1/degree[v],.74*mask[v]*smooth((y-147)/4));
  }
  for(let i=0;i<bones.length;i++)if(mask[inv[i]]&&reps[inv[i]]!==i)alias.push(3*i,3*reps[inv[i]]);
- return {p,weights,alias:new Uint32Array(alias),faces:new Uint32Array(faces),
+ // Local rest-space coordinates for the medial arm and axillary fold.
+ for(let l=0;l<weights.length;l+=14){
+  const k=weights[l],x=p[k],y=p[k+1],z=p[k+2];
+  if(x<12||x>27||y<115||y>134||Math.abs(z)>9)continue;
+  const lower=(z+.9)*Math.exp(-.32*((x-20)**2+(y-122)**2+(z+.9)**2));
+  const upper=(z-1.15)*Math.exp(-.32*((x-18.5)**2+(y-126.2)**2+(z-1.15)**2));
+  tandem.push(k,lower,upper);
+ }
+ return {p,weights,tandem:new Float32Array(tandem),alias:new Uint32Array(alias),faces:new Uint32Array(faces),
    tmp:new Float32Array(p.length),ring:new Float32Array(ring),edge:new Uint32Array(edge)}
 }
-function moveShoulders({p,weights:W,faces,tmp,alias,edge,ring},a,b){
+function moveShoulders({p,weights:W,tandem,faces,tmp,alias,edge,ring},a,b){
  const t=dqMatrices[0].elements;
  const up=V(0,1,0).applyQuaternion(skinBones[0].quaternion);
  // The collar follows elevation and forward reach, independently per side.
@@ -796,7 +804,19 @@ function moveShoulders({p,weights:W,faces,tmp,alias,edge,ring},a,b){
    a[k+j]+=(pos-a[k+j])*blend;
   }
  }
- // Relax the two narrow transition rings, without moving IK targets.
+ // In a tandem grip the torso passes on the right of the bar. Restore
+ // anterior/posterior spacing along the compressed medial arm and axillary
+ // fold as the shoulder turns. The two local corrections peak below 7 mm.
+ if(audit.name==='Commando pull-up'){
+  const lift=.5-.5*Math.cos(2*pi*audit.phase);
+  const reach=1-smooth((lift-.32)/.08),draw=smooth((lift-.58)/.24);
+  for(let l=0;l<tandem.length;l+=3){
+   const k=tandem[l],lower=reach*tandem[l+1];
+   a[k+1]-=.40*lower;
+   a[k+2]+=.80*lower+.32*draw*tandem[l+2];
+  }
+ }
+ // Relax the upper transition only. The lower ring follows the elbow.
  tmp.fill(0);
  for(let pass=0;pass<6;pass++){
   for(let i=0;i<edge.length;i+=2){
@@ -1136,8 +1156,7 @@ function cpuDeform(mesh,i,target){
    uniform float anatomyReady,bodyMap;
    varying vec3 tint;varying float axillaSoft;varying vec3 kitXYZ;varying float jointMix;varying vec2 anatomyUV;
    varying float armMask;
-   // Keep the insertions short at the posterior axillary fold. Cut caps do
-   // not have valid atlas coordinates, so their interpolated IDs are ignored.
+   // Separate arm and thorax attachments at the posterior axillary fold.
    float tissueMask(float id){
      float x=abs(kitXYZ.x),y=kitXYZ.y;
      if(armMask<-.01)return 0.;
@@ -1391,7 +1410,7 @@ function cpuDeform(mesh,i,target){
  function frame(axis,approach,s){const x=axis.clone().normalize().multiplyScalar(Math.abs(axis.x)>.7?1:s<0?-1:1);let y=approach.clone().addScaledVector(x,-approach.dot(x));if(y.lengthSq()<.001)y=V(0,1,0).addScaledVector(x,-x.y);y.normalize();const z=x.clone().cross(y).normalize();return {x,y,z,q:new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z))}}
  function gripPoint(anchor,axis,approach,s,r=1.6){const f=frame(axis,approach,s),cy=5.0,cz=1.44+r;return {anchor:anchor.clone(),axis:axis.clone(),r,f,W:anchor.clone().addScaledVector(f.y,-cy).addScaledVector(f.z,-cz)}}
  function segmentDigit(o,a,b,r){place(o,a,b);o.position.lerp(b,.5);o.scale.set(r,a.distanceTo(b)/2+r*.56,r)}
- const wristHeight=3.0,palmPitch=.335,elbowRest=6.76;
+ const wristHeight=3.0,palmPitch=.335,elbowRest=6.90;
  function seatDigits(points){
   // Compensate for palm pitch so the finger pads lie on the support.
   for(const p of points)p.z=(p.z+wristHeight-2.02-Math.sin(palmPitch)*p.y)/Math.cos(palmPitch);
@@ -1649,7 +1668,7 @@ function cpuDeform(mesh,i,target){
     }
     const r=lift;
     if(n==='Hanging knee raise'){const K=B.clone().add(V(0,-43*Math.cos(r),43*Math.sin(r)));o.explicitK=K;return K.clone().add(V(0,-43*Math.cos(r*.28),-43*Math.sin(r*.28)))}return B.clone().add(V(0,-86*Math.cos(r),86*Math.sin(r)))};
-   targets.forEach(o=>o.elbow=V(o.s*(comm?2.2:/chin-up/i.test(n)?.20+.12*f:.20-.14*f),-1,comm?.62:.39*(1-f)));cam=[0,130,0,275,1.0,.05]
+   targets.forEach(o=>o.elbow=V(o.s*(comm?2.2:/chin-up/i.test(n)?.20+.12*f:.20-.14*f),-1,comm?2.4:.39*(1-f)));cam=[0,130,0,275,1.0,.05]
   }else if(row||lever||n==='Reverse plank'||n==='Full planche'||n==='L-sit'||n==='Side plank'){
    if(n==='L-sit'){H=V(0,58.4,0);parallel(49,0,26);grips(26,49,0,V(0,0,-1),V(0,-1,0),2);footFree=(o,B)=>B.clone().add(V(0,0,85.9));cam=[0,56,28,145,1.15,.1]}
    else if(n==='Full planche'){
