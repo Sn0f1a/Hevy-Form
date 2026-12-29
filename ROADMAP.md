@@ -52,3 +52,9 @@ Planerad växling mellan två demonstrationer.
 Detta ska främst finnas för övningar där tekniska misstag är vanliga.
 
 Användaren ska kunna se en tydlig jämförelse mellan korrekt och felaktigt utförande.
+
+## Efter stabilisering av kärnan
+
+**Prebuilt Technique Analysis Sessions** omfattar teknikpass per split eller muskelgrupp och importerade Hevy-rutiner som analyspass. Hevy behåller träningsloggen.
+
+**Compound Lift Diagnostics** omfattar rörelsefaser, sticking points, möjliga tekniska begränsningar och evidensbaserade förslag på kompletteringsövningar. Ändringar i befintliga rutiner kräver alltid användarens godkännande.
