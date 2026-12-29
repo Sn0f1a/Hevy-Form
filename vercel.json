@@ -11,6 +11,10 @@
     {
       "source": "/app/feedback",
       "destination": "/feedback-v4322.html"
+    },
+    {
+      "source": "/app/history",
+      "destination": "/index.html"
     }
   ],
   "headers": [
@@ -22,6 +26,47 @@
           "value": "public, max-age=31536000, immutable"
         }
       ]
+    },
+    {
+      "source": "/app/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/app",
+      "permanent": false
+    },
+    {
+      "source": "/index.html",
+      "destination": "/app",
+      "permanent": false
+    },
+    {
+      "source": "/coach.html",
+      "destination": "/app",
+      "permanent": false
+    },
+    {
+      "source": "/coach-v:version(\\d+).html",
+      "destination": "/app",
+      "permanent": false
+    },
+    {
+      "source": "/motion-v:version(\\d+).html",
+      "destination": "/app/motion",
+      "permanent": false
+    },
+    {
+      "source": "/feedback-v:version(\\d+).html",
+      "destination": "/app/feedback",
+      "permanent": false
     }
   ]
 }

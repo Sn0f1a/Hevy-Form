@@ -10,3 +10,9 @@
 ## Fas 1 · Retur
 
 Samma lista över interna vyer styr inloggning och återgång. Efter fel bevaras endast vy från en verifierad försöksspecifik cookie. Saknas matchning blir återgången /app utan sökparametrar. Den gamla generella state-cookien tillhör tidigare versioner och accepteras inte längre. Aktuella sjudagarssessioner påverkas inte. Fasta felkategorier ersätter interna felmeddelanden. Publik returadress kontrollerad mot Vercels faktiska omdirigering. Produktionsuppgifter används bara på sin värd.
+
+## Fas 1b · Session och version
+
+Enligt Hevys utvecklardokumentation kan en refresh-token bara användas en gång. Behåll därför låset om utfallet är okänt. Läs om anslutningen efter fel och använd en redan sparad förnyelse om sådan finns. Efter 45 sekunder med gammalt lås krävs ny anslutning. Tidsgränsen är vald för att överstiga normal tokenväxling och databasskrivning. Ett tillfälligt synkfel ska inte logga ut användaren. Utgångstid från serversessionen används vid återgång till fliken, utan att exponera cookien.
+
+4.3.24 använder /app som ingång. Tillfälliga omdirigeringar låter oss återställa länkar utan långa webbläsarcacher. Fem senaste passen bevaras under /app/history via Profile och alla historiska sidor behålls i Git. Inga ändringar av Hevys registrerade adress, behörigheter eller databasstruktur.

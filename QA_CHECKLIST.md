@@ -766,3 +766,7 @@ För varje kontroll ska bevis, datum, version och miljö skrivas intill status. 
 ## Fas 1a · Tested
 
 Sex Node-tester av inloggning, inklusive verklig href från felsidan med simulerade token- och databassvar. Vercels aktiva login gav 302 till Hevy med rätt https-returadress och privat cachepolicy. Ingen autentiserad mobilretur verifierad.
+
+## Fas 1b · Tested
+
+57 av 57 Node-tester godkända på utvecklingsgrenen. Bland dem finns syntetiska tester för sessioner i två flikar, förnyelselås, samtidig återanslutning och utloggning. Webbläsartest och driftsättningskontroll återstår.

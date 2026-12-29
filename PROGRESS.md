@@ -13,3 +13,7 @@ Skriv först regressionstest i tests/hevy-login.test.mjs som följer faktiska re
 ## Fas 1a · Retur och nya försök
 
 api/auth/hevy/login.js, callback.js och lib/hevy-routes.js använder nu gemensamma returvägar. tests/hevy-login.test.mjs gav först tre fel mot baslinjen och därefter 6 av 6 godkända. Verkligt första mobilfel kvarstår att verifiera. Nästa moment på HIGH är att begränsa väntan vid synk och hantera misslyckad tokenförnyelse innan gamla länkar och hela webbläsarflödet provas.
+
+## Fas 1b · Session och version
+
+Ändrat lib/hevy-api.js, lib/hevy-auth.js, api/auth/session.js, api/exercises.js, api/logout.js, api/workouts.js, api/feedback.js, vercel.json, public/app-shell.js, public/model4322.js, public/index.html och de tre aktiva HTML-sidorna. Infört tidsgränser, låshantering och stabila ingångar. tests/hevy-login.test.mjs omfattar nu nio testfall. Hela sviten passerade lokalt. Nästa moment på HIGH är webbläsartester i Chromium och WebKit samt att kontrollera omskrivning och omdirigering i Vercel Preview.

@@ -40,7 +40,7 @@ test('each verified login returns to its own allowed view', async t => {
     if (url === 'https://hevy.com/api/token') {
       return Response.json({user_id:'example',access_token:'test',refresh_token:'test',expires_in:3600});
     }
-    assert.ok(url.startsWith('https://db.example.invalid/rest/v1/'));
+    assert.ok(String(url).startsWith('https://db.example.invalid/rest/v1/'));
     return new Response(null, {status:201});
   });
   const routes = new Map([
@@ -77,7 +77,7 @@ test('simultaneous Body and Exercises requests reuse the renewed session', async
   });
   let reads = 0, claims = 0;
   t.mock.method(globalThis, 'fetch', async (url, options) => {
-    assert.ok(url.startsWith('https://db.example.invalid/rest/v1/hevy_connections?'));
+    assert.ok(String(url).startsWith('https://db.example.invalid/rest/v1/hevy_connections?'));
     if (options.method === 'PATCH') {
       claims++;
       return Response.json([]);
@@ -117,7 +117,7 @@ function simulate(t) {
   });
   return t.mock.method(globalThis,'fetch',async url=>{
     if(url==='https://hevy.com/api/token')return Response.json({user_id:'example',access_token:'test',refresh_token:'test',expires_in:3600});
-    assert.ok(url.startsWith('https://db.example.invalid/rest/v1/'));
+    assert.ok(String(url).startsWith('https://db.example.invalid/rest/v1/'));
     return new Response(null,{status:201});
   });
 }
@@ -163,4 +163,66 @@ test('a provider outage offers a fresh attempt and does not expose internals',as
   assert.match(result.body,/login\?view=profile/);
   assert.doesNotMatch(result.body,/private upstream details|Stage:|environment variable/);
   assert.ok(!result.headers['Set-Cookie'].some(s=>s.includes('hevy_session')));
+});
+
+test('expired refresh lock requests a fresh connection, without replaying a single-use token',async t=>{
+  const {getAccessToken}=await import('../lib/hevy-api.js');
+  const fetch=simulate(t);
+  const stale={refresh_lock_id:'old',updated_at:new Date(0).toISOString(),token_expires_at:new Date(0).toISOString()};
+  fetch.mock.mockImplementation(async (url,options)=>{
+    assert.match(url,/^https:\/\/db\.example\.invalid/);
+    assert.ok(options.signal);
+    return Response.json(options.method==='PATCH'?[]:[stale]);
+  });
+  await assert.rejects(getAccessToken('account'),{status:401});
+  assert.equal(fetch.mock.callCount(),3);
+});
+
+test('one-use refresh persists before returning and recovers a concurrent login after failure',async t=>{
+  const {getAccessToken}=await import('../lib/hevy-api.js');
+  const {encryptToken}=await import('../lib/hevy-auth.js');
+  const fetch=simulate(t);
+  let row,renewals=0,mode;
+  function fresh(token){
+    return {token_expires_at:new Date(Date.now()+3600000).toISOString(),access_token_enc:encryptToken(token,'account:access')};
+  }
+  fetch.mock.mockImplementation(async (url,options)=>{
+    if(url==='https://hevy.com/api/token'){
+      renewals++;
+      if(mode==='race')row=fresh('other');
+      if(mode!=='success')return new Response(null,{status:400});
+      return Response.json({access_token:'new',refresh_token:'next',expires_in:3600});
+    }
+    if(options.method==='PATCH'){
+      const patch=JSON.parse(options.body);
+      if(!patch.refresh_lock_id)assert.equal(new URL(url).searchParams.get('refresh_lock_id'),'eq.'+row.refresh_lock_id);
+      row={...row,...patch};
+    }
+    return Response.json([row]);
+  });
+  for(mode of ['success','race','failure']){
+    row={token_expires_at:new Date(0).toISOString(),refresh_token_enc:encryptToken('test','account:refresh')};
+    if(mode==='failure')await assert.rejects(getAccessToken('account'),{status:401});
+    else assert.equal(await getAccessToken('account'),mode==='race'?'other':'new');
+    if(mode==='success'){
+      assert.equal(row.refresh_lock_id,null);
+      assert.equal(await getAccessToken('account'),'new');
+    }
+  }
+  assert.equal(renewals,3);
+});
+
+test('logout revokes the session and clears open attempts only for same-origin requests',async t=>{
+  const {default:logout}=await import('../api/logout.js');
+  const fetch=simulate(t);
+  const pending=start('profile');
+  const headers={host,cookie:'__Host-hevy_session='+'a'.repeat(64)+'; '+pending.cookie,'x-hform-action':'logout'};
+  for(const [origin,expected] of [['https://example.invalid',403],['https://'+host,204]]){
+    const res=response();res.end=()=>{};
+    await logout({method:'POST',headers:{...headers,origin}},res);
+    assert.equal(res.code,expected);
+    if(expected===204)assert.ok(res.headers['Set-Cookie'].some(s=>s.startsWith(pending.cookie.split('=')[0]+'=;')));
+  }
+  assert.equal(fetch.mock.callCount(),1);
+  assert.equal(fetch.mock.calls[0].arguments[1].method,'DELETE');
 });
