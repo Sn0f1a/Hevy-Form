@@ -461,3 +461,20 @@ main>header>a:not(.brand,.logo) {
   .liftSlab .liftDetails {animation:open22 .18s ease-out}
   .liftSlab button,.liftSlab button svg {transition:background .16s ease,color .16s ease,transform .2s ease}
 }
+
+/* Keep the controls reachable on compact touch displays. */
+@media (pointer:coarse),(max-width:739px){
+  .hfView .hfTools button,.hfBody .hfTools button,.hfBody .hfLight,
+  .hfBody .hfBack,.hfBody .hfSheetClose,.hfBar button,.hfTags button,
+  .hfDock .hfRegionChips button,.hfDock .hfSibling button {min-width:44px;min-height:44px}
+  .hfBody .hfActivity:not(.hfRecovering) .hfActivityControls {grid-template-columns:minmax(0,1fr) minmax(0,1.12fr) 44px}
+  main input:is([type=text],[type=search]),main textarea,.hfDock input:not([type=range]) {font-size:16px}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .hfBody .hfTools {top:8px;grid-template-columns:auto auto}
+  .hfBody .hfTools button.hfBrowse {grid-column:1/-1}
+}
+@media (max-width:365px){
+  html body .hfBody select.hfMode {padding-inline:19px!important;background-position:3px center,right 3px center!important}
+  html body .hfBody select.hfPeriod {padding-inline:7px 20px!important;background-position:right 4px center!important}
+}

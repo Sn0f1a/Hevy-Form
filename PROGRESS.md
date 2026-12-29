@@ -49,3 +49,15 @@ Programkod i 5f5207a. Vercel Preview READY på samma commit. Efter detta ändrad
 ## Nästa moment · Fas 3.1, HIGH
 
 Efter nivåbyte enligt MASTER_PROMPT.md 0.2, kontrollera GitHub main och Vercel, öppna en ny gren och börja med mobilmätning av 4.3.25. Separera resursladdning, shaderkompilering, första synliga 3D-bild och animatörens bildtid. Använd minst en kall och en varm öppning av samma övning. Undersök den högre kostnaden för axlar och normaler och förhindra att ett svep väljer en muskel. Testa därefter en- och tvåfingerinteraktioner, byte mellan fram- och baksida samt återställning av kameran. Ingen fysisk enhet har verifierats. Verklig Hevy-retur från telefon återstår från fas 1. Behåll lokal analys och befintliga färgroller.
+
+## Fas 3a · Mobilprestanda och datacache
+
+Baslinje main och produktion 64e949f. Ny gren feature/mobile-performance. Infört public/body-store.js med separata sessionsmarkörer, delad läsning och bakgrundskontroll. Ändrat API för Body, sessionskontroll och övningar, lib/hevy-api.js, public/app-shell.js, coach-v4322.html och model4322.js. Nya tester i tests/body-store.test.mjs och tools/mobile-bench.py. Nästa moment på HIGH är pekgester, menyanimering, kamera och webbläsarkontroll.
+
+## Fas 3b · Body och gymflöde · 4.3.26
+
+Pekgester och avbrytbar panel i public/orbit.js och model4322.js. Touchytor och kompakt vy i interface.css. Liveindikator, pausad tracking, kameraavbrott och skärmlås i motion-v4322.html. Versionsreferenser i coach, motion, feedback, app-shell och api/feedback.js. Behörighetsfel överförs genom body-store.js. Tester i tests/orbit.test.mjs, tests/body-store.test.mjs och tools/mobile-{touch,coach}.py. Se docs/PHASE_3.md och QA_CHECKLIST.md. Nästa moment på HIGH är att kontrollera Vercel Preview mot branchens SHA före produktionsbeslut, sedan fas 4.1.
+
+## Fas 3 · Verifierad preview
+
+Vercel Preview READY på 9bbbff4. Föregående stabila version 64e949f finns som separat arkiv. Vid nästa start läs docs/PHASE_3.md och kontrollera produktions-SHA. Nästa moment på HIGH är fas 4.1–4.4 med separata markeringar för volym och symtom, personlig jämförelse, källor och en lokal check-in. Kvarstående fysiska prov finns i QA_CHECKLIST.md.

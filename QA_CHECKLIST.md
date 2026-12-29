@@ -811,3 +811,17 @@ Visually verified · Chromium på Linux, WebGL, granskade bröstkorg, mediala l�
 - [x] Tested · Lokal Chromium med SwiftShader. render.py genererade 870 bilder av 87 varianter. Inga tomma startbilder, kameraförskjutningar eller avvikelser mellan start och slut över toleranserna i skriptet. De tre ändrade rörelserna renderades om separat och lades in i slutgalleriet. Visuell granskning av ett urval, bland annat Toes to bar, planka, drag, assistansband, bältesvikter och kabelstation.
 - [x] Tested · Samtliga steg i tools/ui-smoke.py vid 390 × 844 och 1 366 × 900 med simulerad historik och lokal feedback. Bilder i användarflödet, muskelval, Recovery, Activity, Profil och Coach. Klick till förhandsbildens element respektive canvas i DOM var 61 och 2 362 ms vid 390 px samt 111 och 4 897 ms vid 1 366 px, under hög samtidig belastning. Ingen slutsats om verklig mobilhastighet. Båda fristående HTML-rapporterna kontrollerades vid 390 och 1 280 px.
 - [x] Tested · Vercel Preview 5f5207a READY. 4.3.25 och private, no-store för /app, /coach-v42.html, /app/motion och /app/feedback. De tre nya modellresurserna gav HTTP 200 med rätt innehållstyp och lång cachetid för sina unika adresser.
+
+## Fas 3a · 2026-12-29
+
+Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdatering, borttagning och fel godkända. I Chromium med SwiftShader, 390 px och simulerade svar med 180 ms fördröjning tog andra Body-öppningen 2 382 ms till text i DOM på 64e949f och 11 ms efter ändring. Motsvarande två bildanrop tog 1 088 respektive 828 ms. Enstaka mätning, ingen fysisk telefon.
+
+## Fas 3b · 4.3.26 · 2026-12-29
+
+- [x] Tested · Node 24, 71 av 71 tester godkända på Linux. Efter ändrad 403-hantering kördes de åtta cache- och gesttesterna igen.
+- [x] Tested · Chromium på Linux, tools/ui-smoke.py med syntetiskt innehåll, 390 × 844 samt 1366 × 900. Lokal OAuth-simulering på båda bredderna i fas 3a.
+- [x] Tested · tools/mobile-touch.py med Chromium touch och SwiftShader, zoom, rotation, återställning, fram- och baksida, bröstval, menybyte mitt i animation, träffytor på fyra bredder.
+- [x] Tested · tools/mobile-coach.py, verklig MediaRecorder med syntetisk videoström, simulerad tracking och skärmlås. Appbyte, förlorad kamera, sent eller nekat lås och sidstängning godkända.
+- [x] Visually verified · Granskat skärmbilder av Body vid 320, 390, 768 och 844 px bredd samt aktiv inspelning vid 320, 390 och 844 px. Åtgärdat överlapp mellan mätare och stoppknapp.
+- [ ] Pending validation · iOS Safari, Android, riktiga kameralinser, Hevy med användarsession, fysisk GPU, batteri och verklig tracking under träning. Ingen Device verified.
+- [x] Tested · Vercel Preview 9bbbff4 READY. /app och /app/motion visar 4.3.26 med private, no-store. body-store.js och orbit.js svarade HTTP 200 med JavaScript. Pektestet godkänt igen efter justerade marginaler. Hela Anatomy syns vid 320 px.

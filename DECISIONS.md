@@ -42,3 +42,13 @@ Generera etikett, täckning och fiberriktning i samma förberäknade textur för
 ## Fas 2d · Kostnad och kvarstående veck
 
 Utjämning vid nedre delen av överarmen förvärrade veck när armbågen böjdes. Behåll utjämningen ovanför axelleden och korrigera två områden i det asymmetriska greppet, där kroppen går till höger om stången. Stöd i planka höjdes ytterligare 1,4 mm till 6,90 cm i riggen. De två lokala vecken som återstår i täta prov dokumenteras för fas 6. Behåll rörelseomfång, grepp och framsidesrendering. Prioritera mätning av förhöjd CPU-kostnad och väntetid på riktiga telefoner vid början av fas 3. Ingen ny LOD, extra textur för normaler eller ändrad muskelpalett infördes.
+
+## Fas 3a · Historik i minnet
+
+Cachen gäller endast ett öppet dokument. Servern skickar en separat, icke autentiserande markör per inloggning och utgångstid. Byte av markör eller återkallad behörighet tömmer historiken. Delade läsningar överlever komponentbyte. När samma period öppnas inom 30 sekunder görs ingen ny hämtning. Vid återgång till aktiv flik kontrolleras sessionen och därefter första sidan med pass. Om den ändrats läses berörda sidor om till en sammanhängande historik. Äldre ändringar fångas vid manuell synk eller nästa läsning efter fem minuter. Inga nya OAuth-behörigheter eller skrivningar i Hevy.
+
+## Fas 3b · Pekgester och inspelning
+
+Låt en rörelse som passerat tröskeln eller använt flera fingrar förbli en gest tills alla fingrar lämnat skärmen. Vid direkt val behålls kameravinkeln. Endast missade tryck på den statiska kartan får en extra sökning fem CSS-pixlar från trycket. Menyn kan byta riktning i samma animation på 255 ms. Reducerad rörelse ger direkt byte.
+
+Spegla förhandsbild och skelett tillsammans endast när främre kameran kan identifieras. Behåll originalorientering i fil och analys. Begär skärmlås enbart under aktiv inspelning. Vid appbyte avslutas setet för lokal granskning om webbläsaren tillåter det. Stäng kameran direkt och starta aldrig inspelningen på nytt automatiskt. Vid sidstängning rensas tillståndet. Ingen förändring av modell eller repkriterier.

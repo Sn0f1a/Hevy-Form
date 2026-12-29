@@ -37,6 +37,8 @@ export default async function handler(req, res) {
       });
     }
 
+    res.setHeader("X-HForm-Session-Expires", sessions[0].expires_at);
+    res.setHeader("X-HForm-View", hashSession("view:"+session));
     return res.status(200).json({
       authenticated: true,
       expiresAt: sessions[0].expires_at,
