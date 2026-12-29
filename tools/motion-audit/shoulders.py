@@ -127,4 +127,3 @@ for key,data in [('shoulders',patch),('motion',motion)]:
     assert count==1
     print(key,len(data),path)
 source.write_text(js)
-

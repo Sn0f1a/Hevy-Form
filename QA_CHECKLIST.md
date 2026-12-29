@@ -212,11 +212,13 @@ För varje kontroll ska bevis, datum, version och miljö skrivas intill status. 
 
 ## 2.11 Bicep curl — träningsutrustning
 
-- [ ] Vänd eller omplacera weight selector pin så att den sitter på sidan mot personen som tränar och inte penetrerar ställningen.
-- [ ] Skapa realistiska övre infästningar för viktmagasinets guide rods.
-- [ ] Centrera viktmagasinet mellan maskinens stolpar.
-- [ ] Eliminera kollisionen mellan styrstång och pulley.
-- [ ] Kontrollera kabeldragning, trissor, viktplattornas rörelse och mekanisk frigång.
+- [x] Vänd eller omplacera weight selector pin så att den sitter på sidan mot personen som tränar och inte penetrerar ställningen.
+- [x] Skapa realistiska övre infästningar för viktmagasinets guide rods.
+- [x] Centrera viktmagasinet mellan maskinens stolpar.
+- [x] Eliminera kollisionen mellan styrstång och pulley.
+- [x] Kontrollera kabeldragning, trissor, viktplattornas rörelse och mekanisk frigång.
+
+Tested och Visually verified · 2026-12-29, feature/body-surface, Chromium och Node. 25 faser för två varianter och tre simulerade belastningar. Testerna omfattar centrering, infästning, pinne, hål, frigång, tangenter och kabellängd. Tre detaljvyer inspekterade i WebGL.
 
 ## 2.12 Bevara befintliga kvaliteter
 

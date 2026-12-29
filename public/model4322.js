@@ -1971,10 +1971,10 @@ const motionBounds={"Bodyweight squat":[-31,0,-37,31,175,42,1.06,0.07],
 "Standing calf raise":[-36,0,-15,36,197,19,0.36,0.04],
 "Standing hip abduction":[-55,0,-14,61,175,19,0.36,0.04],
 "Kettlebell deadlift":[-39,0,-37,39,175,32,1.06,0.07],
-"Cable biceps curl":[-53,0,-14,49,175,108,1.18,0.04],
+"Cable biceps curl":[-53,0,-14,57,177,108,1.18,0.04],
 "Walking lunge":[-37,0,-36,37,175,58,1.12,0.26],
 "Reverse biceps curl (dumbbell)":[-39,0,-14,39,175,52,0.36,0.04],
-"Reverse biceps curl (cable)":[-53,0,-14,49,175,108,1.18,0.04],
+"Reverse biceps curl (cable)":[-53,0,-14,57,177,108,1.18,0.04],
 "Squat (smith machine)":[-88,0,-36,88,192,29,1.06,0.07],
 "Bench press (smith machine)":[-88,0,-90,88,137,68,1.1,0.25]};// baked
 // Project the swept volume onto the manual view axes. This never depends on t.

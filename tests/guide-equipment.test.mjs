@@ -172,3 +172,38 @@ test('variant equipment switches cleanly and walking texture wraps exactly twice
   assert.equal(first('Walking lane'),undefined);
   for(const beam of visible('Overhead beam'))assert.ok(Math.abs(beam.position.x)-beam.scale.y/2>=27);
 });
+
+test('selector faces the athlete, rods clear upper pulleys and pass through the stack bores',()=>{
+  const box=o=>new T.Box3().setFromObject(o);
+  for(const name of ['Cable biceps curl','Reverse biceps curl (cable)']){
+    for(const kg of [5,32.5,85]){
+      const load=plan(kg,'cable');
+      pose(name,load,0);
+      const posts=visible('Column').map(box);
+      const rails=visible('Stack rail');
+      const sheaves=visible('Sheave').concat(visible('Flange')).map(box);
+      const sockets=visible('Rail socket').map(box);
+      assert.equal(rails.length,2);
+      assert.equal(sockets.length,2);
+      assert.equal(posts.length,2);
+      for(const [i,rail] of rails.entries()){
+        close(box(rail).max.y,sockets[i].min.y);
+        assert.ok(!sheaves.some(w=>w.intersectsBox(box(rail))||w.intersectsBox(sockets[i])));
+      }
+      for(let f=0;f<=24;f++){
+        pose(name,load,f/24);
+        const head=box(first('Counterweight head'));
+        const moving=box(first('Moving stack'));
+        assert.ok(moving.min.x>posts[0].max.x && moving.max.x<posts[1].min.x);
+        close(head.min.x-posts[0].max.x,posts[1].min.x-head.max.x);
+        assert.ok(moving.max.y<Math.min(...sockets.map(s=>s.min.y)));
+        assert.ok(box(first('Selector grip')).max.z<head.min.z);
+        close(box(first('Selector pin')).max.z,head.min.z);
+        if(f%12===0)for(const rail of rails){
+          const ray=new T.Raycaster(new T.Vector3(rail.position.x,140,rail.position.z),new T.Vector3(0,-1,0));
+          assert.equal(ray.intersectObjects([...visible('Stack slabs'),first('Counterweight head')]).length,0);
+        }
+      }
+    }
+  }
+});

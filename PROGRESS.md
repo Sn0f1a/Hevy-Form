@@ -29,3 +29,7 @@ Vercel Preview 4416170 var READY. Äldre länkar, startsida, historik, 401 utan 
 ## Fas 2a · Sammanhängande överyta · EXTRA HIGH
 
 GitHub main och Vercel var på fede114. Arbetet på feature/body-surface ändrar public/model4322.js, två nya binärer under public/assets, tests/rig.mjs, tests/model-assets.test.mjs, tests/surface.test.mjs och tools/motion-audit/{audit.mjs,folds.mjs,detail.py,shoulders.py}. Se DECISIONS.md och QA_CHECKLIST.md. Återskapat och rättat hålet i överarmen. Behåll 4.3.24 som återställningspunkt. Nästa moment på samma nivå är att forma serratus, mediala lår, ansikte och extremiteter. Kontrollera kabelstation, spetsiga veck och bildkostnad före release. Ännu ingen ny produktionsversion.
+
+## Fas 2b · Kabelstation
+
+public/guide-equipment.js, public/model4322.js och tools/motion-audit/framing.mjs centrerar magasinet och ramar in de nya stolparna. tests/guide-equipment.test.mjs och tools/motion-audit/detail.py kontrollerar frigång och infästning. Sju utrustningstester godkända. Nästa moment på EXTRA HIGH är anatomiska ytjusteringar enligt 2.5–2.10.

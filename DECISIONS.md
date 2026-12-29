@@ -30,3 +30,7 @@ Grundytan har 50 002 unika punkter och 100 000 trianglar. Den tidigare animering
 Återanvänd grundytans index och UV-öar. Förbered två uppsättningar lokala koordinater på den sammansvetsade ytan i Python med en gles Laplace-lösning och en korrigerad höjd arm. Vid uppspelning styr överarmens elevation och riktning i bröstkorgens koordinater övergången. Räkna om normalerna över UV-sömmar. Detta bevarar befintlig framsidesrendering och eliminerar gamla ändytor. Skulderbladets inverkan approximeras i ytan. Ingen separat skelettmodell för skulderbladet infördes. Justerad armbågsriktning vid chin-up och 1,4 mm högre stöd vid planka kompenserar för underarmens volym. Måtten är riggval.
 
 Rörelsedata inklusive nya axeldata minskar från 4 369 774 till 3 304 008 byte före HTTP-komprimering. Det kostar ett extra parallellt anrop i rörelsevyn och mer CPU för axlarna. Den statiska kartan laddar inte rörelsepaketet. Historiska tillgångar är kvar. Källan till beräkningen finns i tools/motion-audit/shoulders.py.
+
+## Fas 2b · Kabelstation
+
+Behåll kabelns utväxling och greppets bana. Placera styrstängerna i riktiga genomgående hål bakom trissans plan och fäst dem i en separat brygga. Vänd sprinten mot användaren och flytta den tidigare centrala stolpen utanför vikternas rörelseområde. Magasinets plattor delar geometri. Maskinen är en illustration och skalan för vald vikt är densamma som tidigare.

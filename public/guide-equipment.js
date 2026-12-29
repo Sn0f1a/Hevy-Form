@@ -450,12 +450,20 @@ window.hfGuideEquipment = function (T, root) {
     const pull=rod(rig,'Handle cable',cord,0,0,0,.29,1);
     const lift=rod(rig,'Stack cable',cord,0,0,0,.29,1);
     for(const x of [-3,3])box(rig,'Pulley fork',iron,x,5,73,3,10,26);
-    for(const x of [0,37]){
-      box(rig,'Base skid',rubber,x,1.5,85,11,3,42);
-      box(rig,'Column',graphite,x,76,90,6.6,148,5.4);
+    // The trainee is on the -Z side. Leave the entire swept volume
+    // of the stack open between the two uprights.
+    for(const x of [0,22.5,51.5]){
+      box(rig,'Base skid',rubber,x,1.5,85,9,3,42);
+      if(x)box(rig,'Column',graphite,x,76,88.7,5,146,5);
+      else box(rig,'Return post',graphite,0,76,91,5,146,5);
     }
-    box(rig,'Crosshead',iron,18.5,146,90,43,9,5.5);
-    box(rig,'Base brace',iron,18.5,3.6,93,43,4,5);
+    box(rig,'Crosshead',iron,25.75,150.5,89.5,56.5,4,6.6);
+    box(rig,'Base brace',iron,25.75,2,94,56.5,4,5);
+    box(rig,'Rail bridge',iron,37,142,88.7,24,3,3.2);
+    for(const x of [4,33]){
+      box(rig,'Sheave hanger',graphite,x,145.5,89,3.6,6,3.6);
+      rod(rig,'Axle hub',steel,x,142,87.9,1.25,1.8,Z);
+    }
     const count=15, pitch=3.35, base=4.2;
     const amount=data?.weight,unit=data?.unit;
     // The source doesn't expose an individual machine's increments or pulley
@@ -466,13 +474,30 @@ window.hfGuideEquipment = function (T, root) {
     const slab=(i)=>base+(i+.5)*pitch;
     const bottom=slab(count-selected);
     const top=base+count*pitch+1;
-    for(const s of [-1,1])rod(rig,'Stack rail',steel,37+s*7.5,72,85,.86,138);
+    // Guide bores sit aft of the sheaves. Model actual through-holes,
+    // with room for the rods in every moving and stationary slab.
+    const plate=new T.Shape();
+    plate.moveTo(-9.45,-5.9);
+    for(const [x,z] of [[9.45,-5.9],[10,-5.35],[10,5.35],[9.45,5.9],
+      [-9.45,5.9],[-10,5.35],[-10,-5.35],[-9.45,-5.9]])plate.lineTo(x,z);
+    for(const s of [-1,1]){
+      const x=37+s*7.5;
+      const bore=new T.Path();
+      bore.absarc(s*7.5,-3.7,1.08,0,2*pi,true);
+      plate.holes.push(bore);
+      rod(rig,'Stack rail',steel,x,71.5,88.7,.78,135);
+      rod(rig,'Rail socket',steel,x,139.75,88.7,1.36,1.5);
+      rod(rig,'Rail collar',rubber,x,139.15,88.7,1.46,.36);
+      rod(rig,'Bridge bolt',steel,x,143.85,88.7,.74,.7);
+    }
+    const slabGeo=new T.ExtrudeGeometry(plate,{depth:1,bevelEnabled:false,curveSegments:8});
+    slabGeo.translate(0,0,-.5).rotateX(-pi/2);
     box(rig,'Rubber stop',rubber,37,2,85,22,4,14);
     function slabs(parent,first,length){
       if(!length)return;
-      const mesh=new T.InstancedMesh(boxGeo,graphite,length);
+      const mesh=new T.InstancedMesh(slabGeo,graphite,length);
       mesh.name='Stack slabs';
-      const matrix=new T.Matrix4().makeScale(20,pitch-.24,11.8);
+      const matrix=new T.Matrix4().makeScale(1,pitch-.24,1);
       for(let i=0;i<length;i++){
         matrix.setPosition(37,slab(first+i),85);
         mesh.setMatrixAt(i,matrix);
@@ -481,8 +506,10 @@ window.hfGuideEquipment = function (T, root) {
     }
     slabs(rig,0,count-selected);
     slabs(stack,count-selected,selected);
-    rod(stack,'Selector pin',bright,37,bottom,92,.72,3.6,Z);
-    box(stack,'Counterweight head',graphite,37,top,85,20,2,12);
+    rod(stack,'Selector pin',steel,37,bottom,77.9,.46,2.4,Z);
+    rod(stack,'Selector grip',bright,37,bottom,75.65,1.04,2.1,Z);
+    rod(stack,'Selector end',rubber,37,bottom,74.55,.65,.16,Z);
+    add(stack,'Counterweight head',slabGeo,iron,37,top,85).scale.y=2;
     const size=Math.min(8.5,selected*pitch);
     tag(stack,37,top+1-size/2,91.14,size,amount,unit);
     tag(stack,47.02,top+1-size/2,85,size,amount,unit).rotation.y=pi/2;
