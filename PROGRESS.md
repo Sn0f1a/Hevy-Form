@@ -61,3 +61,7 @@ Pekgester och avbrytbar panel i public/orbit.js och model4322.js. Touchytor och 
 ## Fas 3 · Verifierad preview
 
 Vercel Preview READY på 9bbbff4. Föregående stabila version 64e949f finns som separat arkiv. Vid nästa start läs docs/PHASE_3.md och kontrollera produktions-SHA. Nästa moment på HIGH är fas 4.1–4.4 med separata markeringar för volym och symtom, personlig jämförelse, källor och en lokal check-in. Kvarstående fysiska prov finns i QA_CHECKLIST.md.
+
+## Fas 4a · Belastningsjämförelse och check-in
+
+4.3.26 ad00963 verifierad i produktion, 15 av 15 jämförda svar matchade. Gren feature/recovery-check-in, version 4.3.27. Ändrat public/model4322.js, lagt till recovery-check.js, uppdaterat interaction.css och versionsreferenser för app, Coach och feedback. Tester i tests/recovery-check.test.mjs och tools/recovery-smoke.py. Se docs/PHASE_4.md. Fortsätt på HIGH med 4.5–4.7, bekräftelse av avvikelser och flerspråkiga anteckningar. Granska integritet före visning av originaltext.

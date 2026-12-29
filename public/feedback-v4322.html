@@ -186,7 +186,7 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
-*/</style><link rel="stylesheet" href="/interface.css?v=4.3.26"><script src="/interface.js?v=4.3.26"></script>
+*/</style><link rel="stylesheet" href="/interface.css?v=4.3.27"><script src="/interface.js?v=4.3.27"></script>
 <main class="feedbackScreen"><header><a class="brand" href="/app#home" aria-label="H Form home"><img src="/hform.svg" width="155" height="35" alt="H/FORM"></a><a href="/app#profile">← Profile</a></header>
 <h1>Send feedback</h1><p>What could H/FORM do better?</p>
 <form id="form"><label for="message">Your message</label><textarea id="message" minlength="3" maxlength="2000" required placeholder="Tell us what happened or what you would change…"></textarea><p class="count" id="count">0 / 2000</p>
@@ -209,7 +209,7 @@ form.onsubmit=async e=>{
  e.preventDefault();if(send.disabled)return;
  send.disabled=true;send.textContent='Sending…';form.setAttribute('aria-busy','true');status.textContent='Sending…';connect.hidden=true;
  try{
-  const r=await fetch('/api/feedback',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg.value,version:'4.3.26'})});
+  const r=await fetch('/api/feedback',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg.value,version:'4.3.27'})});
   const data=await r.json();
   if(r.ok&&data.sent===true){form.reset();msg.oninput();form.closest('main').setAttribute('data-sent','');status.textContent='Feedback sent. Thank you!';}
   else {status.textContent=data.error||'Could not send feedback.';if(r.status===401)connect.hidden=false;}

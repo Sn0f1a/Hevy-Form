@@ -2306,7 +2306,12 @@ class Viewer extends HTMLElement{
     const card=dock.querySelector('.hfActivityCard');
     const group=selectedGroup??groupFor(selected);
     if(card&&group!=null){
-     card.replaceWith(activityCard(group));
+     if(!card.contains(document.activeElement)){
+      const next=activityCard(group);
+      const old=card.querySelectorAll('details');
+      next.querySelectorAll('details').forEach((item,i)=>{item.open=!!old[i]?.open});
+      card.replaceWith(next);
+     }
      const summary=dock.querySelector('.hfStatsFold summary');
      if(summary)summary.textContent=activityLabel(group);
     }
@@ -2458,7 +2463,7 @@ class Viewer extends HTMLElement{
  }
  function indexHistory(now){
   lastById.clear();lastByTitle.clear();
-  historyGroups=Array.from({length:20},()=>({last:0,load:0,sets:0,failures:0,lateFailures:0}));
+  historyGroups=Array.from({length:20},()=>({last:0,load:0,sets:0,failures:0,lateFailures:0,sessions:[]}));
   history=[...workouts.values()].filter(w=>{const t=Date.parse(w.date);return t<=now&&t>=now-90*dayMs}).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
   for(const w of history){
    const t=Date.parse(w.date);
@@ -2472,8 +2477,15 @@ class Viewer extends HTMLElement{
     for(const g of groups){
      const m=historyGroups[g];if(!m)continue;
      const weighted=sets*(g===primary?1:.5);
+     let session=m.sessions.at(-1);
+     if(!session||session.workoutId!==w.id){
+      session={workoutId:w.id,date:w.date,title:w.title||'Workout',sets:0,names:[]};
+      m.sessions.push(session)
+     }
+     session.sets+=weighted;
+     if(e.name&&!session.names.includes(e.name))session.names.push(e.name);
      if(!m.last)m.last=t;
-     if(m.last===t){
+     if(m.sessions.length===1){
       m.sets+=weighted;
       m.failures+=e.failureSets||0;
       m.lateFailures+=e.lateFailureSets||0;
@@ -2482,6 +2494,7 @@ class Viewer extends HTMLElement{
     }
    }
   }
+  for(const m of historyGroups)m.week=window.hfRecoveryCheck.summarize(m.sessions,now);
   signals=window.hformRecovery.sessionSignals(history,templates,activityGroup,now);
  }
  let nextHistoryCheck=Infinity;
@@ -2507,7 +2520,9 @@ class Viewer extends HTMLElement{
   for(const m of rows){
    const b=button('hfGroupRow hfRestRow','',()=>chooseGroup(m.g));
    const dot=el('span','hfDot');dot.style.background='#'+activityColors[m.g].toString(16).padStart(6,'0');
-   b.append(dot,el('b','',fineGroups[m.g]),el('small','',since(m.last)+' · '+m.sets+' sets'+(m.failures?' · '+m.failures+' to failure':'')));dock.append(b)
+   const title=el('b','',fineGroups[m.g]);
+   const badge=el('small','hfLoadLabel',window.hfRecoveryCheck.labels[m.week.level]);badge.dataset.level=m.week.level;title.append(badge);
+   b.append(dot,title,el('small','',since(m.last)+' · '+m.sets+' sets'+(m.failures?' · '+m.failures+' to failure':'')));dock.append(b)
   }
  }
  function toolsFor(label,update){
@@ -2730,7 +2745,12 @@ class Viewer extends HTMLElement{
    if(!signals.some(item=>!dismissed.has(item.key)&&(item.status!=='checkIn'||recovery)))return;
    line.append(' ',button('hfRetry','Workout notes',()=>{mode='notices';fullFocus();invalidate();info()}));
   };
-  if(recovery&&activity){line.textContent='Time, volume and logged failure';showNotices();return}
+  if(recovery&&activity){
+   const above=historyGroups.filter(m=>['above','high'].includes(m.week.level)).length;
+   if(above)line.append(button('hfRetry',above+(above===1?' group':' groups')+' above usual ↗',()=>{mode='rest';fullFocus();invalidate();info()}));
+   else line.textContent='Time, volume and logged failure';
+   showNotices();return
+  }
   if(!activity){line.textContent='Waiting for Hevy';return}
   const coverage=activity.all?Math.round(activity.mapped/activity.all*100):100;
   line.textContent=activity.count+(activity.count===1?' workout · ':' workouts · ')+activity.mapped+(activity.mapped===1?' mapped set':' mapped sets')+(coverage<100?' · '+coverage+'% coverage':'');
@@ -2774,7 +2794,7 @@ class Viewer extends HTMLElement{
   if(mode&&!dock.contains(document.activeElement))info();
  }
  function activityLabel(g){
-  return recovery?'Last trained · '+since(historyGroups[g]?.last):fineGroups[g]+' · '+activity.muscles[g].score+' weighted sets';
+  return recovery?window.hfRecoveryCheck.labels[historyGroups[g].week.level]+' · '+since(historyGroups[g]?.last):fineGroups[g]+' · '+activity.muscles[g].score+' weighted sets';
  }
  function activityCard(g){
   if(!personal||!activityOn||!activity)return;
@@ -2785,7 +2805,8 @@ class Viewer extends HTMLElement{
     const detail=r.lateFailures?' Extra load fades more slowly after two comparable working sets.':' These sets add to estimated load.';
     card.append(el('small','hfFailureDetail',r.failures+' '+(r.failures===1?'set':'sets')+' to failure.'+detail));
    }
-   card.append(el('small','','The colour estimates recent load. Check how you feel during warm-up.'));
+   const noted=signals.some(s=>s.group===g&&s.status!=='checkIn'&&!dismissed.has(s.key));
+   window.hfRecoveryCheck.append(card,g,fineGroups[g],r,workoutLink,noted?()=>{mode='notices';fullFocus();invalidate();info()}:null);
    return card
   }
   const m=activity.muscles[g];if(!m)return;
@@ -2914,7 +2935,8 @@ class Viewer extends HTMLElement{
    const subtitle=el('div','hfAnatomyLine',anatomyLine(m));dock.append(subtitle);
    if(personal&&activityOn&&activity){
     const detail=el('details','hfStatsFold'),summary=el('summary','',activityLabel(m.group));
-    detail.append(summary,activityCard(m.group));dock.append(detail)
+    detail.append(summary,activityCard(m.group));dock.append(detail);
+    if(recovery)summary.setAttribute('aria-label',summary.textContent+'. View latest sets, check in and see sources')
    }
    const siblings=el('div','hfSibling');
    for(const id of idsByGroup(m.group)){
