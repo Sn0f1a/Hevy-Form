@@ -90,12 +90,16 @@ window.hfGuideEquipment = function (T, root) {
     return surface(map?0xffffff:0x9caab2,.45,.46,{map,bumpMap:map,bumpScale:.042});
   }
   let grip;
+  function shortMass(value){
+    const short=Number(value.toFixed(2));
+    return (Math.abs(short-value)>1e-8?'≈':'')+short;
+  }
   function tag(parent,x,y,z,size,weight,unit){
     const map=print((c,d)=>{
       c.fillStyle='#172127';c.fillRect(0,0,d,d);
       if(weight==null)logo(c,d/2,d/2,d*.77);
       else{
-        c.textAlign='center';c.fillStyle='#eff4f5';c.font='bold 86px sans-serif';c.fillText(String(weight),128,143,224);
+        c.textAlign='center';c.fillStyle='#eff4f5';c.font='bold 86px sans-serif';c.fillText(shortMass(weight),128,143,224);
         c.fillStyle='#b5f47a';c.font='bold 46px sans-serif';c.fillText(unit.toUpperCase(),128,204);
       }
     });
@@ -118,6 +122,7 @@ window.hfGuideEquipment = function (T, root) {
     const {unit='kg',plates=[],kind,weight,bar}=data||{};
     if(!data?.exact||!['kg','lb'].includes(unit)||!Array.isArray(plates)||!Number.isFinite(weight))return null;
     const items=[],belt=kind==='belt';
+    if(!belt&&(!Number.isFinite(bar)||bar<0))return null;
     let span=0,total=belt?0:bar;
     for(const value of plates){
       const i=rank(value,unit);
@@ -152,7 +157,7 @@ window.hfGuideEquipment = function (T, root) {
         if(value==null)logo(c,0,y,.49);
         else{
           c.fillStyle=ink;c.font='bold '+height+'px sans-serif';
-          c.fillText(String(value)+(solid?'':' '+unit.toUpperCase()),0,y,solid?1.32:1.04);
+          c.fillText(shortMass(value)+(solid?'':' '+unit.toUpperCase()),0,y,solid?1.32:1.04);
           if(solid){
             c.font='bold .24px sans-serif';c.fillStyle='#b5f47a';c.fillText(unit.toUpperCase(),0,.47);
           }
@@ -162,8 +167,8 @@ window.hfGuideEquipment = function (T, root) {
     });
     return new T.MeshStandardMaterial({color:map?0xffffff:color,metalness:solid?.11:.26,roughness:.47,map});
   }
-  function disc(parent,{r,width,color,value,unit},x,name='Weight plate',solid=false){
-    const h=width/2,inner=solid?0:2.625,hub=solid?r*.6:3.55;
+  function plateParts({r,width,color,value,unit},solid){
+    const h=width/2,inner=solid?0:3.3,hub=solid?r*.6:3.55;
     const face=[[inner,h*.78],[inner+.16,h*.96],[hub,h*.96],[hub+.22,h*.76],[r*.84,h*.76],
       [r*.88,h],[r*.96,h],[r,h*.74]];
     const path=[...face.slice().reverse().map(([a,b])=>[a,-b]),...face];
@@ -179,9 +184,25 @@ window.hfGuideEquipment = function (T, root) {
     // LatheGeometry winds outward for a bottom-to-top outer wall.
     const idx=geo.index.array;
     for(let i=0;i<idx.length;i+=3)[idx[i],idx[i+1]]=[idx[i+1],idx[i]];
-    const o=add(parent,name,geo,label(color,r,value,unit,solid),x);
+    let ring;
+    if(!solid){
+      // A separate turned metal sleeve lines the bore. Both machined faces
+      // terminate inside the rim plane, even when two discs touch.
+      const hubProfile=[[2.625,-h*.83],[2.75,-h*.96],[3.23,-h*.96],[3.3,-h*.78],
+        [3.3,h*.78],[3.23,h*.96],[2.75,h*.96],[2.625,h*.83],[2.625,-h*.83]];
+      ring=new T.LatheGeometry(hubProfile.map(p=>new T.Vector2(...p)),32);
+    }
+    return {geo,ring,m:label(color,r,value,unit,solid)};
+  }
+  // One geometry and texture per distinct plate denomination in this set.
+  function disc(parent,item,x,cache,name='Weight plate',solid=false){
+    const {value,unit,width,r}=item;
+    if(!cache.has(value))cache.set(value,plateParts(item,solid));
+    const {geo,m,ring}=cache.get(value);
+    const o=add(parent,name,geo,m,x);
     o.rotation.z=pi/2;
     o.userData={weight:value,unit,width,r};
+    if(ring)add(o,'Metal hub',ring,steel);
     return o;
   }
   // The belt follows the original waist section just above the iliac crest.
@@ -241,13 +262,16 @@ window.hfGuideEquipment = function (T, root) {
       }
     };
     let stackKey;
-    return {load,update(trunk,data){
+    return {load,hide(){
+      if(stackKey){release(plate);stackKey=undefined}
+    },update(trunk,data){
       const key=data?JSON.stringify(data):'';
       if(key!==stackKey){
         stackKey=key;
         release(plate);
         const plan=stack(data,9.5)||generic(13.7);
-        for(const item of plan.items)disc(plate,item,item.offset+(item.width-plan.span)/2);
+        const parts=new Map();
+        for(const item of plan.items)disc(plate,item,item.offset+(item.width-plan.span)/2,parts);
         plate.userData={span:plan.span,r:plan.items[0]?.r||0};
       }
       belt.position.copy(trunk.position);
@@ -297,10 +321,11 @@ window.hfGuideEquipment = function (T, root) {
       if(other)bottom.lerp(other.position.clone().add(V(0,-8.31,10.6).applyQuaternion(other.quaternion)),.5);
       const half=other?Math.abs(foot.position.x-other.position.x)/2:0;
       guide.position.copy(top).add(V(0,-4,0));
+      const halfWidth=1.61*Math.sqrt(145/Math.max(145,top.distanceTo(bottom)));
       let section=0;
       function at(center,width,normal){
         for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
-          const p=center.clone().addScaledVector(width,1.61*u).addScaledVector(normal,.24*v);
+          const p=center.clone().addScaledVector(width,halfWidth*u).addScaledVector(normal,.24*v);
           positions.setXYZ(section++,p.x,p.y,p.z);
         }
       }
@@ -330,14 +355,14 @@ window.hfGuideEquipment = function (T, root) {
   }
   function olympic(g,smith,press,bar,data){
     const moving=group('Olympic bar',g);
-    const plan=stack(data,39)||generic(18);
-    moving.userData={span:plan.span,unit:data?.unit,total:data?.weight};
+    const parts=new Map(),plan=stack(data,39)||generic(18);
+    moving.userData={span:plan.span,unit:data?.unit,total:plan.items.length&&!plan.items[0].value?undefined:data?.weight};
     for(const s of [-1,1]){
       // Grip, indicator rings, sleeve shoulders, stop collar and end button.
       rod(moving,'81 cm mark',iron,s*40.5,0,0,1.455,.46,X);
       rod(moving,'Sleeve shoulder',steel,s*64.5,0,0,3.8,3,X);
       rod(moving,'50 mm sleeve',steel,s*88,0,0,2.5,44,X);
-      for(const item of plan.items)disc(moving,item,s*(66+item.offset+item.width/2));
+      for(const item of plan.items)disc(moving,item,s*(66+item.offset+item.width/2),parts);
       if(plan.items.length){
         rod(moving,'Lock collar',iron,s*(67.5+plan.span),0,0,3.6,3,X);
         box(moving,'Clamp',bright,s*(67.5+plan.span),3.7,0,2,1.1,2.6);
@@ -362,12 +387,13 @@ window.hfGuideEquipment = function (T, root) {
     const mass=(data?.weight??0)*(data?.unit==='lb'?.45359237:1);
     const width=data?Math.min(7,3+Math.sqrt(mass)*.65):5;
     const r=data?Math.min(6.2,3.8+Math.sqrt(mass)*.53):5.3;
+    const parts=new Map();
     const heads=dumbbells.map(()=>{
       const set=group('Dumbbell',g);
       for(const s of [-1,1]){
         rod(set,'Dumbbell ferrule',steel,s*7.04,0,0,2.3,.52,X);
         disc(set,{r,width,color:0x34414b,value:data?.weight,unit:data?.unit},
-          s*(7.3+width/2),'Dumbbell head',true);
+          s*(7.3+width/2),parts,'Dumbbell head',true);
       }
       return set;
     });
@@ -376,10 +402,14 @@ window.hfGuideEquipment = function (T, root) {
       handle.material=grip;
       handle.scale.y=13.56;
       heads[i].position.copy(handle.position);
-      heads[i].quaternion.copy(handle.quaternion).multiply(turn);
+      // Resolve the roll with a world-up reference. An overhand and an
+      // underhand grasp of the same handle should not invert its markings.
+      const axis=Y.clone().applyQuaternion(handle.quaternion);
+      const front=axis.clone().cross(Y).normalize();
+      const up=front.clone().cross(axis);
+      heads[i].quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(axis,up,front));
     });
   }
-  const turn=new T.Quaternion().setFromUnitVectors(X,Y);
   function kettlebell(g,kb,data){
     const face=group('Kettlebell face',g);
     // Keep the handle in its authored grip frame and put a raised weight
@@ -387,9 +417,13 @@ window.hfGuideEquipment = function (T, root) {
     kb.group.children[0].material=graphite;
     kb.group.children[1].material=grip;
     for(const s of [-1,1]){
+      const arc=new T.CatmullRomCurve3([V(10.82*s),V(12.7*s,-.62),V(13.13*s,-3.3),V(7*s,-14.5)]);
+      add(face,'Cast handle',new T.TubeGeometry(arc,14,1.6,12,false),iron);
       rod(face,'Cast boss',rubber,0,-21.82,s*9.65,5.7,1.9,Z);
       tag(face,0,-21.82,s*10.64,7.9,data?.weight,data?.unit).rotation.y=s<0?pi:0;
     }
+    kb.group.children[1].scale.y=21.7;
+    kb.group.children[2].visible=kb.group.children[3].visible=false;
     return ()=>face.position.copy(kb.group.position);
   }
 
@@ -398,8 +432,10 @@ window.hfGuideEquipment = function (T, root) {
   function cableStation(g,cable,data){
     const rig=group('Low pulley station',g);
     const cord=surfaceForWire();
+    const track=new T.TorusGeometry(4,.29,6,36);
     function pulley(x,y,z,axis){
       rod(rig,'Sheave',iron,x,y,z,3.72,1.6,axis);
+      add(rig,'Pulley groove',track,cord,x,y,z).quaternion.setFromUnitVectors(Z,axis);
       for(const side of [-1,1]){
         const v=axis.clone().multiplyScalar(side*1.1);
         rod(rig,'Flange',graphite,x+v.x,y,z+v.z,4.38,.6,axis);
@@ -432,13 +468,24 @@ window.hfGuideEquipment = function (T, root) {
     const top=base+count*pitch+1;
     for(const s of [-1,1])rod(rig,'Stack rail',steel,37+s*7.5,72,85,.86,138);
     box(rig,'Rubber stop',rubber,37,2,85,22,4,14);
-    for(let i=0;i<count;i++){
-      const row=i>=count-selected?stack:rig;
-      box(row,'Stack slab',i%2?graphite:rubber,37,slab(i),85,20,pitch-.24,11.8);
+    function slabs(parent,first,length){
+      if(!length)return;
+      const mesh=new T.InstancedMesh(boxGeo,graphite,length);
+      mesh.name='Stack slabs';
+      const matrix=new T.Matrix4().makeScale(20,pitch-.24,11.8);
+      for(let i=0;i<length;i++){
+        matrix.setPosition(37,slab(first+i),85);
+        mesh.setMatrixAt(i,matrix);
+      }
+      parent.add(mesh);
     }
+    slabs(rig,0,count-selected);
+    slabs(stack,count-selected,selected);
     rod(stack,'Selector pin',bright,37,bottom,92,.72,3.6,Z);
     box(stack,'Counterweight head',graphite,37,top,85,20,2,12);
-    tag(stack,37,top-4,91.14,8.5,amount,unit);
+    const size=Math.min(8.5,selected*pitch);
+    tag(stack,37,top+1-size/2,91.14,size,amount,unit);
+    tag(stack,47.02,top+1-size/2,85,size,amount,unit).rotation.y=pi/2;
     const handle=group('Curl connection',g);
     cable.group.children[0].material=grip;
     cable.group.children[1].material=steel;
@@ -532,9 +579,13 @@ window.hfGuideEquipment = function (T, root) {
           }
         }
       }
-      if(neutral)for(const d of [-15,15]){
-        rod(g,'Overhead beam',iron,0,y+1.6,z+d,1.8,130,X);
-        for(const s of [-1,1])box(g,'Overhead mount',graphite,62*s,y+12,z+d,4,20,4);
+      // Two independent brackets leave the central ascent lane completely
+      // open. Bridging the grips here would obstruct the head and chest.
+      if(neutral)for(const d of [-15,15])for(const h of handles){
+        const x=h.position.x,s=Math.sign(x);
+        rod(g,'Handle hanger',steel,x,y+5,z+d,1.65,10);
+        rod(g,'Overhead beam',iron,x+s*17.5,y+10,z+d,1.8,35,X);
+        box(g,'Overhead mount',graphite,x+s*35,y+18,z+d,4,17,4);
       }
     }else if(bar.visible){
       bar.material=grip;
@@ -621,6 +672,7 @@ window.hfGuideEquipment = function (T, root) {
     if(load)load.load.visible=weighted;
     if(band)band.loop.visible=assisted;
     if(weighted)load.update(trunk,data?.kind==='belt'?data:null);
+    else load?.hide();
     if(assisted)band.update(bar,foot,props.variant==='single'?null:props.sides?.[1].foot);
     props.plates?.forEach(o=>o.visible=false);
     if(props.cable?.group.visible){

@@ -10,17 +10,110 @@ window.hfArticulation4314={"p":[4046156,600024],"j":[4646180,400016],"w":[504619
 (()=>{
 const T=window.THREE,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Y=V(0,1),X=V(1),pi=Math.PI,rad=pi/180;
 const names=['Chest','Shoulders','Biceps','Triceps','Forearms','Abs','Obliques','Upper back','Lats','Lower back','Glutes','Quads','Hamstrings','Calves'];
-const zones={
-'Bodyweight squat':[11,10,12,5],'Squat (barbell)':[11,10,12,9],'Pause squat':[11,10,12,5],'Sumo squat':[11,10,12,5],
-'Push-up':[0,3,1,5],'Wide push-up':[0,3,1],'Close-grip push-up':[3,0,1],'Diamond push-up':[3,0,1],'Knee push-up':[0,3,1],'Incline push-up':[0,3,1],'Decline push-up':[0,3,1],
-'Forearm plank':[5,6,1],'High plank':[5,6,1],'Bench press (barbell)':[0,3,1],
-'Pull-up':[8,2,7,4],'Chin-up':[8,2,7,4],'Dead hang':[4,8],'Hanging knee raise':[5,4],'Hanging leg raise':[5,4],'Hanging L-sit':[5,4],
-'Glute bridge':[10,12,5],'Wall sit':[11,10],'Pike push-up':[1,3,0],'Parallel bar dip':[3,0,1],'L-sit':[5,3,1],'Handstand':[1,3,5],'Wall handstand':[1,3,5],'Lying leg raise':[5,6]};
-Object.assign(zones,{'Box squat':[11,10,12],'Neutral grip pull-up':[8,2,7,4],'Weighted pull-up':[8,2,7,4],'Active hang':[8,4,7],'Wall handstand push-up':[1,3,5],'Handstand push-up':[1,3,5],'Australian pull-up':[7,8,2],'Feet-elevated row':[7,8,2],'Ring row':[7,8,2],'Front lever':[8,5,7],'Back lever':[1,8,5],'Hollow body hold':[5,6],'Reverse plank':[10,12,3]});
-Object.assign(zones,{'Bar muscle-up (strict)':[8,2,0,3,5],'Pseudo planche push-up':[1,0,3],'Archer push-up (one side)':[0,3,1],'Elevated pike push-up':[1,3,0],'Bench dip':[3,1,0],'Ring dip':[3,0,1],'Straight bar dip':[3,0,1],'Assisted pull-up':[8,2,7],'Commando pull-up':[8,2,4],'Pistol squat':[11,10,5],'Assisted pistol squat':[11,10,5],'Shrimp squat':[11,10,5],'Split squat':[11,10,12],'Bulgarian split squat':[11,10,12],'Forward lunge':[11,10,12],'Reverse lunge':[11,10,12],'Toes to bar':[5,8,4],'Seated knee tuck':[5,6],'Reverse crunch':[5,6],'Sit-up':[5,6],'V-up':[5,6],'Hip thrust':[10,12,11],'Side plank':[6,5,1],'Full planche':[1,5,3]});
-Object.assign(zones,{'Weighted dip':[3,0,1],'Chest dip (weighted)':[0,3,1],'Weighted chin-up':[8,2,7,4]});
-const previewMoves={'Lateral raise (dumbbell)':[1],'Front raise (dumbbell)':[1],'Reverse fly (dumbbell)':[1,7],'Biceps curl (dumbbell)':[2,4],'Standing calf raise':[13],'Standing hip abduction':[10],'Kettlebell deadlift':[10,12,11,9],'Cable biceps curl':[2,4],
- 'Walking lunge':[11,10,12],'Reverse biceps curl (dumbbell)':[4,2],'Reverse biceps curl (cable)':[4,2],'Squat (smith machine)':[11,10,12,9],'Bench press (smith machine)':[0,3,1]};Object.assign(zones,previewMoves);window.hfPreviewMoves=previewMoves;
+// Movement roles, sources and limitations: docs/MUSCLE_ROLES.md.
+// Preserve the original zone API for the catalog. No role changes a logged set.
+const muscleRoles=window.hfMuscleRoles={
+ "Bodyweight squat":[[11,10],[14,13],[5,9]],
+ "Squat (barbell)":[[11,10],[14,9],[5,13]],
+ "Pause squat":[[11,10],[14,9],[5,13]],
+ "Sumo squat":[[11,10],[14],[5,9,13]],
+ "Push-up":[[0],[3,1],[17,5]],
+ "Wide push-up":[[0],[1,3],[17,5]],
+ "Close-grip push-up":[[3],[0,1],[17,5]],
+ "Diamond push-up":[[3],[0,1],[17,5]],
+ "Knee push-up":[[0],[3,1],[17,5]],
+ "Incline push-up":[[0],[3,1],[17,5]],
+ "Decline push-up":[[0],[1,3],[17,5]],
+ "Forearm plank":[[5],[6],[1,10,17]],
+ "High plank":[[5],[6,17],[1,3,10]],
+ "Bench press (barbell)":[[0],[3,1],[7,4]],
+ "Pull-up":[[8],[2,7],[4,1,5]],
+ "Chin-up":[[8],[2,7],[4,0,5]],
+ "Dead hang":[[4],[8],[7]],
+ "Hanging knee raise":[[5,16],[6],[4,8]],
+ "Hanging leg raise":[[5,16],[6],[11,4,8]],
+ "Hanging L-sit":[[5,16],[11],[4,8,6]],
+ "Glute bridge":[[10],[12],[5,9]],
+ "Wall sit":[[11],[10],[13,5]],
+ "Pike push-up":[[1],[3,0],[17,5]],
+ "Parallel bar dip":[[3,0],[1],[17,4]],
+ "L-sit":[[5,16],[3,11],[1,17,4]],
+ "Handstand":[[1],[3,17],[4,5,10]],
+ "Wall handstand":[[1],[3,17],[4,5,10]],
+ "Lying leg raise":[[16],[5],[6,11]],
+ "Box squat":[[11,10],[14,9],[5,13]],
+ "Neutral grip pull-up":[[8],[2,7],[4,1,5]],
+ "Weighted pull-up":[[8],[2,7],[4,1,5]],
+ "Active hang":[[7],[8,4],[17,5]],
+ "Wall handstand push-up":[[1],[3,17],[7,5]],
+ "Handstand push-up":[[1],[3,17],[4,7,5]],
+ "Australian pull-up":[[7,8],[2,1],[4,5,10]],
+ "Feet-elevated row":[[7,8],[2,1],[4,5,10]],
+ "Ring row":[[7,8],[2,1],[4,5,10]],
+ "Front lever":[[8],[7,5,1],[4,3,10]],
+ "Back lever":[[1,2],[0,9],[5,4,10]],
+ "Hollow body hold":[[5],[6],[16,11,1]],
+ "Reverse plank":[[10],[12,9],[1,3,5]],
+ "Bar muscle-up (strict)":[[8,3],[0,2,7],[1,4,5]],
+ "Pseudo planche push-up":[[1,0],[3,17],[4,5]],
+ "Archer push-up (one side)":[[0],[3,1],[17,6,5]],
+ "Elevated pike push-up":[[1],[3,0],[17,5]],
+ "Bench dip":[[3],[0,1],[4,17]],
+ "Ring dip":[[3,0],[1],[4,17,5]],
+ "Straight bar dip":[[0,3],[1],[4,17,5]],
+ "Assisted pull-up":[[8],[2,7],[4,1,5]],
+ "Commando pull-up":[[8],[2,7],[4,6]],
+ "Pistol squat":[[11,10],[14,13],[16,5,18]],
+ "Assisted pistol squat":[[11,10],[14,13],[16,4,5]],
+ "Shrimp squat":[[11,10],[14,13],[5,18]],
+ "Split squat":[[11,10],[14,12],[13,5,18]],
+ "Bulgarian split squat":[[11,10],[14,12],[13,5,18]],
+ "Forward lunge":[[11,10],[14,12],[13,18,5]],
+ "Reverse lunge":[[11,10],[14,12],[13,18,5]],
+ "Toes to bar":[[5,16],[8,6],[4,11]],
+ "Seated knee tuck":[[5,16],[11],[6,1]],
+ "Reverse crunch":[[5],[6],[16]],
+ "Sit-up":[[5],[16,6],[11]],
+ "V-up":[[5,16],[6],[11]],
+ "Hip thrust":[[10],[12],[11,5]],
+ "Side plank":[[6],[5,10],[1,17]],
+ "Full planche":[[1],[17,5,0],[3,4,10]],
+ "Weighted dip":[[3,0],[1],[17,4,5]],
+ "Chest dip (weighted)":[[0],[3,1],[17,4,5]],
+ "Weighted chin-up":[[8],[2,7],[4,0,5]],
+ "Lateral raise (dumbbell)":[[1],[7],[4,17]],
+ "Front raise (dumbbell)":[[1],[0],[4,17]],
+ "Reverse fly (dumbbell)":[[1],[7],[4,9]],
+ "Biceps curl (dumbbell)":[[2],[4],[1]],
+ "Standing calf raise":[[13],[15],[10,5]],
+ "Standing hip abduction":[[10],[18],[6,5]],
+ "Kettlebell deadlift":[[10,12],[11,9],[4,5,8]],
+ "Cable biceps curl":[[2],[4],[1]],
+ "Walking lunge":[[11,10],[12,14],[13,5,18]],
+ "Reverse biceps curl (dumbbell)":[[4],[2],[1]],
+ "Reverse biceps curl (cable)":[[4],[2],[1]],
+ "Squat (smith machine)":[[11,10],[14,9],[5,13]],
+ "Bench press (smith machine)":[[0],[3,1],[7,4]]
+};
+const zones=Object.fromEntries(Object.entries(muscleRoles).map(([name,roles])=>[name,roles.flat()]));
+const previewMoves=window.hfPreviewMoves=Object.fromEntries(Object.entries(zones).filter(([name])=>["Lateral raise (dumbbell)", "Front raise (dumbbell)", "Reverse fly (dumbbell)", "Biceps curl (dumbbell)", "Standing calf raise", "Standing hip abduction", "Kettlebell deadlift", "Cable biceps curl", "Walking lunge", "Reverse biceps curl (dumbbell)", "Reverse biceps curl (cable)", "Squat (smith machine)", "Bench press (smith machine)"].includes(name)));
+const roleLabels=['Primary','Secondary','Involved'];
+const roleHints=['Main effort','Assists the movement','Stability or grip'];
+const roleColors=[0xf05a52,0xf5c848,0x37cabb];
+const roleIndex=(name,g)=>muscleRoles[name]?.findIndex(list=>list.includes(g))??-1;
+function headsFor(name,g){
+ if(g===1){
+  if(name==='Lateral raise (dumbbell)')return [3];
+  if(/reverse fly|row|Australian|front lever|pull-up|chin-up/i.test(name)&&!name.includes('muscle-up'))return [4];
+  if(/handstand|pike/i.test(name))return [2,3];
+  return [2]
+ }
+ if(g===4&&/^Reverse biceps/.test(name))return [12,13,53,54];
+ if(g===4&&/hang|pull-up|chin-up|deadlift|row|fly|raise/i.test(name))return [11,13,51,52];
+ if(g===10&&/hip abduction|side plank/i.test(name))return [27];
+ if(g===15&&name==='Standing calf raise')return [43];
+ return null
+}
 const variants=window.hfMotionVariants={
  'Assisted pull-up':[['','Both feet'],['single','One foot']],
  'Standing calf raise':[['','Floor'],['step','Full range on step'],['lower','Heel drop to neutral']],
@@ -90,11 +183,12 @@ function exerciseMatches(muscle){
  for(const item of library){
   if(item.custom&&hevyGroup[item.muscle]!==g)continue;
   const title=item.title,groupList=zones[item.profile||item.preview]||zones[title]||[],exact=!!hint?.test(title);
-  const primary=groupList[0]===g||hevyGroup[item.muscle]===g;
+  const role=roleIndex(item.profile||item.preview||title,g);
+  const primary=role===0||(role<0&&hevyGroup[item.muscle]===g);
   const linked=groupList.includes(g)||primary||(g===14&&/sumo squat|cossack|adduction/i.test(title))||(g===15&&/tibialis raise/i.test(title));
   if(!linked&&!exact)continue;
   if(seen.has(title.toLowerCase()))continue;seen.add(title.toLowerCase());
-  out.push({item,rank:exact?0:primary?1:2,why:exact?'Relevant movement':primary?'Primary group · head unverified':'Secondary group · head unverified'});
+  out.push({item,rank:exact?0:primary?1:2,why:exact?'Relevant movement':primary?'Primary group · head unverified':role===2?'Involved group · head unverified':'Secondary group · head unverified'});
  }
  return out.sort((a,b)=>a.rank-b.rank||Number(!(a.item.profile||a.item.preview))-Number(!(b.item.profile||b.item.preview))||a.item.title.localeCompare(b.item.title))
 }
@@ -1223,7 +1317,7 @@ function cpuDeform(mesh,i,target){
    const half=t<.5?0:1,u=t*2-half,lead=half?-1:1,step=68;
    const lift=Math.sin(pi*u)**2,progress=smooth(u),swing=smooth((u-.16)/.68);
    travel=step*(half+progress);style='squat';angle=10-6*lift;
-   H=V(lead*5*lift,49+40*lift,1.5*Math.sin(2*pi*u));
+   H=V(lead*7.8*lift,49+43.5*lift,1.5*Math.sin(2*pi*u));
    for(const o of targets){
     const support=o.s===lead,roll=support?smooth((u-.54)/.43):1-smooth((u-.12)/.5);
     const z=step*((support?.5:-.5+2*swing)-progress);
@@ -1231,7 +1325,7 @@ function cpuDeform(mesh,i,target){
     setFoot(o,o.s*11,z,height,73*roll,o.s*4);
     pivotFoot(o);o.swing=height>.00001;o.knee=V(o.s*.05,0,1);
    }
-   armFree=together;cam=[0,88,0,203,1.12,.07]
+   armFree=together;cam=[0,88,0,203,1.12,.26]
   }else if(split){
    style='squat';const lunge=/lunge/i.test(n),bul=n==='Bulgarian split squat',rev=n==='Reverse lunge',step=2*Math.min(t,1-t);
    const stride=lunge?smooth(step/.58):1,drop=lunge?smooth((step-.32)/.68):q;
@@ -1358,7 +1452,7 @@ function cpuDeform(mesh,i,target){
     footFree=(o,B)=>B.clone().add(V(0,0,-85.9));cam=[0,36,-32,145,1.25,.12]
    }
    else if(n==='Side plank'){// True side-lying frame, no rotation of equipment or floor.
-    const tilt=73.40;fromShoulder(V(0,29+elbowRest+20*Math.sin(tilt*rad),40),tilt);style='side';cam=[0,40,0,153,1.15,.12];
+    const tilt=71.95;fromShoulder(V(0,29+elbowRest+20*Math.sin(tilt*rad),40),tilt);style='side';cam=[0,40,0,153,1.15,.12];
     footFree=(o,B)=>B.clone().add(V(o.s*1,0,-85.9));
    }
    else if(lever){
@@ -1390,7 +1484,7 @@ function cpuDeform(mesh,i,target){
    const thrust=n==='Hip thrust';
    // Preserve the upper-back contact as the scapular contour rolls
    // across the front edge of the pad.
-   const S=V(0,thrust?48-4.77*q:12.22-3.1*q,thrust?-54:-52);angle=thrust?mix(-62,-90,q):mix(-92,-113,q);H=S.clone().addScaledVector(dir(angle),-52);headAngle=-90+20*q;feetSpan(13,thrust?56:53);targets.forEach(o=>o.knee=V(0,1,.12));
+   const S=V(0,thrust?48-4.77*q:11.94-2.7*q-1.86*q*(1-q),thrust?-54:-52);angle=thrust?mix(-62,-90,q):mix(-92,-113,q);H=S.clone().addScaledVector(dir(angle),-52);headAngle=-95+12*q;feetSpan(13,thrust?56:53);targets.forEach(o=>o.knee=V(0,1,.12));
    if(thrust){boxAt(-62,32.14,82,24);armFree=atWaist;headAngle=angle+12}
    else targets.forEach(o=>{setHand(o,o.s*26,2,0);o.elbow=V(o.s*.94,.28,-.24)});
    cam=[0,thrust?43:31,0,144,1.26,.12]
@@ -1400,7 +1494,7 @@ function cpuDeform(mesh,i,target){
    H=V(0,cr?16+12*q:seated,0);
    angle=sit?mix(-90,-20,q):v?mix(-90,-40,q):tuck?mix(-56,-38,q):cr?mix(-90,-105,q):hollow?-76:-90;
    if(cr){
-    curl=19*q;fromShoulder(V(0,12.25-1.6*q,-52),-92-8*q);
+    curl=19*q;fromShoulder(V(0,11.95-1.4*q,-52),-92-8*q);
     headAngle=-87+5*q;
    }else if(sit)headAngle=angle+17-11*q;
    else if(v||tuck||hollow)headAngle=angle+(tuck?12:hollow?16:14-6*q);
@@ -1425,7 +1519,7 @@ function cpuDeform(mesh,i,target){
      }
      o.elbow=V(o.s*.65,0,0).addScaledVector(u,-1).addScaledVector(f,o.s>0?1.26:.58);
      o.palm=f.clone().negate();o.handDirection=V(-o.s*.87,0,0).addScaledVector(u,.38);
-     return S.add(V(-o.s*3,0,0)).addScaledVector(u,-8+o.s*5).addScaledVector(f,o.s>0?26:16.5);
+     return S.add(V(-o.s*(o.s>0?3:.1),0,0)).addScaledVector(u,-8+o.s*5).addScaledVector(f,o.s>0?26:16.5);
     }
     if(v){
      // Reach from overhead to the shins, keeping the elbows extended.
@@ -1464,7 +1558,7 @@ function cpuDeform(mesh,i,target){
    else if(n==='Standing hip abduction'){armFree=atWaist;H.x=-7.6-2*q;setFoot(targets[0],-11,0);footFree=(o,B)=>{if(o.s<0)return o.foot;const a=.08+.59*q;
     return B.clone().add(V(83.8*Math.sin(a),-83.8*Math.cos(a),0))}}
    else feetSpan(11,0);
-   if(n.includes('(dumbbell)'))style='dumbbell';if(n==='Cable biceps curl'||n==='Reverse biceps curl (cable)')style='cableCurl';
+   if(n.includes('(dumbbell)'))style='dumbbell';if(n==='Cable biceps curl'||n==='Reverse biceps curl (cable)'){style='cableCurl';cam[4]=1.18}
   }else{feetSpan(n?14:12.6);style='neutral';if(!n)for(const o of targets){o.footYaw=o.s*10;o.explicitE=V(o.s*26.1,116.7,-1.8);o.hand=V(o.s*31,90.6,3.2)}}
   // Resolve fixed contact targets jointly. Body translation is the adjustable degree of freedom;
   // the platform, hand anchor and planted foot remain in world space.
@@ -1476,7 +1570,10 @@ function cpuDeform(mesh,i,target){
   updateGrips();
   trunk.position.copy(shoulder()).addScaledVector(up,-52);trunk.rotation.set(angle*rad,0,0);
   pelvis.position.copy(H);pelvis.rotation.set((style==='squat'?angle*.48:angle-curl)*rad,0,0);
-  head.position.copy(shoulder()).addScaledVector(up,9);head.rotation.set((headAngle??angle-(style==='squat'?angle*.45:0))*rad,0,0);
+  // The cervical spine can extend independently of the thorax when
+  // the head rests against the floor during a bridge.
+  const neck=n==='Glute bridge'?dir(-92-3*q):up;
+  head.position.copy(shoulder()).addScaledVector(neck,9);head.rotation.set((headAngle??angle-(style==='squat'?angle*.45:0))*rad,0,0);
   audit.name=n;audit.legs=[];audit.arms=[];audit.grips=[];audit.contacts=[];audit.seat=seatContact?{...seatContact,H:H.clone()}:null;
   // Fixed support anchors then two-link IK, no axial length scaling.
   function seg(g,a,b,axis,len){orient(g,a,b,axis);g.scale.set(1,1,1)}
@@ -1528,7 +1625,10 @@ function cpuDeform(mesh,i,target){
    }
    if(style==='side'){ // body lying on side, supporting elbow and stacked feet
     // local x offsets are rotated around the long axis so left/right shoulders stack.
-    const S=shoulder(),lateral=up.clone().cross(X);A.copy(S).addScaledVector(lateral,o.s*20);B.copy(H).addScaledVector(lateral,o.s*9);F=B.clone().addScaledVector(up,-85.9);lk=solve(B,F,43,43,V(1,0,0),LIM.knee,false);K.copy(lk.joint);F=lk.end;
+    const S=shoulder(),lateral=up.clone().cross(X);A.copy(S).addScaledVector(lateral,o.s*20);B.copy(H).addScaledVector(lateral,o.s*9);
+    // Bring both ankles onto the same support line while retaining
+    // the pelvic width and the length of both legs.
+    F=B.clone().addScaledVector(up,-Math.sqrt(85.9**2-3.60**2)).addScaledVector(lateral,-o.s*3.60);lk=solve(B,F,43,43,V(1,0,0).addScaledVector(lateral,o.s*1.25),LIM.knee,false);K.copy(lk.joint);F=lk.end;
     if(o.s<0){o.explicitE=V(0,elbowRest,A.z);W=V(Math.sqrt(27*27-(elbowRest-wristHeight)**2),wristHeight,A.z);o.kind='flat';o.handDirection=V(1,0,0)}else W=A.clone().add(V(0,55.8,1));
    }
    let ak=o.explicitE?{joint:o.explicitE,end:W,error:Math.abs(A.distanceTo(o.explicitE)-29)+Math.abs(o.explicitE.distanceTo(W)-27)}:solve(A,W,29,27,o.elbow,LIM.elbow,o.handFixed);
@@ -1642,15 +1742,18 @@ function cpuDeform(mesh,i,target){
   contact.barB.value.set(...axis.toArray(),bar.scale.y/2);
   contact.seat.value.set(...bench.position.toArray(),bench.visible?1:0);
   contact.extents.value.copy(bench.scale).multiplyScalar(.5);
-  const stamp=isMap?null:ids.join(',')+'|'+sel+'|'+specific;
+  const movement=isMap?'':audit.name;
+  const stamp=isMap?null:movement+'|'+ids.join(',')+'|'+sel+'|'+specific;
   if(!isMap&&stamp===highlight.last)return;
   highlight.last=stamp;energy.fill(0);
   palette[63].set(cold.r,cold.g,cold.b,0);
   for(const a of anatomy){
-   const id=a.id,g=a.group,match=id===sel||specific?.includes(id)||(ids.includes(g)&&!(specific&&g===ids[0]));
+   const id=a.id,g=a.group,role=roleIndex(movement,g);
+   const heads=movement&&ids.length>1?headsFor(movement,g):null;
+   const match=id===sel||specific?.includes(id)||(ids.includes(g)&&(!heads||heads.includes(id)));
    const focus=isMap&&(sel!==null||ids.length>0);
    tint.copy(focus&&!match?dimmed:neutral);
-   if(match)tint.set(id===sel||specific?.includes(id)||g===ids[0]?0xd94b45:0xe9ad68);
+   if(match)tint.set(isMap?0xd94b45:roleColors[role<0?0:role]);
    if(historyMix){
     tint.lerp(new T.Color(colors[g]??0xe5e6e1),historyMix);
     if(focus&&!match)tint.lerp(dimmed,.84);
@@ -1686,10 +1789,10 @@ const motionBounds={"Bodyweight squat":[-31,0,-37,31,175,42,1.06,0.07],
 "Close-grip push-up":[-36,-5,-85,36,74,92,1.22,0.13],
 "Diamond push-up":[-33,-5,-85,33,70,92,1.22,0.13],
 "Knee push-up":[-38,-5,-97,38,67,81,1.22,0.13],
-"Incline push-up":[-38,0,-85,38,112,84,1.22,0.13],
+"Incline push-up":[-38,0,-85,38,114,84,1.22,0.13],
 "Decline push-up":[-38,-5,-85,38,70,92,1.22,0.13],
 "Forearm plank":[-29,-5,-85,29,48,102,1.22,0.13],
-"High plank":[-31,-5,-85,31,74,85,1.22,0.13],
+"High plank":[-31,-5,-85,31,74,84,1.22,0.13],
 "Bench press (barbell)":[-110,0,-90,110,135,68,1.1,0.25],
 "Pull-up":[-41,24,-36,41,252,15,1,0.05],
 "Chin-up":[-29,24,-36,29,252,19,1,0.05],
@@ -1697,14 +1800,14 @@ const motionBounds={"Bodyweight squat":[-31,0,-37,31,175,42,1.06,0.07],
 "Hanging knee raise":[-35,21,-19,35,235,44,1,0.05],
 "Hanging leg raise":[-35,21,-19,35,235,93,1,0.05],
 "Hanging L-sit":[-35,105,-19,35,235,92,1,0.05],
-"Glute bridge":[-33,-5,-82,33,54,72,1.26,0.12],
+"Glute bridge":[-34,-5,-82,34,53,72,1.26,0.12],
 "Wall sit":[-35,0,-56,35,133,19,1.06,0.07],
 "Pike push-up":[-37,-5,-54,37,102,67,1.22,0.13],
 "Parallel bar dip":[-36,8,-21,36,219,32,1.02,0.08],
-"L-sit":[-33,43,-13,33,140,97,1.15,0.1],
+"L-sit":[-33,0,-30,33,140,97,1.15,0.1],
 "Handstand":[-31,-5,-18,31,205,15,0.8,0.03],
 "Wall handstand":[-31,-5,-21,31,205,15,0.8,0.03],
-"Lying leg raise":[-33,-5,-82,33,112,97,1.25,0.12],
+"Lying leg raise":[-34,-5,-82,34,112,97,1.25,0.12],
 "Box squat":[-31,0,-43,31,175,42,1.06,0.07],
 "Neutral grip pull-up":[-42,25,-36,42,252,15,1,0.05],
 "Weighted pull-up":[-41,26,-44,41,251,13,1,0.05],
@@ -1720,9 +1823,9 @@ const motionBounds={"Bodyweight squat":[-31,0,-37,31,175,42,1.06,0.07],
 "Reverse plank":[-30,-5,-78,30,75,98,1.22,0.12],
 "Bar muscle-up (strict)":[-52,19,-47,52,318,29,1.06,0.05],
 "Pseudo planche push-up":[-38,-5,-85,38,72,92,1.22,0.13],
-"Archer push-up (one side)":[-52,-5,-85,58,65,91,1.22,0.13],
+"Archer push-up (one side)":[-61,-5,-85,64,61,90,1.22,0.13],
 "Elevated pike push-up":[-37,-5,-54,37,119,58,1.22,0.13],
-"Bench dip":[-35,0,-24,35,130,101,1.14,0.08],
+"Bench dip":[-35,0,-46,35,130,101,1.14,0.08],
 "Ring dip":[-36,8,-22,36,219,32,1.02,0.08],
 "Straight bar dip":[-37,15,-49,37,220,18,1.02,0.08],
 "Assisted pull-up":[-39,25,-37,39,251,27,1,0.05],
@@ -1736,11 +1839,11 @@ const motionBounds={"Bodyweight squat":[-31,0,-37,31,175,42,1.06,0.07],
 "Reverse lunge":[-30,0,-57,32,172,42,1.12,0.07],
 "Toes to bar":[-35,23,-56,35,235,81,1,0.05],
 "Seated knee tuck":[-42,-5,-69,42,81,97,1.25,0.12],
-"Reverse crunch":[-33,-5,-82,33,106,54,1.25,0.12],
+"Reverse crunch":[-34,-5,-82,34,103,54,1.25,0.12],
 "Sit-up":[-42,0,-82,42,92,73,1.25,0.12],
 "V-up":[-29,0,-122,29,111,97,1.25,0.12],
 "Hip thrust":[-46,0,-84,46,69,75,1.26,0.12],
-"Side plank":[-14,-5,-104,42,145,70,1.15,0.12],
+"Side plank":[-14,-5,-102,42,144,69,1.15,0.12],
 "Full planche":[-39,-5,-125,39,55,58,1.25,0.12],
 "Weighted dip":[-36,15,-28,36,219,32,1.02,0.08],
 "Chest dip (weighted)":[-36,17,-29,36,218,40,1.02,0.08],
@@ -1748,14 +1851,14 @@ const motionBounds={"Bodyweight squat":[-31,0,-37,31,175,42,1.06,0.07],
 "Lateral raise (dumbbell)":[-93,0,-14,93,175,27,0.36,0.04],
 "Front raise (dumbbell)":[-39,0,-14,39,175,75,0.87,0.08],
 "Reverse fly (dumbbell)":[-93,0,-33,93,129,54,0.83,0.13],
-"Biceps curl (dumbbell)":[-37,0,-14,37,175,52,0.36,0.04],
+"Biceps curl (dumbbell)":[-39,0,-14,39,175,52,0.36,0.04],
 "Standing calf raise":[-36,0,-15,36,197,19,0.36,0.04],
 "Standing hip abduction":[-55,0,-14,61,175,19,0.36,0.04],
 "Kettlebell deadlift":[-39,0,-37,39,175,32,1.06,0.07],
-"Cable biceps curl":[-37,0,-14,37,175,108,0.36,0.04],
-"Walking lunge":[-34,0,-36,34,171,58,1.12,0.07],
-"Reverse biceps curl (dumbbell)":[-37,0,-14,37,175,52,0.36,0.04],
-"Reverse biceps curl (cable)":[-37,0,-14,37,175,108,0.36,0.04],
+"Cable biceps curl":[-53,0,-14,49,175,108,1.18,0.04],
+"Walking lunge":[-37,0,-36,37,175,58,1.12,0.26],
+"Reverse biceps curl (dumbbell)":[-39,0,-14,39,175,52,0.36,0.04],
+"Reverse biceps curl (cable)":[-53,0,-14,49,175,108,1.18,0.04],
 "Squat (smith machine)":[-88,0,-36,88,192,29,1.06,0.07],
 "Bench press (smith machine)":[-88,0,-90,88,137,68,1.1,0.25]};// baked
 // Project the swept volume onto the manual view axes. This never depends on t.
@@ -1786,7 +1889,7 @@ function scene(canvas){
  const w=canvas.width/canvas.height;
  render.cam=n?frameGuide(n,w,yaw,pitch):render.rest;
  const [x,y,z,h,a,e]=render.cam;
- body.highlight(selectedGroup!==null?[selectedGroup]:lit&&selected===null?zones[n]||[]:[],selected,selectedGroup===null&&lit&&selected===null?({'Lateral raise (dumbbell)':[3],'Front raise (dumbbell)':[2],'Reverse fly (dumbbell)':[4],'Standing hip abduction':[27]}[n]||null):null,extra?.colors,extra?.heat||0,!n,extra?.hover,extra?.lift,extra?.levels);
+ body.highlight(selectedGroup!==null?[selectedGroup]:lit&&selected===null?zones[n]||[]:[],selected,null,extra?.colors,extra?.heat||0,!n,extra?.hover,extra?.lift,extra?.levels);
  const theta=a+yaw,phi=Math.min(1.43,Math.max(-1.43,e+pitch)),center=V(x,y+pan,z);
  const baseline=n?h:Math.max(h,92/w);
  let length=baseline/zoom;
@@ -2444,7 +2547,14 @@ class Viewer extends HTMLElement{
   host.classList.toggle('hfDockOpen',mode!==null);
   if(opening&&mode&&!reduce)dock.animate([{opacity:.25,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.8,.2,1)'});
   find('.hfBrowse')?.setAttribute('aria-expanded',String(mode!==null));
-  if(!map)for(const g of ids){const b=button('',fineGroups[g],()=>chooseGroup(g),selectedGroup===g||groupFor(selected)===g);tag.append(b)}
+  if(!map)for(const g of ids){
+   const role=roleIndex(n,g),label=roleLabels[role];
+   const b=button('hfRole',fineGroups[g],()=>chooseGroup(g),selectedGroup===g||groupFor(selected)===g);
+   b.style.setProperty('--muscle','#'+roleColors[role].toString(16).padStart(6,'0'));
+   b.dataset.role=role;b.title=label+' · '+roleHints[role];
+   b.setAttribute('aria-label',fineGroups[g]+' · '+label);
+   tag.append(b)
+  }
   host.classList.toggle('hfListing',personal&&(mode==='muscle'||(mode==='group'&&groupTab==='exercises')));
   if(mode==='notices'){drawNotices()}else if(mode==='rest'){showHistory()}else if(mode==='volume'){
    drawRanking()
@@ -2481,7 +2591,16 @@ class Viewer extends HTMLElement{
   if(!map){
    const group=selectedGroup??groupFor(selected)??ids[0];
    host.dispatchEvent(new CustomEvent('hform-focus',{detail:group,bubbles:true}));
-   if(light){const legend=el('div','hfLegend');for(const [color,label] of [['#D94B45','Primary muscles'],['#E9AD68','Secondary muscles']]){const entry=el('span'),dot=el('i');dot.style.background=color;entry.append(dot,document.createTextNode(label));legend.append(entry)}detail.append(legend)}
+   if(light){
+    const legend=el('div','hfLegend hfRoleKey');
+    for(let i=0;i<roleLabels.length;i++){
+     if(!muscleRoles[n][i].length)continue;
+     const entry=el('span'),icon=el('i');
+     icon.dataset.role=i;icon.style.background='#'+roleColors[i].toString(16).padStart(6,'0');
+     entry.append(icon,el('b','',roleLabels[i]),el('small','',roleHints[i]));legend.append(entry)
+    }
+    detail.append(legend)
+   }
    else detail.append(el('span','','Drag to rotate · Pinch to zoom'));
    detail.append(el('small','','Illustrative 3D preview · Not yet technique-validated'));
    if(n==='Sit-up')detail.append(el('small','','If your feet lift, slow down, bend your knees and shorten the range. Keep your hands light behind your head.'));

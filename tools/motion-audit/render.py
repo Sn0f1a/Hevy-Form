@@ -35,11 +35,11 @@ with sync_playwright() as pw:
       await hfLoadBody(true);
       const canvas=document.createElement("canvas");
       const view=hfScene(canvas);
-      window.capture=(name,cover)=>{
-        const wall=/^Wall /.test(name);
+      window.capture=(name,cover,variant='')=>{
         const shots=cover?[[name===''?0:.31,/^Weighted|weighted|Assisted pull-up/.test(name)?-.27:0,0]]:
           [[0,0,0],[1/6,0,0],[1/3,0,0],[.5,0,0],[.5,'side'],[.5,'front'],
-           [2/3,-1.06,.1],[5/6,wall?.65:2.08,.12],[1,0,0]];
+           [.5,'back'],[2/3,'diagonal'],[5/6,'above'],[1,0,0]];
+        const fixed=new Map();
         const size=cover?384:204;
         view.renderer.setSize(size,size,false);
         view.grid.visible=!cover;
@@ -48,12 +48,17 @@ with sync_playwright() as pw:
         ctx.fillStyle=cover?'#1a232a':'#101513';
         ctx.fillRect(0,0,out.width,out.height);
         for(let i=0;i<shots.length;i++){
-          const [phase,angle]=shots[i];
+          const [phase,angle,tilt]=shots[i];
+          let ax=angle,ay=tilt;
           if(typeof angle==='string'){
-            // Cancel each exercise's own default yaw and elevation.
             const [,,,,yaw,pitch]=view.render.cam;
-            view.render(name,phase,(angle==='side'?Math.PI/2:0)-yaw,-pitch);
-          }else view.render(name,...shots[i]);
+            ax=({side:Math.PI/2,front:0,back:Math.PI,diagonal:Math.PI/4,above:0})[angle]-yaw;
+            ay=(angle==='above'?1.39:0)-pitch;
+          }
+          view.render(name,phase,ax,ay,1,null,true,0,null,{variant});
+          const matrix=JSON.stringify([view.camera.matrixWorld.elements,view.camera.projectionMatrix.elements]);
+          if(fixed.has(angle)&&fixed.get(angle)!==matrix)throw Error('Moving camera: '+name);
+          fixed.set(angle,matrix);
           ctx.drawImage(canvas,i*size,0)
         }
         if(!cover){
@@ -68,18 +73,22 @@ with sync_playwright() as pw:
         }
         return out.toDataURL('image/webp',cover?.82:.94)
       };
-      return Object.keys(hfZones);
+      return [Object.keys(hfZones),hfMotionVariants];
     }""")
+    names,variants=names
     covers={}
     selected=opts.only or names
     for name in selected:
         index=names.index(name)
-        strip=page.evaluate('n=>capture(n,false)',name)
-        (opts.output/f'{index:02}.webp').write_bytes(base64.b64decode(strip.split(',')[1]))
+        for variant,_ in variants.get(name,[['','']]):
+            strip=page.evaluate('([n,v])=>capture(n,false,v)',[name,variant])
+            suffix='-'+variant if variant else ''
+            (opts.output/f'{index:02}{suffix}.webp').write_bytes(base64.b64decode(strip.split(',')[1]))
         if opts.update_covers:
             covers[name]=page.evaluate('n=>capture(n,true)',name)
         if errors: raise RuntimeError(errors)
         print(index,name,flush=True)
+    (opts.output/'variants.json').write_text(json.dumps(variants))
     (opts.output/'names.json').write_text(json.dumps(names))
     if opts.update_covers:
         source=public/'model4322.js'

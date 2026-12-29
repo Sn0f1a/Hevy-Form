@@ -29,7 +29,13 @@ for(const name of names){
    }
   }
  }
- if(/cable/i.test(name))box.expandByPoint(v.set(0,148,108));
+ if(/cable/i.test(name)){
+  yaw=1.18;
+  box.expandByPoint(v.set(-53,148,108));box.expandByPoint(v.set(49,0,-14))
+ }
+ if(name==='Walking lunge')pitch=.26;
+ if(name==='Bench dip')box.expandByPoint(v.set(0,0,-46));
+ if(name==='L-sit')box.expandByPoint(v.set(0,0,-30));
  if(name.includes('smith'))box.expandByPoint(v.set(0,name.startsWith('Squat')?192:137,0));
  bounds[name]=[...box.min.floor().toArray(),...box.max.ceil().toArray(),yaw,pitch];
  if(!bounds[name].every(Number.isFinite))throw Error(name);

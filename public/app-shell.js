@@ -31,7 +31,8 @@ window.mountHForm = function ({
   ];
   const bodyModes = ['Activity', 'Anatomy', 'Recovery'];
   const pretty = (value) => value?.replaceAll('_', ' ');
-  const favoriteId = (move) => move.profile || move.id;
+  const favoriteId = (move) => move.profile || (move.preview && 'local:' + move.preview) || move.id;
+  const isSaved = (items, move) => items.includes(favoriteId(move)) || items.includes(move.id);
   const modelOf = (move) => move.profile || move.preview;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const tabFromHash = () => tabs.find((name) => name.toLowerCase() === location.hash.slice(1)) || 'Home';
@@ -221,7 +222,7 @@ window.mountHForm = function ({
     );
   }
   function favoriteButton(item, favorites, toggle) {
-    const active = favorites.includes(favoriteId(item));
+    const active = isSaved(favorites, item);
     return btn(
       'saveMove',
       () => toggle(item),
@@ -380,7 +381,7 @@ window.mountHForm = function ({
       case 'Motion coach':
         return tracked.includes(item.profile);
       case 'Favorites':
-        return stars.includes(favoriteId(item));
+        return isSaved(stars, item);
       case 'Hevy':
         return !item.id.startsWith('local:');
       case 'Custom':
@@ -836,7 +837,7 @@ window.mountHForm = function ({
     const name = item && modelOf(item);
     const template = !name
       ? null
-      : item.id.startsWith('local:')
+      : (item.id || '').startsWith('local:')
         ? library.find((row) => !row.custom && modelOf(row) === name)
         : item;
     const focus = target && target.item === item ? target.group : window.hfZones?.[name]?.[0];
@@ -1034,8 +1035,8 @@ window.mountHForm = function ({
     }
     function toggle(move) {
       const id = favoriteId(move),
-        saved = favorites.includes(id);
-      const next = saved ? favorites.filter((x) => x !== id) : [...favorites, id];
+        saved = isSaved(favorites, move);
+      const next = saved ? favorites.filter((x) => x !== id && x !== move.id) : [...favorites, id];
       if (!save('hf-stars', next)) return;
       setFavorites(next);
       window.hfNotice(saved ? 'Removed from favorites' : 'Added to favorites');

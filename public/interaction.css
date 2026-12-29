@@ -40,3 +40,16 @@
 .hfVariant button{background:#202b27;border:1px solid #ffffff16;border-radius:14px;color:#b5f47a;width:44px;height:44px;font:22px/1 system-ui}
 .hfVariant button:focus-visible{outline:2px solid #b5f47a}
 .hfVariant button:active{background:#364d3d}
+hf-model .hfTags button.hfRole{
+ color:color-mix(in srgb,var(--muscle) 72%,white);font-size:12px;gap:6px;min-height:36px;
+ background:color-mix(in srgb,var(--muscle) 8%,#151c1a);border:1px solid color-mix(in srgb,var(--muscle) 32%,#151c1a);
+}
+hf-model .hfTags button.hfRole[aria-pressed=true]{color:white;border-color:var(--muscle);background:color-mix(in srgb,var(--muscle) 25%,#151c1a)}
+.hfTags .hfRole::before{content:"";width:8px;height:8px;background:var(--muscle)}
+.hfTags .hfRole[data-role="0"]::before,.hfLegend.hfRoleKey i[data-role="0"]{border-radius:50%}
+.hfTags .hfRole[data-role="1"]::before,.hfLegend.hfRoleKey i[data-role="1"]{border-radius:1px}
+.hfTags .hfRole[data-role="2"]::before,.hfLegend.hfRoleKey i[data-role="2"]{border-radius:1px;transform:rotate(45deg) scale(.8)}
+.hfDetail .hfRoleKey{margin:10px 0;gap:9px 14px;display:flex;flex-wrap:wrap}
+.hfDetail .hfRoleKey span{display:grid;grid-template-columns:10px 1fr;gap:0 6px;font-size:12px;line-height:1.55}
+.hfDetail .hfRoleKey b{color:#e5ebe8;font-weight:600}
+.hfDetail .hfRoleKey small{grid-column:2;font-size:11px;color:#b1bfba}
