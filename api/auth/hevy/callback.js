@@ -5,16 +5,9 @@ import {
   database
 } from "../../../lib/hevy-auth.js";
 
-const COOKIE_PREFIX = "__Host-hevy_oauth_";
-const COOKIE_FLAGS = "HttpOnly; Secure; SameSite=Lax; Path=/";
-const LEGACY_COOKIE = "hevy_oauth_state";
-const LEGACY_FLAGS = "HttpOnly; Secure; SameSite=Lax; Path=/api/auth/hevy";
-const APP_PATH = "/coach-v42.html";
-const destinations = new Map([
-  ["home", "/app#home"], ["coach", "/app#coach"], ["exercises", "/app#exercises"],
-  ["profile", "/app#profile"], ["body", "/app#body"], ["feedback", "/app/feedback"],
-  ["recovery", "/app?bodyView=Recovery#body"], ["anatomy", "/app?bodyView=Anatomy#body"]
-]);
+import {
+  attemptPrefix as COOKIE_PREFIX, cookieFlags as COOKIE_FLAGS, destinations, loginFor
+} from "../../../lib/hevy-routes.js";
 
 function cookieValues(req, name) {
   return (req.headers?.cookie || "")
@@ -33,7 +26,10 @@ function escapeHtml(value) {
   })[char]);
 }
 
-function retryPage(res, status, title, message) {
+function retryPage(res, status, reason, title, message, view) {
+  // Fixed diagnostic labels only. Never log the callback URL or credentials.
+  console.warn("H/FORM OAuth:", reason);
+  const destination = destinations.get(view) ?? "/app";
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Content-Security-Policy",
     "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
@@ -43,14 +39,15 @@ function retryPage(res, status, title, message) {
 <link rel="icon" href="/H-FORM-app-icon.svg"><title>H/FORM · Hevy connection</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101214;color:#f5f6f7;font:16px/1.6 system-ui,sans-serif}
-main{max-width:480px;margin:12vh auto;padding:24px}b{color:#b9ef80;letter-spacing:1px}
+main{max-width:480px;margin:clamp(12px,9vh,96px) auto;padding:24px}small{color:#a7b5af}b{color:#b9ef80;letter-spacing:1px}
 h1{font-size:28px;line-height:1.2}p{color:#bbc4c8}a{display:block;color:#101214;background:#b9ef80;text-align:center;padding:14px;border-radius:12px;text-decoration:none;font-weight:650;margin-top:22px}
-a.back{background:#24292c;color:#f5f6f7;margin-top:10px}
+a:focus-visible{outline:3px solid white;outline-offset:4px}a.back{background:#24292c;color:#f5f6f7;margin-top:10px}
 </style>
 <main><img src="/hform.svg" width="155" height="35" alt="H/FORM"><h1>${escapeHtml(title)}</h1>
 <p>${escapeHtml(message)}</p>
-<a href="/api/auth/hevy/login">Try again with Hevy</a>
-<a class="back" href="${APP_PATH}">Return to H Form</a></main></html>`);
+<small>Connection reference · ${escapeHtml(reason)}</small>
+<a href="${loginFor(view)}">Try again with Hevy</a>
+<a class="back" href="${destination}">Return to H/FORM</a></main></html>`);
 }
 
 export default async function handler(req, res) {
@@ -70,38 +67,29 @@ export default async function handler(req, res) {
   const attempts = cookieName ? cookieValues(req, cookieName) : [];
   const view = [...destinations.keys()].find(name => attempts.includes(state + "." + name));
   const match = Boolean(view) || attempts.includes(state);
-  // Accept a matching in-flight login started just before deploying the fix.
-  const legacyMatch = validState && cookieValues(req, LEGACY_COOKIE).includes(state);
-
-  const clearState = [];
-  if (match) clearState.push(`${cookieName}=; ${COOKIE_FLAGS}; Max-Age=0`);
-  if (legacyMatch) clearState.push(`${LEGACY_COOKIE}=; ${LEGACY_FLAGS}; Max-Age=0`);
+  const clearState = match ? [`${cookieName}=; ${COOKIE_FLAGS}; Max-Age=0`] : [];
+  if (match) res.setHeader("Set-Cookie", clearState);
+  const fail = (status, reason, title, message) =>
+    retryPage(res, status, reason, title, message, view);
 
   if (error) {
-    if (clearState.length) res.setHeader("Set-Cookie", clearState);
-    return retryPage(res, 400, "Authorization cancelled",
-      "Hevy did not grant access. You can start a new connection.");
+    return fail(400, "cancelled", "Connection cancelled",
+      "Hevy did not grant access. Try again when you’re ready or return to H/FORM.");
   }
-
-  if (typeof code !== "string" || !code.trim() || code.length > 4096) {
-    return retryPage(res, 400, "Authorization code missing",
-      "Hevy did not return a usable code. Start again from the connection button.");
-  }
-
   if (!validState) {
-    return retryPage(res, 400, "Authorization state missing or invalid",
-      "The return link is incomplete. Start a fresh login and complete it in the same browser.");
+    return fail(400, "return-link", "Incomplete return link",
+      "Start again from H/FORM and complete sign-in in the same browser.");
+  }
+  if (!match) {
+    return fail(400, "browser", "We couldn’t verify this sign-in",
+      "If Hevy opened another browser, go back to the original tab and start again. Otherwise try again here with cookies enabled and finish within ten minutes.");
+  }
+  if (typeof code !== "string" || !code.trim() || code.length > 4096) {
+    return fail(400, "authorization", "Sign-in incomplete",
+      "Hevy did not finish authorization. Start a new connection.");
   }
 
-  if (!match && !legacyMatch) {
-    return retryPage(res, 400, "Login attempt could not be verified",
-      "The matching login cookie is missing or expired. Use the same browser and device, allow first-party cookies, and finish within ten minutes.");
-  }
-
-  // Consume this verified attempt only. Never erase unrelated attempts.
-  res.setHeader("Set-Cookie", clearState);
-
-  let stage = "Configuration";
+  let stage = "configuration";
 
   try {
     const requiredVariables = [
@@ -114,12 +102,12 @@ export default async function handler(req, res) {
 
     for (const variable of requiredVariables) {
       if (!process.env[variable]) {
-        return retryPage(res, 500, "Connection configuration incomplete",
-          `Missing environment variable: ${variable}`);
+        return fail(503, "configuration", "Connection unavailable",
+          "H/FORM is unable to connect to Hevy right now. Please try again later.");
       }
     }
 
-    stage = "Hevy token exchange";
+    stage = "exchange";
 
     const response = await fetch("https://hevy.com/api/token", {
       method: "POST",
@@ -134,11 +122,11 @@ export default async function handler(req, res) {
     });
 
     if (!response.ok) {
-      return retryPage(res, 502, "Hevy token exchange failed",
-        `Hevy returned HTTP ${response.status}. The code may have expired or already been used. Start a new connection.`);
+      return fail(502, response.status >= 500 ? "provider" : "exchange", "Hevy could not complete sign-in",
+        "This sign-in link may have expired. Start a new connection instead of reloading this page.");
     }
 
-    stage = "Token validation";
+    stage = "response";
 
     const tokens = await response.json();
     const expiresIn = Number(tokens.expires_in);
@@ -155,7 +143,7 @@ export default async function handler(req, res) {
 
     const userId = tokens.user_id;
 
-    stage = "Token encryption";
+    stage = "setup";
 
     const encryptedAccessToken = encryptToken(
       tokens.access_token, `${userId}:access`
@@ -164,7 +152,7 @@ export default async function handler(req, res) {
       tokens.refresh_token, `${userId}:refresh`
     );
 
-    stage = "Save Hevy connection to Supabase";
+    stage = "connection";
 
     await database("hevy_connections?on_conflict=hevy_user_id", {
       method: "POST",
@@ -183,7 +171,7 @@ export default async function handler(req, res) {
       })
     });
 
-    stage = "Create user session";
+    stage = "session";
 
     const session = createSession();
     const sessionDuration = 7 * 24 * 60 * 60;
@@ -199,24 +187,17 @@ export default async function handler(req, res) {
       })
     });
 
-    stage = "Set session cookie";
+    stage = "browser-session";
 
     res.setHeader("Set-Cookie", [
       ...clearState,
       `__Host-hevy_session=${session}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${sessionDuration}`
     ]);
 
-    stage = "Redirect";
-    return res.redirect(303, destinations.get(view) ?? APP_PATH);
+    stage = "return";
+    return res.redirect(303, destinations.get(view) ?? "/app");
   } catch (error) {
-    const message = error?.message || "";
-    const safeError =
-      /^(Invalid encryption key|Missing database configuration|Invalid token response|Database error: \d{3})$/.test(message)
-        ? message
-        : "Unexpected server error";
-
-    console.error("H Form:", stage, safeError);
-    return retryPage(res, 500, "Hevy connection setup failed",
-      `Stage: ${stage}. Error: ${safeError}.`);
+    return fail(503, error?.name === "TimeoutError" ? stage + "-timeout" : stage,
+      "Couldn’t finish connecting", "Please try again in a moment. Your training data in Hevy is unchanged.");
   }
 }

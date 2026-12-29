@@ -243,9 +243,9 @@ function bodyLighting(activity,groups,reference,rest){
  return {colors,levels:{rest,values}};
 }
 async function activityPage(kind,page,signal){
- const r=await fetch('/api/body-activity?kind='+kind+'&page='+page,{signal,cache:'no-store',credentials:'same-origin'});
- if(!r.ok){const e=new Error([401,503].includes(r.status)?'Connect Hevy':r.status===403?'Read permission needed':r.status===404?'Activity API not installed':r.status===429?'Rate limit · try again':'Sync unavailable');e.status=r.status;throw e}
- const x=await r.json();if(!Array.isArray(x.items)||!Number.isInteger(x.pages)||x.pages<0)throw Error('Invalid activity data');return x
+ const {response:r,data:x}=await window.hfRead('/api/body-activity?kind='+kind+'&page='+page,signal);
+ if(!r.ok){const e=new Error(r.status===401?'Connect Hevy':r.status===403?'Read permission needed':r.status===404?'Activity API not installed':r.status===429?'Rate limit · try again':'Sync unavailable');e.status=r.status;throw e}
+ if(!Array.isArray(x.items)||!Number.isInteger(x.pages)||x.pages<0)throw Error('Invalid activity data');return x
 }
 
 // One high-resolution lossless anatomy atlas, shared by every Form Guide viewer.
@@ -339,9 +339,15 @@ if(!constrained){
  document.addEventListener('pointerdown',hint,{passive:true});
  document.addEventListener('focusin',hint);
  window.addEventListener('load',()=>{
-  const warm=()=>{if(!document.hidden)loadBody().catch(()=>{})};
-  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:1500});
-  else setTimeout(warm,450);
+  // Skip speculative fetches on short-lived OAuth returns and during unload.
+  // Direct Body requests and touch/hover hints still run immediately.
+  let leaving=false;
+  const warm=()=>{if(!leaving&&!document.hidden)loadBody().catch(()=>{})};
+  const timer=setTimeout(()=>{
+   if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:1150});
+   else warm();
+  },350);
+  window.addEventListener('pagehide',()=>{leaving=true;clearTimeout(timer)},{once:true});
  },{once:true});
 }
 function release(v){
@@ -2472,7 +2478,7 @@ class Viewer extends HTMLElement{
   if(!activityOn){line.textContent='Explore individual muscles';return}
   if(activityState==='loading'){line.textContent='Syncing Hevy activity…';return}
   if(activityState==='error'){
-   if(activityError==='Connect Hevy'){const link=el('a','','Connect Hevy ↗');link.href=window.hfLoginPath();line.append('Local anatomy',link);return}
+   if(activityError==='Connect Hevy'){const link=el('a','','Continue with Hevy');link.href=window.hfLoginPath();line.append('Local anatomy',link);return}
    line.append(document.createTextNode(activityError+' · '));
    const b=button('hfRetry','Retry',()=>loadActivity(true));line.append(b);
    return
@@ -2513,7 +2519,7 @@ class Viewer extends HTMLElement{
    refreshLocalHistory();
    activityState='ready';
    if(refresh)window.hfNotice?.('Training data updated');
-  }catch(e){if(ac.signal.aborted||controller!==ac)return;activityState='error';activityError=e.message||'Sync unavailable';activity=null;activityLevels=null;activityColors=null}
+  }catch(e){if(ac.signal.aborted||controller!==ac)return;activityState='error';activityError=e.status?e.message:'Sync unavailable';activity=null;activityLevels=null;activityColors=null}
   dirty=true;renderActivityStatus();if(mode&&!dock.contains(document.activeElement))info();
  }
  function activityLabel(g){
@@ -2739,7 +2745,9 @@ class Viewer extends HTMLElement{
    if(!entries[0].isIntersecting){cancelAnimationFrame(raf);raf=0;last=0}
    else if(!raf){dirty=true;raf=requestAnimationFrame(tick)}
  });visibility.observe(c);
- this.stop=()=>{if(stopped)return;stopped=true;host.removeEventListener('hform-load',newLoad);cancelAnimationFrame(raf);visibility.disconnect();observer.disconnect();controller?.abort();
+ const reconnect=()=>loadActivity(true);
+ if(personal)host.addEventListener('hform-reconnect',reconnect);
+ this.stop=()=>{if(stopped)return;stopped=true;host.removeEventListener('hform-reconnect',reconnect);host.removeEventListener('hform-load',newLoad);cancelAnimationFrame(raf);visibility.disconnect();observer.disconnect();controller?.abort();
  for(const ev of ['onkeydown','onwheel','onpointerdown','onpointermove','onpointerleave','onpointerup','onpointercancel','onlostpointercapture'])c[ev]=null;
  document.removeEventListener('keydown',dismissPanel);this.showGroup=null;this.removeTip?.();this.removeTip=null;c.remove();release(view)};
  tick(performance.now());

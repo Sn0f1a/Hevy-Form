@@ -39,6 +39,7 @@ export default async function handler(req, res) {
 
     return res.status(200).json({
       authenticated: true,
+      expiresAt: sessions[0].expires_at,
       message: "Welcome to Hevy Form!"
     });
 

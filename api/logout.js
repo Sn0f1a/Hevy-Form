@@ -1,3 +1,4 @@
+import {attemptPrefix, cookieFlags} from '../lib/hevy-routes.js';
 import {hashSession} from '../lib/hevy-auth.js';
 
 export default async function logout(req,res) {
@@ -19,6 +20,9 @@ export default async function logout(req,res) {
       if(!response.ok)throw Error();
     }catch{return res.status(503).json({error:'Session could not be revoked. Try again.'})}
   }
-  res.setHeader('Set-Cookie',['__Host-hevy_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0','hevy_oauth_state=; Path=/api/auth/hevy; HttpOnly; Secure; SameSite=Lax; Max-Age=0']);
+  const pending=(req.headers.cookie||'').split(';').map(pair=>pair.trim().split('=')[0])
+    .filter(name=>name.startsWith(attemptPrefix)&&/^[a-f0-9]{64}$/.test(name.slice(attemptPrefix.length)))
+    .map(name=>name+'=; '+cookieFlags+'; Max-Age=0');
+  res.setHeader('Set-Cookie',[...pending,'__Host-hevy_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0','hevy_oauth_state=; Path=/api/auth/hevy; HttpOnly; Secure; SameSite=Lax; Max-Age=0']);
   return res.status(204).end()
 }

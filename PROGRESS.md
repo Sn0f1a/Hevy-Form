@@ -1,0 +1,27 @@
+# Återstart · H/FORM
+
+Läs MASTER_PROMPT.md och detta dokument först. Kontrollera git status -sb och git log -5 --oneline. Läs DEVELOPMENT_PLAN.md, DECISIONS.md, QA_CHECKLIST.md och docs/PHASE_0.md. Arbete för 4.3.24 ligger på feature/production-readiness. Jämför GitHub main och Vercels produktions-SHA före fortsatt arbete. Läs även docs/PHASE_1.md.
+
+## Fas 0 · Klar
+
+Inventering, AI-granskning, Hevy Labs-regler och utvecklingsplan är dokumenterade. Föregående prompt sparad oförändrad. Ändrade filer är de fem nya styrdokumenten, AGENTS.md, ROADMAP.md, docs/MASTER_PROMPT_4.3.23.md och docs/PHASE_0.md. Version 8be2026 verifierad mot GitHub och Vercel. 51 tester godkända på baslinjen. Se QA för begränsningar. Ingen produktionskod eller driftsättning ändrad.
+
+## Fas 1a · Retur och nya försök
+
+api/auth/hevy/login.js, callback.js och lib/hevy-routes.js använder nu gemensamma returvägar. tests/hevy-login.test.mjs gav först tre fel mot baslinjen och därefter 6 av 6 godkända. Verkligt första mobilfel kvarstår att verifiera. Fortsättning i 1b.
+
+## Fas 1b · Session och version
+
+Ändrat lib/hevy-api.js, lib/hevy-auth.js, api/auth/session.js, api/exercises.js, api/logout.js, api/workouts.js, api/feedback.js, vercel.json, public/app-shell.js, public/model4322.js, public/index.html och de tre aktiva HTML-sidorna. Infört tidsgränser, låshantering och stabila ingångar. tests/hevy-login.test.mjs omfattar nu nio testfall. Hela sviten passerade lokalt. Preview 9d0620f verifierade aktuella ingångar inklusive /app/history.
+
+## Fas 1c · Webbläsare och återstart
+
+Tillagt tests/routing.test.mjs, tools/auth-fixture.mjs, tools/auth-smoke.py och docs/PHASE_1.md. Uppdaterat public/app-shell.js och public/model4322.js för en redan öppen Body-vy när en annan flik har kopplat Hevy. Se QA_CHECKLIST.md och DECISIONS.md. 59 kodtester passerade. Öppen validering av första inloggningen på fysisk mobil och verklig kontosynk. Bevara integriteten genom att endast följa upp felkategori och tid om det händer på nytt.
+
+## Exakt nästa moment · Fas 2.1, EXTRA HIGH
+
+Efter nivåbyte enligt MASTER_PROMPT.md 0.2, verifiera releasen och skapa en separat gren från aktuell main. Läs fas 2. Lås kamera, pose och ljus i en reproducerbar testscen. Fånga överarmen vid biceps från sidan vid utsträckt arm och jämför med böjd arm. Kontrollera trianglar, ytnormaler och ledvikter innan någon geometri ändras. Spara basbilder och mät laddningstid samt bildtid för att kunna upptäcka försämringar. Behåll färger, muskelval och befintlig viktvisualisering.
+
+## Fas 1d · Releasekontroll
+
+Vercel Preview 4416170 var READY. Äldre länkar, startsida, historik, 401 utan session och callback utan parametrar kontrollerades. tools/auth-smoke.py granskar nu både HTTP-returen och öppnad Recovery efter att vyn har förbrukat parametern bodyView. Tidigare kontroll av adressfältet kunde köras före eller efter den avsedda rensningen. Tillhörande verifiering anges i QA_CHECKLIST.md. Inga ändringar av produktionskod efter 4416170. Fortsätt enligt fas 2.1 ovan efter nivåbyte.

@@ -21,6 +21,7 @@ export default async function handler(req, res) {
     const response = await fetch(
       "https://api.hevyapp.com/v1/workouts?page=1&pageSize=5",
       {
+        signal: AbortSignal.timeout(9000),
         headers: {
           Authorization: `Bearer ${accessToken}`
         }

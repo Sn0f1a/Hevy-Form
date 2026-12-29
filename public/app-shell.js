@@ -1,4 +1,27 @@
 'use strict';
+// Shared by the library, lift panel and Body. Limit each read, including
+// the response body. Retry a busy renewal once, never an authorization code.
+window.hfRead = async function (path, signal) {
+  const request = new AbortController();
+  const cancel = () => request.abort();
+  if (signal?.aborted) cancel();
+  signal?.addEventListener('abort', cancel, { once: true });
+  const timer = setTimeout(cancel, 30000);
+  try {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const response = await fetch(path, { signal: request.signal, cache: 'no-store', credentials: 'same-origin' });
+      if (response.status === 409 && !attempt) {
+        await new Promise(resolve => setTimeout(resolve, 750));
+        continue;
+      }
+      return { response, data: response.ok ? await response.json() : null };
+    }
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', cancel);
+  }
+};
+
 // H/FORM application view. React, the catalogue and the icons are supplied by the
 // existing local bundle. The motion viewer owns the canvas and its controls.
 window.mountHForm = function ({
@@ -64,27 +87,56 @@ window.mountHForm = function ({
     const [library, setLibrary] = useState([]);
     const [status, setStatus] = useState('Syncing');
     const [version, reload] = useState(0);
+    const expires = useRef(null);
+    // Reconcile an external sign-in, account change or expired session on
+    // return. No session token or training data goes into browser storage.
+    useEffect(() => {
+      if (status !== 'Connected' && status !== 'Sign in') return;
+      const check = new AbortController();
+      async function resume() {
+        if (document.hidden) return;
+        try {
+          const { response, data } = await window.hfRead('/api/auth/session', check.signal);
+          if (check.signal.aborted) return;
+          if (status === 'Connected' && (response.status === 401 ||
+              (expires.current && data?.expiresAt && expires.current !== data.expiresAt))) {
+            location.reload();
+          } else if (status === 'Sign in' && data?.authenticated) {
+            document.querySelector('.hfBody hf-model')?.dispatchEvent(new Event('hform-reconnect'));
+            reload(v => v + 1);
+          }
+        } catch { /* A temporary network error does not invalidate a session. */ }
+      }
+      const remaining = Date.parse(expires.current) - Date.now();
+      const timer = status === 'Connected' && remaining > 0 && remaining < 2147483647
+        ? setTimeout(resume, remaining + 1000) : null;
+      document.addEventListener('visibilitychange', resume);
+      return () => {
+        check.abort();
+        clearTimeout(timer);
+        document.removeEventListener('visibilitychange', resume);
+      };
+    }, [status]);
     useEffect(() => {
       const controller = new AbortController();
       async function load() {
         setStatus('Syncing');
         const index = new Map();
         for (let page = 1; page <= 500; page++) {
-          const response = await fetch('/api/exercises?page=' + page, {
-            signal: controller.signal,
-            cache: 'no-store',
-          });
+          const { response, data } = await window.hfRead('/api/exercises?page=' + page, controller.signal);
+          if (controller.signal.aborted) return;
           if (!response.ok) {
-            setStatus(
-              [401, 503].includes(response.status)
-                ? 'Sign in'
-                : response.status === 429
-                  ? 'Try later'
-                  : 'Offline',
-            );
+            if (response.status === 401) {
+              setLibrary([]);
+              expires.current = null;
+            }
+            setStatus(response.status === 401 ? 'Sign in' : response.status === 429 ? 'Try later' :
+              response.status === 403 ? 'Permission needed' : 'Offline');
             return;
           }
-          const data = await response.json();
+          const expiry = response.headers.get('X-HForm-Session-Expires');
+          if (page === 1) expires.current = expiry;
+          else if (expiry !== expires.current) return location.reload();
           for (const row of data.items) index.set(row.id, matchEntry(row));
           if (page >= data.pages) break;
         }
@@ -264,6 +316,7 @@ window.mountHForm = function ({
       try {
         const res = await fetch('/api/logout', {
           method: 'POST',
+          signal: AbortSignal.timeout(15000),
           headers: { 'X-HForm-Action': 'logout' },
           credentials: 'same-origin',
           cache: 'no-store',
@@ -302,12 +355,17 @@ window.mountHForm = function ({
               ? 'Connect Hevy to see your training history, Activity and Recovery.'
               : waiting
                 ? 'Refreshing exercise library…'
-                : library.length + ' exercise templates loaded.',
+                : status === 'Connected'
+                  ? library.length + (library.length === 1 ? ' exercise template loaded.' : ' exercise templates loaded.')
+                  : status === 'Permission needed'
+                    ? 'Hevy did not grant library access. Check your permissions.'
+                    : 'Could not sync right now. Try refreshing the library shortly.',
           ),
           h(
             'div',
             { className: 'profileActions' },
             sync,
+            status === 'Connected' && h('a', { className: 'link secondary', href: '/app/history' }, 'Recent workouts'),
             status !== 'Sign in' &&
               !waiting &&
               btn('link secondary', signOut, leaving || 'Sign out of H/FORM', {
@@ -356,7 +414,7 @@ window.mountHForm = function ({
             null,
             'MediaPipe estimates body points locally. Experimental rules interpret movement from a single view. Basic profiles share rules across variants. No strength or injury predictions.',
           ),
-          h('small', null, 'H/FORM · 4.3.23 · MOTION 4.2.2'),
+          h('small', null, 'H/FORM · 4.3.24 · MOTION 4.2.2'),
         ),
       ),
     );
@@ -635,10 +693,9 @@ window.mountHForm = function ({
     useEffect(() => {
       if (!id) return;
       const controller = new AbortController();
-      fetch('/api/lift?id=' + encodeURIComponent(id), { signal: controller.signal, cache: 'no-store' })
-        .then(async (response) => {
+      window.hfRead('/api/lift?id=' + encodeURIComponent(id), controller.signal)
+        .then(({ response, data: responseData }) => {
           if (!response.ok) throw Error();
-          const responseData = await response.json();
           if (!Object.hasOwn(responseData, 'pr')) throw Error();
           if (controller.signal.aborted) return;
           if (responseData.unit) setUnit(responseData.unit);
@@ -681,7 +738,7 @@ window.mountHForm = function ({
         data?.error
           ? btn('link', retry, 'Retry')
           : status === 'Sign in'
-            ? h('a', { className: 'link', href: window.hfLoginPath() }, 'Connect Hevy ↗')
+            ? h('a', { className: 'link', href: window.hfLoginPath() }, 'Continue with Hevy')
             : h(WeightUnits, { unit, setUnit }),
       );
     }
@@ -1079,8 +1136,8 @@ window.mountHForm = function ({
     };
     const connected = status === 'Connected';
     const sync =
-      status === 'Sign in'
-        ? h('a', { className: 'link', href: window.hfLoginPath() }, 'Connect Hevy ↗')
+      ['Sign in', 'Permission needed'].includes(status)
+        ? h('a', { className: 'link', href: window.hfLoginPath() }, 'Continue with Hevy')
         : btn('link', refresh, 'Refresh library', { disabled: status === 'Syncing' });
     function home() {
       const quick = [...new Set([...recents, ...recommended.map((m) => m.profile)])]

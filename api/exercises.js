@@ -6,7 +6,7 @@ export default async function handler(req,res) {
   const page=Number(req.query?.page??1);
   if(!Number.isSafeInteger(page)||page<1||page>500) return res.status(400).json({error:'Invalid page'});
   try {
-    const userId=await getAuthenticatedUser(req);
+    const userId=await getAuthenticatedUser(req,res);
     if(!userId) return res.status(401).json({error:'Sign in again'});
     const token=await getAccessToken(userId);
     const response=await fetch('https://api.hevyapp.com/v1/exercise_templates?page='+page+'&pageSize=100',{

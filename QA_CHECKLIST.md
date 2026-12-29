@@ -1,0 +1,784 @@
+# QA · H/FORM
+
+## Fas 0
+
+- [x] Tested · GitHub main och Vercel production READY överensstämmer. /app svarade 200 med 4.3.23.
+- [x] Tested · node --test tests/*.test.mjs gav 51 av 51 godkända. Felaktig äldre standardretur ingår i testförväntningarna.
+- [x] Tested · lokal retry-reproduktion med simulerade externa svar enligt docs/PHASE_0.md. Originalprompt och arkiv kontrollerade med cmp.
+- [ ] Pending validation · verkligt första mobilfel, autentiserad retur, fysisk enhet, nätavbrott och enhetsmätningar. Ingen ny visuell ändring eller Device verified i fas 0.
+
+För varje kontroll ska bevis, datum, version och miljö skrivas intill status. Implemented, Tested, Visually verified och Device verified redovisas separat. En tom ruta betyder Pending validation för det nya uppdraget.
+
+
+# PHASE 1 — AUTHENTICATION, OAUTH & VERSION CONSISTENCY
+
+
+**2026-12-29 · 4.3.24 · Implemented och Tested i angiven miljö.** [Granskning och reproduktion](docs/PHASE_1.md). Avprickning för 1.1 avser återskapat beteende på 8be2026 och verifierad rättning med simulerade svar. Övriga kryss avser granskad kod, testmiljö eller publik HTTP-kontroll. Inget Device verified.
+
+- [x] Tested · Node på Linux, 59 av 59 godkända inklusive nio authfall och två routingtester. Ingen riktig tokenväxling.
+- [x] Tested · Vercel Preview 9d0620f gav 4.3.24 på /app och äldre ingångar, separat /app/history, private, no-store samt kontrollerat 400-svar på tom callback. Login överlämnades till den registrerade produktionsvärden.
+- [x] Tested · Chromium och WebKit på Linux, isolerade kontexter 390 och 1366 px, lokal HTTPS, simulerad leverantör och databas. Avslag, ny anslutning, sessionscookie, omladdning, utloggning i två flikar, saknad cookie, utgången session, 503 och ny synk. Chromium 390 testade även återgång till Recovery och simulerad återaktivering av annan flik.
+- [x] Visually verified · Granskat skärmbilder av Profile och felsida med simulerad data. UI och viktflöden testade separat med tools/ui-smoke.py och tools/lift-smoke.py vid båda bredderna.
+- [ ] Pending validation · Exakt första fel på telefonen. Riktig Hevy-auktorisering och synk mot privat konto, verklig appväxling, långsam mobilanslutning och operativsystemen i 1.5 återstår. Miljövariabler kontrollerades genom kod och publik omdirigering. Hemliga värden lästes aldrig.
+
+- [x] Tested · Slutlig appkod 4416170 i Vercel Preview var READY. / och /coach-v42.html visade 4.3.24, äldre Motion och Feedback visade aktuella sidor. /api/exercises gav 401 utan session. Tom callback gav 400 med Connection reference. Preview skickade Recovery till rätt produktionsvärd innan en cookie sattes.
+- [x] Tested · Chromium 390 verifierade serverns 303 med bodyView=Recovery, valt läge Recovery, laddad aktivitet med simulerad historik och rensad parameter i adressfältet. Den andra fliken kunde återuppta samma vy.
+- [ ] Pending validation · WebKit 1366 rapporterade sporadiska åtkomstfel vid upprepade sidbyten. Efter skyddet för bakgrundsladdning passerade inloggningssviten och fem cykler med ny sida och omladdning efter att Sign in syntes. Ett separat stresstest med omedelbar navigering innan första synken var färdig gav fortfarande avbrutna hämtningar av modell och övningar. Sista sidan laddade modellen. Kontrollera kall cache och snabb navigering i Safari i fas 2.13. Orsaken på webbläsarnivå är inte säkerställd.
+
+## 1.1 Nuvarande problem
+
+- [x] Jag öppnar H-FORM.
+- [x] Jag loggar in med Hevy.
+- [x] Jag kommer till en felsida som säger att något har gått fel.
+- [x] Jag trycker på "Försök igen".
+- [x] Jag loggar in med Hevy igen.
+- [x] Inloggningen lyckas, men jag omdirigeras till en äldre version av H-FORM.
+- [ ] Varför första inloggningsförsöket misslyckas.
+- [x] Varför det andra försöket leder till en äldre version.
+
+## 1.2 Fullständig autentiseringsgranskning
+
+- [x] Hevy OAuth-flödet.
+- [x] Redirect URIs.
+- [x] OAuth callback.
+- [x] Authorization code exchange.
+- [x] State validation.
+- [x] PKCE, om det stöds eller används.
+- [x] Token expiration.
+- [x] Token refresh, om det stöds.
+- [x] Session persistence.
+- [x] Cookies.
+- [x] SameSite-inställningar.
+- [x] Secure cookie attributes.
+- [x] Browser storage.
+- [x] Cross-origin requests.
+- [x] Vercel deployment-konfiguration.
+- [x] Environment variables.
+- [x] Production URLs.
+- [x] Preview deployment URLs.
+- [x] Äldre versionsspecifika HTML-filer.
+- [x] Hardcoded redirects.
+- [x] Routing.
+- [x] Cache headers.
+- [x] Service workers, om sådana redan finns.
+- [ ] Safari och Chrome på mobil.
+- [ ] Hantering av externa webbläsare och återgång från Hevy.
+
+## 1.3 Enhetlig produktionsversion
+
+- [x] Inloggning leder till rätt aktuell produktionsversion.
+- [x] Retry-flödet inte leder till en äldre version.
+- [x] Gamla länkar hanteras på ett kontrollerat sätt.
+- [x] Utvecklings- och previewmiljöer inte blandas ihop med produktion.
+- [x] Befintliga användarsessioner hanteras korrekt.
+- [x] Framtida uppdateringar inte återintroducerar samma problem.
+
+## 1.4 Sömlös inloggning
+
+- [x] Användaren trycker på "Continue with Hevy".
+- [x] Användaren autentiserar sig.
+- [x] Användaren återvänder till rätt H-FORM-version.
+- [x] Relevant data synkroniseras.
+- [x] Applikationen blir användbar utan ytterligare manuella steg.
+- [x] Första inloggning.
+- [x] Återkommande användare.
+- [x] Utloggning.
+- [x] Utgångna sessioner.
+- [x] Avbruten autentisering.
+- [x] Nekad behörighet.
+- [x] Tillfälliga nätverksfel.
+- [x] Upprepade inloggningsförsök.
+- [ ] Återgång från externa appar.
+- [x] Öppning i ny flik.
+- [x] Uppdatering av sidan.
+
+## 1.5 Testmatris
+
+- [ ] iOS Safari.
+- [ ] iOS Chrome.
+- [ ] Android Chrome.
+- [ ] Windows Chrome.
+- [ ] Windows Edge.
+- [ ] Desktop Safari där det är tillgängligt.
+- [x] Privat webbläsarsession.
+- [x] Ny användarsession.
+- [x] Befintlig användarsession.
+- [x] Utgången session.
+- [ ] Långsam nätverksanslutning.
+- [x] Återgång efter OAuth.
+- [ ] Installerad PWA när den senare implementerats.
+
+# PHASE 2 — BODY & 3D MODEL FINALIZATION
+
+
+## 2.1 Hål i överarmarna
+
+- [ ] Mesh topology.
+- [ ] Vertex connectivity.
+- [ ] Skinning.
+- [ ] Bone weights.
+- [ ] Saknade faces.
+- [ ] Inverterade normals.
+- [ ] Felaktiga deformationer.
+- [ ] Separation mellan geometrier.
+- [ ] Backface culling.
+
+## 2.2 Geometrin under armhålorna
+
+- [ ] Sammanhängande geometri.
+- [ ] Naturliga anatomiska övergångar.
+- [ ] Korrekt deformation.
+- [ ] Mjuka övergångar mellan bröstkorg, axlar, rygg och överarmar.
+- [ ] Inga synliga hål eller skarvar.
+
+## 2.3 Armar som penetrerar torson
+
+- [ ] Axelns rotationscentrum.
+- [ ] Ledplacering.
+- [ ] Scapulohumeral rörelse.
+- [ ] Skulderbladens rörelse.
+- [ ] Skinning.
+- [ ] Deformation.
+- [ ] Överarmens position relativt bröstkorgen.
+
+## 2.4 Fullständig geometrisk kvalitetskontroll
+
+- [ ] Hål.
+- [ ] Oavsiktliga öppna kanter.
+- [ ] Överlappande ytor.
+- [ ] Z-fighting.
+- [ ] Inverterade normals.
+- [ ] Onaturliga skarvar.
+- [ ] Synliga avkapningar.
+- [ ] Flytande geometrier.
+- [ ] Felaktiga deformationer.
+- [ ] Oavsiktlig clipping.
+- [ ] Muskelgeometrier som penetrerar huden felaktigt.
+
+## 2.5 Serratus anterior
+
+- [ ] Form.
+- [ ] Fiberorientering.
+- [ ] Anatomiska infästningar.
+- [ ] Övergångar mot bröstmusklerna.
+- [ ] Relation till revbenen.
+- [ ] Integration med kroppens övriga geometri.
+
+## 2.6 Serratus anterior och biceps short head
+
+
+## 2.7 Gracilis och insida lår
+
+- [ ] Anatomiskt rimliga infästningar.
+- [ ] Naturlig avsmalning.
+- [ ] Organiska övergångar.
+- [ ] Korrekt relation till bäckenet.
+- [ ] Sammanhängande geometri.
+
+## 2.8 Ansikte
+
+- [ ] Näsa.
+- [ ] Öron.
+- [ ] Käklinje.
+- [ ] Haka.
+- [ ] Kindben.
+- [ ] Ögonhålor.
+- [ ] Ögonbrynsregion.
+- [ ] Läppar.
+- [ ] Panna.
+- [ ] Övergång mellan huvud och nacke.
+
+## 2.9 Händer och fingrar
+
+- [ ] Knogar.
+- [ ] Fingerleder.
+- [ ] Fingerproportioner.
+- [ ] Tummens anatomi.
+- [ ] Handflatans form.
+- [ ] Fingrarnas naturliga böjning.
+- [ ] Grepp runt träningsredskap.
+
+## 2.10 Fötter och tår
+
+- [ ] Separation mellan tårna.
+- [ ] Individuella tåformer.
+- [ ] Tåleder.
+- [ ] Fotvalv.
+- [ ] Häl.
+- [ ] Kontakt med underlaget.
+- [ ] Övergång mellan fot och underben.
+
+## 2.11 Bicep curl — träningsutrustning
+
+- [ ] Vänd eller omplacera weight selector pin så att den sitter på sidan mot personen som tränar och inte penetrerar ställningen.
+- [ ] Skapa realistiska övre infästningar för viktmagasinets guide rods.
+- [ ] Centrera viktmagasinet mellan maskinens stolpar.
+- [ ] Eliminera kollisionen mellan styrstång och pulley.
+- [ ] Kontrollera kabeldragning, trissor, viktplattornas rörelse och mekanisk frigång.
+
+## 2.12 Bevara befintliga kvaliteter
+
+- [ ] Primary muscle-färger.
+- [ ] Secondary muscle-färger.
+- [ ] Involved muscle-färger.
+- [ ] Weighted exercise-visualisering.
+- [ ] Hip flexors.
+- [ ] Modellens övergripande visuella identitet.
+
+## 2.13 Modellprestanda
+
+- [ ] LOD.
+- [ ] Optimerad geometri.
+- [ ] Normal maps.
+- [ ] Draw calls.
+- [ ] GPU-belastning.
+- [ ] Minnesanvändning.
+- [ ] Animationsprestanda.
+
+# PHASE 3 — MOBILE-FIRST EXPERIENCE & PERFORMANCE
+
+
+## 3.1 Touch-optimerad 3D-modell
+
+- [ ] Rotation med ett finger.
+- [ ] Pinch-to-zoom.
+- [ ] Panorering med två fingrar där det är lämpligt.
+- [ ] Naturlig rotationshastighet.
+- [ ] Mjuk inertia.
+- [ ] Rimliga zoomgränser.
+- [ ] Återställning av kameran.
+- [ ] Snabbt byte mellan fram- och baksida.
+- [ ] Tillförlitlig markering av individuella muskler.
+
+## 3.2 Muskelinteraktion på mobil
+
+- [ ] Markeras tydligt.
+- [ ] Kunna framhävas visuellt.
+- [ ] Visa relevant information.
+- [ ] Vara enkel att avmarkera.
+- [ ] Inte orsaka oavsiktliga kamerarörelser.
+
+## 3.3 Responsiv layout
+
+- [ ] Home.
+- [ ] Body.
+- [ ] Activity.
+- [ ] Recovery.
+- [ ] Coach.
+- [ ] Exercise Library.
+- [ ] Settings.
+- [ ] Authentication.
+- [ ] Små mobilskärmar.
+- [ ] Stora mobilskärmar.
+- [ ] Tablets.
+- [ ] Desktop.
+- [ ] Portrait.
+- [ ] Landscape.
+- [ ] Safe areas.
+- [ ] Dynamic viewport height.
+- [ ] Mobilens adressfält.
+- [ ] Tangentbordets påverkan på layouten.
+- [ ] Textstorlekar.
+- [ ] Touch targets.
+- [ ] Scrollning.
+- [ ] Menyplacering.
+- [ ] Modaler.
+- [ ] Bottom sheets.
+
+## 3.4 Muscles-menyn
+
+- [ ] Glida in från en naturlig riktning.
+- [ ] Ha subtil opacity-transition.
+- [ ] Använda välbalanserad easing.
+- [ ] Glida tillbaka vid stängning.
+- [ ] Fungera konsekvent i alla Body-vyer.
+- [ ] Fungera på mobil och desktop.
+- [ ] Respektera prefers-reduced-motion.
+- [ ] Kunna avbrytas utan visuella hopp.
+
+## 3.5 Coach på gymmet
+
+- [ ] Tydlig repetitionsräkning.
+- [ ] Stor och läsbar tidtagning.
+- [ ] Tydliga tracking-indikatorer.
+- [ ] Enkel start och stopp.
+- [ ] Läsbar formfeedback på avstånd.
+- [ ] Enkel kameraväxling.
+- [ ] Front- och rear-camera support.
+- [ ] Korrekt hantering av spegelvänd kamera.
+- [ ] Portrait- och landscape-läge.
+- [ ] Tydliga kamerabehörigheter.
+- [ ] Hantering av förlorad tracking.
+- [ ] Enkel återgång till pågående analys.
+
+## 3.6 Mobilens 3D- och trackingprestanda
+
+- [ ] Adaptiv renderingsupplösning.
+- [ ] Begränsning av device pixel ratio.
+- [ ] Dynamisk kvalitetsnivå.
+- [ ] Lazy loading.
+- [ ] GPU-belastning.
+- [ ] Minnesanvändning.
+- [ ] Batteriförbrukning.
+- [ ] Onödiga animation loops.
+- [ ] WebGL context loss.
+- [ ] Resursfrigöring.
+- [ ] Tracking inference rate.
+- [ ] Onödiga re-renders.
+
+## 3.7 Hevy caching och omedelbar navigering
+
+- [ ] Ladda nödvändig data.
+- [ ] Bearbeta och lagra resultatet.
+- [ ] Visa redan inläst data omedelbart.
+- [ ] Behåll relevanta beräkningar och tillstånd.
+- [ ] Undvik upprepade blockerande API-anrop.
+- [ ] Uppdatera data i bakgrunden.
+- [ ] Identifiera förändringen så snart Hevy API:s möjligheter tillåter.
+- [ ] Hämta uppdaterad information.
+- [ ] Uppdatera berörda värden och visualiseringar.
+- [ ] Undvik fullständig omladdning.
+- [ ] Shared application state.
+- [ ] In-memory caching.
+- [ ] Stale-while-revalidate.
+- [ ] Request deduplication.
+- [ ] Cache invalidation.
+- [ ] Timestamp-baserad synkronisering.
+- [ ] Incremental updates.
+- [ ] Memoization.
+- [ ] Uppdatering vid återgång till aktiv flik.
+- [ ] Manuell refresh.
+
+## 3.8 Mobile QA
+
+- [ ] Inloggning.
+- [ ] Navigering.
+- [ ] Muskelval.
+- [ ] Rotation.
+- [ ] Zoom.
+- [ ] Menyer.
+- [ ] Recovery.
+- [ ] Kamera.
+- [ ] Formanalys.
+- [ ] Byte mellan Hevy och H-FORM.
+
+# PHASE 4 — RECOVERY INTELLIGENCE
+
+
+## 4.1 Belastningsindikering
+
+- [ ] Normal belastning.
+- [ ] Förhöjd belastning.
+- [ ] Hög belastning.
+- [ ] Rapporterade besvär.
+- [ ] Otillräcklig information.
+
+## 4.2 Klickbar muskelinformation
+
+- [ ] Senaste träningspass.
+- [ ] Senast tränad tidpunkt.
+- [ ] Aktuell träningsvolym.
+- [ ] Individuell referensvolym.
+- [ ] Avvikelse från referensvolym.
+- [ ] Relevanta övningar.
+- [ ] Belastningstrend.
+- [ ] Rapporterade besvär.
+- [ ] Förklaring till aktuell markering.
+- [ ] Praktiska förslag på nästa steg.
+
+## 4.3 Interaktiv Recovery Assistant
+
+- [ ] Fully recovered.
+- [ ] Mild muscle soreness.
+- [ ] Significant muscle soreness.
+- [ ] Unusual fatigue.
+- [ ] Discomfort during movement.
+- [ ] Sharp or unusual pain.
+- [ ] Reduced range of motion.
+- [ ] Unsure.
+- [ ] Anpassning av träningsvolym.
+- [ ] Anpassning av intensitet.
+- [ ] Extra återhämtning.
+- [ ] Alternativa övningar.
+- [ ] Uppföljning av symtom.
+- [ ] När användaren bör avstå från en provocerande rörelse.
+- [ ] När professionell bedömning kan vara lämplig.
+
+## 4.4 Vetenskaplig grund
+
+- [ ] Systematiska översikter.
+- [ ] Metaanalyser.
+- [ ] Peer-reviewed forskning.
+- [ ] Etablerade idrottsmedicinska organisationer.
+- [ ] Officiella medicinska riktlinjer.
+
+## 4.5 Avvikande träningsprestationer
+
+- [ ] Reps.
+- [ ] Vikt.
+- [ ] Tidigare set.
+- [ ] Historisk prestation.
+- [ ] Övningstyp.
+- [ ] Settyp.
+- [ ] RPE/RIR.
+- [ ] Vilotid.
+- [ ] Anteckningar.
+- [ ] Dropsets.
+- [ ] Uppvärmningsset.
+- [ ] Rest-pause.
+- [ ] Avsiktliga förändringar.
+- [ ] Failure.
+- [ ] Avbrutna set.
+- [ ] Felregistrerad data.
+- [ ] Normal trötthet.
+- [ ] Intentional.
+- [ ] Fatigue.
+- [ ] Pain or discomfort.
+- [ ] Possible injury.
+- [ ] Interrupted set.
+- [ ] Logging mistake.
+- [ ] Other.
+- [ ] Dismiss.
+
+## 4.6 Flerspråkig analys av Hevy Notes
+
+- [ ] "Jag skadade axeln."
+- [ ] "Fick ont i vänster armbåge."
+- [ ] "Sharp pain in my lower back."
+- [ ] "Had to stop because of knee pain."
+- [ ] "Me duele el hombro."
+- [ ] "Ingen smärta idag."
+- [ ] "Axeln gör inte ont längre."
+- [ ] "Finally training pain-free."
+- [ ] "Previous injury has healed."
+- [ ] Kroppsdel.
+- [ ] Vänster eller höger sida.
+- [ ] Övning.
+- [ ] Datum.
+- [ ] Träningspass.
+- [ ] Besvärens beskrivning.
+- [ ] Historiskt eller aktuellt besvär.
+- [ ] Tolkningens tillförlitlighet.
+
+## 4.7 Integration med Activity och Recovery
+
+- [ ] Activity.
+- [ ] Recovery.
+- [ ] Berörd muskelgrupp.
+- [ ] Relevant träningshistorik.
+- [ ] Bekräfta besvär.
+- [ ] Redigera information.
+- [ ] Markera att besväret gått över.
+- [ ] Ta bort registreringen.
+- [ ] Följa utvecklingen över tid.
+
+# PHASE 5 — COACH REBUILD & EXPANSION
+
+
+## 5.1 Rep Counter
+
+- [ ] Pose estimation.
+- [ ] Ledvinklar.
+- [ ] Rörelsefaser.
+- [ ] Rörelseriktning.
+- [ ] Range of motion.
+- [ ] Hysteresis.
+- [ ] Temporal smoothing.
+- [ ] Confidence thresholds.
+- [ ] Övningsspecifika rörelsemönster.
+- [ ] Fullständiga repetitioner.
+- [ ] Partiella repetitioner.
+- [ ] Förberedande rörelser.
+- [ ] Oavsiktliga rörelser.
+- [ ] Pauser.
+- [ ] Tracking-fel.
+- [ ] Förlorad kamerakontakt.
+
+## 5.2 Form Analysis
+
+- [ ] Ledvinklar.
+- [ ] Kroppslinjering.
+- [ ] Symmetri.
+- [ ] Rörelseomfång.
+- [ ] Stabilitet.
+- [ ] Tempo.
+- [ ] Kompensationsrörelser.
+- [ ] Avvikelser från relevanta rörelsemönster.
+
+## 5.3 Static Holds
+
+- [ ] Planche.
+- [ ] Front lever.
+- [ ] Back lever.
+- [ ] L-sit.
+- [ ] Handstand.
+- [ ] Plank.
+- [ ] Wall sit.
+- [ ] Dead hang.
+- [ ] Identifiera startposition.
+- [ ] Starta tidtagning automatiskt.
+- [ ] Analysera positionen under hållet.
+- [ ] Tillåta mindre naturliga variationer.
+- [ ] Identifiera försämrad position.
+- [ ] Hantera tillfälliga tracking-fel.
+- [ ] Pausa eller avsluta tidtagningen när kriterierna inte längre uppfylls.
+- [ ] Presentera resultatet.
+- [ ] Total hold time.
+- [ ] Valid hold time.
+- [ ] Longest continuous valid hold.
+- [ ] Stability.
+- [ ] Relevant form feedback.
+
+## 5.4 Exercise Library
+
+- [ ] Exercise metadata.
+- [ ] Exercise identification.
+- [ ] Pose tracking.
+- [ ] Rep counting.
+- [ ] Static hold timing.
+- [ ] Form analysis.
+- [ ] 3D-animation.
+- [ ] Muscle activation visualization.
+- [ ] Coaching feedback.
+- [ ] Exercise ID.
+- [ ] Exercise family.
+- [ ] Movement type.
+- [ ] Equipment.
+- [ ] Relevant joints.
+- [ ] Recommended camera angle.
+- [ ] Rep detection logic.
+- [ ] Static hold criteria.
+- [ ] Form rules.
+- [ ] Confidence requirements.
+- [ ] Supported features.
+- [ ] Validation status.
+- [ ] Fullständigt verifierat Coach-stöd.
+- [ ] Grundläggande stöd.
+- [ ] Experimentellt stöd.
+- [ ] Otillräckligt underlag för tillförlitlig analys.
+
+# PHASE 6 — ADVANCED ANIMATION & BIOMECHANICAL VALIDATION
+
+
+## 6.1 Strategi för 3D-animationer
+
+- [ ] Teknisk komplexitet.
+- [ ] Vanliga utförandefel.
+- [ ] Pedagogisk nytta.
+- [ ] Konsekvenser av felaktigt utförande.
+- [ ] Popularitet.
+- [ ] Möjlighet till tillförlitlig analys.
+- [ ] Utvecklingskostnad.
+- [ ] Squat.
+- [ ] Deadlift.
+- [ ] Romanian deadlift.
+- [ ] Bench press.
+- [ ] Overhead press.
+- [ ] Barbell row.
+- [ ] Pull-up.
+- [ ] Dip.
+- [ ] Muscle-up.
+- [ ] Planche.
+- [ ] Front lever.
+- [ ] Handstand push-up.
+
+## 6.2 Anatomisk validering
+
+- [ ] Realistiska ledvinklar.
+- [ ] Korrekt rörelseomfång.
+- [ ] Naturliga rotationer.
+- [ ] Rimliga ledcentrum.
+- [ ] Skulderbladens rörelser.
+- [ ] Ryggradens position.
+- [ ] Bäckenets rörelse.
+- [ ] Anatomiskt möjliga positioner.
+
+## 6.3 Biomekanisk validering
+
+- [ ] Övningsteknik.
+- [ ] Rörelsebana.
+- [ ] Momentarmar.
+- [ ] Belastningsriktning.
+- [ ] Stabilisering.
+- [ ] Tyngdpunkt.
+- [ ] Kontaktpunkter.
+- [ ] Kraftöverföring.
+
+## 6.4 Fysisk validering
+
+
+## 6.5 Kollisionskontroll
+
+- [ ] Kroppsdelar mot varandra.
+- [ ] Händer mot träningsredskap.
+- [ ] Fötter mot golv.
+- [ ] Skivstänger mot kroppen.
+- [ ] Viktskivor mot utrustning.
+- [ ] Kablar och trissor.
+- [ ] Bänkar och stöd.
+- [ ] Flytande geometrier.
+- [ ] Oavsiktlig glidning längs underlaget.
+
+## 6.6 Visuell validering
+
+- [ ] Front.
+- [ ] Back.
+- [ ] Left.
+- [ ] Right.
+- [ ] Top.
+- [ ] Bottom.
+- [ ] Diagonala kameravinklar.
+
+## 6.7 Dynamisk muskelaktivering
+
+- [ ] Rörelsefas.
+- [ ] Ledvinklar.
+- [ ] Belastningsriktning.
+- [ ] Momentarmar.
+- [ ] Koncentrisk fas.
+- [ ] Excentrisk fas.
+- [ ] Isometrisk stabilisering.
+- [ ] Biomekanisk forskning.
+- [ ] Relevant EMG-forskning.
+
+# PHASE 7 — PROGRESSIVE WEB APP & NOTIFICATIONS
+
+
+## 7.1 PWA
+
+- [ ] Web App Manifest.
+- [ ] Service Worker.
+- [ ] App icons.
+- [ ] Maskable icons.
+- [ ] Splash screen support.
+- [ ] Standalone display mode.
+- [ ] Theme colors.
+- [ ] Safe area support.
+- [ ] Offline fallback.
+- [ ] Asset caching.
+- [ ] Kontrollerad uppdateringshantering.
+- [ ] Installationsflöde för iOS och Android.
+- [ ] Service workers inte låser användaren till en äldre version.
+- [ ] Nya uppdateringar kan upptäckas.
+- [ ] Cachelagrade assets hanteras korrekt.
+- [ ] Autentiseringsflödet fungerar även i installerat läge.
+- [ ] Användarspecifik data inte exponeras mellan sessioner.
+- [ ] Känsliga autentiseringssvar inte cachelagras olämpligt.
+
+## 7.2 Push notifications
+
+- [ ] Ovanlig prestationsförändring.
+- [ ] Uppföljning av rapporterade besvär.
+- [ ] Tillgänglig träningsanalys.
+- [ ] Recovery check-in.
+- [ ] Viktiga synkroniseringshändelser.
+- [ ] Vara helt frivilliga.
+- [ ] Kräva aktivt samtycke.
+- [ ] Kunna stängas av individuellt.
+- [ ] Undvika känslig information på låsskärmen.
+- [ ] Undvika onödiga påminnelser.
+- [ ] Respektera användarens inställningar.
+
+# PHASE 8 — FINAL UI/UX POLISH
+
+- [ ] Mikrointeraktioner.
+- [ ] Sidövergångar.
+- [ ] Knappanimationer.
+- [ ] Hover states.
+- [ ] Pressed states.
+- [ ] Menyöppningar.
+- [ ] Modal transitions.
+- [ ] Loading states.
+- [ ] Skeleton loaders.
+- [ ] Empty states.
+- [ ] Error states.
+- [ ] Success feedback.
+- [ ] Scroll behavior.
+- [ ] Typografi.
+- [ ] Spacing.
+- [ ] Ikonstorlekar.
+- [ ] Visuell hierarki.
+- [ ] Touch targets.
+- [ ] Responsivitet.
+- [ ] Tillgänglighet.
+- [ ] Konsekvent rörelsedesign.
+
+# PHASE 9 — AI STRATEGY, QUALITY ASSURANCE & HEVY LABS
+
+
+## 9.1 AI Strategy
+
+- [ ] AI-baserad formanalys.
+- [ ] Personlig teknikfeedback.
+- [ ] Flerspråkig analys av träningsanteckningar.
+- [ ] Individuell anomalidetektion.
+- [ ] Anpassad Recovery Assistant.
+- [ ] Identifiering av rörelsefaser.
+- [ ] Personliga rörelsereferenser.
+- [ ] Jämförelse av teknik över tid.
+- [ ] Adaptiva rekommendationer.
+- [ ] Faktisk användarnytta.
+- [ ] Teknisk genomförbarhet.
+- [ ] Kostnad.
+- [ ] Integritet.
+- [ ] Latency.
+- [ ] Tillförlitlighet.
+- [ ] Differentiering.
+- [ ] Relevans för Hevy Labs.
+
+## 9.2 Performance Audit
+
+- [ ] Onödiga re-renders.
+- [ ] Duplicerade API-anrop.
+- [ ] Minnesläckor.
+- [ ] Event listeners som inte tas bort.
+- [ ] Onödiga animation loops.
+- [ ] WebGL resources som inte frigörs.
+- [ ] Onödigt stora assets.
+- [ ] Blockerande JavaScript.
+- [ ] Upprepade kostsamma beräkningar.
+- [ ] Shader compilation.
+- [ ] Draw calls.
+- [ ] GPU-belastning.
+- [ ] Batteriförbrukning.
+- [ ] Navigering mellan huvudvyer.
+
+## 9.3 Slutlig användargranskning
+
+- [ ] Första besöket.
+- [ ] Inloggning med Hevy.
+- [ ] Synkronisering.
+- [ ] Navigering.
+- [ ] Body.
+- [ ] Muskelinteraktion.
+- [ ] Activity.
+- [ ] Recovery.
+- [ ] Exercise Library.
+- [ ] Coach.
+- [ ] Repetitionsräkning.
+- [ ] Static holds.
+- [ ] Formfeedback.
+- [ ] Byte mellan Hevy och H-FORM.
+- [ ] Installation som PWA.
+- [ ] Uppdatering till ny version.
+- [ ] Utloggning.
+- [ ] Återinloggning.
+
+## 9.4 Hevy Labs Readiness
+
+- [ ] Produktens starkaste egenskaper.
+- [ ] Designkvalitet.
+- [ ] Användarupplevelse.
+- [ ] Faktisk AI-användning.
+- [ ] Teknisk stabilitet.
+- [ ] Differentiering.
+- [ ] Vilka funktioner som bör demonstreras.
+- [ ] Vilka experimentella funktioner som bör döljas eller skjutas upp.
+
+## Fas 1a · Tested
+
+Sex Node-tester av inloggning, inklusive verklig href från felsidan med simulerade token- och databassvar. Vercels aktiva login gav 302 till Hevy med rätt https-returadress och privat cachepolicy. Ingen autentiserad mobilretur verifierad.
+
+## Fas 1b · Tested
+
+57 av 57 Node-tester godkända på utvecklingsgrenen. Bland dem finns syntetiska tester för sessioner i två flikar, förnyelselås, samtidig återanslutning och utloggning. Webbläsartest och driftsättningskontroll återstår.

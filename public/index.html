@@ -132,7 +132,7 @@
       </p>
 
       <a class="button" href="/api/auth/hevy/login?view=profile">
-        Connect Hevy
+        Continue with Hevy
       </a>
     </section>
 
@@ -256,7 +256,7 @@
       try {
         const session = await fetch(
           "/api/auth/session",
-          { cache: "no-store" }
+          { cache: "no-store", signal: AbortSignal.timeout(30000) }
         );
 
         if (session.status === 401) {
@@ -271,11 +271,11 @@
 
         const response = await fetch(
           "/api/workouts",
-          { cache: "no-store" }
+          { cache: "no-store", signal: AbortSignal.timeout(30000) }
         );
 
         if (!response.ok) {
-          byId("reconnect").hidden = false;
+          byId("reconnect").hidden = response.status !== 401;
           byId("refresh").hidden = false;
           throw new Error("Could not load workouts.");
         }
@@ -300,6 +300,9 @@
 
     byId("refresh").addEventListener("click", load);
 
+    window.addEventListener("storage", event => {
+      if (event.key === "hf-signed-out") location.replace("/app");
+    });
     window.addEventListener("pageshow", load);
   </script>
 </body>
