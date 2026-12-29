@@ -48,3 +48,19 @@ test('both sides of every UV seam follow identical positions over raised and ben
     }
   }
 });
+
+test('face and foot refinement preserves finite unit normals, ground contact and all UV twins',()=>{
+  const {position,normal}=rest.attributes;
+  const n=new THREE.Vector3();
+  let bottom=Infinity;
+  for(let i=0;i<position.count;i++){
+    const y=position.getY(i);
+    if(y>=9&&y<=149)continue;
+    bottom=Math.min(bottom,y);
+    assert.ok(Math.abs(n.fromBufferAttribute(normal,i).length()-1)<.002);
+  }
+  assert.ok(Math.abs(bottom)<.02,bottom);
+  for(const [a,b] of aliases)for(let k=0;k<3;k++){
+    assert.equal(position.array[a+k],position.array[b+k]);
+  }
+});

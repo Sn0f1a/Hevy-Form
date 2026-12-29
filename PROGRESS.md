@@ -33,3 +33,7 @@ GitHub main och Vercel var på fede114. Arbetet på feature/body-surface ändrar
 ## Fas 2b · Kabelstation
 
 public/guide-equipment.js, public/model4322.js och tools/motion-audit/framing.mjs centrerar magasinet och ramar in de nya stolparna. tests/guide-equipment.test.mjs och tools/motion-audit/detail.py kontrollerar frigång och infästning. Sju utrustningstester godkända. Nästa moment på EXTRA HIGH är anatomiska ytjusteringar enligt 2.5–2.10.
+
+## Fas 2c · Anatomiska konturer och extremiteter
+
+public/model4322.js formar huvudet och fötterna i bindläget och justerar handens viloläge, knogar, fingrar och grepp. tools/motion-audit/tissue.py bygger den nya tabellen under public/assets. Tillagt tools/motion-audit/digits.mjs, nya vyer i detail.py och regressionsfall i tests/surface.test.mjs och tests/model-assets.test.mjs. Nästa moment på samma nivå är att förbättra kvarvarande veck, mäta CPU-kostnad, göra en bred omkörning och verifiera release.

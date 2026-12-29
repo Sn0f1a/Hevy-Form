@@ -256,7 +256,7 @@ const graphics = {
   "skin": "/assets/surface-05138a477d96.bin",
   "shoulders": "/assets/shoulders-a32f6ab5b9b2.bin",
   "motion": "/assets/motion-b93700c2d297.bin",
-  "atlas": "/assets/atlas.000c27cf439b.png"
+  "atlas": "/assets/atlas.ea3b886123b5.png"
 };
 let cachedView=null,evict=0;
 let surface, motion, original;
@@ -371,6 +371,77 @@ function atlasPick(uv){
  const id=atlasState.ids[y*n+x];return id===63||atlasState.masks[y*n+x]<31?-1:id;
 }
 
+// Sculpt in centimetres on the existing bind surface. Work once per page,
+// before the first rig. UV twins receive the same displacement and the
+// inner, depth and picking meshes share the resulting vertex buffers.
+function sculptSurface(d){
+ const p=decode(d.p,Float32Array),n=decode(d.normal,Int16Array);
+ const step=(a,b,x)=>{const u=Math.max(0,Math.min(1,(x-a)/(b-a)));return u*u*(3-2*u)};
+ const bell=u=>Math.exp(-u*u);
+ const blob=(u,v)=>Math.exp(-u*u-v*v);
+ function shape(X,y,z,out){
+  const s=X<0?-1:1,x=Math.abs(X);
+  let dx=0,dy=0,dz=0;
+  if(y>149&&x<10){
+   const f=step(3,7,z);
+   // Malar plane, orbital rim, nasal bridge, alae, lips and chin.
+   dz=f*(.43*blob((x-4.1)/2.05,(y-161.1)/1.4)
+     -.43*blob((x-3.1)/1.76,(y-163.25)/.97)
+     +.35*blob((x-2.95)/2.26,(y-164.68+.047*(x-2.8)**2)/.78)
+     +.17*blob(x/1.03,(y-162.6)/1.64)
+     -.62*blob(x/1.32,(y-160.6)/1.34)
+     +.34*blob((x-1.11)/.66,(y-159.55)/.54)
+     -.16*blob(x/.45,(y-158.36)/.72)
+     +.4*blob(x/1.99,(y-157.48+.09*x)/.48)
+     +.38*blob(x/1.98,(y-156.52)/.51)
+     -.24*blob(x/2.08,(y-155.69)/.49)
+     +.56*blob(x/2.68,(y-154.22)/1.13)
+     -.32*blob(x/3.6,(y-151.7)/1.12)
+     +.14*blob(x/4.86,(y-168.58)/2.3));
+   dx=step(2.4,6,x)*(.34*blob((y-155.75)/1.84,(z-2.9)/3.18)
+     -.2*blob((y-163.7)/1.53,(z-3.9)/1.61));
+   const ear=step(7.5,8.52,x)*bell((z-1.12)/1.75);
+   dx+=ear*(.25-.74*blob((y-160.7)/1.52,(z-1.25)/.92));
+   dy=ear*(y-160.4)*.16;
+  }else if(y<8.5){
+   // Resolve the foot's ten-degree turnout before cutting four rounded
+   // interdigital valleys. Only distal tissue moves back, leaving the
+   // continuous metatarsal pad and original plantar support intact.
+   const c=.98480775,r=.17364818,u=(x-12.6)*c-z*r,v=(x-12.6)*r+z*c;
+   const sole=step(.16,1.3,y),dorsal=step(1,2.4,y);
+   let du=0,dv=0;
+   if(v>10.9&&y<5){
+    for(let i=0;i<4;i++){
+     const offset=u-[-2.35,-.41,1.57,3.54][i];
+     const t=step(11.9-.33*i,16.3-.52*i,v);
+     const groove=bell(offset/(.36-.018*i));
+     dv-=(1.13-i*.10)*groove*t;
+     du+=offset*groove*t*.47;
+     dy-=.43*dorsal*groove*t;
+    }
+    dy+=.12*sole*dorsal*blob((v-13.35+.24*u)/.64,(u+.12)/4.3);
+   }
+   dy+=.34*blob((u+2.55)/1.86,(v-5.3)/2.06)*(1-step(2,5,y));
+   du-=.15*u*blob((v+3.9)/1.5,(y-2.94)/2.03)*sole;
+   dx=du*c+dv*r;dz=dv*c-du*r;
+  }
+  return out.set(X+s*dx,y+dy,z+dz)
+ }
+ const ref=V(),a=V(),b=V(),c=V(),normal=V(),t=V(),e=.012;
+ for(let k=0;k<p.length;k+=3){
+  const x=p[k],y=p[k+1],z=p[k+2];
+  if(y>=8.5&&(y<=149||Math.abs(x)>=10))continue;
+  shape(x,y,z,ref);
+  // Cofactor of the deformation gradient transports the original smoothed
+  // normal without creating hard lines at texture seams.
+  shape(x+e,y,z,a).sub(ref);shape(x,y+e,z,b).sub(ref);shape(x,y,z+e,c).sub(ref);
+  normal.crossVectors(b,c).multiplyScalar(n[k]);
+  normal.addScaledVector(t.crossVectors(c,a),n[k+1]).addScaledVector(t.crossVectors(a,b),n[k+2]).normalize();
+  ref.toArray(p,k);
+  n[k]=Math.round(normal.x*32767);n[k+1]=Math.round(normal.y*32767);n[k+2]=Math.round(normal.z*32767);
+ }
+}
+let sculpted=false;
 function rig(){
  const root=new T.Group(),parts=[],bones=[],sphere=new T.SphereGeometry(1,24,16),cube=new T.BoxGeometry(),cylinder=new T.CylinderGeometry(1,1,1,32);
  const materials=new Map(),fiber=fiberTexture();
@@ -559,6 +630,7 @@ function rig(){
  function setupShell(){
   if(!window.hfSkin439)return;
   const d=window.hfSkin439;
+  if(!sculpted){sculptSurface(d);sculpted=true}
   const geometry=new T.BufferGeometry();
   geometry.setAttribute('position',new T.BufferAttribute(decode(d.p,Float32Array),3));geometry.setIndex(new T.BufferAttribute(decode(d.i,Uint32Array),1));
   geometry.setAttribute('skinIndex',new T.BufferAttribute(decode(d.j,Uint16Array),4));
@@ -608,6 +680,20 @@ function initArt(){
    e:readArt('e',Uint32Array),l:readArt('l',Float32Array),m:readArt('m',Float32Array),inv:readArt('inv',Uint32Array),i:readArt('i',Uint32Array)
  });
  ({p:ap,j:aj,w:aw,c:ac,e:ae,l:al,m:am,inv:ai,i:at}=cache);
+ if(!cache.refined){
+  // The welded solver uses the same rest lengths as the visible surface.
+  const positions=geometry.attributes.position.array;
+  for(let i=0;i<ai.length;i++){
+   const k=3*ai[i],src=3*i;
+   ap[k]=positions[src];ap[k+1]=positions[src+1];ap[k+2]=positions[src+2]
+  }
+  for(let i=0;i<al.length;i++){
+   const j=3*ae[2*i],k=3*ae[2*i+1];
+   if(ap[j+1]<10||ap[k+1]<10||ap[j+1]>148||ap[k+1]>148)
+    al[i]=Math.hypot(ap[j]-ap[k],ap[j+1]-ap[k+1],ap[j+2]-ap[k+2])
+  }
+  cache.refined=true
+ }
  basePose=new Float32Array(ap.length);solvedPose=new Float32Array(ap.length);solvedNormal=new Float32Array(ap.length);
  shoulderMask=new Float32Array(ap.length/3);
  const step=(lo,hi,x)=>{const a=Math.max(0,Math.min(1,(x-lo)/(hi-lo)));return a*a*(3-2*a)};
@@ -1127,9 +1213,16 @@ function cpuDeform(mesh,i,target){
     outgoingLight*=1.-.15*axillaSoft*(1.-rim);
     // Bind-space shading softens the axillary junction and follows the toes.
     if(kitXYZ.y<4.2&&kitXYZ.z>12.){
-     float toe=abs(kitXYZ.x)+.20*(kitXYZ.z-14.);
-     float grooves=min(abs(toe-13.35),min(abs(toe-15.15),min(abs(toe-16.72),abs(toe-18.1))));
+     float toe=(abs(kitXYZ.x)-12.6)*.98480775-.17364818*kitXYZ.z;
+     float grooves=min(min(abs(toe+2.35),abs(toe+.41)),min(abs(toe-1.57),abs(toe-3.54)));
      outgoingLight*=1.-.23*(1.-smoothstep(.015,.23,grooves))*smoothstep(12.6,15.2,kitXYZ.z);
+    }
+    if(kitY>151.&&kitY<167.&&kitXYZ.z>5.){
+     float lid=kitY-163.25-.09*(side-3.1)+.075*(side-3.1)*(side-3.1);
+     float mouth=kitY-157.05-.06*side;
+     float eyes=(1.-smoothstep(.02,.23,abs(lid)))*(1.-smoothstep(.66,1.67,abs(side-3.1)));
+     float lip=(1.-smoothstep(.01,.18,abs(mouth)))*(1.-smoothstep(.97,2.38,side));
+     outgoingLight*=1.-smoothstep(5.,7.2,kitXYZ.z)*(.39*lip+.44*eyes);
     }
     // Soft cool silhouette, with a tighter inner edge on individual muscles.
     float incidence=clamp(dot(normal,normalize(vViewPosition)),0.,1.);
@@ -1228,7 +1321,7 @@ function cpuDeform(mesh,i,target){
    }prior=tangent.clone();
    const bin=tangent.clone().cross(normal).normalize(),tip=t>.86?Math.sqrt(Math.max(.004,1-((t-.86)/.14)**2)):1;
    // Small knuckles, flattened finger pads and a narrower terminal phalanx.
-   const w=r*(1-.21*t+.075*Math.exp(-(((t-.47)/.08)**2))+.052*Math.exp(-(((t-.73)/.065)**2)))*tip;
+   const w=r*(1-.19*t+.093*Math.exp(-(((t-.415)/.064)**2))+.075*Math.exp(-(((t-.605)/.063)**2))+.049*Math.exp(-(((t-.8)/.073)**2)))*tip;
    for(let i=0;i<N;i++){const a=i*2*pi/N,P=center.clone().addScaledVector(normal,w*Math.cos(a)).addScaledVector(bin,w*(.92-.12*t)*Math.sin(a));p.setXYZ(j*N+i,P.x,P.y,P.z)}
   }
   p.needsUpdate=true;mesh.geometry.computeVertexNormals();mesh.geometry.computeBoundingSphere();
@@ -1308,13 +1401,17 @@ function cpuDeform(mesh,i,target){
   const shape=kind+':'+r;
   if(!recording&&side.lastShape===shape)return;
   if(!recording)side.lastShape=shape;
-  for(let i=0;i<4;i++){const x=(i-1.5)*1.9,ln=[7.55,8.3,7.95,6.4][s>0?i:3-i],w=.85;
+  for(let i=0;i<4;i++){
+   const j=s>0?i:3-i,x=(i-1.5)*1.9,ln=[7.55,8.3,7.95,6.4][j],w=.85;
    let points;
    if(kind==='grip'){
     const cy=5,cz=1.44+r,R=(r+w+(r===1.56?.05:-.125))/Math.cos(pi/6);
     points=[V(x,4.7,cz-R),V(x,cy+R*.86,cz-R*.50),V(x,cy+R*.86,cz+R*.50),V(x,cy+R*.12,cz+R*.99)];
    }else{points=[V(x,4.6,.12),V(x*1.075,5.4+ln*.43,kind==="flat"?.87:.12),V(x*1.09,5.4+ln*.77,kind==="flat"?1.07:.65),V(x*1.12,5.4+ln,kind==="flat"?1.13:1.55)]}
    if(kind==='flat')seatDigits(points);
+   else if(!['grip','together','waist'].includes(kind)){
+    points[2].z+=j*.1;points[3].z+=j*.23;points[3].y-=j*.13;
+   }
    if(kind==='together'){
     // Opposed fingers curl towards one another without crossing.
     points[2].z=1.42;points[3].z=2.03;points[3].y-=1.2;
@@ -1322,10 +1419,10 @@ function cpuDeform(mesh,i,target){
    if(kind==='waist'){
     points[2].z=.95;points[3].z=1.46;points[3].y-=1.45;
    }
-   for(let j=0;j<3;j++)segmentDigit(fingers[i][j],points[j],points[j+1],w*(1-j*.10));if(!recording)drawDigit(side.digitShells[i],points,w*1.06)
+   for(let j=0;j<3;j++)segmentDigit(fingers[i][j],points[j],points[j+1],w*(1-j*.10));if(!recording)drawDigit(side.digitShells[i],points,w*[1.04,1.06,1.02,.92][j])
   }
   const sign=-s;
-  const pts=kind==='grip'?[V(sign*1.15,.85,.25),V(sign*3.35,3.66-r,1.39+r),V(sign*2.7,3.75-r,2.59+2*r),V(sign*2.0,4.25,2.65+2*r)]:[V(sign*1.15,.85,.20),V(sign*3.65,3.4,kind==='flat'?.83:.55),V(sign*5.05,6.45,kind==='flat'?1.13:1.5)];
+  const pts=kind==='grip'?[V(sign*1.15,.85,.25),V(sign*3.35,3.66-r,1.39+r),V(sign*2.7,3.75-r,2.59+2*r),V(sign*2.0,4.25,2.65+2*r)]:[V(sign*1.15,.85,.20),V(sign*4.32,2.84,kind==='flat'?.83:.72),V(sign*5.65,6.15,kind==='flat'?1.13:1.85)];
   if(kind==='flat')seatDigits(pts);
   if(kind==='waist'){pts[1].set(sign*4,2.1,1.1);pts[2].set(sign*7,2.4,1.9)}
   for(let j=0;j<thumb.length;j++)segmentDigit(thumb[j],pts[j],pts[j+1],.82-j*.13);if(!recording)drawDigit(side.digitShells[4],pts,1.07)
@@ -1509,7 +1606,7 @@ function cpuDeform(mesh,i,target){
     sz=F.z+Math.sqrt(reach**2-(sy-F.y)**2);
     fromShoulder(V(offset,sy,sz),a);
    }
-   let width=n==='Diamond push-up'?7.2:n==='Wide push-up'?37:n==='Close-grip push-up'?16:n.startsWith('Archer')?53:23;
+   let width=n==='Diamond push-up'?8.22:n==='Wide push-up'?37:n==='Close-grip push-up'?16:n.startsWith('Archer')?53:23;
    if(pl){const top=elbowRest+29,dz=Math.sqrt(137.7**2-(top-F.y)**2),base=F.z+dz;
     fromShoulder(V(0,top,base),Math.atan2(dz,top-F.y)/rad);
     targets.forEach(o=>forearmFlat(o,o.s*20,base,hs))}else targets.forEach(o=>setHand(o,o.s*width,pike?40:n.startsWith('Pseudo')?40:incline?44:decline||n.startsWith('Archer')?54:48,hs,n==='Diamond push-up'?V(-o.s*.32,0,1).normalize():n.startsWith('Pseudo')?V(o.s*.92,0,.39).normalize():V(0,0,1)));
@@ -1631,7 +1728,7 @@ function cpuDeform(mesh,i,target){
       // Cradle the sides of the head, keeping the neck free to flex.
       o.elbow=V(o.s,0,0).addScaledVector(f,.5);
       o.handDirection=V(-o.s*.88,0,0).addScaledVector(u,.1).addScaledVector(f,-.44);o.palm=f;
-      return S.add(V(o.s*13,0,0)).addScaledVector(u,18).addScaledVector(f,-5)
+      return S.add(V(o.s*14.15,0,0)).addScaledVector(u,18).addScaledVector(f,-5)
      }
      o.elbow=V(o.s*.65,0,0).addScaledVector(u,-1).addScaledVector(f,o.s>0?1.26:.58);
      o.palm=f.clone().negate();o.handDirection=V(-o.s*.87,0,0).addScaledVector(u,.38);

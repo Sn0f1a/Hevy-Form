@@ -34,3 +34,7 @@ Rörelsedata inklusive nya axeldata minskar från 4 369 774 till 3 304 008 byte 
 ## Fas 2b · Kabelstation
 
 Behåll kabelns utväxling och greppets bana. Placera styrstängerna i riktiga genomgående hål bakom trissans plan och fäst dem i en separat brygga. Vänd sprinten mot användaren och flytta den tidigare centrala stolpen utanför vikternas rörelseområde. Magasinets plattor delar geometri. Maskinen är en illustration och skalan för vald vikt är densamma som tidigare.
+
+## Fas 2c · Anatomisk detalj
+
+Generera etikett, täckning och fiberriktning i samma förberäknade textur för muskelval, glöd och övningar. Behåll neutral stil, grundgeometri, ursprunglig UV-karta och separata färgroller. Fyra synliga flikar på sidan av bröstkorgen är ett urval för illustrationen. Undvik att lägga lösa ribbor ovanpå huden. Flytta befintlig yta vid ansikte, fotvalv, häl och tåmellanrum och uppdatera normaler och vilolängder. Gör plats för tummarna genom justerad riktning samt små förändringar av handavståndet i Diamond push-up och Sit-up med händer bakom huvudet. Måtten är anpassade för denna rigg.

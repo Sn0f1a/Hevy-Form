@@ -786,3 +786,9 @@ Sex Node-tester av inloggning, inklusive verklig href från felsidan med simuler
 ## Fas 1b · Tested
 
 57 av 57 Node-tester godkända på utvecklingsgrenen. Bland dem finns syntetiska tester för sessioner i två flikar, förnyelselås, samtidig återanslutning och utloggning. Webbläsartest och driftsättningskontroll återstår.
+
+## Fas 2c · 2026-12-29 · feature/body-surface
+
+Tested · Node, 1 144 fingerkontroller i 87 övningsvarianter plus viloposen. Antalet varianter med fingerskärningar minskade från 48 till noll. 791 kontroller med audit.mjs 8 samt 144 med simulerad last. Inga träffar i de utvalda paren. Fyra tester av originalytan, normals, sömmar och tillgångar godkända. Separat kontroll av överarmens egna veck gav träffar i Commando pull-up och Push-up.
+
+Visually verified · Chromium på Linux, WebGL, granskade bröstkorg, mediala lår, ansikte, fot, hand och grepp i närbild. Ingen fysisk enhet.
