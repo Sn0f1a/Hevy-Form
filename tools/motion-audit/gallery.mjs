@@ -21,7 +21,7 @@ rows.sort((a,b)=>a.title.localeCompare(b.title,'en'));
 const svg=readFileSync(new URL('../../public/hform.svg',import.meta.url),'utf8');
 writeFileSync(dest,`<!doctype html><html lang="sv"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>H/FORM · Rörelsegranskning 4.3.23</title>
+<title>H/FORM · Rörelsegranskning 4.3.25</title>
 <style>
 *{box-sizing:border-box}body{margin:0 auto;max-width:1280px;padding:24px;color:#eff5f1;background:#0e1210;font:15px/1.5 system-ui,sans-serif}
 header,nav,.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -49,7 +49,7 @@ select{display:none}#count{font-variant-numeric:tabular-nums;font-size:13px;colo
 @media(max-width:920px){main{grid-template-columns:1fr;gap:7px}body{padding:15px}#results{display:none}select{display:block;width:100%;font-size:14px}#grid{grid-template-columns:repeat(3,minmax(0,1fr))}header svg{width:104px}}
 @media(max-width:560px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}h2{font-size:18px}nav{gap:5px}nav button{padding:6px 12px}#roles{gap:10px}#roles div{min-width:96px;font-size:13px}header{font-size:10px}}
 </style>
-<header>${svg}<span>4.3.23 &nbsp; / &nbsp; WEBGL</span></header>
+<header>${svg}<span>4.3.25 &nbsp; / &nbsp; WEBGL</span></header>
 <h1>Rörelsegranskning</h1><p>${names.length} övningar och ${rows.length-names.length} extra varianter. Välj en övning och öppna en bild för att se den i större format.</p>
 <main><aside><input type="search" placeholder="Sök på övning eller muskel" aria-label="Sök på övning eller muskel">
 <select aria-label="Övning"></select><div id="results"></div></aside>

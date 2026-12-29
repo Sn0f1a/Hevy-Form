@@ -8,13 +8,14 @@ export function createRig(){
  const THREE=module.exports;
  new Function('module','exports',readFileSync(path('three43.js'),'utf8'))(module,THREE);
  const window={THREE};
+ const patch=readFileSync(path(source.match(/"shoulders": "([^"]+)"/)[1].slice(1)));
  new Function('window',readFileSync(path('guide-equipment.js'),'utf8'))(window);
  const bin=readFileSync(path('body4322.bin'));
- const setup=source.replace('let surface, motion, original;', 'let surface, motion, original=binary;')
+ const setup=source.replace('let shoulderData;', 'let shoulderData=patch;').replace('let surface, motion, original;', 'let surface, motion, original=binary;')
    .replace('window.hfVolumeColor=volumeColor;', 'window.bodyLighting=bodyLighting;');
- new Function('window','binary','navigator','HTMLElement','customElements',setup)(
+ new Function('window','binary','patch','navigator','HTMLElement','customElements',setup)(
    window,bin.buffer.slice(bin.byteOffset,bin.byteOffset+bin.byteLength),
-   {connection:{saveData:true}},class {},{define(){}}
+   patch.buffer.slice(patch.byteOffset,patch.byteOffset+patch.byteLength),{connection:{saveData:true}},class {},{define(){}}
  );
  return {window,body:window.hfRig(),names:Object.keys(window.hfZones),THREE,
    lighting:window.bodyLighting,summary:window.hfActivitySummary};

@@ -111,40 +111,42 @@ För varje kontroll ska bevis, datum, version och miljö skrivas intill status. 
 # PHASE 2 — BODY & 3D MODEL FINALIZATION
 
 
+**2026-12-29 · feature/body-surface · del 2a.** Före och efter med tools/motion-audit/detail.py, Chromium med programvarurenderad WebGL. Kontrollerat häng, drag och toppläge från sex vinklar. tests/surface.test.mjs kontrollerar kantantal och riktning samt alla UV-sömmar i sex rörelser vid 13 tidpunkter. Riktade triangeltester i elva lägen av tio profiler vid sammanlagt 99 tidpunkter efter korrigering av underarmsstöd. Ingen träff i testade par. Separat undersökning av överarmens egna veck visar att en sluten yta fortfarande kan vika sig vid maximal böjning, bland annat i Commando pull-up. Fysisk telefon återstår.
+
 ## 2.1 Hål i överarmarna
 
-- [ ] Mesh topology.
-- [ ] Vertex connectivity.
-- [ ] Skinning.
-- [ ] Bone weights.
-- [ ] Saknade faces.
-- [ ] Inverterade normals.
-- [ ] Felaktiga deformationer.
-- [ ] Separation mellan geometrier.
-- [ ] Backface culling.
+- [x] Mesh topology.
+- [x] Vertex connectivity.
+- [x] Skinning.
+- [x] Bone weights.
+- [x] Saknade faces.
+- [x] Inverterade normals.
+- [x] Felaktiga deformationer.
+- [x] Separation mellan geometrier.
+- [x] Backface culling.
 
 ## 2.2 Geometrin under armhålorna
 
-- [ ] Sammanhängande geometri.
-- [ ] Naturliga anatomiska övergångar.
+- [x] Sammanhängande geometri.
+- [x] Naturliga anatomiska övergångar.
 - [ ] Korrekt deformation.
-- [ ] Mjuka övergångar mellan bröstkorg, axlar, rygg och överarmar.
+- [x] Mjuka övergångar mellan bröstkorg, axlar, rygg och överarmar.
 - [ ] Inga synliga hål eller skarvar.
 
 ## 2.3 Armar som penetrerar torson
 
-- [ ] Axelns rotationscentrum.
-- [ ] Ledplacering.
+- [x] Axelns rotationscentrum.
+- [x] Ledplacering.
 - [ ] Scapulohumeral rörelse.
 - [ ] Skulderbladens rörelse.
-- [ ] Skinning.
-- [ ] Deformation.
-- [ ] Överarmens position relativt bröstkorgen.
+- [x] Skinning.
+- [x] Deformation.
+- [x] Överarmens position relativt bröstkorgen.
 
 ## 2.4 Fullständig geometrisk kvalitetskontroll
 
-- [ ] Hål.
-- [ ] Oavsiktliga öppna kanter.
+- [x] Hål.
+- [x] Oavsiktliga öppna kanter.
 - [ ] Överlappande ytor.
 - [ ] Z-fighting.
 - [ ] Inverterade normals.
@@ -157,83 +159,97 @@ För varje kontroll ska bevis, datum, version och miljö skrivas intill status. 
 
 ## 2.5 Serratus anterior
 
-- [ ] Form.
-- [ ] Fiberorientering.
+- [x] Form.
+- [x] Fiberorientering.
 - [ ] Anatomiska infästningar.
-- [ ] Övergångar mot bröstmusklerna.
-- [ ] Relation till revbenen.
-- [ ] Integration med kroppens övriga geometri.
+- [x] Övergångar mot bröstmusklerna.
+- [x] Relation till revbenen.
+- [x] Integration med kroppens övriga geometri.
 
 ## 2.6 Serratus anterior och biceps short head
+
+- [x] Kontrollerat den gemensamma hudytan och separata muskeletiketter mot OpenStax 11.5. Vyn från sidan visar att serratus följer revbenen och tonas bort vid armens gräns. Se referenser i docs/PHASE_2.md.
 
 
 ## 2.7 Gracilis och insida lår
 
 - [ ] Anatomiskt rimliga infästningar.
-- [ ] Naturlig avsmalning.
-- [ ] Organiska övergångar.
+- [x] Naturlig avsmalning.
+- [x] Organiska övergångar.
 - [ ] Korrekt relation till bäckenet.
-- [ ] Sammanhängande geometri.
+- [x] Sammanhängande geometri.
 
 ## 2.8 Ansikte
 
-- [ ] Näsa.
-- [ ] Öron.
-- [ ] Käklinje.
-- [ ] Haka.
-- [ ] Kindben.
-- [ ] Ögonhålor.
-- [ ] Ögonbrynsregion.
-- [ ] Läppar.
-- [ ] Panna.
-- [ ] Övergång mellan huvud och nacke.
+- [x] Näsa.
+- [x] Öron.
+- [x] Käklinje.
+- [x] Haka.
+- [x] Kindben.
+- [x] Ögonhålor.
+- [x] Ögonbrynsregion.
+- [x] Läppar.
+- [x] Panna.
+- [x] Övergång mellan huvud och nacke.
 
 ## 2.9 Händer och fingrar
 
-- [ ] Knogar.
-- [ ] Fingerleder.
-- [ ] Fingerproportioner.
-- [ ] Tummens anatomi.
+- [x] Knogar.
+- [x] Fingerleder.
+- [x] Fingerproportioner.
+- [x] Tummens anatomi.
 - [ ] Handflatans form.
-- [ ] Fingrarnas naturliga böjning.
-- [ ] Grepp runt träningsredskap.
+- [x] Fingrarnas naturliga böjning.
+- [x] Grepp runt träningsredskap.
 
 ## 2.10 Fötter och tår
 
-- [ ] Separation mellan tårna.
-- [ ] Individuella tåformer.
-- [ ] Tåleder.
-- [ ] Fotvalv.
-- [ ] Häl.
-- [ ] Kontakt med underlaget.
+- [x] Separation mellan tårna.
+- [x] Individuella tåformer.
+- [x] Tåleder.
+- [x] Fotvalv.
+- [x] Häl.
+- [x] Kontakt med underlaget.
 - [ ] Övergång mellan fot och underben.
 
 ## 2.11 Bicep curl — träningsutrustning
 
-- [ ] Vänd eller omplacera weight selector pin så att den sitter på sidan mot personen som tränar och inte penetrerar ställningen.
-- [ ] Skapa realistiska övre infästningar för viktmagasinets guide rods.
-- [ ] Centrera viktmagasinet mellan maskinens stolpar.
-- [ ] Eliminera kollisionen mellan styrstång och pulley.
-- [ ] Kontrollera kabeldragning, trissor, viktplattornas rörelse och mekanisk frigång.
+- [x] Vänd eller omplacera weight selector pin så att den sitter på sidan mot personen som tränar och inte penetrerar ställningen.
+- [x] Skapa realistiska övre infästningar för viktmagasinets guide rods.
+- [x] Centrera viktmagasinet mellan maskinens stolpar.
+- [x] Eliminera kollisionen mellan styrstång och pulley.
+- [x] Kontrollera kabeldragning, trissor, viktplattornas rörelse och mekanisk frigång.
+
+Tested och Visually verified · 2026-12-29, feature/body-surface, Chromium och Node. 25 faser för två varianter och tre simulerade belastningar. Testerna omfattar centrering, infästning, pinne, hål, frigång, tangenter och kabellängd. Tre detaljvyer inspekterade i WebGL.
 
 ## 2.12 Bevara befintliga kvaliteter
 
-- [ ] Primary muscle-färger.
-- [ ] Secondary muscle-färger.
-- [ ] Involved muscle-färger.
-- [ ] Weighted exercise-visualisering.
-- [ ] Hip flexors.
-- [ ] Modellens övergripande visuella identitet.
+- [x] Primary muscle-färger.
+- [x] Secondary muscle-färger.
+- [x] Involved muscle-färger.
+- [x] Weighted exercise-visualisering.
+- [x] Hip flexors.
+- [x] Modellens övergripande visuella identitet.
 
 ## 2.13 Modellprestanda
 
 - [ ] LOD.
-- [ ] Optimerad geometri.
+- [x] Optimerad geometri.
 - [ ] Normal maps.
-- [ ] Draw calls.
+- [x] Draw calls.
 - [ ] GPU-belastning.
 - [ ] Minnesanvändning.
 - [ ] Animationsprestanda.
+
+
+### 4.3.25 · 2026-12-29 · Linux
+
+Kryss i 2.2–2.13 avser ändring eller granskning av modellen i angiven miljö. De är inte en klinisk bedömning.
+
+- [x] Tested · 63 av 63 Node-tester. audit.mjs 8 gav 791 prov över 81 profiler med 87 varianter utan kollisioner i testade par efter höjt underarmsstöd. Vid sista lokala justering av Commando pull-up kördes även den övningen och båda plankorna i 75 prov. digits.mjs kontrollerade 1 144 poser utan fingerkollision.
+- [x] Tested · Båda armarnas egna veck granskades separat. Push-up gav inga träffar i 13 prov. Vid tätare undersökning kvarstår lokala skärningar i två av 61 prov i Commando pull-up. Se docs/PHASE_2.md.
+- [x] Visually verified · Låsta WebGL-vyer av överarm, armhåla, rygg, serratus, lår, ansikte, fot, hand, grepp och kabelmaskin. Jämförelseverktyg med 16 par och fyra detaljvyer testat i Chromium vid 390 och 1 280 px.
+- [ ] Pending validation · Exakt mjukdelskontakt i alla mellanlägen och vinklar. Mäta kallstart, GPU, minne och bildtider på fysisk iPhone och Android. Ny autentiserad Hevy-retur från telefon återstår från fas 1.
 
 # PHASE 3 — MOBILE-FIRST EXPERIENCE & PERFORMANCE
 
@@ -782,3 +798,16 @@ Sex Node-tester av inloggning, inklusive verklig href från felsidan med simuler
 ## Fas 1b · Tested
 
 57 av 57 Node-tester godkända på utvecklingsgrenen. Bland dem finns syntetiska tester för sessioner i två flikar, förnyelselås, samtidig återanslutning och utloggning. Webbläsartest och driftsättningskontroll återstår.
+
+## Fas 2c · 2026-12-29 · feature/body-surface
+
+Tested · Node, 1 144 fingerkontroller i 87 övningsvarianter plus viloposen. Antalet varianter med fingerskärningar minskade från 48 till noll. 791 kontroller med audit.mjs 8 samt 144 med simulerad last. Inga träffar i de utvalda paren. Fyra tester av originalytan, normals, sömmar och tillgångar godkända. Separat kontroll av överarmens egna veck gav träffar i Commando pull-up och Push-up.
+
+Visually verified · Chromium på Linux, WebGL, granskade bröstkorg, mediala lår, ansikte, fot, hand och grepp i närbild. Ingen fysisk enhet.
+
+### Fas 2 · Slutkontroll · 2026-12-29
+
+- [x] Tested · Sista programkoden i 5f5207a. Node 24, 63 av 63 tester. Ytterligare 144 prov med 16 simulerade belastningar utan träff i testade kropps- och redskapspar.
+- [x] Tested · Lokal Chromium med SwiftShader. render.py genererade 870 bilder av 87 varianter. Inga tomma startbilder, kameraförskjutningar eller avvikelser mellan start och slut över toleranserna i skriptet. De tre ändrade rörelserna renderades om separat och lades in i slutgalleriet. Visuell granskning av ett urval, bland annat Toes to bar, planka, drag, assistansband, bältesvikter och kabelstation.
+- [x] Tested · Samtliga steg i tools/ui-smoke.py vid 390 × 844 och 1 366 × 900 med simulerad historik och lokal feedback. Bilder i användarflödet, muskelval, Recovery, Activity, Profil och Coach. Klick till förhandsbildens element respektive canvas i DOM var 61 och 2 362 ms vid 390 px samt 111 och 4 897 ms vid 1 366 px, under hög samtidig belastning. Ingen slutsats om verklig mobilhastighet. Båda fristående HTML-rapporterna kontrollerades vid 390 och 1 280 px.
+- [x] Tested · Vercel Preview 5f5207a READY. 4.3.25 och private, no-store för /app, /coach-v42.html, /app/motion och /app/feedback. De tre nya modellresurserna gav HTTP 200 med rätt innehållstyp och lång cachetid för sina unika adresser.

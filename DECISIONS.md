@@ -22,3 +22,23 @@ Enligt Hevys utvecklardokumentation kan en refresh-token bara användas en gång
 När en frånkopplad flik åter blir synlig och servern bekräftar en ny session får den öppna Body-vyn en egen signal för synk. Användaren behåller vald vy och 3D-kamera. Testservern på loopback läser cachepolicy och aktiva sidor ur vercel.json. Samma HTTPS-kedja kan då upprepas utan användarkonto, hemligheter eller databasändringar.
 
 WebKit rapporterade sporadiskt att bakgrundshämtningen av modellens yta misslyckades mellan en OAuth-retur och en omedelbar omladdning, även med cachepolicy. Därför får enbart spekulativ laddning en startmarginal på 350 ms och avbryts före start vid pagehide. Tiden är en teknisk avvägning. Direkt öppning av Body, kontakt med en övning och muspekare över en post begär fortfarande modellen omedelbart.
+
+## Fas 2a · Sluten yta och axelrörelse
+
+Grundytan har 50 002 unika punkter och 100 000 trianglar. Den tidigare animeringen delade den och lade in överlappande ändytor. Borttagning av trianglar utifrån första hörnets höjd vid armbågen lämnade 134 kantsegment med bara en granne i bindläget. Separata axellock hade fortfarande 352 kanter med fyra grannar. Felet syntes framifrån i början av en pull-up.
+
+Återanvänd grundytans index och UV-öar. Förbered två uppsättningar lokala koordinater på den sammansvetsade ytan i Python med en gles Laplace-lösning och en korrigerad höjd arm. Vid uppspelning styr överarmens elevation och riktning i bröstkorgens koordinater övergången. Räkna om normalerna över UV-sömmar. Detta bevarar befintlig framsidesrendering och eliminerar gamla ändytor. Skulderbladets inverkan approximeras i ytan. Ingen separat skelettmodell för skulderbladet infördes. Justerad armbågsriktning vid chin-up och 1,4 mm högre stöd vid planka kompenserar för underarmens volym. Måtten är riggval.
+
+Rörelsedata inklusive nya axeldata minskar från 4 369 774 till 3 304 008 byte före HTTP-komprimering. Det kostar ett extra parallellt anrop i rörelsevyn och mer CPU för axlarna. Den statiska kartan laddar inte rörelsepaketet. Historiska tillgångar är kvar. Källan till beräkningen finns i tools/motion-audit/shoulders.py.
+
+## Fas 2b · Kabelstation
+
+Behåll kabelns utväxling och greppets bana. Placera styrstängerna i riktiga genomgående hål bakom trissans plan och fäst dem i en separat brygga. Vänd sprinten mot användaren och flytta den tidigare centrala stolpen utanför vikternas rörelseområde. Magasinets plattor delar geometri. Maskinen är en illustration och skalan för vald vikt är densamma som tidigare.
+
+## Fas 2c · Anatomisk detalj
+
+Generera etikett, täckning och fiberriktning i samma förberäknade textur för muskelval, glöd och övningar. Behåll neutral stil, grundgeometri, ursprunglig UV-karta och separata färgroller. Fyra synliga flikar på sidan av bröstkorgen är ett urval för illustrationen. Undvik att lägga lösa ribbor ovanpå huden. Flytta befintlig yta vid ansikte, fotvalv, häl och tåmellanrum och uppdatera normaler och vilolängder. Gör plats för tummarna genom justerad riktning samt små förändringar av handavståndet i Diamond push-up och Sit-up med händer bakom huvudet. Måtten är anpassade för denna rigg.
+
+## Fas 2d · Kostnad och kvarstående veck
+
+Utjämning vid nedre delen av överarmen förvärrade veck när armbågen böjdes. Behåll utjämningen ovanför axelleden och korrigera två områden i det asymmetriska greppet, där kroppen går till höger om stången. Stöd i planka höjdes ytterligare 1,4 mm till 6,90 cm i riggen. De två lokala vecken som återstår i täta prov dokumenteras för fas 6. Behåll rörelseomfång, grepp och framsidesrendering. Prioritera mätning av förhöjd CPU-kostnad och väntetid på riktiga telefoner vid början av fas 3. Ingen ny LOD, extra textur för normaler eller ändrad muskelpalett infördes.

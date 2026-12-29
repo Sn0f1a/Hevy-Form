@@ -31,7 +31,7 @@ for(const name of names){
  }
  if(/cable/i.test(name)){
   yaw=1.18;
-  box.expandByPoint(v.set(-53,148,108));box.expandByPoint(v.set(49,0,-14))
+  box.expandByPoint(v.set(-53,177,108));box.expandByPoint(v.set(57,0,-14))
  }
  if(name==='Walking lunge')pitch=.26;
  if(name==='Bench dip')box.expandByPoint(v.set(0,0,-46));

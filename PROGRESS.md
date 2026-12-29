@@ -1,6 +1,6 @@
 # Återstart · H/FORM
 
-Läs MASTER_PROMPT.md och detta dokument först. Kontrollera git status -sb och git log -5 --oneline. Läs DEVELOPMENT_PLAN.md, DECISIONS.md, QA_CHECKLIST.md och docs/PHASE_0.md. Arbete för 4.3.24 ligger på feature/production-readiness. Jämför GitHub main och Vercels produktions-SHA före fortsatt arbete. Läs även docs/PHASE_1.md.
+Läs MASTER_PROMPT.md och detta dokument först. Kontrollera git status -sb och git log -5 --oneline. Läs DEVELOPMENT_PLAN.md, DECISIONS.md, QA_CHECKLIST.md och docs/PHASE_0.md. Arbete för 4.3.25 ligger på feature/body-surface. Läs docs/PHASE_2.md och sista avsnittet i detta dokument för nästa moment. Jämför GitHub main och Vercels produktions-SHA före fortsatt arbete. Läs även docs/PHASE_1.md.
 
 ## Fas 0 · Klar
 
@@ -18,10 +18,34 @@ api/auth/hevy/login.js, callback.js och lib/hevy-routes.js använder nu gemensam
 
 Tillagt tests/routing.test.mjs, tools/auth-fixture.mjs, tools/auth-smoke.py och docs/PHASE_1.md. Uppdaterat public/app-shell.js och public/model4322.js för en redan öppen Body-vy när en annan flik har kopplat Hevy. Se QA_CHECKLIST.md och DECISIONS.md. 59 kodtester passerade. Öppen validering av första inloggningen på fysisk mobil och verklig kontosynk. Bevara integriteten genom att endast följa upp felkategori och tid om det händer på nytt.
 
-## Exakt nästa moment · Fas 2.1, EXTRA HIGH
+## Historik · Start av fas 2.1, EXTRA HIGH
 
 Efter nivåbyte enligt MASTER_PROMPT.md 0.2, verifiera releasen och skapa en separat gren från aktuell main. Läs fas 2. Lås kamera, pose och ljus i en reproducerbar testscen. Fånga överarmen vid biceps från sidan vid utsträckt arm och jämför med böjd arm. Kontrollera trianglar, ytnormaler och ledvikter innan någon geometri ändras. Spara basbilder och mät laddningstid samt bildtid för att kunna upptäcka försämringar. Behåll färger, muskelval och befintlig viktvisualisering.
 
 ## Fas 1d · Releasekontroll
 
 Vercel Preview 4416170 var READY. Äldre länkar, startsida, historik, 401 utan session och callback utan parametrar kontrollerades. tools/auth-smoke.py granskar nu både HTTP-returen och öppnad Recovery efter att vyn har förbrukat parametern bodyView. Tidigare kontroll av adressfältet kunde köras före eller efter den avsedda rensningen. Tillhörande verifiering anges i QA_CHECKLIST.md. Inga ändringar av produktionskod efter 4416170. Fortsätt enligt fas 2.1 ovan efter nivåbyte.
+
+## Fas 2a · Sammanhängande överyta · EXTRA HIGH
+
+GitHub main och Vercel var på fede114. Arbetet på feature/body-surface ändrar public/model4322.js, två nya binärer under public/assets, tests/rig.mjs, tests/model-assets.test.mjs, tests/surface.test.mjs och tools/motion-audit/{audit.mjs,folds.mjs,detail.py,shoulders.py}. Se DECISIONS.md och QA_CHECKLIST.md. Återskapat och rättat hålet i överarmen. Behåll 4.3.24 som återställningspunkt. Nästa moment på samma nivå är att forma serratus, mediala lår, ansikte och extremiteter. Kontrollera kabelstation, spetsiga veck och bildkostnad före release. Ännu ingen ny produktionsversion.
+
+## Fas 2b · Kabelstation
+
+public/guide-equipment.js, public/model4322.js och tools/motion-audit/framing.mjs centrerar magasinet och ramar in de nya stolparna. tests/guide-equipment.test.mjs och tools/motion-audit/detail.py kontrollerar frigång och infästning. Sju utrustningstester godkända. Nästa moment på EXTRA HIGH är anatomiska ytjusteringar enligt 2.5–2.10.
+
+## Fas 2c · Anatomiska konturer och extremiteter
+
+public/model4322.js formar huvudet och fötterna i bindläget och justerar handens viloläge, knogar, fingrar och grepp. tools/motion-audit/tissue.py bygger den nya tabellen under public/assets. Tillagt tools/motion-audit/digits.mjs, nya vyer i detail.py och regressionsfall i tests/surface.test.mjs och tests/model-assets.test.mjs. Nästa moment på samma nivå är att förbättra kvarvarande veck, mäta CPU-kostnad, göra en bred omkörning och verifiera release.
+
+## Fas 2d · 4.3.25 · Releasekandidat
+
+Uppdaterade aktiva versioner i public/app-shell.js, public/coach-v4322.html, public/motion-v4322.html, public/feedback-v4322.html och api/feedback.js. Behöll 4.3.24 i listan över tillåtna versioner. Justerade armbåge, stöd och mjukdelar i public/model4322.js. Uppdaterade digits.mjs, folds.mjs och gallery.mjs samt lade till comparison.py under tools/motion-audit. Läs docs/PHASE_2.md för mål, reproduktion och begränsningar. Nästa moment på samma nivå är att jämföra Vercels förhandsbygge med grenens commit, slutföra WebGL-kontrollerna och kontrollera releasen.
+
+## Fas 2e · Testad version 4.3.25
+
+Programkod i 5f5207a. Vercel Preview READY på samma commit. Efter detta ändrades enbart QA_CHECKLIST.md och PROGRESS.md. 63 kodtester, 87 WebGL-varianter, två lokala webbläsarbredder samt separata tester av redskap, vikter och fingrar. Se QA_CHECKLIST.md och docs/PHASE_2.md för testresultat, begränsningar och två kvarvarande lokala veck i Commando pull-up. Originalet ligger på fede114. Återställ i så fall hela versionen så att modellskript och binärer matchar.
+
+## Nästa moment · Fas 3.1, HIGH
+
+Efter nivåbyte enligt MASTER_PROMPT.md 0.2, kontrollera GitHub main och Vercel, öppna en ny gren och börja med mobilmätning av 4.3.25. Separera resursladdning, shaderkompilering, första synliga 3D-bild och animatörens bildtid. Använd minst en kall och en varm öppning av samma övning. Undersök den högre kostnaden för axlar och normaler och förhindra att ett svep väljer en muskel. Testa därefter en- och tvåfingerinteraktioner, byte mellan fram- och baksida samt återställning av kameran. Ingen fysisk enhet har verifierats. Verklig Hevy-retur från telefon återstår från fas 1. Behåll lokal analys och befintliga färgroller.
