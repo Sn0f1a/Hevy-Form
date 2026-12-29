@@ -111,21 +111,23 @@ För varje kontroll ska bevis, datum, version och miljö skrivas intill status. 
 # PHASE 2 — BODY & 3D MODEL FINALIZATION
 
 
+**2026-12-29 · feature/body-surface · del 2a.** Före och efter med tools/motion-audit/detail.py, Chromium med programvarurenderad WebGL. Kontrollerat häng, drag och toppläge från sex vinklar. tests/surface.test.mjs kontrollerar kantantal och riktning samt alla UV-sömmar i sex rörelser vid 13 tidpunkter. Riktade triangeltester i elva lägen av tio profiler vid sammanlagt 99 tidpunkter efter korrigering av underarmsstöd. Ingen träff i testade par. Separat undersökning av överarmens egna veck visar att en sluten yta fortfarande kan vika sig vid maximal böjning, bland annat i Commando pull-up. Fysisk telefon återstår.
+
 ## 2.1 Hål i överarmarna
 
-- [ ] Mesh topology.
-- [ ] Vertex connectivity.
-- [ ] Skinning.
-- [ ] Bone weights.
-- [ ] Saknade faces.
-- [ ] Inverterade normals.
-- [ ] Felaktiga deformationer.
-- [ ] Separation mellan geometrier.
-- [ ] Backface culling.
+- [x] Mesh topology.
+- [x] Vertex connectivity.
+- [x] Skinning.
+- [x] Bone weights.
+- [x] Saknade faces.
+- [x] Inverterade normals.
+- [x] Felaktiga deformationer.
+- [x] Separation mellan geometrier.
+- [x] Backface culling.
 
 ## 2.2 Geometrin under armhålorna
 
-- [ ] Sammanhängande geometri.
+- [x] Sammanhängande geometri.
 - [ ] Naturliga anatomiska övergångar.
 - [ ] Korrekt deformation.
 - [ ] Mjuka övergångar mellan bröstkorg, axlar, rygg och överarmar.

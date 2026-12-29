@@ -1,6 +1,5 @@
 // Offline triangle intersections. No audit dependencies are imported by the app.
 // Run from this folder with npm ci then npm test -- 60 [optional exercise names].
-import {readFileSync} from 'node:fs';
 import {MeshBVH} from 'three-mesh-bvh';
 import * as T from 'three';
 import {createRig} from '../../tests/rig.mjs';
@@ -12,9 +11,6 @@ if(loadTest){
   await import('../../public/loads.js');
   window.hfLoads=globalThis.hfLoads;
 }
-const binary=readFileSync(new URL('../../public/body4322.bin',import.meta.url));
-// Rigid-segment assignment from the original mesh, also used by setRigidPull.
-const bone=binary.subarray(11109552,11109552+62678);
 const steps=Number(process.argv[2]||12);
 const moves=process.argv.length>3?process.argv.slice(3):names;
 if(!Number.isInteger(steps)||steps<1||moves.some(move=>!names.includes(move)))throw Error('Invalid audit selection');
@@ -30,13 +26,13 @@ function mesh(position,index) {
   return geo;
 }
 function partition(geo) {
-  const index=geo.index.array,p=geo.attributes.position.array,groups={};
+  const bone=geo.userData.bones,index=geo.index.array,p=geo.attributes.position.array,groups={};
   if(bone.length!==p.length/3)throw Error('Update the mesh partition for this model');
   for(let i=0;i<index.length;i+=3){
     const a=index[i],d=index[i+1],e=index[i+2];
     const y=(p[a*3+1]+p[d*3+1]+p[e*3+1])/3,x=(p[a*3]+p[d*3]+p[e*3])/3;
     const k=bone[a];
-    // The upper-arm caps are intentionally inserted into the shoulder socket.
+    // Shoulder and thorax now share vertices on the welded body surface.
     // Isolate those shared surfaces from the chest and abdomen.
     let id=k===3||k===9?(y>134?'deltoid':'arm'):k===4||k===10?'fore':k?'palm':
       y>154?'head':y>121&&Math.abs(x)>11?'socket':y>98?'body':y>80?'waist':y>49?'quad':y>14?'shin':'foot';

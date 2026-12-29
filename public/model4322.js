@@ -254,13 +254,15 @@ atlasTexture.colorSpace=T.NoColorSpace;atlasTexture.minFilter=T.NearestFilter;at
 const atlasState={ready:0,ids:null,masks:null,size:3072};
 const graphics = {
   "skin": "/assets/surface-05138a477d96.bin",
-  "motion": "/assets/motion-4d67472f6272.bin",
+  "shoulders": "/assets/shoulders-a32f6ab5b9b2.bin",
+  "motion": "/assets/motion-b93700c2d297.bin",
   "atlas": "/assets/atlas.000c27cf439b.png"
 };
 let cachedView=null,evict=0;
 let surface, motion, original;
+let shoulderData;
 const resources=new Map();
-const surfaceEnd=4046156, atlasStart=12488272, atlasEnd=15199636;
+const surfaceEnd=4046156;
 
 function once(name, load) {
  if(!resources.has(name)) resources.set(name,load().catch(error=>{
@@ -287,12 +289,12 @@ async function loadOriginal(){
  original=bytes;
 }
 
-// Offsets match the original binary. The split motion buffer omits the atlas.
+// Original bind offsets. The compressed motion stream ends before the obsolete cut mesh.
 function decode([offset,bytes],Type){
  const count=bytes/Type.BYTES_PER_ELEMENT;
  if(original)return new Type(original,offset,count);
  if(offset<surfaceEnd)return new Type(surface,offset,count);
- const index=offset-surfaceEnd-(offset>=atlasEnd?atlasEnd-atlasStart:0);
+ const index=offset-surfaceEnd;
  return new Type(motion,index,count);
 }
 
@@ -319,11 +321,18 @@ async function loadAtlas(){
 
 async function loadBody(move=''){
  const jobs=[once('atlas',loadAtlas)];
+ if(move)jobs.push(once('shoulders',async()=>{
+  const response=await fetch(graphics.shoulders,{cache:'force-cache'});
+  if(!response.ok)throw Error('Missing shoulder data');
+  const bytes=await response.arrayBuffer();
+  if(bytes.byteLength!==416948)throw Error('Incomplete shoulder data');
+  shoulderData=bytes;
+ }));
  if(typeof DecompressionStream==='undefined'){
   jobs.push(once('original',loadOriginal));
  }else{
   jobs.push(once('surface',async()=>{surface=await loadPart('skin',surfaceEnd)}));
-  if(move)jobs.push(once('motion',async()=>{motion=await loadPart('motion',atlasStart-surfaceEnd+250712)}));
+  if(move)jobs.push(once('motion',async()=>{motion=await loadPart('motion',9730636-surfaceEnd)}));
  }
  await Promise.all(jobs);
 }
@@ -613,34 +622,21 @@ let articulatedLast=null,artTime=-1,interpolated=false;
 let fixedPull=null;
 // Only straight, motionless lower bodies can reuse the frozen leg mesh.
 function rigidSquat(name){return !!name&&!/^(Pull-up|Chin-up|Neutral grip pull-up|Commando pull-up|Dead hang|Active hang)$/.test(name)}
-// The motion asset stores a split copy of the rest mesh. Both rims still
-// reference the same bind vertices. Restore those vertices, omit the two cut
-// faces and rotate both copies in one joint frame, independent of UV seams.
-function prepareJoints(g,p,n,refs,bones){
- const rest=geometry.attributes.position.array,norm=geometry.attributes.normal.array;
- const joints=[],segment=new Float32Array(refs.length),index=g.index.array,faces=[];
- for(let i=0;i<index.length;i+=3){
-  const a=index[i],b=index[i+1],c=index[i+2];
-  if(bones[a]&&p[3*a+1]<122&&Math.min(refs[a],refs[b],refs[c])<0)continue;
-  faces.push(a,b,c)
- }
- g.setIndex(new T.BufferAttribute(new Uint32Array(faces),1));
- for(let i=0;i<refs.length;i++){
-  const k=3*i,r=refs[i],arm=bones[i];
-  segment[i]=r<0?-1:arm?1:0;
-  if(r<0||!arm)continue;
-  const h=rest[3*r+1],side=arm>8?9:3,elbow=h>102;
+// Use the original closed surface in both views. The old motion asset
+// duplicated each rim and closed it with separate rigid caps. Never split a
+// triangle or move two copies of a UV seam in different joint frames.
+function prepareJoints(p,bones){
+ const joints=[];
+ for(let i=0;i<bones.length;i++){
+  const k=3*i,arm=bones[i];
+  if(!arm)continue;
+  const h=p[k+1],side=arm>8?9:3,elbow=h>102;
   const distal=side+(elbow?1:2),center=d.matrices[distal];
   const span=elbow?8.2:3.85;
   if(Math.abs(h-center[13])>span)continue;
-  for(let j=0;j<3;j++){
-   p[k+j]=rest[3*r+j];
-   n[k+j]=norm[3*r+j]
-  }
-  const u=.5+.5*(center[13]-h)/span,w=u*u*(3-2*u);
+  const u=elbow?C((119.35-h)/10.85,0,1):.5+.5*(center[13]-h)/span,w=u*u*(3-2*u);
   joints.push({k,distal,w,x:p[k]-center[12],y:h-center[13],z:p[k+2]-center[14]})
  }
- g.setAttribute('segment',new T.BufferAttribute(segment,1));
  return joints
 }
 function bendJoints({joints,n},positions,normals){
@@ -662,39 +658,111 @@ function bendJoints({joints,n},positions,normals){
   normals[k+2]=cx*nx+cy*ny+cz*nz;
  }
 }
+// Two precomputed anchor pairs per welded vertex. Work in each shoulder's
+// local frame so the same motion follows a tilted or inverted torso.
+function shoulderPatch(p,bones){
+ const inv=readArt('inv',Uint32Array),tri=readArt('i',Uint32Array);
+ const records=new Int16Array(shoulderData,bones.length+1),weights=new Float32Array(records.length);
+ const reps=new Uint32Array(art.p[1]/12),mask=new Float32Array(reps.length);
+ for(let i=0;i<bones.length;i++)reps[inv[i]]=i;
+ for(let j=0;j<records.length;j+=14){
+  const v=records[j]&65535;
+  weights[j]=3*reps[v];mask[v]=weights[j+1]=(records[j+1]&65535)/65535;
+  for(let n=2;n<14;n++)weights[j+n]=records[j+n]/768;
+ }
+ const faces=[],alias=[],edge=[],ring=[],degree=new Uint8Array(reps.length);
+ for(let k=0;k<tri.length;k+=3){
+  if(!mask[tri[k]]&&!mask[tri[k+1]]&&!mask[tri[k+2]])continue;
+  faces.push(3*reps[tri[k]],3*reps[tri[k+1]],3*reps[tri[k+2]]);
+  for(let r=0;r<3;r++){
+   const v=tri[k+r],i=3*reps[v];
+   if(!mask[v]||(p[i+1]>123&&p[i+1]<147))continue;
+   edge.push(i,3*reps[tri[k+(r+1)%3]]);degree[v]++;
+  }
+ }
+ for(let v=0;v<degree.length;v++)if(degree[v]){
+  const i=3*reps[v],y=p[i+1];
+  ring.push(i,1/degree[v],.74*mask[v]*Math.max(smooth((123-y)/3),smooth((y-147)/4)));
+ }
+ for(let i=0;i<bones.length;i++)if(mask[inv[i]]&&reps[inv[i]]!==i)alias.push(3*i,3*reps[inv[i]]);
+ return {p,weights,alias:new Uint32Array(alias),faces:new Uint32Array(faces),
+   tmp:new Float32Array(p.length),ring:new Float32Array(ring),edge:new Uint32Array(edge)}
+}
+function moveShoulders({p,weights:W,faces,tmp,alias,edge,ring},a,b){
+ const t=dqMatrices[0].elements;
+ const up=V(0,1,0).applyQuaternion(skinBones[0].quaternion);
+ // The collar follows elevation and forward reach, independently per side.
+ // Keep a lateral raise distinct from a forward press at the same elevation.
+ const front=V(0,0,1).applyQuaternion(skinBones[0].quaternion);
+ const E=[3,9].map(side=>{
+  const axis=V(0,1,0).applyQuaternion(skinBones[side].quaternion);
+  const lift=smooth((axis.dot(up)+.35)/1.2);
+  return {lift,collar:(1-lift)*.75*smooth(lift/.13)*smooth((axis.dot(front)-.25)/.55)}
+ });
+ for(let l=0;l<W.length;l+=14){
+  const k=W[l],s=p[k]<0?-1:1,idx=s<0?3:9,m=dqMatrices[idx].elements;
+  const shoulder=E[s<0?0:1],e=shoulder.lift+shoulder.collar*smooth((p[k+1]-138)/13);
+  const x=s*mix(W[l+2],W[l+8],e),y=mix(W[l+3],W[l+9],e),z=mix(W[l+4],W[l+10],e);
+  const u=s*mix(W[l+5],W[l+11],e),v=mix(W[l+6],W[l+12],e),w=mix(W[l+7],W[l+13],e);
+  const blend=W[l+1];
+  for(let j=0;j<3;j++){
+   const pos=t[j]*(x+20*s)+t[j+4]*(y+145)+t[j+8]*z+t[j+12]+m[j]*u+m[j+4]*v+m[j+8]*w;
+   a[k+j]+=(pos-a[k+j])*blend;
+  }
+ }
+ // Relax the two narrow transition rings, without moving IK targets.
+ tmp.fill(0);
+ for(let pass=0;pass<6;pass++){
+  for(let i=0;i<edge.length;i+=2){
+   const u=edge[i],v=edge[i+1];
+   tmp[u]+=a[v];tmp[u+1]+=a[v+1];tmp[u+2]+=a[v+2]
+  }
+  for(let i=0;i<ring.length;i+=3){
+   const k=ring[i];
+   for(let j=k;j<k+3;j++){a[j]+=(tmp[j]*ring[i+1]-a[j])*ring[i+2];tmp[j]=0}
+  }
+ }
+ // Accumulate area-weighted normals across all UV islands.
+ for(let j=0;j<faces.length;j+=3){
+  const u=faces[j],v=faces[j+1],w=faces[j+2],x=a[v]-a[u],y=a[v+1]-a[u+1],z=a[v+2]-a[u+2],X=a[w]-a[u],Y=a[w+1]-a[u+1],Z=a[w+2]-a[u+2],nx=y*Z-z*Y,ny=z*X-x*Z,nz=x*Y-y*X;
+  for(let i=j;i<j+3;i++){const k=faces[i];tmp[k]+=nx;tmp[k+1]+=ny;tmp[k+2]+=nz}
+ }
+ for(let l=0;l<W.length;l+=14){
+  const k=W[l],d=1/Math.max(1e-10,Math.sqrt(tmp[k]**2+tmp[k+1]**2+tmp[k+2]**2)),w=W[l+1];
+  for(let j=k;j<k+3;j++){b[j]+=(tmp[j]*d-b[j])*w;tmp[j]=0}
+ }
+ for(let i=0;i<alias.length;i+=2){
+  const u=alias[i],v=alias[i+1];
+  for(let j=0;j<3;j++){a[u+j]=a[v+j];b[u+j]=b[v+j]}
+ }
+}
 function setRigidPull(name){
  const squatMode=rigidSquat(name),enabled=!!name;
  shell.userData.rigidPull=enabled&&!squatMode;
  if(!enabled){shell.geometry=geometry;return false}
  if(!fixedPull){
- const data={"p":[9730636,752136],"n":[10482772,376068],"r":[10858840,250712],"b":[11109552,62678],"i":[11172232,1316040]};
- const p=decode(data.p,Float32Array).slice(),n=decode(data.n,Int16Array).slice(),refs=decode(data.r,Int32Array),bones=decode(data.b,Uint8Array),g=new T.BufferGeometry();
- g.setIndex(new T.BufferAttribute(decode(data.i,Uint32Array),1));
- // Smooth the closed cut surfaces into the surrounding rigid segments.
- g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(n,3,true));
- for(const key of ['uv','area','relief','skinIndex','skinWeight','dqMix','envelopeGap']){
- const src=geometry.attributes[key],size=src.itemSize,a=new src.array.constructor(refs.length*size);
- for(let i=0;i<refs.length;i++){const j=refs[i];if(j<0){if(key==='area')a[i]=63;if(key==='skinWeight')a[4*i]=1;continue}
- for(let k=0;k<size;k++)a[i*size+k]=src.array[j*size+k]}
- g.setAttribute(key,new T.BufferAttribute(a,size,src.normalized))}
+ const g=new T.BufferGeometry(),p=geometry.attributes.position.array,n=geometry.attributes.normal.array;
+ g.setIndex(geometry.index);
+ for(const key of ['position','normal','uv','area','relief','skinIndex','skinWeight','dqMix','envelopeGap','segment'])g.setAttribute(key,geometry.attributes[key]);
  for(const key of ['artPosition','artNormal'])g.setAttribute(key,new T.BufferAttribute(new Float32Array(p.length),3).setUsage(T.DynamicDrawUsage));
- const joints=prepareJoints(g,p,n,refs,bones);
- // Feather the joint tone inward, keeping all muscle IDs intact.
- g.attributes.envelopeGap.array.set(decode([15199636, 250712],Float32Array));
+ const bones=new Uint8Array(shoulderData,0,p.length/3);
+ const joints=prepareJoints(p,bones);
+ g.userData.bones=bones;
+ const shoulders=shoulderPatch(p,bones);
  // Partition once in bind space. Skip rigid matrix transforms for vertices
  // completely supplied by the lower-body/neck solver, and vice versa.
  const rigid=[],deformed=[],transition=[],all=[];
  const elbow=new Set(joints.map(j=>j.k));
- for(let i=0;i<refs.length;i++){
+ for(let i=0;i<bones.length;i++){
   const k=3*i,y=p[k+1];
   if(elbow.has(k))continue;
   all.push(i);
-  const f=bones[i]||refs[i]<0?0:Math.min(1,Math.max(0,(112-y)/11,(y-151)/6));
+  const f=bones[i]?0:Math.min(1,Math.max(0,(112-y)/11,(y-151)/6));
   if(f<1)rigid.push(i);
-  if(f===1)deformed.push(k,3*refs[i]);
-  else if(f>0)transition.push(k,3*refs[i],f*f*(3-2*f))
+  if(f===1)deformed.push(k);
+  else if(f>0)transition.push(k,f*f*(3-2*f))
  }
- fixedPull={g,p,n,bones,joints,refs,all:new Uint32Array(all),rigid:new Uint32Array(rigid),
+ fixedPull={g,p,n,bones,joints,shoulders,all:new Uint32Array(all),rigid:new Uint32Array(rigid),
   deformed:new Uint32Array(deformed),transition:new Float64Array(transition)};
  shell.userData.pullGeometry=g;
  }
@@ -710,14 +778,14 @@ function setRigidPull(name){
   }
  }
  if(squatMode){
-  for(let i=0;i<deformed.length;i+=2){
-   const k=deformed[i],src=deformed[i+1];
+  for(let i=0;i<deformed.length;i++){
+   const k=deformed[i],src=k;
    for(let j=0;j<3;j++){
     a[k+j]=posePosition[src+j];b[k+j]=poseNormal[src+j]
    }
   }
-  for(let i=0;i<transition.length;i+=3){
-   const k=transition[i],src=transition[i+1],blend=transition[i+2];
+  for(let i=0;i<transition.length;i+=2){
+   const k=transition[i],src=k,blend=transition[i+1];
    for(let j=0;j<3;j++){
     a[k+j]+=(posePosition[src+j]-a[k+j])*blend;
     b[k+j]+=(poseNormal[src+j]-b[k+j])*blend
@@ -725,6 +793,7 @@ function setRigidPull(name){
   }
  }
  bendJoints(fixedPull,a,b);
+ moveShoulders(fixedPull.shoulders,a,b);
  pos.needsUpdate=normal.needsUpdate=true;return true
 }
 
@@ -752,8 +821,8 @@ function solveArticulation(name,time){
  const reusable=Math.abs(frame-tick)<1e-6;
  if(!cycleIndices){
   const indices=new Set();
-  setRigidPull(name);const {p:rest,refs,bones}=fixedPull;
-  for(let i=0;i<refs.length;i++){const y=rest[3*i+1];if(!bones[i]&&refs[i]>=0&&(y<112||y>151))indices.add(refs[i]*3)}
+  setRigidPull(name);const {p:rest,bones}=fixedPull;
+  for(let i=0;i<bones.length;i++){const y=rest[3*i+1];if(!bones[i]&&(y<112||y>151))indices.add(i*3)}
   cycleIndices=new Uint32Array(indices)
  }
  const lo=reusable?frame:Math.floor(tick);
@@ -1229,7 +1298,7 @@ function cpuDeform(mesh,i,target){
  function frame(axis,approach,s){const x=axis.clone().normalize().multiplyScalar(Math.abs(axis.x)>.7?1:s<0?-1:1);let y=approach.clone().addScaledVector(x,-approach.dot(x));if(y.lengthSq()<.001)y=V(0,1,0).addScaledVector(x,-x.y);y.normalize();const z=x.clone().cross(y).normalize();return {x,y,z,q:new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z))}}
  function gripPoint(anchor,axis,approach,s,r=1.6){const f=frame(axis,approach,s),cy=5.0,cz=1.44+r;return {anchor:anchor.clone(),axis:axis.clone(),r,f,W:anchor.clone().addScaledVector(f.y,-cy).addScaledVector(f.z,-cz)}}
  function segmentDigit(o,a,b,r){place(o,a,b);o.position.lerp(b,.5);o.scale.set(r,a.distanceTo(b)/2+r*.56,r)}
- const wristHeight=3.0,palmPitch=.335,elbowRest=6.62;
+ const wristHeight=3.0,palmPitch=.335,elbowRest=6.76;
  function seatDigits(points){
   // Compensate for palm pitch so the finger pads lie on the support.
   for(const p of points)p.z=(p.z+wristHeight-2.02-Math.sin(palmPitch)*p.y)/Math.cos(palmPitch);
@@ -1483,7 +1552,7 @@ function cpuDeform(mesh,i,target){
     }
     const r=lift;
     if(n==='Hanging knee raise'){const K=B.clone().add(V(0,-43*Math.cos(r),43*Math.sin(r)));o.explicitK=K;return K.clone().add(V(0,-43*Math.cos(r*.28),-43*Math.sin(r*.28)))}return B.clone().add(V(0,-86*Math.cos(r),86*Math.sin(r)))};
-   targets.forEach(o=>o.elbow=V(o.s*(comm?2.2:.20-.14*f),-1,comm?.62:.39*(1-f)));cam=[0,130,0,275,1.0,.05]
+   targets.forEach(o=>o.elbow=V(o.s*(comm?2.2:/chin-up/i.test(n)?.20+.12*f:.20-.14*f),-1,comm?.62:.39*(1-f)));cam=[0,130,0,275,1.0,.05]
   }else if(row||lever||n==='Reverse plank'||n==='Full planche'||n==='L-sit'||n==='Side plank'){
    if(n==='L-sit'){H=V(0,58.4,0);parallel(49,0,26);grips(26,49,0,V(0,0,-1),V(0,-1,0),2);footFree=(o,B)=>B.clone().add(V(0,0,85.9));cam=[0,56,28,145,1.15,.1]}
    else if(n==='Full planche'){

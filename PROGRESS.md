@@ -25,3 +25,7 @@ Efter nivåbyte enligt MASTER_PROMPT.md 0.2, verifiera releasen och skapa en sep
 ## Fas 1d · Releasekontroll
 
 Vercel Preview 4416170 var READY. Äldre länkar, startsida, historik, 401 utan session och callback utan parametrar kontrollerades. tools/auth-smoke.py granskar nu både HTTP-returen och öppnad Recovery efter att vyn har förbrukat parametern bodyView. Tidigare kontroll av adressfältet kunde köras före eller efter den avsedda rensningen. Tillhörande verifiering anges i QA_CHECKLIST.md. Inga ändringar av produktionskod efter 4416170. Fortsätt enligt fas 2.1 ovan efter nivåbyte.
+
+## Fas 2a · Sammanhängande överyta · EXTRA HIGH
+
+GitHub main och Vercel var på fede114. Arbetet på feature/body-surface ändrar public/model4322.js, två nya binärer under public/assets, tests/rig.mjs, tests/model-assets.test.mjs, tests/surface.test.mjs och tools/motion-audit/{audit.mjs,folds.mjs,detail.py,shoulders.py}. Se DECISIONS.md och QA_CHECKLIST.md. Återskapat och rättat hålet i överarmen. Behåll 4.3.24 som återställningspunkt. Nästa moment på samma nivå är att forma serratus, mediala lår, ansikte och extremiteter. Kontrollera kabelstation, spetsiga veck och bildkostnad före release. Ännu ingen ny produktionsversion.

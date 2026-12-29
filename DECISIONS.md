@@ -22,3 +22,11 @@ Enligt Hevys utvecklardokumentation kan en refresh-token bara användas en gång
 När en frånkopplad flik åter blir synlig och servern bekräftar en ny session får den öppna Body-vyn en egen signal för synk. Användaren behåller vald vy och 3D-kamera. Testservern på loopback läser cachepolicy och aktiva sidor ur vercel.json. Samma HTTPS-kedja kan då upprepas utan användarkonto, hemligheter eller databasändringar.
 
 WebKit rapporterade sporadiskt att bakgrundshämtningen av modellens yta misslyckades mellan en OAuth-retur och en omedelbar omladdning, även med cachepolicy. Därför får enbart spekulativ laddning en startmarginal på 350 ms och avbryts före start vid pagehide. Tiden är en teknisk avvägning. Direkt öppning av Body, kontakt med en övning och muspekare över en post begär fortfarande modellen omedelbart.
+
+## Fas 2a · Sluten yta och axelrörelse
+
+Grundytan har 50 002 unika punkter och 100 000 trianglar. Den tidigare animeringen delade den och lade in överlappande ändytor. Borttagning av trianglar utifrån första hörnets höjd vid armbågen lämnade 134 kantsegment med bara en granne i bindläget. Separata axellock hade fortfarande 352 kanter med fyra grannar. Felet syntes framifrån i början av en pull-up.
+
+Återanvänd grundytans index och UV-öar. Förbered två uppsättningar lokala koordinater på den sammansvetsade ytan i Python med en gles Laplace-lösning och en korrigerad höjd arm. Vid uppspelning styr överarmens elevation och riktning i bröstkorgens koordinater övergången. Räkna om normalerna över UV-sömmar. Detta bevarar befintlig framsidesrendering och eliminerar gamla ändytor. Skulderbladets inverkan approximeras i ytan. Ingen separat skelettmodell för skulderbladet infördes. Justerad armbågsriktning vid chin-up och 1,4 mm högre stöd vid planka kompenserar för underarmens volym. Måtten är riggval.
+
+Rörelsedata inklusive nya axeldata minskar från 4 369 774 till 3 304 008 byte före HTTP-komprimering. Det kostar ett extra parallellt anrop i rörelsevyn och mer CPU för axlarna. Den statiska kartan laddar inte rörelsepaketet. Historiska tillgångar är kvar. Källan till beräkningen finns i tools/motion-audit/shoulders.py.
