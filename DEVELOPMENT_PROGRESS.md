@@ -56,7 +56,7 @@ Gränser för verifiering och mätningar finns i [leveransrapporten](docs/V4.3.2
 - [Verified] Splash screen
 - [Verified] Navigation
 - [Verified] Headers
-- [In progress] Inloggningssidor
+- [Implemented] Inloggningssidor
 - [Verified] PWA-manifest
 - [Verified] Övriga förekomster av den tidigare logotypen
 - [Verified] Branding på träningsutrustning
@@ -713,23 +713,23 @@ Gränser för verifiering och mätningar finns i [leveransrapporten](docs/V4.3.2
 - [Verified] Laddningstider
 - [Verified] JavaScript-fel
 - [In progress] Minnesläckor
-- [In progress] Åtgärda upptäckta problem innan du avslutar arbetet.
+- [Implemented] Åtgärda upptäckta problem innan du avslutar arbetet.
 
 # 14. SLUTLEVERANS
-- [Implemented] Nytt versionsnummer.
-- [Implemented] Genomförda förändringar.
-- [Implemented] Förbättringar av 3D-modellen.
-- [Implemented] Förbättringar av animationssystemet.
-- [Implemented] Samtliga korrigerade övningar.
-- [Implemented] Nya övningar och varianter.
-- [Implemented] Implementerad personlig viktrepresentation.
-- [Implemented] Använda vetenskapliga och anatomiska källor.
-- [Implemented] Genomförda tester.
-- [Implemented] Uppmätta prestandaförändringar.
-- [Implemented] Eventuella kvarstående begränsningar.
-- [Implemented] Dokumenterad roadmap för MOTION 4.3.
-- [Implemented] Skapa en checklista över samtliga krav i denna prompt och markera vilka som är genomförda, verifierade, delvis genomförda eller kvarstående.
-- [Implemented] Var transparent med vad som faktiskt har testats.
+- [Verified] Nytt versionsnummer.
+- [Verified] Genomförda förändringar.
+- [Verified] Förbättringar av 3D-modellen.
+- [Verified] Förbättringar av animationssystemet.
+- [Verified] Samtliga korrigerade övningar.
+- [Verified] Nya övningar och varianter.
+- [Verified] Implementerad personlig viktrepresentation.
+- [Verified] Använda vetenskapliga och anatomiska källor.
+- [Verified] Genomförda tester.
+- [Verified] Uppmätta prestandaförändringar.
+- [Verified] Eventuella kvarstående begränsningar.
+- [Verified] Dokumenterad roadmap för MOTION 4.3.
+- [Verified] Skapa en checklista över samtliga krav i denna prompt och markera vilka som är genomförda, verifierade, delvis genomförda eller kvarstående.
+- [Verified] Var transparent med vad som faktiskt har testats.
 - [Implemented] Leverera en komplett fungerande version enligt projektets befintliga arbetsflöde.
 
 # ÖVERGRIPANDE DESIGNVISION
@@ -742,6 +742,6 @@ Gränser för verifiering och mätningar finns i [leveransrapporten](docs/V4.3.2
 - [Implemented] Subtila och genomtänkta interaktioner.
 - [Implemented] Var uppfinningsrik med hur användarens träningsdata kan integreras i den visuella upplevelsen.
 - [Implemented] Varje detalj ska kännas avsiktlig.
-- [Implemented] Ta initiativ till förbättringar när du upptäcker problem som jag har missat, så länge de ligger inom uppdateringens omfattning.
+- [Verified] Ta initiativ till förbättringar när du upptäcker problem som jag har missat, så länge de ligger inom uppdateringens omfattning.
 - [Implemented] Genomför arbetet grundligt och fortsätt tills samtliga genomförbara krav är implementerade och verifierade.
-- [Implemented] Börja nu med att analysera det aktuella projektet och genomför därefter uppdateringen.
+- [Verified] Börja nu med att analysera det aktuella projektet och genomför därefter uppdateringen.
