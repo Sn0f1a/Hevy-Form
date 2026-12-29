@@ -5,7 +5,7 @@ import {createRig} from './rig.mjs';
 // Regression limits for this illustration, not clinical or coaching thresholds.
 // Sample the real solver without the costly skin pass. The separate mesh audit
 // checks triangles after skinning and the regular guide tests cover the cache.
-const {body,names,THREE:T}=createRig();
+const {body,names,window:w,THREE:T}=createRig();
 body.shell.userData.solveArticulation=()=>{};
 const axis=(part,x,y,z)=>new T.Vector3(x,y,z).applyQuaternion(part.quaternion);
 const delta=(a,b)=>a.clone().sub(b).normalize();
@@ -31,11 +31,11 @@ function angles(i){
 }
 
 test('every guide keeps its joint direction, link lengths and orientation throughout the loop',()=>{
-  for(const name of names){
+  for(const name of names)for(const [variant] of w.hfMotionVariants[name]||[['']]){
     const previous=new Map();
     for(let frame=0;frame<=steps;frame++){
-      body.pose(name,frame/steps);
-      const label=name+' at '+frame+'/'+steps;
+      body.pose(name,frame/steps,variant);
+      const label=name+' '+variant+' at '+frame+'/'+steps;
       for(let i=0;i<2;i++){
         const a=angles(i);
         assert.ok(a.knee>=-.01 && a.flexion<=138.01,label+' knee '+a.knee);

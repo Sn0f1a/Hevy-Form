@@ -90,11 +90,27 @@ def exercise_ui(browser, base, size, motion):
     loc('.clearSearch').click()
     loc('.search input').fill("Pull-up")
     shot("library")
+    page.evaluate("""() => {
+        const times=window.viewerTiming={};
+        document.addEventListener('click',()=>times.click=performance.now(),{capture:true,once:true});
+        const observer=new MutationObserver(()=>{
+          if (document.querySelector('.moveDialog .loadingView img') && !times.cover)
+            times.cover=performance.now();
+          if (document.querySelector('.moveDialog canvas')) {
+            times.canvas=performance.now();
+            observer.disconnect();
+          }
+        });
+        observer.observe(document.body,{subtree:true,childList:true});
+    }""")
     loc('.entry').first.click()
     expect(loc('.moveDialog')).to_be_visible()
     loc('.moveDialog .saveMove').click()
     expect(loc('.moveDialog .saveMove')).to_have_attribute("aria-pressed","true")
     loc('.moveDialog canvas').wait_for()
+    timing=page.evaluate("window.viewerTiming")
+    print(w,"local click to cover / canvas DOM (ms)",
+          [round(timing[k]-timing["click"]) if k in timing else None for k in ("cover","canvas")],flush=True)
     if loc('.hfPlay').text_content()=="Pause":
         loc('.hfPlay').click()
     loc('.hint22').click()

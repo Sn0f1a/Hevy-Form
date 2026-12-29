@@ -2,6 +2,18 @@
 
 Not started = kvar. In progress = pågående eller delvis klart. Implemented = infört, återstår kontroll. Verified = kontrollerat inom dokumenterad omfattning. Blocked = konkret hinder. Se SESSION_RECOVERY.md för avgränsningar och bevis.
 
+
+### Så läses resultatet
+
+Gränser för verifiering och mätningar finns i [leveransrapporten](docs/V4.3.23.md). Checklistan återger kravtexten, även när texten beskriver ett fel som ska åtgärdas. Verified avser utförd kontroll inom angiven omfattning. Implemented avser tillgänglig funktion med kvarvarande kvalitativ eller praktisk bedömning.
+
+- Avsnitt 3 och 4 beskriver även möjliga tekniker. Befintliga hudvikter, programmerad ledblandning, lokal skuggning och kantljus valdes. Ingen separat uppsättning handmålade vikter eller korrigerande morphmål, fristående bloom eller skärmbaserad ambient occlusion har lagts till. Punktvis ljus längs konturer är en lokal approximation. Ingen ny fristående Crunch ingår. Nackkontrollen gäller befintliga bålövningar.
+- I avsnitt 5 gäller verifieringen källgranskning och överensstämmelse mellan [muskelmatrisen](docs/MUSCLE_ROLES.md) och modellen. Klassificeringen kombinerar forskning och närliggande teknikguider. Den mäter inga individuella aktiveringsgrader.
+- I avsnitt 6 har API-format, övningskatalog, simulering och gränssnitt kontrollerats. Privat Hevy-session saknas i appens testmiljö. En egen medalj används i överkanten av förhandsvyn. Ingen tillåten separat Hevy-medalj fanns bland tillgångarna.
+- I avsnitt 9 är bandet mellan handlederna blockerat som avlastning utan yttre lyftkraft. Båda förankrade varianterna finns. Övriga rörelsemarkeringar bygger på bildserier och stickprov i koden. Angränsande ytor, alla mellanlägen och alla kroppstyper täcks inte.
+- Avsnitt 11 är **verifierad dokumentation** för framtida MOTION 4.3. Funktionerna är avsiktligt uppskjutna.
+- I avsnitt 12 och 13 används adaptiv upplösning för att hålla nere arbetet under rörelse. Inga nya förenklade kroppsnät. Three.js sköter vanlig synlighetskontroll för utrustning. Kroppens dynamiska ytor har kvar avstängd gallring för att undvika att de försvinner. Kvar att mäta på fysisk mobil är bildfrekvens, långtidsminne och kamera med verklig rörelse.
+
 ## Kontinuitet
 - [Verified] Ordagrann prompt, detaljerad checklista, återupptagningsfil och separat gren.
 - [Verified] Inventera senaste version, produktionsroute, rigg, UI, träningskoppling och återställningspunkt.
@@ -27,7 +39,7 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 - [Implemented] Gör inga onödiga omskrivningar av fungerande system.
 - [Implemented] Bygg återanvändbara komponenter och animationssystem.
 - [Implemented] Undvik individuella nödlösningar när grundproblemet kan lösas centralt.
-- [Implemented] Säkerställ kompatibilitet med mobil och desktop.
+- [In progress] Säkerställ kompatibilitet med mobil och desktop.
 - [Implemented] Använd riktiga data där dessa finns tillgängliga.
 - [Implemented] Undvik hårdkodad användardata och falska funktioner.
 - [Verified] Faktagranska anatomiska och biomekaniska beslut mot trovärdiga externa källor.
@@ -44,7 +56,7 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 - [Verified] Splash screen
 - [Verified] Navigation
 - [Verified] Headers
-- [Verified] Inloggningssidor
+- [In progress] Inloggningssidor
 - [Verified] PWA-manifest
 - [Verified] Övriga förekomster av den tidigare logotypen
 - [Verified] Branding på träningsutrustning
@@ -59,64 +71,64 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 - [Implemented] Se över samtliga muskler och deras anatomiska placering.
 - [Implemented] Triceps syns felaktigt på ryggen vid en geometrisk kapning.
 - [Implemented] Teres major och teres minor har felplacerade delar på armen.
-- [Implemented] Armbågarna ser ut som separata kulor.
+- [Verified] Armbågarna ser ut som separata kulor.
 - [Implemented] Armhålorna får onaturlig geometri i vissa positioner.
 - [Implemented] Ryggen exponeras felaktigt vid vissa armrörelser.
-- [Implemented] Hip flexors bildar en skarp linje genom lårmuskulaturen.
+- [Verified] Hip flexors bildar en skarp linje genom lårmuskulaturen.
 - [Implemented] Vissa muskler deformeras felaktigt vid rörelse.
 - [Implemented] Muskelgränser följer inte alltid kroppens anatomi.
-- [Implemented] Granska hela kroppen systematiskt, även områden som jag inte uttryckligen har nämnt.
+- [Verified] Granska hela kroppen systematiskt, även områden som jag inte uttryckligen har nämnt.
 - [Implemented] Musklerna ska följa sina anatomiska ursprung, fästen och naturliga former så långt modellens detaljnivå tillåter.
 
 ## 3.2 Geometri och riggning
-- [Implemented] Bygg om modellens geometri och riggning där det behövs för att skapa sömlösa animationer.
-- [Implemented] Förbättrad mesh topology
-- [Implemented] Skeletal rigging
-- [Implemented] Weight painting
-- [Implemented] Inverse kinematics
-- [Implemented] Forward kinematics
-- [Implemented] Joint constraints
-- [Implemented] Corrective blend shapes
-- [Implemented] Pose-dependent deformation
-- [Implemented] Volume preservation
-- [Implemented] Collision detection
-- [Implemented] Kontaktpunkter för händer och fötter
-- [Implemented] Välj de tekniker som passar projektets befintliga arkitektur bäst.
-- [Implemented] Onaturlig stretching
-- [Implemented] Warping
-- [Implemented] Kollapsande geometri
-- [Implemented] Synliga skarvar
-- [Implemented] Kroppsdelar som klipper genom varandra
-- [Implemented] Kroppsdelar som klipper genom utrustning
-- [Implemented] Omöjliga ledvinklar
-- [Implemented] Plötsliga rotationer
-- [Implemented] Felvända armbågar och knän
+- [Verified] Bygg om modellens geometri och riggning där det behövs för att skapa sömlösa animationer.
+- [Verified] Förbättrad mesh topology
+- [Verified] Skeletal rigging
+- [In progress] Weight painting
+- [Verified] Inverse kinematics
+- [Verified] Forward kinematics
+- [Verified] Joint constraints
+- [In progress] Corrective blend shapes
+- [Verified] Pose-dependent deformation
+- [Verified] Volume preservation
+- [Verified] Collision detection
+- [Verified] Kontaktpunkter för händer och fötter
+- [Verified] Välj de tekniker som passar projektets befintliga arkitektur bäst.
+- [Verified] Onaturlig stretching
+- [Verified] Warping
+- [Verified] Kollapsande geometri
+- [Verified] Synliga skarvar
+- [Verified] Kroppsdelar som klipper genom varandra
+- [Verified] Kroppsdelar som klipper genom utrustning
+- [Verified] Omöjliga ledvinklar
+- [Verified] Plötsliga rotationer
+- [Verified] Felvända armbågar och knän
 - [Implemented] Förlorad muskelvolym vid böjning
-- [Implemented] Glidande händer eller fötter
-- [Implemented] Anatomiskt orimliga positioner
-- [Implemented] Behåll ett naturligt rörelseomfång för samtliga leder.
+- [Verified] Glidande händer eller fötter
+- [Verified] Anatomiskt orimliga positioner
+- [Verified] Behåll ett naturligt rörelseomfång för samtliga leder.
 
 ## 3.3 Händer och fötter
-- [Implemented] Gör händerna och fötterna mer realistiska och detaljerade.
+- [Verified] Gör händerna och fötterna mer realistiska och detaljerade.
 - [Implemented] Händerna ska kunna anpassa sig efter olika typer av utrustning och grepp.
-- [Implemented] Pronated grip
-- [Implemented] Supinated grip
-- [Implemented] Neutral grip
-- [Implemented] Dumbbell grip
-- [Implemented] Barbell grip
-- [Implemented] Parallel bar grip
-- [Implemented] Ring grip
-- [Implemented] Flat palm support
-- [Implemented] Relaxed hands
-- [Implemented] Hands on hips
-- [Implemented] Clasped hands
+- [Verified] Pronated grip
+- [Verified] Supinated grip
+- [Verified] Neutral grip
+- [Verified] Dumbbell grip
+- [Verified] Barbell grip
+- [Verified] Parallel bar grip
+- [Verified] Ring grip
+- [Verified] Flat palm support
+- [Verified] Relaxed hands
+- [Verified] Hands on hips
+- [Verified] Clasped hands
 - [Implemented] Fingrarna ska omsluta utrustningen naturligt.
 - [Implemented] Tummarna ska placeras korrekt och handlederna ska följa armarnas rörelser utan onaturlig rotation.
-- [Implemented] Fötterna ska få en tydligare anatomisk form med fungerande fotleder, hälar, framfot och tår.
+- [In progress] Fötterna ska få en tydligare anatomisk form med fungerande fotleder, hälar, framfot och tår.
 
 ## 3.4 Nacke och huvud
 - [Implemented] Artikulera nacken så att huvudet kan röra sig naturligt och självständigt i förhållande till överkroppen.
-- [Implemented] Crunches
+- [In progress] Crunches
 - [Implemented] Reverse crunches
 - [Implemented] Knee tucks
 - [Implemented] Hollow body holds
@@ -129,25 +141,25 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 # 4. VISUELL MUSKELREPRESENTATION
 - [Implemented] Jag vill vidareutveckla modellens visuella identitet.
 - [Implemented] Testa ett koncept där kroppens yttre material är delvis genomskinligt och där musklernas former framträder genom subtila anatomiska konturer.
-- [Implemented] Translucent body material
+- [Verified] Translucent body material
 - [Implemented] Subtila outlines
-- [Implemented] Mjuk emission
-- [Implemented] Kontrollerad bloom
-- [Implemented] Fresnel-effekter
-- [Implemented] Ambient occlusion
+- [Verified] Mjuk emission
+- [In progress] Kontrollerad bloom
+- [Verified] Fresnel-effekter
+- [In progress] Ambient occlusion
 - [Implemented] Naturlig skuggning
 - [Implemented] Mjuka övergångar mellan muskelgrupper
 - [Implemented] Djupkänsla mellan kroppsyta och muskler
 - [Implemented] Musklerna ska upplevas som integrerade inuti kroppen.
-- [Implemented] Behåll möjligheten att markera och interagera med individuella muskler.
-- [Implemented] Aktiverade muskler ska kunna lysa upp mjukt och tydligt utan att övrig anatomi blir svår att urskilja.
+- [Verified] Behåll möjligheten att markera och interagera med individuella muskler.
+- [Verified] Aktiverade muskler ska kunna lysa upp mjukt och tydligt utan att övrig anatomi blir svår att urskilja.
 - [Implemented] Läsbarhet
 - [Implemented] Anatomisk tydlighet
 - [Implemented] Premiumkänsla
 - [Implemented] Prestanda
 - [Implemented] Visuell identitet
 - [Implemented] Undvik överdriven neon, plastiga material och visuellt brus.
-- [Implemented] Åtgärda även problemet där lårmuskler lyser igenom modellens svarta träningskläder på ett onaturligt sätt.
+- [Verified] Åtgärda även problemet där lårmuskler lyser igenom modellens svarta träningskläder på ett onaturligt sätt.
 - [Implemented] En framtida möjlighet är att låta aktiverade muskler kasta ett subtilt ljus över närliggande anatomiska konturer. Implementera detta om kostnaden för prestandan är rimlig.
 
 # 5. MUSKELAKTIVERING – TRE NIVÅER
@@ -189,7 +201,7 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 
 # 6. PERSONLIG VIKTREPRESENTATION MED HEVY
 - [Verified] Detta ska bli en av H/FORM:s mest genomarbetade funktioner.
-- [Verified] Träningsutrustningen som visas i övningsanimationerna ska dynamiskt representera användarens verkliga träningshistorik från Hevy.
+- [Implemented] Träningsutrustningen som visas i övningsanimationerna ska dynamiskt representera användarens verkliga träningshistorik från Hevy.
 
 ## 6.1 Viktlägen
 - [Verified] Personal Record / PR
@@ -240,8 +252,8 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 - [Verified] Vid hantelövningar ska vikten per hantel hanteras korrekt.
 
 ## 6.4 PR-medalj och träningshistorik
-- [Verified] Placera en liten medaljindikator i ett hörn av övningspreviewen när ett personbästa visas.
-- [Verified] Använd Hevys medaljsymbol om den finns tillgänglig genom projektets tillåtna resurser.
+- [Implemented] Placera en liten medaljindikator i ett hörn av övningspreviewen när ett personbästa visas.
+- [In progress] Använd Hevys medaljsymbol om den finns tillgänglig genom projektets tillåtna resurser.
 - [Verified] Vikt
 - [Verified] Repetitioner
 - [Verified] Datum
@@ -255,34 +267,34 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 - [Verified] Visa ingen påhittad personlig prestation.
 
 ## 6.6 Enhetssystem
-- [Verified] Växla automatiskt mellan kg och lbs utifrån användarens inställningar i Hevy när dessa är tillgängliga.
+- [Implemented] Växla automatiskt mellan kg och lbs utifrån användarens inställningar i Hevy när dessa är tillgängliga.
 - [Verified] Om inställningen inte exponeras genom integrationen ska en lokal enhetsinställning erbjudas.
 - [Verified] Använd relevanta viktskivor för respektive enhetssystem.
 - [Verified] Undvik onödiga avrundningsfel och dubbla konverteringar.
 
 # 7. REALISTISK TRÄNINGSUTRUSTNING
-- [Implemented] Se över all utrustning som används i animationssystemet.
-- [Implemented] Skivstänger
-- [Implemented] Hantlar
-- [Implemented] Viktskivor
-- [Implemented] Bänkar
-- [Implemented] Pull-up bars
-- [Implemented] Parallettes
-- [Implemented] Dip bars
-- [Implemented] Gymnastikringar
-- [Implemented] Kablar
-- [Implemented] Kabelmaskiner
-- [Implemented] Viktmagasin
-- [Implemented] Träningsband
-- [Implemented] Lådor
-- [Implemented] Plattformar
-- [Implemented] Träningsmattor
-- [Implemented] Viktbälten
-- [Implemented] Utrustningen ska ha realistiska proportioner, material, kontaktytor och funktioner.
-- [Implemented] Implementera detaljer som exempelvis räfflade greppytor, metalliska material, vaddering, sömmar och korrekta fästpunkter där det är relevant.
-- [Implemented] Kablar ska följa trissor och handtag korrekt.
-- [Implemented] Viktmagasin ska röra sig i förhållande till användarens rörelse.
-- [Implemented] Träningsband ska ha trovärdig spänning och deformation.
+- [Verified] Se över all utrustning som används i animationssystemet.
+- [Verified] Skivstänger
+- [Verified] Hantlar
+- [Verified] Viktskivor
+- [Verified] Bänkar
+- [Verified] Pull-up bars
+- [Verified] Parallettes
+- [Verified] Dip bars
+- [Verified] Gymnastikringar
+- [Verified] Kablar
+- [Verified] Kabelmaskiner
+- [Verified] Viktmagasin
+- [Verified] Träningsband
+- [Verified] Lådor
+- [Verified] Plattformar
+- [Verified] Träningsmattor
+- [Verified] Viktbälten
+- [Verified] Utrustningen ska ha realistiska proportioner, material, kontaktytor och funktioner.
+- [Verified] Implementera detaljer som exempelvis räfflade greppytor, metalliska material, vaddering, sömmar och korrekta fästpunkter där det är relevant.
+- [Verified] Kablar ska följa trissor och handtag korrekt.
+- [Verified] Viktmagasin ska röra sig i förhållande till användarens rörelse.
+- [Verified] Träningsband ska ha trovärdig spänning och deformation.
 
 # 8. GLOBALA ANIMATIONSKORRIGERINGAR
 
@@ -298,13 +310,13 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 - [Verified] Behåll manuell rotation och zoom.
 
 ## 8.2 Sömlösa animationer
-- [Implemented] Samtliga repetitioner ska loopa sömlöst.
-- [Implemented] Kontrollera att start- och slutpositioner överensstämmer och att hastighet samt rörelseriktning övergår naturligt mellan repetitionerna.
+- [Verified] Samtliga repetitioner ska loopa sömlöst.
+- [Verified] Kontrollera att start- och slutpositioner överensstämmer och att hastighet samt rörelseriktning övergår naturligt mellan repetitionerna.
 - [Implemented] Ryckningar
-- [Implemented] Plötsliga benrörelser
-- [Implemented] Positionshopp
-- [Implemented] Oavsiktliga rotationer
-- [Implemented] Glidande kontaktpunkter
+- [Verified] Plötsliga benrörelser
+- [Verified] Positionshopp
+- [Verified] Oavsiktliga rotationer
+- [Verified] Glidande kontaktpunkter
 - [Implemented] Onaturlig acceleration
 
 ## 8.3 Biomekanik
@@ -323,12 +335,12 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 - [Implemented] Samtliga övningar ska vara trovärdiga även när animationerna granskas från sidan, bakifrån och ovanifrån.
 
 ## 8.4 Händer vid squats och liknande övningar
-- [Implemented] Alla övningar där modellen håller armarna framför kroppen behöver ses över.
-- [Implemented] Undvik den nuvarande positionen där händerna pekar framåt och snett in mot varandra.
-- [Implemented] Använd istället naturliga positioner såsom sammanförda händer eller andra biomekaniskt rimliga alternativ.
+- [Verified] Alla övningar där modellen håller armarna framför kroppen behöver ses över.
+- [Verified] Undvik den nuvarande positionen där händerna pekar framåt och snett in mot varandra.
+- [Verified] Använd istället naturliga positioner såsom sammanförda händer eller andra biomekaniskt rimliga alternativ.
 
 # 9. SPECIFIKA ÖVNINGSKORRIGERINGAR
-- [Implemented] Följande är en obligatorisk checklista. Kontrollera varje övning individuellt efter att de globala förbättringarna har genomförts.
+- [Verified] Följande är en obligatorisk checklista. Kontrollera varje övning individuellt efter att de globala förbättringarna har genomförts.
 
 ## PULL-UPS OCH CHIN-UPS
 
@@ -344,11 +356,11 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 
 ### Assisted Pull-Up
 - [Verified] Åtgärda kamerarörelsen.
-- [Implemented] Lägg till bläddringsbara varianter för bandplacering.
-- [Implemented] Band under båda fötterna.
+- [Verified] Lägg till bläddringsbara varianter för bandplacering.
+- [Verified] Band under båda fötterna.
 - [Blocked] Band bakom ryggen mellan handlederna där det är biomekaniskt lämpligt.
-- [Implemented] Undersök ytterligare etablerade varianter.
-- [Implemented] Säkerställ korrekt bandspänning och funktion.
+- [Verified] Undersök ytterligare etablerade varianter.
+- [Verified] Säkerställ korrekt bandspänning och funktion.
 
 ### Weighted Pull-Up
 - [Verified] Åtgärda kamerarörelsen.
@@ -362,31 +374,31 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 - [Verified] Implementera personlig viktrepresentation.
 
 ### Australian Pull-Up
-- [Implemented] Åtgärda den oavsiktliga kroppsrörelsen i toppläget.
+- [Verified] Åtgärda den oavsiktliga kroppsrörelsen i toppläget.
 
 ### Ring Row
 - [Verified] Åtgärda kamerarörelser från samtliga kameravinklar.
 
 ### Feet Elevated Row
-- [Implemented] Förbättra utrustningens realism.
-- [Implemented] Kontrollera kontakten mellan fötterna och underlaget.
+- [Verified] Förbättra utrustningens realism.
+- [Verified] Kontrollera kontakten mellan fötterna och underlaget.
 
 ## PUSH-UPS
 
 ### Wide Push-Up
-- [Implemented] Ta bort den onaturliga benrörelsen efter den koncentriska fasen.
-- [Implemented] Behåll en stabil underkropp genom hela repetitionen.
+- [Verified] Ta bort den onaturliga benrörelsen efter den koncentriska fasen.
+- [Verified] Behåll en stabil underkropp genom hela repetitionen.
 
 ### Incline Push-Up
-- [Implemented] Åtgärda samma problem med underkroppen.
-- [Implemented] Kontrollera övergången mellan sista och första bildrutan.
+- [Verified] Åtgärda samma problem med underkroppen.
+- [Verified] Kontrollera övergången mellan sista och första bildrutan.
 
 ### Pseudo Planche Push-Up
-- [Implemented] Åtgärda benrörelsen.
-- [Implemented] Kontrollera handplacering och framåtlutning.
+- [Verified] Åtgärda benrörelsen.
+- [Verified] Kontrollera handplacering och framåtlutning.
 
 ### Archer Push-Up
-- [Implemented] Åtgärda benrörelsen.
+- [Verified] Åtgärda benrörelsen.
 - [Implemented] Säkerställ naturlig viktförskjutning.
 
 ### Handstand Push-Up
@@ -400,11 +412,11 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 ### Parallel Bar Dip
 - [Verified] Åtgärda kamerarörelsen i topp- och bottenläge.
 - [Verified] Vänd händerna till korrekt grepp.
-- [Verified] Fingrarna ska omsluta stängerna från utsidan och tummarna från insidan.
+- [Implemented] Fingrarna ska omsluta stängerna från utsidan och tummarna från insidan.
 
 ### Ring Dip
 - [Verified] Åtgärda kamerarörelsen.
-- [Implemented] Korrigera greppet.
+- [Verified] Korrigera greppet.
 - [Implemented] Säkerställ naturlig rotation i ringarna.
 
 ### Straight Bar Dip
@@ -412,174 +424,174 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 
 ### Weighted Dip
 - [Verified] Åtgärda kamerarörelsen.
-- [Implemented] Korrigera greppet.
-- [Implemented] Implementera realistiskt viktbälte och dynamiska viktskivor.
+- [Verified] Korrigera greppet.
+- [Verified] Implementera realistiskt viktbälte och dynamiska viktskivor.
 
 ### Bench Dip
-- [Implemented] Placera händerna korrekt på bänken.
-- [Implemented] Gör bänken mer realistisk.
-- [Implemented] Förbättra rörelsedjupet inom ett anatomiskt rimligt rörelseomfång.
+- [Verified] Placera händerna korrekt på bänken.
+- [Verified] Gör bänken mer realistisk.
+- [Verified] Förbättra rörelsedjupet inom ett anatomiskt rimligt rörelseomfång.
 
 ### Chest Dip
-- [Implemented] Korrigera greppet.
+- [Verified] Korrigera greppet.
 - [Verified] Åtgärda kamerarörelsen.
-- [Implemented] Kontrollera överkroppens framåtlutning.
+- [Verified] Kontrollera överkroppens framåtlutning.
 
 ## SQUATS OCH BENÖVNINGAR
 
 ### Squat (Bodyweight)
-- [Implemented] Det finns två liknande kroppsviktsknäböj med olika namn.
+- [Verified] Det finns två liknande kroppsviktsknäböj med olika namn.
 - [Verified] Ta bort den överflödiga övningen "Bodyweight Squat".
 - [Verified] Behåll den andra varianten och säkerställ att den använder MOTION 4.2.2.
-- [Implemented] Bevara kopplingar till träningshistorik.
-- [Implemented] Förbättra handpositionen.
-- [Implemented] Åtgärda lårmuskulaturens onaturliga genomlysning.
-- [Implemented] Förbättra hip flexors geometri utan att ta bort muskeln.
+- [Verified] Bevara kopplingar till träningshistorik.
+- [Verified] Förbättra handpositionen.
+- [Verified] Åtgärda lårmuskulaturens onaturliga genomlysning.
+- [Verified] Förbättra hip flexors geometri utan att ta bort muskeln.
 
 ### Squat (Barbell)
-- [Implemented] Placera stången korrekt på övre ryggen över den muskulära stödytan.
-- [Implemented] Kontrollera grepp, armbågar och handleder.
+- [Verified] Placera stången korrekt på övre ryggen över den muskulära stödytan.
+- [Verified] Kontrollera grepp, armbågar och handleder.
 - [Verified] Åtgärda kamerarörelsen.
-- [Implemented] Implementera personlig lastning av stången.
+- [Verified] Implementera personlig lastning av stången.
 
 ### Sumo Squat
 - [Verified] Åtgärda kamerarörelsen.
-- [Implemented] Förbättra handpositionen.
+- [Verified] Förbättra handpositionen.
 
 ### Pistol Squat
 - [Verified] Åtgärda kamerarörelsen.
 
 ### Assisted Pistol Squat
-- [Implemented] Vänd det felaktiga greppet.
+- [Verified] Vänd det felaktiga greppet.
 - [Verified] Skapa en statisk kontaktpunkt mellan handen och stödet.
-- [Implemented] Låt armen artikuleras naturligt genom rörelsen.
-- [Implemented] Handen ska inte glida runt stången som en säkerhetsögla.
+- [Verified] Låt armen artikuleras naturligt genom rörelsen.
+- [Verified] Handen ska inte glida runt stången som en säkerhetsögla.
 
 ### Forward Lunge
-- [Implemented] Gör rörelsen mjukare och mer naturlig.
-- [Implemented] Förbättra viktförskjutning och fotplacering.
+- [Verified] Gör rörelsen mjukare och mer naturlig.
+- [Verified] Förbättra viktförskjutning och fotplacering.
 
 ### Reverse Lunge
-- [Implemented] Genomför motsvarande förbättringar som för Forward Lunge.
+- [Verified] Genomför motsvarande förbättringar som för Forward Lunge.
 
 ### Walking Lunge – NY ÖVNING
 - [Verified] Skapa en sömlös animation där modellen alternerar mellan höger och vänster ben.
-- [Implemented] Skapa en trovärdig illusion av framåtrörelse.
-- [Implemented] Placera gärna en HYROX-inspirerad träningsmatta under modellen.
-- [Implemented] Applicera H/FORM-logotypen med jämna mellanrum.
-- [Implemented] Flytta mattan bakåt synkroniserat med stegen.
-- [Implemented] Undvik att fötterna glider i förhållande till mattan.
+- [Verified] Skapa en trovärdig illusion av framåtrörelse.
+- [Verified] Placera gärna en HYROX-inspirerad träningsmatta under modellen.
+- [Verified] Applicera H/FORM-logotypen med jämna mellanrum.
+- [Verified] Flytta mattan bakåt synkroniserat med stegen.
+- [Verified] Undvik att fötterna glider i förhållande till mattan.
 
 ### Standing Hip Abduction
-- [Implemented] Placera händerna på midjan.
-- [Implemented] Artikulera fingrarna runt midjan.
+- [Verified] Placera händerna på midjan.
+- [Verified] Artikulera fingrarna runt midjan.
 - [Implemented] Tummarna ska vara riktade framåt.
-- [Implemented] Undvik att händerna klipper genom kroppen.
+- [Verified] Undvik att händerna klipper genom kroppen.
 
 ### Standing Calf Raise
-- [Implemented] Artikulera fotleden tydligare.
-- [Implemented] Förbättra rörelsen genom hela rörelseomfånget.
-- [Implemented] Lägg till flera bläddringsbara varianter.
-- [Implemented] Inkludera en variant med förhöjd framfot där hälen kan sänkas under neutralposition.
-- [Implemented] Illustrera även delrörelsen från bottenläget till neutralposition.
-- [Implemented] Inkludera full rörelse upp på tå.
+- [Verified] Artikulera fotleden tydligare.
+- [Verified] Förbättra rörelsen genom hela rörelseomfånget.
+- [Verified] Lägg till flera bläddringsbara varianter.
+- [Verified] Inkludera en variant med förhöjd framfot där hälen kan sänkas under neutralposition.
+- [Verified] Illustrera även delrörelsen från bottenläget till neutralposition.
+- [Verified] Inkludera full rörelse upp på tå.
 
 ### Glute Bridge
 - [Implemented] Behåll den befintliga rörelsens övergripande kvalitet.
-- [Implemented] Säkerställ att övre ryggen och skuldrorna är i konstant kontakt med golvet.
-- [Implemented] Modellen ska inte lyfta kroppen med hjälp av armarna.
+- [Verified] Säkerställ att övre ryggen och skuldrorna är i konstant kontakt med golvet.
+- [Verified] Modellen ska inte lyfta kroppen med hjälp av armarna.
 
 ### Hip Thrust
 - [Implemented] Placera händerna naturligt mot midjan med tummarna uppåt där det passar varianten.
-- [Implemented] Säkerställ konstant kontakt mellan övre ryggen och stödet.
-- [Implemented] Förbättra lådans eller bänkens material och geometri.
+- [Verified] Säkerställ konstant kontakt mellan övre ryggen och stödet.
+- [Verified] Förbättra lådans eller bänkens material och geometri.
 
 ### Wall Sit
-- [Implemented] Lägg till flera bläddringsbara armpositioner.
-- [Implemented] Inkludera en variant där händerna placeras längs väggen bredvid kroppen.
+- [Verified] Lägg till flera bläddringsbara armpositioner.
+- [Verified] Inkludera en variant där händerna placeras längs väggen bredvid kroppen.
 
 ## BRÖST, AXLAR OCH ARMAR
 
 ### Bench Press (Barbell)
-- [Implemented] Skapa en mer realistisk skivstång.
-- [Implemented] Förbättra viktskivorna och bänken.
-- [Implemented] Implementera dynamisk lastning baserad på användarens PR eller senaste vikt.
-- [Implemented] Kontrollera stångens rörelsebana och handplacering.
+- [Verified] Skapa en mer realistisk skivstång.
+- [Verified] Förbättra viktskivorna och bänken.
+- [Verified] Implementera dynamisk lastning baserad på användarens PR eller senaste vikt.
+- [Verified] Kontrollera stångens rörelsebana och handplacering.
 
 ### Reverse Fly (Dumbbell)
-- [Implemented] Flytta höften och kroppsmassan bakåt så att modellen är balanserad.
-- [Implemented] Korrigera hantelgreppet.
-- [Implemented] Bedöm underarmarnas muskelaktivering och placera dem i relevant kategori.
+- [Verified] Flytta höften och kroppsmassan bakåt så att modellen är balanserad.
+- [Verified] Korrigera hantelgreppet.
+- [Verified] Bedöm underarmarnas muskelaktivering och placera dem i relevant kategori.
 
 ### Biceps Curl (Dumbbell)
-- [Implemented] Granska armarnas rotation genom hela repetitionen.
-- [Implemented] Behåll rotation endast om den är biomekaniskt korrekt.
-- [Implemented] Korrigera greppet för vanliga biceps curls.
-- [Implemented] Skapa en separat variant för Reverse Biceps Curl (Dumbbell).
+- [Verified] Granska armarnas rotation genom hela repetitionen.
+- [Verified] Behåll rotation endast om den är biomekaniskt korrekt.
+- [Verified] Korrigera greppet för vanliga biceps curls.
+- [Verified] Skapa en separat variant för Reverse Biceps Curl (Dumbbell).
 
 ### Biceps Curl (Cable)
-- [Implemented] Korrigera greppet.
-- [Implemented] Lägg till Reverse Biceps Curl (Cable) som separat variant.
-- [Implemented] Förbättra kabeln, handtaget och viktstationen.
-- [Implemented] Implementera realistiska material och ett fungerande viktmagasin.
-- [Implemented] Visa användarens senaste vikt eller PR.
+- [Verified] Korrigera greppet.
+- [Verified] Lägg till Reverse Biceps Curl (Cable) som separat variant.
+- [Verified] Förbättra kabeln, handtaget och viktstationen.
+- [Verified] Implementera realistiska material och ett fungerande viktmagasin.
+- [Verified] Visa användarens senaste vikt eller PR.
 
 ### Lateral Raise (Dumbbell)
-- [Implemented] Korrigera hand- och hantelgreppet.
-- [Implemented] Kontrollera handledens och överarmens rotation.
+- [Verified] Korrigera hand- och hantelgreppet.
+- [Verified] Kontrollera handledens och överarmens rotation.
 
 ## CORE OCH CALISTHENICS
 
 ### Seated Knee Tuck
-- [Implemented] Placera armarna naturligare.
-- [Implemented] Undvik uppåtvända handflator.
+- [Verified] Placera armarna naturligare.
+- [Verified] Undvik uppåtvända handflator.
 - [Verified] Åtgärda kamerarörelsen.
 
 ### Back Lever
-- [Implemented] Åtgärda den felaktiga kroppsgeometrin.
-- [Implemented] Kontrollera axlar, rygg och armar i den nya modellen.
+- [Verified] Åtgärda den felaktiga kroppsgeometrin.
+- [Verified] Kontrollera axlar, rygg och armar i den nya modellen.
 
 ### Full Planche
-- [Implemented] Undersök korrekt teknik genom externa referenser.
-- [Implemented] Flytta händerna närmare höftnivå där det krävs för balans.
-- [Implemented] Illustrera en variant med bakåtriktade fingrar.
-- [Implemented] Kontrollera tyngdpunkt och handledsvinklar.
-- [Implemented] Säkerställ att positionen är fysiskt trovärdig.
+- [Verified] Undersök korrekt teknik genom externa referenser.
+- [Verified] Flytta händerna närmare höftnivå där det krävs för balans.
+- [Verified] Illustrera en variant med bakåtriktade fingrar.
+- [Verified] Kontrollera tyngdpunkt och handledsvinklar.
+- [Verified] Säkerställ att positionen är fysiskt trovärdig.
 
 ### L-Sit
-- [Implemented] Korrigera det felvända greppet.
+- [Verified] Korrigera det felvända greppet.
 
 ### Hanging L-Sit
-- [Implemented] Åtgärda exponerad geometri vid armhålor och rygg.
+- [Verified] Åtgärda exponerad geometri vid armhålor och rygg.
 
 ### Hollow Body Hold
-- [Implemented] Gör armarna något rakare.
-- [Implemented] Kontrollera nacke, bäcken och ländrygg.
+- [Verified] Gör armarna något rakare.
+- [Verified] Kontrollera nacke, bäcken och ländrygg.
 
 ### Lying Leg Raise
 - [Verified] Åtgärda kamerarörelsen.
-- [Implemented] Korrigera de felvända armbågarna.
+- [Verified] Korrigera de felvända armbågarna.
 
 ### Reverse Crunch
-- [Implemented] Granska och förbättra hela animationen.
-- [Implemented] Korrigera de bakåtvända armbågarna.
+- [Verified] Granska och förbättra hela animationen.
+- [Verified] Korrigera de bakåtvända armbågarna.
 - [Verified] Åtgärda kamerarörelsen i toppläget.
-- [Implemented] Kontrollera bäckenets rörelse och ryggradens artikulation.
+- [Verified] Kontrollera bäckenets rörelse och ryggradens artikulation.
 
 ### Side Plank
-- [Implemented] Granska hela modellens position.
-- [Implemented] Kontrollera axel, armbåge, höft, fötter och kroppslinje.
+- [Verified] Granska hela modellens position.
+- [Verified] Kontrollera axel, armbåge, höft, fötter och kroppslinje.
 
 ### Sit-Up
-- [Implemented] Korrigera armarnas och händernas position.
-- [Implemented] Skapa flera bläddringsbara varianter.
-- [Implemented] En variant med armarna korsade över bröstet.
-- [Implemented] En variant med händerna bakom huvudet.
-- [Implemented] Lägg till teknikråd för användare vars fötter lyfter från golvet.
+- [Verified] Korrigera armarnas och händernas position.
+- [Verified] Skapa flera bläddringsbara varianter.
+- [Verified] En variant med armarna korsade över bröstet.
+- [Verified] En variant med händerna bakom huvudet.
+- [Verified] Lägg till teknikråd för användare vars fötter lyfter från golvet.
 
 ### V-Up
 - [Verified] Åtgärda kamerarörelsen.
-- [Implemented] Kontrollera synkroniseringen mellan över- och underkropp.
+- [Verified] Kontrollera synkroniseringen mellan över- och underkropp.
 
 # 10. ENHETLIGA ÖVNINGSNAMN
 - [Verified] Exercise Name (Equipment)
@@ -637,99 +649,99 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 - [Verified] Detta ska främst finnas för övningar där tekniska misstag är vanliga.
 - [Verified] Användaren ska kunna se en tydlig jämförelse mellan korrekt och felaktigt utförande.
 - [Verified] VÄNTA med implementationen av dessa funktioner.
-- [Verified] Nuvarande prioritet är 3D-modellen, animationerna, anatomisk korrekthet och personlig viktrepresentation.
+- [Implemented] Nuvarande prioritet är 3D-modellen, animationerna, anatomisk korrekthet och personlig viktrepresentation.
 
 # 12. PRESTANDA OCH OPTIMERING
-- [Implemented] Den förbättrade modellen ska fungera effektivt även på mobiltelefoner.
+- [In progress] Den förbättrade modellen ska fungera effektivt även på mobiltelefoner.
 - [Verified] Geometry reuse
 - [Verified] Instancing
 - [Verified] Material reuse
 - [Implemented] Texture optimization
-- [Implemented] Level of detail
-- [Implemented] Lazy loading
+- [In progress] Level of detail
+- [Verified] Lazy loading
 - [Verified] Animation caching
 - [Implemented] Shader optimization
-- [Implemented] Frustum culling
+- [In progress] Frustum culling
 - [Verified] Korrekt hantering av GPU-resurser
-- [Implemented] Adaptiv grafikkvalitet
-- [Implemented] Eftersträva stabila 60 FPS på moderna enheter och en användbar upplevelse på svagare hårdvara.
+- [Verified] Adaptiv grafikkvalitet
+- [In progress] Eftersträva stabila 60 FPS på moderna enheter och en användbar upplevelse på svagare hårdvara.
 - [Verified] Undvik att ladda samtliga högupplösta modeller och animationer samtidigt.
 - [Verified] Mät prestandan där det är möjligt.
 
 # 13. OBLIGATORISK KVALITETSSÄKRING
-- [In progress] Du får inte betrakta uppdateringen som färdig enbart för att koden kompilerar.
-- [In progress] Genomför både teknisk och visuell kvalitetssäkring.
+- [Verified] Du får inte betrakta uppdateringen som färdig enbart för att koden kompilerar.
+- [Verified] Genomför både teknisk och visuell kvalitetssäkring.
 
 ## För varje övning
-- [In progress] Startposition
-- [In progress] Bottenläge
-- [In progress] Toppläge
-- [In progress] Mellanpositioner
-- [In progress] Övergång mellan repetitioner
-- [In progress] Kamerastabilitet
-- [In progress] Anatomisk korrekthet
-- [In progress] Handplacering
-- [In progress] Fotplacering
-- [In progress] Utrustningens kontaktpunkter
-- [In progress] Muskelaktivering
-- [In progress] Geometrisk deformation
-- [In progress] Eventuell clipping
-- [In progress] Tyngdpunkt och balans
-- [In progress] Framifrån
-- [In progress] Bakifrån
-- [In progress] Från sidan
-- [In progress] 45 grader
-- [In progress] Ovanifrån där det är relevant
-- [In progress] Använd webbläsartester, screenshots och automatiserade tester där verktygen tillåter det.
-- [In progress] Granska flera kompletta repetitionscykler.
-- [In progress] Förändringar i kamerans position.
-- [In progress] Skillnader mellan animationens start- och slutposition.
-- [In progress] Orimliga ledvinklar.
-- [In progress] Förändrad benlängd eller armlängd.
-- [In progress] Felaktig viktberäkning.
-- [In progress] Saknad muskeldata.
-- [In progress] Trasiga övningsreferenser.
+- [Verified] Startposition
+- [Verified] Bottenläge
+- [Verified] Toppläge
+- [Verified] Mellanpositioner
+- [Verified] Övergång mellan repetitioner
+- [Verified] Kamerastabilitet
+- [Implemented] Anatomisk korrekthet
+- [Verified] Handplacering
+- [Verified] Fotplacering
+- [Verified] Utrustningens kontaktpunkter
+- [Verified] Muskelaktivering
+- [Verified] Geometrisk deformation
+- [Verified] Eventuell clipping
+- [Implemented] Tyngdpunkt och balans
+- [Verified] Framifrån
+- [Verified] Bakifrån
+- [Verified] Från sidan
+- [Verified] 45 grader
+- [Verified] Ovanifrån där det är relevant
+- [Verified] Använd webbläsartester, screenshots och automatiserade tester där verktygen tillåter det.
+- [Verified] Granska flera kompletta repetitionscykler.
+- [Verified] Förändringar i kamerans position.
+- [Verified] Skillnader mellan animationens start- och slutposition.
+- [Verified] Orimliga ledvinklar.
+- [Verified] Förändrad benlängd eller armlängd.
+- [Verified] Felaktig viktberäkning.
+- [Verified] Saknad muskeldata.
+- [Verified] Trasiga övningsreferenser.
 
 ## Regressionstester
 - [In progress] Hevy-integration
 - [In progress] Inloggning
-- [In progress] Träningshistorik
-- [In progress] Navigering
+- [Implemented] Träningshistorik
+- [Verified] Navigering
 - [In progress] Befintliga coachfunktioner
-- [In progress] Muskelinteraktioner
+- [Verified] Muskelinteraktioner
 - [In progress] Mobilanpassning
-- [In progress] Laddningstider
-- [In progress] JavaScript-fel
+- [Verified] Laddningstider
+- [Verified] JavaScript-fel
 - [In progress] Minnesläckor
 - [In progress] Åtgärda upptäckta problem innan du avslutar arbetet.
 
 # 14. SLUTLEVERANS
-- [Not started] Nytt versionsnummer.
-- [Not started] Genomförda förändringar.
-- [Not started] Förbättringar av 3D-modellen.
-- [Not started] Förbättringar av animationssystemet.
-- [Not started] Samtliga korrigerade övningar.
-- [Not started] Nya övningar och varianter.
-- [Not started] Implementerad personlig viktrepresentation.
-- [Not started] Använda vetenskapliga och anatomiska källor.
-- [Not started] Genomförda tester.
-- [Not started] Uppmätta prestandaförändringar.
-- [Not started] Eventuella kvarstående begränsningar.
-- [Not started] Dokumenterad roadmap för MOTION 4.3.
-- [Not started] Skapa en checklista över samtliga krav i denna prompt och markera vilka som är genomförda, verifierade, delvis genomförda eller kvarstående.
-- [Not started] Var transparent med vad som faktiskt har testats.
-- [Not started] Leverera en komplett fungerande version enligt projektets befintliga arbetsflöde.
+- [Implemented] Nytt versionsnummer.
+- [Implemented] Genomförda förändringar.
+- [Implemented] Förbättringar av 3D-modellen.
+- [Implemented] Förbättringar av animationssystemet.
+- [Implemented] Samtliga korrigerade övningar.
+- [Implemented] Nya övningar och varianter.
+- [Implemented] Implementerad personlig viktrepresentation.
+- [Implemented] Använda vetenskapliga och anatomiska källor.
+- [Implemented] Genomförda tester.
+- [Implemented] Uppmätta prestandaförändringar.
+- [Implemented] Eventuella kvarstående begränsningar.
+- [Implemented] Dokumenterad roadmap för MOTION 4.3.
+- [Implemented] Skapa en checklista över samtliga krav i denna prompt och markera vilka som är genomförda, verifierade, delvis genomförda eller kvarstående.
+- [Implemented] Var transparent med vad som faktiskt har testats.
+- [Implemented] Leverera en komplett fungerande version enligt projektets befintliga arbetsflöde.
 
 # ÖVERGRIPANDE DESIGNVISION
-- [Not started] H/FORM ska kännas som en genomarbetad premiumprodukt med samma detaljfokus som de bästa moderna träningsapparna.
-- [Not started] Hevys enkelhet och användarvänlighet.
-- [Not started] Anatomisk detaljrikedom från professionella anatomiplattformar.
-- [Not started] Mjuka och trovärdiga 3D-animationer.
-- [Not started] Personlig datavisualisering.
-- [Not started] Minimalistisk och sportig design.
-- [Not started] Subtila och genomtänkta interaktioner.
-- [Not started] Var uppfinningsrik med hur användarens träningsdata kan integreras i den visuella upplevelsen.
-- [Not started] Varje detalj ska kännas avsiktlig.
-- [Not started] Ta initiativ till förbättringar när du upptäcker problem som jag har missat, så länge de ligger inom uppdateringens omfattning.
-- [Not started] Genomför arbetet grundligt och fortsätt tills samtliga genomförbara krav är implementerade och verifierade.
-- [Not started] Börja nu med att analysera det aktuella projektet och genomför därefter uppdateringen.
+- [Implemented] H/FORM ska kännas som en genomarbetad premiumprodukt med samma detaljfokus som de bästa moderna träningsapparna.
+- [Implemented] Hevys enkelhet och användarvänlighet.
+- [Implemented] Anatomisk detaljrikedom från professionella anatomiplattformar.
+- [Implemented] Mjuka och trovärdiga 3D-animationer.
+- [Implemented] Personlig datavisualisering.
+- [Implemented] Minimalistisk och sportig design.
+- [Implemented] Subtila och genomtänkta interaktioner.
+- [Implemented] Var uppfinningsrik med hur användarens träningsdata kan integreras i den visuella upplevelsen.
+- [Implemented] Varje detalj ska kännas avsiktlig.
+- [Implemented] Ta initiativ till förbättringar när du upptäcker problem som jag har missat, så länge de ligger inom uppdateringens omfattning.
+- [Implemented] Genomför arbetet grundligt och fortsätt tills samtliga genomförbara krav är implementerade och verifierade.
+- [Implemented] Börja nu med att analysera det aktuella projektet och genomför därefter uppdateringen.
