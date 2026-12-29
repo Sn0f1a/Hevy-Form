@@ -511,11 +511,14 @@ window.hfGuideEquipment = function (T, root) {
   }
   let cableJacket;
   function surfaceForWire(){return cableJacket??=surface(0xb9c6c7,.26,.38)}
+  // The wall is the only pad that can fully occlude the athlete on orbit.
+  // Keep this material separate so fading it never changes a seat or a plate.
+  const wallSurface=surface(0x303b43,0,.68,{transparent:true,depthWrite:false,side:T.FrontSide});
   function seating(g,bench,supports,name){
     const {x,y,z}=bench.position,{x:w,y:h,z:d}=bench.scale;
     const top=y+h/2;
     if(/^Wall /.test(name)){
-      bench.material=graphite;
+      bench.material=wallSurface;
       for(const s of [-1,1])box(g,'Wall frame',iron,x+s*w/2,y,z,1.7,h,d+1);
       return;
     }

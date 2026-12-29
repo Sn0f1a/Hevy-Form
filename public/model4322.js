@@ -603,7 +603,7 @@ const activePose={value:0},artParents=[-1,0,0,0,3,4,1,6,7,0,9,10,1,12,13,8,14];
 geometry.setAttribute('artPosition',new T.BufferAttribute(posePosition,3).setUsage(T.DynamicDrawUsage));
 geometry.setAttribute('artNormal',new T.BufferAttribute(poseNormal,3).setUsage(T.DynamicDrawUsage));
 const artRot=new Float32Array(17*4),artMat=new Float32Array(17*12);
-let articulatedLast=null,artTime=-1;
+let articulatedLast=null,artTime=-1,interpolated=false;
 let fixedPull=null;
 // Only straight, motionless lower bodies can reuse the frozen leg mesh.
 function rigidSquat(name){return !!name&&!/^(Pull-up|Chin-up|Neutral grip pull-up|Commando pull-up|Dead hang|Active hang)$/.test(name)}
@@ -675,30 +675,48 @@ function setRigidPull(name){
  const joints=prepareJoints(g,p,n,refs,bones);
  // Feather the joint tone inward, keeping all muscle IDs intact.
  g.attributes.envelopeGap.array.set(decode([15199636, 250712],Float32Array));
- fixedPull={g,p,n,bones,joints,refs};shell.userData.pullGeometry=g;
+ // Partition once in bind space. Skip rigid matrix transforms for vertices
+ // completely supplied by the lower-body/neck solver, and vice versa.
+ const rigid=[],deformed=[],transition=[],all=[];
+ const elbow=new Set(joints.map(j=>j.k));
+ for(let i=0;i<refs.length;i++){
+  const k=3*i,y=p[k+1];
+  if(elbow.has(k))continue;
+  all.push(i);
+  const f=bones[i]||refs[i]<0?0:Math.min(1,Math.max(0,(112-y)/11,(y-151)/6));
+  if(f<1)rigid.push(i);
+  if(f===1)deformed.push(k,3*refs[i]);
+  else if(f>0)transition.push(k,3*refs[i],f*f*(3-2*f))
  }
- const {g,p,n,bones,refs}=fixedPull;
+ fixedPull={g,p,n,bones,joints,refs,all:new Uint32Array(all),rigid:new Uint32Array(rigid),
+  deformed:new Uint32Array(deformed),transition:new Float64Array(transition)};
+ shell.userData.pullGeometry=g;
+ }
+ const {g,p,n,bones,all,rigid,deformed,transition}=fixedPull;
  shell.geometry=g;const pos=g.attributes.artPosition,normal=g.attributes.artNormal;
- const a=pos.array,b=normal.array;
- for(let i=0;i<bones.length;i++){
- const m=dqMatrices[bones[i]].elements,k=i*3;
- for(let j=0;j<3;j++){
- a[k+j]=m[j]*p[k]+m[j+4]*p[k+1]+m[j+8]*p[k+2]+m[j+12];
- b[k+j]=(m[j]*n[k]+m[j+4]*n[k+1]+m[j+8]*n[k+2])/32767;
- }}
- if(squatMode){
- // Keep the entire upper trunk and each arm segment rigid. Retain the hip/knee solution below the waist and neck articulation above the collar.
- for(let i=0;i<bones.length;i++){
-  if(bones[i]!==0||refs[i]<0)continue;
-  const k=i*3,y=p[k+1],src=3*refs[i];
-  const f=Math.max(0,Math.min(1,Math.max((112-y)/11,(y-151)/6)));
-  if(!f)continue;
-  const blend=f*f*(3-2*f);
+ const a=pos.array,b=normal.array,list=squatMode?rigid:all;
+ for(let l=0;l<list.length;l++){
+  const i=list[l],m=dqMatrices[bones[i]].elements,k=i*3;
+  const x=p[k],y=p[k+1],z=p[k+2],nx=n[k],ny=n[k+1],nz=n[k+2];
   for(let j=0;j<3;j++){
-   a[k+j]+=(posePosition[src+j]-a[k+j])*blend;
-   b[k+j]+=(poseNormal[src+j]-b[k+j])*blend;
+   a[k+j]=m[j]*x+m[j+4]*y+m[j+8]*z+m[j+12];
+   b[k+j]=(m[j]*nx+m[j+4]*ny+m[j+8]*nz)/32767;
   }
  }
+ if(squatMode){
+  for(let i=0;i<deformed.length;i+=2){
+   const k=deformed[i],src=deformed[i+1];
+   for(let j=0;j<3;j++){
+    a[k+j]=posePosition[src+j];b[k+j]=poseNormal[src+j]
+   }
+  }
+  for(let i=0;i<transition.length;i+=3){
+   const k=transition[i],src=transition[i+1],blend=transition[i+2];
+   for(let j=0;j<3;j++){
+    a[k+j]+=(posePosition[src+j]-a[k+j])*blend;
+    b[k+j]+=(poseNormal[src+j]-b[k+j])*blend
+   }
+  }
  }
  bendJoints(fixedPull,a,b);
  pos.needsUpdate=normal.needsUpdate=true;return true
@@ -706,16 +724,25 @@ function setRigidPull(name){
 
 // Cache only deforming vertices. Opposite phases share one pose.
 let cycleName='',cycle=[],cycleIndices=null;
+const phaseTick=(name,t)=>(name==='Walking lunge'?t%1:Math.min(t,1-t))*120;
+function playTime(name,variant,t){
+ // Run IK at display rate once the two adjacent skin samples are warm.
+ // Never interpolate across a variant switch or during manual scrubbing.
+ if(!rigidSquat(name))return t;
+ const tick=phaseTick(name,t),i=Math.floor(tick);
+ return cycleName===name+'|'+variant&&cycle[i]&&cycle[(i+1)%120]?t:Math.round(t*120)/120
+}
 function solveArticulation(name,time){
  const squatMode=rigidSquat(name);
  if(!squatMode&&setRigidPull(name)){activePose.value=1;articulatedLast=null;return}
  if(!name){activePose.value=0;articulatedLast=null;return}
  activePose.value=1;
  const key=name+'|'+(audit.variant||'');
- if(articulatedLast===key&&Math.abs(artTime-time)<1e-9)return;
+ if(articulatedLast===key&&Math.abs(artTime-time)<1e-9&&(!interpolated||audit.playing))return;
+ interpolated=false;
  initArt();articulatedLast=key;artTime=time;
  if(cycleName!==key){cycleName=key;cycle=[]}
- const tick=(name==='Walking lunge'?time%1:Math.min(time,1-time))*120,frame=Math.round(tick);
+ const tick=phaseTick(name,time),frame=Math.round(tick);
  const reusable=Math.abs(frame-tick)<1e-6;
  if(!cycleIndices){
   const indices=new Set();
@@ -723,11 +750,18 @@ function solveArticulation(name,time){
   for(let i=0;i<refs.length;i++){const y=rest[3*i+1];if(!bones[i]&&refs[i]>=0&&(y<112||y>151))indices.add(refs[i]*3)}
   cycleIndices=new Uint32Array(indices)
  }
- if(reusable && cycle[frame]){
-  const saved=cycle[frame];
+ const lo=reusable?frame:Math.floor(tick);
+ const left=cycle[lo],right=reusable?left:cycle[(lo+1)%120];
+ if(left&&right&&(reusable||audit.playing)){
+  interpolated=!reusable;
+  const fraction=reusable?0:tick-lo;
   for(let i=0;i<cycleIndices.length;i++){
    const k=cycleIndices[i],o=i*6;
-   for(let j=0;j<3;j++){posePosition[k+j]=saved[o+j]/120;poseNormal[k+j]=saved[o+3+j]/32767}
+   for(let j=0;j<3;j++){
+    const x=o+j,z=x+3;
+    posePosition[k+j]=(left[x]+(right[x]-left[x])*fraction)/120;
+    poseNormal[k+j]=(left[z]+(right[z]-left[z])*fraction)/32767;
+   }
   }
   setRigidPull(name);return
  }
@@ -948,7 +982,14 @@ function cpuDeform(mesh,i,target){
      if(armMask<-.01)return 0.;
      if(id>=5.&&id<=10.)return smoothstep(.20,.75,armMask)*smoothstep(16.5,20.8,x);
      if(id==22.||id==23.||id==24.||id==47.||id==44.||id<=1.)return (1.-smoothstep(.1,.55,armMask))*(1.-smoothstep(16.,19.5,x));
-     if(id==55.)return smoothstep(50.,59.,y)*(1.-smoothstep(89.,97.,y));
+     if(id==55.){
+       // Superficial sartorius runs obliquely to the medial knee. Round its
+       // margins around the atlas centreline, tapering toward both tendons.
+       float line=5.45+10.98*smoothstep(56.,93.,y);
+       float width=.65+.95*smoothstep(55.,74.,y);
+       float body=1.-smoothstep(.15,width,abs(x-line));
+       return (.24+.76*body)*smoothstep(50.,63.,y)*(1.-smoothstep(86.,97.,y));
+     }
      return 1.;
    }
    vec4 decodeAnatomy(vec4 sampleData,float sharpness){
@@ -958,7 +999,7 @@ function cpuDeform(mesh,i,target){
      float mask=smoothstep(.0,1.,sampleData.g)*tissueMask(id);
      float strand=(sampleData.b-.5)*sharpness;
      vec3 c=mix(shellCol,muscleCol,mask);
-     float crease=4.*mask*(1.-mask);
+     float crease=4.*mask*(1.-mask)*(id==55.?.28:1.);
      c*=1.-.115*crease*sharpness;
      c*=1.+strand*.28*mask;
      // No engraved outline: color and fiber direction live on the continuous surface.
@@ -1052,7 +1093,7 @@ function cpuDeform(mesh,i,target){
     }
     #include <opaque_fragment>`);
   };
-  shell=new T.SkinnedMesh(geometry,surface);shell.userData={energy,probeLight,palette,paletteTex,paletteBytes,areas,contact,updateDQ,bodyMap,solveArticulation};shell.renderOrder=1;shell.getVertexPosition=(i,target)=>activePose.value>.5?target.fromBufferAttribute(shell.geometry.attributes.artPosition,i):cpuDeform(shell,i,target);
+  shell=new T.SkinnedMesh(geometry,surface);shell.userData={energy,probeLight,palette,paletteTex,paletteBytes,areas,contact,updateDQ,bodyMap,solveArticulation,playTime};shell.renderOrder=1;shell.getVertexPosition=(i,target)=>activePose.value>.5?target.fromBufferAttribute(shell.geometry.attributes.artPosition,i):cpuDeform(shell,i,target);
   shell.name='Continuous body surface';shell.frustumCulled=false;root.add(shell);shell.bind(skeleton,new T.Matrix4());
   const depthMaterial=surface.clone();depthMaterial.colorWrite=false;depthMaterial.depthWrite=true;depthMaterial.transparent=false;
   depthMaterial.onBeforeCompile=shader=>{surface.onBeforeCompile(shader);shader.fragmentShader=shader.fragmentShader.replace('if(bodyMap>.5&&anatomyReady>.5){','if(false){');};
@@ -1881,7 +1922,10 @@ function scene(canvas){
  const grid=new T.PolarGridHelper(85,0,4,80,0x46584b,0x46584b);grid.material.transparent=true;grid.material.opacity=.52;world.add(grid);
  function render(n,t,yaw=0,pitch=0,zoom=1,selected=null,lit=true,pan=0,selectedGroup=null,extra=null){
  const variant=extra?.variant||'';
- if(render.move!==n||render.at!==t||render.variant!==variant||body.root.userData.load!==extra?.load){
+ const playbackChanged=body.audit.playing!==!!extra?.playing;
+ body.audit.playing=!!extra?.playing;
+ if(body.audit.playing)t=body.shell.userData.playTime(n,variant,t);
+ if(playbackChanged||render.move!==n||render.at!==t||render.variant!==variant||body.root.userData.load!==extra?.load){
   body.root.userData.load=extra?.load;
   body.audit.variant=variant;
   render.rest=body.pose(n,t,variant);render.move=n;render.at=t;render.variant=variant
@@ -1891,6 +1935,11 @@ function scene(canvas){
  const [x,y,z,h,a,e]=render.cam;
  body.highlight(selectedGroup!==null?[selectedGroup]:lit&&selected===null?zones[n]||[]:[],selected,null,extra?.colors,extra?.heat||0,!n,extra?.hover,extra?.lift,extra?.levels);
  const theta=a+yaw,phi=Math.min(1.43,Math.max(-1.43,e+pitch)),center=V(x,y+pan,z);
+ if(/^Wall /.test(n)&&body.bench.visible){
+  // The support is on the negative Z side. Fade before the line of sight
+  // passes behind it. The physical contact and its two posts stay fixed.
+  body.bench.material.opacity=.09+.91*T.MathUtils.smoothstep(Math.cos(theta),-.28,.12);
+ }
  const baseline=n?h:Math.max(h,92/w);
  let length=baseline/zoom;
  const reserve=extra?.reserveLegend?Math.min(.43,extra.reserveLegend/Math.max(1,canvas.clientHeight)):0;
@@ -1929,11 +1978,24 @@ function scene(canvas){
   const m=body.shell;const staticPose=body.audit.name==='';
   if(!staticPose){m.updateMatrixWorld(true);m.skeleton.update();m.boundingSphere=null;}
   const h=ray.intersectObject(staticPose?proxy:m,false)[0];if(!h)return -1;
-  if(atlasState.ready){const id=atlasPick(h.uv);api.lastPickSide=Math.sign(h.point.x);return id;}
+  if(atlasState.ready){
+   const id=atlasPick(h.uv);if(id<0)return -1;
+   const attr=m.geometry.attributes,tri=[h.face.a,h.face.b,h.face.c];
+   const arm=tri.reduce((sum,k)=>sum+attr.segment.getX(k),0)/3;
+   if(tri.some(k=>attr.segment.getX(k)<0))return -1;
+   if(id>=5&&id<=10&&arm<.5)return -1;
+   if((id<=1||[22,23,24,44,47].includes(id))&&arm>=.5)return -1;
+   if(!staticPose){
+    const y=tri.reduce((s,k)=>s+attr.position.getY(k),0)/3;
+    const x=Math.abs(tri.reduce((s,k)=>s+attr.position.getX(k),0)/3);
+    if(x<21&&y>80+.017*(x-10)**2&&y<99)return -1;
+   }
+   api.lastPickSide=Math.sign(h.point.x);return id
+  }
   const pts=[h.face.a,h.face.b,h.face.c].map(k=>({id:m.userData.areas[k],d:(staticPose?proxy:m).getVertexPosition(k,V()).applyMatrix4(m.matrixWorld).distanceToSquared(h.point)})).sort((a,b)=>a.d-b.d);
   const target=pts.find(a=>a.id!==255&&a.d<pts[0].d+1.6);if(!target)return -1;
   api.lastPickSide=Math.sign(h.point.x);return target.id;
- },dispose(){const geometries=new Set(),materials=new Set();world.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)materials.add(o.material)});geometries.forEach(o=>o.dispose());body.dispose();renderer.dispose();renderer.forceContextLoss()}};
+ },dispose(){const geometries=new Set(),materials=new Set();world.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)materials.add(o.material)});geometries.forEach(o=>o.dispose());materials.forEach(o=>o.dispose());body.dispose();renderer.dispose();renderer.forceContextLoss()}};
  return api
 
 }
@@ -2034,11 +2096,11 @@ class Viewer extends HTMLElement{
    const target=hover>=0&&want===hover?1:0;
    if(Math.abs(target-lift)>.002){lift+=(target-lift)*(reduce?1:1-Math.exp(-dt/66));dirty=true}
 
-   if(!map&&active&&!document.hidden&&last&&now-last>31){
-    slow=Math.max(0,slow+(now-last>57?1:-1));
+   if(!map&&active&&!document.hidden&&last&&now-last>=15){
+    slow=Math.max(0,slow+(now-last>35?1:-1));
     if(slow>=10&&qualityCap>1.2){qualityCap=Math.max(1.2,qualityCap-.4);slow=0;resize()}
    }
-   if(active&&!document.hidden&&last&&now-last>31){t=(t+Math.min(90,now-last)*speed/(/muscle-up|Toes to bar/i.test(n)?6000:3800))%1;last=now;scrub.value=t*1000;dirty=true}
+   if(active&&!document.hidden&&last&&now-last>=15){t=(t+Math.min(90,now-last)*speed/(/muscle-up|Toes to bar/i.test(n)?6000:3800))%1;last=now;scrub.value=t*1000;dirty=true}
    if(!last||document.hidden||!active)last=now;
    // Ease toward the actual pointer target; never change the selected muscle on rotation.
    const f=reduce?1:1-Math.exp(-dt/(map?145:60));
@@ -2048,7 +2110,7 @@ class Viewer extends HTMLElement{
    const desiredHeat=personal&&activityOn&&activityState==='ready'?1:0;
    if(Math.abs(heat-desiredHeat)>.002){heat+=(desiredHeat-heat)*(reduce?1:1-Math.exp(-dt/115));dirty=true}else if(heat!==desiredHeat){heat=desiredHeat;dirty=true}
    if(map){for(let i=0;i<focus.length;i++)if(Math.abs(currentFocus[i]-focus[i])>.001){currentFocus[i]+=(focus[i]-currentFocus[i])*f;dirty=true}else if(currentFocus[i]!==focus[i]){currentFocus[i]=focus[i];dirty=true}}
-   if(dirty){view.render(n,active&&speed===1?Math.round(t*120)/120:t,ry,rp,rz,selected,light,rpan,selectedGroup,{variant,load:host.hfLoad,hover,lift,colors:activityColors,levels:activityLevels,heat,focus:map?currentFocus:null,reserveLegend:personal&&activityOn&&mode===null&&activityState==='ready'?Math.min(116,(recovery?restLegend:legendBox).offsetHeight+10):0});positionAlert();dirty=false}
+   if(dirty){view.render(n,t,ry,rp,rz,selected,light,rpan,selectedGroup,{variant,playing:active,load:host.hfLoad,hover,lift,colors:activityColors,levels:activityLevels,heat,focus:map?currentFocus:null,reserveLegend:personal&&activityOn&&mode===null&&activityState==='ready'?Math.min(116,(recovery?restLegend:legendBox).offsetHeight+10):0});positionAlert();dirty=false}
    raf=requestAnimationFrame(tick)
  }
  function el(tag,cls,content){const a=document.createElement(tag);if(cls)a.className=cls;if(content)a.textContent=content;return a}

@@ -151,114 +151,114 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 - [Implemented] En framtida möjlighet är att låta aktiverade muskler kasta ett subtilt ljus över närliggande anatomiska konturer. Implementera detta om kostnaden för prestandan är rimlig.
 
 # 5. MUSKELAKTIVERING – TRE NIVÅER
-- [Implemented] Utöka det befintliga systemet för Primary och Secondary Muscles med en tredje kategori.
+- [Verified] Utöka det befintliga systemet för Primary och Secondary Muscles med en tredje kategori.
 
 ## Primary Muscles – Röd
-- [Implemented] De huvudsakliga musklerna som ansvarar för rörelsen eller belastningen.
+- [Verified] De huvudsakliga musklerna som ansvarar för rörelsen eller belastningen.
 
 ## Secondary Muscles – Gul
-- [Implemented] Muskler som bidrar betydligt till rörelsen och assisterar de primära musklerna.
+- [Verified] Muskler som bidrar betydligt till rörelsen och assisterar de primära musklerna.
 
 ## Involved Muscles – Tredje färg
-- [Implemented] Övriga relevanta muskler som bidrar till stabilisering, kroppskontroll, grepp eller rörelse.
-- [Implemented] Välj en tredje färg som passar H/FORM:s designspråk och som tydligt går att skilja från rött och gult.
+- [Verified] Övriga relevanta muskler som bidrar till stabilisering, kroppskontroll, grepp eller rörelse.
+- [Verified] Välj en tredje färg som passar H/FORM:s designspråk och som tydligt går att skilja från rött och gult.
 
 ### Funktionella krav
-- [Implemented] Färga musklerna på modellen efter deras respektive kategori.
-- [Implemented] Färga även de klickbara muskelknapparna med motsvarande färg.
-- [Implemented] Lägg till en liten och tydlig färgförklaring.
-- [Implemented] Förklara kortfattat vad varje kategori innebär.
-- [Implemented] Behåll möjligheten att interagera med individuella muskler.
-- [Implemented] Använd även text eller andra markörer för tillgänglighet.
-- [Implemented] Abs – Primary
-- [Implemented] Obliques – Secondary
-- [Implemented] Övriga relevanta stabiliserande muskler – Involved
+- [Verified] Färga musklerna på modellen efter deras respektive kategori.
+- [Verified] Färga även de klickbara muskelknapparna med motsvarande färg.
+- [Verified] Lägg till en liten och tydlig färgförklaring.
+- [Verified] Förklara kortfattat vad varje kategori innebär.
+- [Verified] Behåll möjligheten att interagera med individuella muskler.
+- [Verified] Använd även text eller andra markörer för tillgänglighet.
+- [Verified] Abs – Primary
+- [Verified] Obliques – Secondary
+- [Verified] Övriga relevanta stabiliserande muskler – Involved
 
 ### Vetenskaplig faktagranskning
-- [Implemented] Undersök varje enskild övning på nätet och fastställ vilka muskler som faktiskt används.
-- [Implemented] Biomekanik
-- [Implemented] Anatomi
-- [Implemented] Träningsfysiologi
-- [Implemented] Vetenskapliga publikationer
-- [Implemented] Etablerade träningsorganisationer
-- [Implemented] Relevanta EMG-studier
-- [Implemented] Faktagranska resultaten.
-- [Implemented] Ta hänsyn till att olika grepp, vinklar, utrustning och övningsvarianter kan förändra muskelaktiveringen.
-- [Implemented] Undvik att klassificera muskler utifrån gissningar eller att presentera påhittade aktiveringsprocent.
-- [Implemented] Dokumentera relevanta källor i projektet.
+- [Verified] Undersök varje enskild övning på nätet och fastställ vilka muskler som faktiskt används.
+- [Verified] Biomekanik
+- [Verified] Anatomi
+- [Verified] Träningsfysiologi
+- [Verified] Vetenskapliga publikationer
+- [Verified] Etablerade träningsorganisationer
+- [Verified] Relevanta EMG-studier
+- [Verified] Faktagranska resultaten.
+- [Verified] Ta hänsyn till att olika grepp, vinklar, utrustning och övningsvarianter kan förändra muskelaktiveringen.
+- [Verified] Undvik att klassificera muskler utifrån gissningar eller att presentera påhittade aktiveringsprocent.
+- [Verified] Dokumentera relevanta källor i projektet.
 
 # 6. PERSONLIG VIKTREPRESENTATION MED HEVY
-- [Implemented] Detta ska bli en av H/FORM:s mest genomarbetade funktioner.
-- [Implemented] Träningsutrustningen som visas i övningsanimationerna ska dynamiskt representera användarens verkliga träningshistorik från Hevy.
+- [Verified] Detta ska bli en av H/FORM:s mest genomarbetade funktioner.
+- [Verified] Träningsutrustningen som visas i övningsanimationerna ska dynamiskt representera användarens verkliga träningshistorik från Hevy.
 
 ## 6.1 Viktlägen
-- [Implemented] Personal Record / PR
-- [Implemented] Last Lifted / Senast lyfta vikt
-- [Implemented] Använd som standard användarens tyngsta faktiskt loggade vikt för respektive övning.
-- [Implemented] Använd inte en beräknad 1RM som om den vore en faktiskt genomförd prestation.
-- [Implemented] Respektera skillnader mellan övningsvarianter och utrustning.
+- [Verified] Personal Record / PR
+- [Verified] Last Lifted / Senast lyfta vikt
+- [Verified] Använd som standard användarens tyngsta faktiskt loggade vikt för respektive övning.
+- [Verified] Använd inte en beräknad 1RM som om den vore en faktiskt genomförd prestation.
+- [Verified] Respektera skillnader mellan övningsvarianter och utrustning.
 
 ## 6.2 Dynamisk lastning av skivstänger
-- [Implemented] 2.5 kg
-- [Implemented] 5 kg
-- [Implemented] 10 kg
-- [Implemented] 15 kg
-- [Implemented] 20 kg
-- [Implemented] 25 kg
-- [Implemented] Dimensioner
-- [Implemented] Tjocklekar
-- [Implemented] Material
-- [Implemented] Konturer
-- [Implemented] Viktmarkeringar
-- [Implemented] Centrumhål
-- [Implemented] Metallringar
-- [Implemented] Ytdetaljer
-- [Implemented] Implementera en algoritm som automatiskt beräknar vilka viktskivor som ska placeras på stången.
-- [Implemented] Ta hänsyn till stångens egenvikt.
+- [Verified] 2.5 kg
+- [Verified] 5 kg
+- [Verified] 10 kg
+- [Verified] 15 kg
+- [Verified] 20 kg
+- [Verified] 25 kg
+- [Verified] Dimensioner
+- [Verified] Tjocklekar
+- [Verified] Material
+- [Verified] Konturer
+- [Verified] Viktmarkeringar
+- [Verified] Centrumhål
+- [Verified] Metallringar
+- [Verified] Ytdetaljer
+- [Verified] Implementera en algoritm som automatiskt beräknar vilka viktskivor som ska placeras på stången.
+- [Verified] Ta hänsyn till stångens egenvikt.
 - [Verified] Fördela vikterna symmetriskt.
 - [Verified] Placera större vikter längst in.
-- [Implemented] Använda rimliga kombinationer av viktskivor.
-- [Implemented] Undvika överlappande geometri.
-- [Implemented] Hantera stångens tillgängliga lastutrymme.
-- [Implemented] 20 kg stång + 2 × (20 kg + 20 kg)
-- [Implemented] 20 kg stång + 2 × (25 kg + 25 kg)
-- [Implemented] 20 kg stång + 2 × (25 kg + 25 kg + 5 kg + 2.5 kg)
-- [Implemented] Om den loggade vikten kräver mindre viktskivor, exempelvis 1.25 kg, ska systemet kunna hantera detta.
+- [Verified] Använda rimliga kombinationer av viktskivor.
+- [Verified] Undvika överlappande geometri.
+- [Verified] Hantera stångens tillgängliga lastutrymme.
+- [Verified] 20 kg stång + 2 × (20 kg + 20 kg)
+- [Verified] 20 kg stång + 2 × (25 kg + 25 kg)
+- [Verified] 20 kg stång + 2 × (25 kg + 25 kg + 5 kg + 2.5 kg)
+- [Verified] Om den loggade vikten kräver mindre viktskivor, exempelvis 1.25 kg, ska systemet kunna hantera detta.
 - [Verified] Visa aldrig en felaktig vikt som exakt överensstämmande med användarens prestation.
 
 ## 6.3 Övrig utrustning
-- [Implemented] Dumbbells
-- [Implemented] Weighted dips
-- [Implemented] Weighted pull-ups
-- [Implemented] Weighted chin-ups
-- [Implemented] Cable machines
-- [Implemented] Weight stacks
-- [Implemented] Smith machines
-- [Implemented] Övriga viktbelastade övningar
-- [Implemented] Ta hänsyn till hur Hevy registrerar vikten för respektive övning.
-- [Implemented] Vid viktade kroppsviktsövningar ska den externa belastningen representeras korrekt.
-- [Implemented] Vid hantelövningar ska vikten per hantel hanteras korrekt.
+- [Verified] Dumbbells
+- [Verified] Weighted dips
+- [Verified] Weighted pull-ups
+- [Verified] Weighted chin-ups
+- [Verified] Cable machines
+- [Verified] Weight stacks
+- [Verified] Smith machines
+- [Verified] Övriga viktbelastade övningar
+- [Verified] Ta hänsyn till hur Hevy registrerar vikten för respektive övning.
+- [Verified] Vid viktade kroppsviktsövningar ska den externa belastningen representeras korrekt.
+- [Verified] Vid hantelövningar ska vikten per hantel hanteras korrekt.
 
 ## 6.4 PR-medalj och träningshistorik
-- [Implemented] Placera en liten medaljindikator i ett hörn av övningspreviewen när ett personbästa visas.
-- [Implemented] Använd Hevys medaljsymbol om den finns tillgänglig genom projektets tillåtna resurser.
-- [Implemented] Vikt
-- [Implemented] Repetitioner
-- [Implemented] Datum
-- [Implemented] Träningspass
-- [Implemented] Övningsnamn
-- [Implemented] Länka till det aktuella Hevy-passet där det är möjligt.
+- [Verified] Placera en liten medaljindikator i ett hörn av övningspreviewen när ett personbästa visas.
+- [Verified] Använd Hevys medaljsymbol om den finns tillgänglig genom projektets tillåtna resurser.
+- [Verified] Vikt
+- [Verified] Repetitioner
+- [Verified] Datum
+- [Verified] Träningspass
+- [Verified] Övningsnamn
+- [Verified] Länka till det aktuella Hevy-passet där det är möjligt.
 
 ## 6.5 Användare utan träningshistorik
-- [Implemented] Om användaren aldrig har genomfört övningen ska en generisk, väldesignad vikt visas.
-- [Implemented] Den ska ha samma detaljnivå som övriga viktskivor men med H/FORM-branding och den nya logotypen.
-- [Implemented] Visa ingen påhittad personlig prestation.
+- [Verified] Om användaren aldrig har genomfört övningen ska en generisk, väldesignad vikt visas.
+- [Verified] Den ska ha samma detaljnivå som övriga viktskivor men med H/FORM-branding och den nya logotypen.
+- [Verified] Visa ingen påhittad personlig prestation.
 
 ## 6.6 Enhetssystem
 - [Implemented] Växla automatiskt mellan kg och lbs utifrån användarens inställningar i Hevy när dessa är tillgängliga.
-- [Implemented] Om inställningen inte exponeras genom integrationen ska en lokal enhetsinställning erbjudas.
+- [Verified] Om inställningen inte exponeras genom integrationen ska en lokal enhetsinställning erbjudas.
 - [Implemented] Använd relevanta viktskivor för respektive enhetssystem.
-- [Implemented] Undvik onödiga avrundningsfel och dubbla konverteringar.
+- [Verified] Undvik onödiga avrundningsfel och dubbla konverteringar.
 
 # 7. REALISTISK TRÄNINGSUTRUSTNING
 - [Implemented] Se över all utrustning som används i animationssystemet.
@@ -287,15 +287,15 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 # 8. GLOBALA ANIMATIONSKORRIGERINGAR
 
 ## 8.1 Kamera
-- [Implemented] Kameran ska som standard vara stationär under hela repetitionen.
-- [Implemented] Detta gäller alla övningar och samtliga kameravinklar.
-- [Implemented] Följa huvudets rörelse.
-- [Implemented] Flyttas i toppläget.
-- [Implemented] Flyttas i bottenläget.
-- [Implemented] Zooma automatiskt under repetitionen.
-- [Implemented] Ändra sitt rotationscentrum medan modellen rör sig.
-- [Implemented] Beräkna istället lämplig kamerainramning utifrån hela övningens rörelseomfång innan animationen startar.
-- [Implemented] Behåll manuell rotation och zoom.
+- [Verified] Kameran ska som standard vara stationär under hela repetitionen.
+- [Verified] Detta gäller alla övningar och samtliga kameravinklar.
+- [Verified] Följa huvudets rörelse.
+- [Verified] Flyttas i toppläget.
+- [Verified] Flyttas i bottenläget.
+- [Verified] Zooma automatiskt under repetitionen.
+- [Verified] Ändra sitt rotationscentrum medan modellen rör sig.
+- [Verified] Beräkna istället lämplig kamerainramning utifrån hela övningens rörelseomfång innan animationen startar.
+- [Verified] Behåll manuell rotation och zoom.
 
 ## 8.2 Sömlösa animationer
 - [Implemented] Samtliga repetitioner ska loopa sömlöst.
@@ -333,17 +333,17 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 ## PULL-UPS OCH CHIN-UPS
 
 ### Pull-Up
-- [Implemented] Åtgärda kamerarörelsen i toppläget.
+- [Verified] Åtgärda kamerarörelsen i toppläget.
 
 ### Strict Muscle-Up
-- [Implemented] Gör kameran stationär.
+- [Verified] Gör kameran stationär.
 - [Implemented] Säkerställ en naturlig övergång över stången.
 
 ### Neutral Grip Pull-Up
-- [Implemented] Åtgärda kamerarörelsen.
+- [Verified] Åtgärda kamerarörelsen.
 
 ### Assisted Pull-Up
-- [Implemented] Åtgärda kamerarörelsen.
+- [Verified] Åtgärda kamerarörelsen.
 - [Implemented] Lägg till bläddringsbara varianter för bandplacering.
 - [Implemented] Band under båda fötterna.
 - [Blocked] Band bakom ryggen mellan handlederna där det är biomekaniskt lämpligt.
@@ -351,21 +351,21 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 - [Implemented] Säkerställ korrekt bandspänning och funktion.
 
 ### Weighted Pull-Up
-- [Implemented] Åtgärda kamerarörelsen.
-- [Implemented] Implementera personlig viktrepresentation.
+- [Verified] Åtgärda kamerarörelsen.
+- [Verified] Implementera personlig viktrepresentation.
 
 ### Chin-Up
-- [Implemented] Åtgärda kamerarörelsen.
+- [Verified] Åtgärda kamerarörelsen.
 
 ### Weighted Chin-Up
-- [Implemented] Åtgärda kamerarörelsen.
-- [Implemented] Implementera personlig viktrepresentation.
+- [Verified] Åtgärda kamerarörelsen.
+- [Verified] Implementera personlig viktrepresentation.
 
 ### Australian Pull-Up
 - [Implemented] Åtgärda den oavsiktliga kroppsrörelsen i toppläget.
 
 ### Ring Row
-- [Implemented] Åtgärda kamerarörelser från samtliga kameravinklar.
+- [Verified] Åtgärda kamerarörelser från samtliga kameravinklar.
 
 ### Feet Elevated Row
 - [Implemented] Förbättra utrustningens realism.
@@ -390,28 +390,28 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 - [Implemented] Säkerställ naturlig viktförskjutning.
 
 ### Handstand Push-Up
-- [Implemented] Åtgärda kamerarörelsen i toppläget.
+- [Verified] Åtgärda kamerarörelsen i toppläget.
 
 ### Decline Push-Up
-- [Implemented] Åtgärda kamerarörelsen.
+- [Verified] Åtgärda kamerarörelsen.
 
 ## DIPS
 
 ### Parallel Bar Dip
-- [Implemented] Åtgärda kamerarörelsen i topp- och bottenläge.
-- [Implemented] Vänd händerna till korrekt grepp.
-- [Implemented] Fingrarna ska omsluta stängerna från utsidan och tummarna från insidan.
+- [Verified] Åtgärda kamerarörelsen i topp- och bottenläge.
+- [Verified] Vänd händerna till korrekt grepp.
+- [Verified] Fingrarna ska omsluta stängerna från utsidan och tummarna från insidan.
 
 ### Ring Dip
-- [Implemented] Åtgärda kamerarörelsen.
+- [Verified] Åtgärda kamerarörelsen.
 - [Implemented] Korrigera greppet.
 - [Implemented] Säkerställ naturlig rotation i ringarna.
 
 ### Straight Bar Dip
-- [Implemented] Åtgärda kamerarörelsen.
+- [Verified] Åtgärda kamerarörelsen.
 
 ### Weighted Dip
-- [Implemented] Åtgärda kamerarörelsen.
+- [Verified] Åtgärda kamerarörelsen.
 - [Implemented] Korrigera greppet.
 - [Implemented] Implementera realistiskt viktbälte och dynamiska viktskivor.
 
@@ -422,14 +422,14 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 
 ### Chest Dip
 - [Implemented] Korrigera greppet.
-- [Implemented] Åtgärda kamerarörelsen.
+- [Verified] Åtgärda kamerarörelsen.
 - [Implemented] Kontrollera överkroppens framåtlutning.
 
 ## SQUATS OCH BENÖVNINGAR
 
 ### Squat (Bodyweight)
 - [Implemented] Det finns två liknande kroppsviktsknäböj med olika namn.
-- [Implemented] Ta bort den överflödiga övningen "Bodyweight Squat".
+- [Verified] Ta bort den överflödiga övningen "Bodyweight Squat".
 - [Verified] Behåll den andra varianten och säkerställ att den använder MOTION 4.2.2.
 - [Implemented] Bevara kopplingar till träningshistorik.
 - [Implemented] Förbättra handpositionen.
@@ -439,15 +439,15 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 ### Squat (Barbell)
 - [Implemented] Placera stången korrekt på övre ryggen över den muskulära stödytan.
 - [Implemented] Kontrollera grepp, armbågar och handleder.
-- [Implemented] Åtgärda kamerarörelsen.
+- [Verified] Åtgärda kamerarörelsen.
 - [Implemented] Implementera personlig lastning av stången.
 
 ### Sumo Squat
-- [Implemented] Åtgärda kamerarörelsen.
+- [Verified] Åtgärda kamerarörelsen.
 - [Implemented] Förbättra handpositionen.
 
 ### Pistol Squat
-- [Implemented] Åtgärda kamerarörelsen.
+- [Verified] Åtgärda kamerarörelsen.
 
 ### Assisted Pistol Squat
 - [Implemented] Vänd det felaktiga greppet.
@@ -533,7 +533,7 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 ### Seated Knee Tuck
 - [Implemented] Placera armarna naturligare.
 - [Implemented] Undvik uppåtvända handflator.
-- [Implemented] Åtgärda kamerarörelsen.
+- [Verified] Åtgärda kamerarörelsen.
 
 ### Back Lever
 - [Implemented] Åtgärda den felaktiga kroppsgeometrin.
@@ -557,13 +557,13 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 - [Implemented] Kontrollera nacke, bäcken och ländrygg.
 
 ### Lying Leg Raise
-- [Implemented] Åtgärda kamerarörelsen.
+- [Verified] Åtgärda kamerarörelsen.
 - [Implemented] Korrigera de felvända armbågarna.
 
 ### Reverse Crunch
 - [Implemented] Granska och förbättra hela animationen.
 - [Implemented] Korrigera de bakåtvända armbågarna.
-- [Implemented] Åtgärda kamerarörelsen i toppläget.
+- [Verified] Åtgärda kamerarörelsen i toppläget.
 - [Implemented] Kontrollera bäckenets rörelse och ryggradens artikulation.
 
 ### Side Plank
@@ -578,7 +578,7 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 - [Implemented] Lägg till teknikråd för användare vars fötter lyfter från golvet.
 
 ### V-Up
-- [Implemented] Åtgärda kamerarörelsen.
+- [Verified] Åtgärda kamerarörelsen.
 - [Implemented] Kontrollera synkroniseringen mellan över- och underkropp.
 
 # 10. ENHETLIGA ÖVNINGSNAMN
