@@ -9,3 +9,7 @@ Inventering, AI-granskning, Hevy Labs-regler och utvecklingsplan är dokumentera
 ## Exakt nästa moment · Fas 1, HIGH
 
 Skriv först regressionstest i tests/hevy-login.test.mjs som följer faktiska retry-länken i callbackens HTML efter ett simulerat fel och kontrollerar aktuell /app-retur. Ersätt förväntningar på V4.2 vid saknad och otillåten vy. Täck separat giltig återgång till Recovery, saknad cookie, nekat samtycke och flera flikar. Ändra sedan callback och validera alla gamla ingångar. Undersök första felet med säkra stegkoder, webbläsartester och förnyelselås. Dokumentera bevis innan grundorsaken fastställs. Fas 1 är öppen. Vänta enligt avsnitt 0.2 inför den säkerhetskritiska ändringen.
+
+## Fas 1a · Retur och nya försök
+
+api/auth/hevy/login.js, callback.js och lib/hevy-routes.js använder nu gemensamma returvägar. tests/hevy-login.test.mjs gav först tre fel mot baslinjen och därefter 6 av 6 godkända. Verkligt första mobilfel kvarstår att verifiera. Nästa moment på HIGH är att begränsa väntan vid synk och hantera misslyckad tokenförnyelse innan gamla länkar och hela webbläsarflödet provas.

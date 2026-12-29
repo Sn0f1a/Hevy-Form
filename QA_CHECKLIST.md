@@ -762,3 +762,7 @@ För varje kontroll ska bevis, datum, version och miljö skrivas intill status. 
 - [ ] Differentiering.
 - [ ] Vilka funktioner som bör demonstreras.
 - [ ] Vilka experimentella funktioner som bör döljas eller skjutas upp.
+
+## Fas 1a · Tested
+
+Sex Node-tester av inloggning, inklusive verklig href från felsidan med simulerade token- och databassvar. Vercels aktiva login gav 302 till Hevy med rätt https-returadress och privat cachepolicy. Ingen autentiserad mobilretur verifierad.
