@@ -5,49 +5,49 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 ## Kontinuitet
 - [Verified] Ordagrann prompt, detaljerad checklista, återupptagningsfil och separat gren.
 - [Verified] Inventera senaste version, produktionsroute, rigg, UI, träningskoppling och återställningspunkt.
-- [In progress] Uppdatera status vid delmål, committa lokalt och kontrollera före återupptagning.
+- [Verified] Uppdatera status vid delmål, committa lokalt och kontrollera före återupptagning.
 
 ## 1. ARBETSSÄTT OCH PRIORITERINGAR
-- [In progress] Börja med att analysera hela det befintliga projektet, dess filstruktur, senaste version, animationssystem, 3D-modell, muskeluppdelning och Hevy-integration.
-- [In progress] Utgå alltid från den senaste fungerande versionen i projektet.
-- [In progress] Ny och förbättrad anatomisk 3D-modell.
-- [In progress] Förbättrad riggning, geometri och biomekanik.
-- [In progress] Korrigering av samtliga övningsanimationer.
-- [In progress] Realistisk träningsutrustning.
-- [In progress] Personlig viktrepresentation baserad på Hevy-data.
-- [In progress] Förbättrad muskelvisualisering.
-- [In progress] Visuell polish, branding och användarupplevelse.
-- [In progress] Prestandaoptimering och kvalitetssäkring.
-- [In progress] Arbeta självständigt och metodiskt. Dela gärna upp arbetet i interna utvecklingsfaser och använd parallella agenter där det är lämpligt.
-- [In progress] Stanna inte efter att ha presenterat en plan. Genomför implementationen.
+- [Verified] Börja med att analysera hela det befintliga projektet, dess filstruktur, senaste version, animationssystem, 3D-modell, muskeluppdelning och Hevy-integration.
+- [Verified] Utgå alltid från den senaste fungerande versionen i projektet.
+- [Implemented] Ny och förbättrad anatomisk 3D-modell.
+- [Implemented] Förbättrad riggning, geometri och biomekanik.
+- [Implemented] Korrigering av samtliga övningsanimationer.
+- [Implemented] Realistisk träningsutrustning.
+- [Implemented] Personlig viktrepresentation baserad på Hevy-data.
+- [Implemented] Förbättrad muskelvisualisering.
+- [Implemented] Visuell polish, branding och användarupplevelse.
+- [Implemented] Prestandaoptimering och kvalitetssäkring.
+- [Implemented] Arbeta självständigt och metodiskt. Dela gärna upp arbetet i interna utvecklingsfaser och använd parallella agenter där det är lämpligt.
+- [Implemented] Stanna inte efter att ha presenterat en plan. Genomför implementationen.
 
 ### Grundläggande krav
-- [In progress] Bevara befintlig funktionalitet och integrationer.
-- [In progress] Behåll projektets övergripande designspråk.
-- [In progress] Gör inga onödiga omskrivningar av fungerande system.
-- [In progress] Bygg återanvändbara komponenter och animationssystem.
-- [In progress] Undvik individuella nödlösningar när grundproblemet kan lösas centralt.
-- [In progress] Säkerställ kompatibilitet med mobil och desktop.
-- [In progress] Använd riktiga data där dessa finns tillgängliga.
-- [In progress] Undvik hårdkodad användardata och falska funktioner.
-- [In progress] Faktagranska anatomiska och biomekaniska beslut mot trovärdiga externa källor.
-- [In progress] Dokumentera större tekniska förändringar.
+- [Implemented] Bevara befintlig funktionalitet och integrationer.
+- [Implemented] Behåll projektets övergripande designspråk.
+- [Implemented] Gör inga onödiga omskrivningar av fungerande system.
+- [Implemented] Bygg återanvändbara komponenter och animationssystem.
+- [Implemented] Undvik individuella nödlösningar när grundproblemet kan lösas centralt.
+- [Implemented] Säkerställ kompatibilitet med mobil och desktop.
+- [Implemented] Använd riktiga data där dessa finns tillgängliga.
+- [Implemented] Undvik hårdkodad användardata och falska funktioner.
+- [Verified] Faktagranska anatomiska och biomekaniska beslut mot trovärdiga externa källor.
+- [Implemented] Dokumentera större tekniska förändringar.
 - [Verified] Spara en återställningsbar version av befintligt arbete.
-- [In progress] Följ projektets befintliga versionssystem.
-- [In progress] Kvalitet prioriteras framför snabbhet.
+- [Verified] Följ projektets befintliga versionssystem.
+- [Implemented] Kvalitet prioriteras framför snabbhet.
 
 # 2. BRANDING
-- [Implemented] Ersätt den befintliga logotypen överallt med den nya logotypen som jag bifogar separat.
+- [Verified] Ersätt den befintliga logotypen överallt med den nya logotypen som jag bifogar separat.
 - [Verified] Appikon
-- [Implemented] Favicon
-- [Implemented] Loading screen
-- [Implemented] Splash screen
-- [Implemented] Navigation
-- [Implemented] Headers
-- [Implemented] Inloggningssidor
-- [Implemented] PWA-manifest
-- [Implemented] Övriga förekomster av den tidigare logotypen
-- [Implemented] Branding på träningsutrustning
+- [Verified] Favicon
+- [Verified] Loading screen
+- [Verified] Splash screen
+- [Verified] Navigation
+- [Verified] Headers
+- [Verified] Inloggningssidor
+- [Verified] PWA-manifest
+- [Verified] Övriga förekomster av den tidigare logotypen
+- [Verified] Branding på träningsutrustning
 - [Implemented] Använd de bifogade originalfilerna och bevara deras proportioner och utseende.
 
 # 3. TOTAL FÖRBÄTTRING AV 3D-MODELLEN
@@ -255,9 +255,9 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 - [Verified] Visa ingen påhittad personlig prestation.
 
 ## 6.6 Enhetssystem
-- [Implemented] Växla automatiskt mellan kg och lbs utifrån användarens inställningar i Hevy när dessa är tillgängliga.
+- [Verified] Växla automatiskt mellan kg och lbs utifrån användarens inställningar i Hevy när dessa är tillgängliga.
 - [Verified] Om inställningen inte exponeras genom integrationen ska en lokal enhetsinställning erbjudas.
-- [Implemented] Använd relevanta viktskivor för respektive enhetssystem.
+- [Verified] Använd relevanta viktskivor för respektive enhetssystem.
 - [Verified] Undvik onödiga avrundningsfel och dubbla konverteringar.
 
 # 7. REALISTISK TRÄNINGSUTRUSTNING
@@ -582,22 +582,22 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 - [Implemented] Kontrollera synkroniseringen mellan över- och underkropp.
 
 # 10. ENHETLIGA ÖVNINGSNAMN
-- [Implemented] Exercise Name (Equipment)
-- [Implemented] Bench Press (Barbell)
-- [Implemented] Bench Press (Dumbbell)
-- [Implemented] Biceps Curl (Dumbbell)
-- [Implemented] Biceps Curl (Cable)
-- [Implemented] Reverse Biceps Curl (Dumbbell)
-- [Implemented] Squat (Bodyweight)
-- [Implemented] Squat (Barbell)
-- [Implemented] Lateral Raise (Dumbbell)
-- [Implemented] Dip (Parallel Bars)
-- [Implemented] Dip (Weighted)
-- [Implemented] Pull-Up (Weighted)
-- [Implemented] Pull-Up (Assisted)
-- [Implemented] Använd konsekvent engelsk grammatik, stavning och kapitalisering.
-- [Implemented] Gruppera relaterade övningar och varianter på ett logiskt sätt.
-- [Implemented] Behåll befintliga interna ID:n, Hevy-kopplingar, historik och referenser.
+- [Verified] Exercise Name (Equipment)
+- [Verified] Bench Press (Barbell)
+- [Verified] Bench Press (Dumbbell)
+- [Verified] Biceps Curl (Dumbbell)
+- [Verified] Biceps Curl (Cable)
+- [Verified] Reverse Biceps Curl (Dumbbell)
+- [Verified] Squat (Bodyweight)
+- [Verified] Squat (Barbell)
+- [Verified] Lateral Raise (Dumbbell)
+- [Verified] Dip (Parallel Bars)
+- [Verified] Dip (Weighted)
+- [Verified] Pull-Up (Weighted)
+- [Verified] Pull-Up (Assisted)
+- [Verified] Använd konsekvent engelsk grammatik, stavning och kapitalisering.
+- [Verified] Gruppera relaterade övningar och varianter på ett logiskt sätt.
+- [Verified] Behåll befintliga interna ID:n, Hevy-kopplingar, historik och referenser.
 
 # 11. FRAMTIDA UPPDATERING – MOTION 4.3
 - [Verified] Följande funktioner ska dokumenteras i projektets roadmap, men ska ännu inte prioriteras för implementation.
@@ -640,21 +640,21 @@ Not started = kvar. In progress = pågående eller delvis klart. Implemented = i
 - [Verified] Nuvarande prioritet är 3D-modellen, animationerna, anatomisk korrekthet och personlig viktrepresentation.
 
 # 12. PRESTANDA OCH OPTIMERING
-- [In progress] Den förbättrade modellen ska fungera effektivt även på mobiltelefoner.
-- [In progress] Geometry reuse
-- [In progress] Instancing
-- [In progress] Material reuse
-- [In progress] Texture optimization
-- [In progress] Level of detail
-- [In progress] Lazy loading
-- [In progress] Animation caching
-- [In progress] Shader optimization
-- [In progress] Frustum culling
-- [In progress] Korrekt hantering av GPU-resurser
-- [In progress] Adaptiv grafikkvalitet
-- [In progress] Eftersträva stabila 60 FPS på moderna enheter och en användbar upplevelse på svagare hårdvara.
-- [In progress] Undvik att ladda samtliga högupplösta modeller och animationer samtidigt.
-- [In progress] Mät prestandan där det är möjligt.
+- [Implemented] Den förbättrade modellen ska fungera effektivt även på mobiltelefoner.
+- [Verified] Geometry reuse
+- [Verified] Instancing
+- [Verified] Material reuse
+- [Implemented] Texture optimization
+- [Implemented] Level of detail
+- [Implemented] Lazy loading
+- [Verified] Animation caching
+- [Implemented] Shader optimization
+- [Implemented] Frustum culling
+- [Verified] Korrekt hantering av GPU-resurser
+- [Implemented] Adaptiv grafikkvalitet
+- [Implemented] Eftersträva stabila 60 FPS på moderna enheter och en användbar upplevelse på svagare hårdvara.
+- [Verified] Undvik att ladda samtliga högupplösta modeller och animationer samtidigt.
+- [Verified] Mät prestandan där det är möjligt.
 
 # 13. OBLIGATORISK KVALITETSSÄKRING
 - [In progress] Du får inte betrakta uppdateringen som färdig enbart för att koden kompilerar.

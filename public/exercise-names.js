@@ -151,7 +151,18 @@
       const preferred = squat.find((x) => key(x.originalTitle) === 'squatbodyweight') || squat[0];
       return [...remaining, ...library.filter((x) => !squat.includes(x) || x === preferred)];
     }
-    return { all, match, combine };
+    // Custom rows remain independent library entries. Offer only compatible
+    // templates for an explicit, temporary choice in the load panel.
+    function loadOptions(library, model, kind) {
+      const expected = { cable: 'machine', smith: 'machine', belt: 'machine' }[kind] || kind;
+      const type = kind === 'belt' ? 'bodyweight_weighted' : 'weight_reps';
+      return library.filter((row) => {
+        if (!row.custom || row.type !== type || row.equipment !== expected) return false;
+        const candidate = match({ ...row, custom: false });
+        return (candidate.profile || candidate.preview) === model;
+      });
+    }
+    return { all, match, combine, loadOptions };
   }
   globalThis.hfNames = Object.freeze({ display, catalogFor });
 })();

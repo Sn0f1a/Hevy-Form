@@ -103,6 +103,27 @@ test('heaviest actual load and last indexed set stay within one template, with o
   results['exercise_history/A'].exercise_history = [];
   assert.deepEqual(await readLift('A', get), { pr: null, last: null, unit: null });
 });
+test('Last requires an unambiguous order within the exact exercise and a matching history entry', async () => {
+  const sets = [{ weight_kg: 50, reps: 6, index: 0 }, { weight_kg: 60, reps: 4, index: 1 }];
+  const block = { index: 3, exercise_template_id: 'A', sets };
+  const workout = { id: 'w1', exercises: [block, { ...block, index: 1, sets: [sets[0]] }] };
+  const get = async (path) => path === 'workouts/w1' ? workout : {
+    exercise_history: [row(60, 4, 1), row(50, 6, 1), row(50, 6, 1)],
+  };
+  assert.equal((await readLift('A', get)).last.kg, 60);
+  block.index = 1;
+  assert.equal((await readLift('A', get)).last, null);
+  block.index = 3;
+  for (const index of [0, -1, null, undefined]) {
+    sets[1].index = index;
+    const lift = await readLift('A', get);
+    assert.equal(lift.last, null);
+    assert.equal(lift.pr.kg, 60);
+  }
+  sets[1].index = 1;
+  sets[1].weight_kg = 70;
+  assert.equal((await readLift('A', get)).last, null);
+});
 test('the per-exercise route rejects path injection and unauthenticated access', async () => {
   for (const [id, status] of [
     ['../user/info', 400],

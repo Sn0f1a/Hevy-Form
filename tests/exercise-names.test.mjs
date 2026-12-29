@@ -18,6 +18,17 @@ const local = [
   ...(i >= 3 ? { preview: profile } : { profile }),
 }));
 const { match, combine } = catalogFor(local);
+test('only a matching custom template can be chosen, with its own ID and load type', () => {
+  const model = 'Kettlebell deadlift';
+  const { loadOptions } = catalogFor([{ title: model, preview: model }]);
+  const custom = { id: 'my-lift', title: 'Deadlift (Kettlebell)', custom: true,
+    type: 'weight_reps', equipment: 'kettlebell' };
+  const library = [custom, { ...custom, custom: false }, { ...custom, type: 'duration' },
+    { ...custom, equipment: 'barbell' }, { ...custom, title: 'Kettlebell Swing' }];
+  assert.deepEqual(loadOptions(library, model, 'kettlebell'), [custom]);
+  assert.deepEqual(loadOptions(library, 'Deadlift (Barbell)', 'barbell'), []);
+  assert.equal(custom.preview, undefined);
+});
 test('standard template replaces the duplicate squat, retaining the remote ID and existing Motion key', () => {
   const results = combine([match({ id: 'A', title: 'Squat (Bodyweight)' })]).filter(
     (item) => item.title === 'Squat (Bodyweight)',

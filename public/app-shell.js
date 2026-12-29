@@ -11,7 +11,7 @@ window.mountHForm = function ({
   icons,
 }) {
   const { createElement: h, useState, useMemo, useRef, useEffect, useLayoutEffect } = React;
-  const { all: catalog, match: matchEntry, combine } = window.hfNames.catalogFor(raw);
+  const { all: catalog, match: matchEntry, combine, loadOptions } = window.hfNames.catalogFor(raw);
   const recommended = picks.map((pick) => catalog.find((item) => item.id === pick.id));
   const tabs = ['Home', 'Coach', 'Body', 'Exercises', 'Profile'];
   const labels = [
@@ -595,6 +595,32 @@ window.mountHForm = function ({
       }),
     );
   }
+  function LoadSource({ template, library, viewer, name, status }) {
+    const [choice, setChoice] = useState('');
+    const alternatives = useMemo(
+      () => loadOptions(library, name, window.hfLoads.kindFor(name)),
+      [library, name],
+    );
+    const selected = alternatives.find((item) => item.id === choice) || template;
+    return h(
+      React.Fragment,
+      null,
+      alternatives.length > 0 && h(
+        'label',
+        { className: 'liftSource' },
+        'Hevy history source',
+        h(
+          'select',
+          { value: selected === template ? '' : choice, onChange: (event) => setChoice(event.target.value) },
+          h('option', { value: '' }, template ? 'Standard · ' + template.title : 'Example load'),
+          ...alternatives.map((item) =>
+            h('option', { key: item.id, value: item.id }, 'Custom · ' + item.title),
+          ),
+        ),
+      ),
+      h(LoadPanel, { key: selected?.id || '', template: selected, viewer, name, status }),
+    );
+  }
   function LoadPanel({ template, viewer, name, status }) {
     const { plan, convert, kindFor, kgPerLb } = window.hfLoads;
     const kind = kindFor(name);
@@ -881,10 +907,11 @@ window.mountHForm = function ({
               .join(' · '),
           ),
           window.hfLoads.kindFor(name) &&
-            h(LoadPanel, {
+            h(LoadSource, {
               key: name + (template?.id || ''),
               name,
               template,
+              library,
               viewer,
               status,
             }),

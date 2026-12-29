@@ -35,13 +35,15 @@ def api(route):
               "Squat (Smith Machine)", "Pull Up (Weighted)", "Bicep Curl (Cable)"]
     if url.path == "/api/exercises":
         templates = [{"id": str(i), "title": title, "custom": False} for i, title in enumerate(titles)]
+        templates.append(dict(id="6", title="Kettlebell Deadlift", custom=True,
+                              equipment="kettlebell", type="weight_reps"))
         route.fulfill(json={"items": templates, "pages": 1})
     elif url.path == "/api/lift":
         i = int(parse_qs(url.query)["id"][0])
 
         def row(kg):
             return dict(kg=kg, reps=9, date="2025-08-03T10:00:00Z", workout="Test session", id="test")
-        route.fulfill(json={"unit": "kg", "pr": row([135, 0, 22.5, 120, 40][i]) if i < 5 else None,
+        route.fulfill(json={"unit": "kg", "pr": row([135, 0, 22.5, 120, 40, 0, 24][i]) if i != 5 else None,
                             "last": row(10 if i > 1 else 100) if i < 5 else None})
     else:
         route.fulfill(json={"items": [], "pages": 1})
@@ -114,6 +116,17 @@ def check(browser, base, width):
                 assert load()["plates"] == [20, 20]
         loc(".moveDialog .close").click()
         print(width, name, "OK", flush=True)
+    loc(".search input").fill("Deadlift (Kettlebell)")
+    loc(".entry").filter(has_text=re.compile(r"^Deadlift \(Kettlebell\)")).click()
+    expect(loc(".emptyLift")).to_contain_text("Example load")
+    loc(".liftSource select").select_option("6")
+    expect(loc(".liftValue")).to_contain_text("24 kg")
+    assert load()["weight"] == 24
+    capture("custom")
+    loc(".liftSource select").select_option("")
+    expect(loc(".emptyLift")).to_contain_text("Example load")
+    assert load() is None
+    loc(".moveDialog .close").click()
     page.goto(base + "/app/motion?exercise=Bodyweight%20squat")
     expect(loc("#exercise")).to_have_value("Bodyweight squat")
     expect(loc("#exercise option:checked")).to_have_text("Squat (Bodyweight)")

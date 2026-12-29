@@ -68,3 +68,41 @@ test('muscle chips and rendered color roles agree and clear on profile change',(
   assert.ok(rgb(4)[0]>rgb(4)[1]*3);
   assert.deepEqual(rgb(14),rgb(2));
 });
+
+test('orbiting behind a wall reveals the pose without moving support or fading the next bench',()=>{
+  T.WebGLRenderer=class{render(scene,camera){camera.updateMatrixWorld()}};
+  const v=w.hfScene({width:390,height:330});
+  for(const name of ['Wall sit','Wall handstand','Wall handstand push-up']){
+    const yaw=w.hfFrameGuide(name,1)[4];
+    v.render(name,.25,-yaw);
+    const {bench}=v.body;
+    const support=bench.position.clone();
+    assert.equal(bench.material.opacity,1);
+    v.render(name,.25,Math.PI-yaw);
+    assert.ok(bench.material.opacity<.1);
+    assert.deepEqual(bench.position,support);
+    v.render('Bench press (barbell)',.25);
+    assert.equal(bench.material.opacity,1);
+  }
+});
+
+test('warm playback keeps fractional time, scrubbing resolves the full pose and variants do not share frames',()=>{
+  T.WebGLRenderer=class{render(scene,camera){camera.updateMatrixWorld()}};
+  const v=w.hfScene({width:390,height:330});
+  const sample=(t,playing,variant='')=>{
+    v.render('Standing calf raise',t,0,0,1,null,true,0,null,{playing,variant});
+    return v.body.shell.geometry.attributes.artPosition.array.slice();
+  };
+  const time=26.4/120;
+  const exact=sample(time,false);
+  sample(26/120,true);
+  sample(27/120,true);
+  const approx=sample(time,true);
+  assert.equal(v.render.at,time);
+  let worst=0;
+  for(let i=0;i<exact.length;i++)worst=Math.max(worst,Math.abs(approx[i]-exact[i]));
+  assert.ok(worst<.1,'deviation in cm: '+worst);
+  assert.deepEqual(sample(time,false),exact);
+  sample(time,true,'step');
+  assert.equal(v.render.at,26/120);
+});

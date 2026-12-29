@@ -450,6 +450,8 @@ main>header>a:not(.brand,.logo) {
 .liftSlab .liftDetails {display:grid;gap:5px;border-top:1px solid #ffffff13;line-height:1.45;color:#d9e2dc;padding-block:10px;overflow-wrap:anywhere}
 .liftSlab a {color:var(--accent);font-weight:600}
 .liftSlab .liftDetails label {margin-top:4px}
+.liftSource {display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#c5d0c9;margin:10px 0 0}
+.liftSource select {flex:1 1 190px;min-width:0;max-width:100%;font-size:13px;text-overflow:ellipsis}
 @media (max-width:375px) {
   .liftSlab :is(button,select,.liftValue strong) {font-size:12px}
   .liftSlab .liftValue {white-space:normal}

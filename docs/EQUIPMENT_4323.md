@@ -18,3 +18,9 @@
 ## Kontroller
 
 `node --test tests/lift.test.mjs tests/guide-equipment.test.mjs tests/exercise-names.test.mjs` går igenom historikurval, enhetsbyte, lastning, namn, utrustningens geometri och resursbyten. `python3 tools/lift-smoke.py` kör det riktiga gränssnittet i Chromium med syntetiska API-svar vid 390 och 1366 pixlars bredd. Den egna medaljen används eftersom en godkänd Hevy-fil för medaljen saknades i projektet.
+
+## Matchning av egna mallar
+
+Vid kontroll mot Hevys sökbara standardbibliotek hittades motsvarande titel och utrustning för 15 av 16 viktprofiler. Marklyft med kettlebell gav ingen säker standardträff. Utbudet kan ändras. Den som har en egen matchande mall kan välja den i **Hevy history source** i 3D-vyn. Valet gäller tills dialogen stängs. Egen och ordinarie historik slås aldrig ihop. Förslagen kräver samma rörelse, utrustning och loggtyp. Vid okänd titel eller avsaknad av mall visas exempellast.
+
+Om flera utförda set eller block är möjliga måste deras ordningsnummer vara entydiga. Vid oförenliga svar från passet och historiken döljs senaste setet och PR kan fortfarande visas. Tester täcker bland annat saknade och dubbla index, pass som redigerats mellan hämtningarna och en separat användarmall.
