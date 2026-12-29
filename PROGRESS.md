@@ -57,3 +57,7 @@ Baslinje main och produktion 64e949f. Ny gren feature/mobile-performance. Inför
 ## Fas 3b · Body och gymflöde · 4.3.26
 
 Pekgester och avbrytbar panel i public/orbit.js och model4322.js. Touchytor och kompakt vy i interface.css. Liveindikator, pausad tracking, kameraavbrott och skärmlås i motion-v4322.html. Versionsreferenser i coach, motion, feedback, app-shell och api/feedback.js. Behörighetsfel överförs genom body-store.js. Tester i tests/orbit.test.mjs, tests/body-store.test.mjs och tools/mobile-{touch,coach}.py. Se docs/PHASE_3.md och QA_CHECKLIST.md. Nästa moment på HIGH är att kontrollera Vercel Preview mot branchens SHA före produktionsbeslut, sedan fas 4.1.
+
+## Fas 3 · Verifierad preview
+
+Vercel Preview READY på 9bbbff4. Föregående stabila version 64e949f finns som separat arkiv. Vid nästa start läs docs/PHASE_3.md och kontrollera produktions-SHA. Nästa moment på HIGH är fas 4.1–4.4 med separata markeringar för volym och symtom, personlig jämförelse, källor och en lokal check-in. Kvarstående fysiska prov finns i QA_CHECKLIST.md.

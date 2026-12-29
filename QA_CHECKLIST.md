@@ -824,3 +824,4 @@ Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdater
 - [x] Tested · tools/mobile-coach.py, verklig MediaRecorder med syntetisk videoström, simulerad tracking och skärmlås. Appbyte, förlorad kamera, sent eller nekat lås och sidstängning godkända.
 - [x] Visually verified · Granskat skärmbilder av Body vid 320, 390, 768 och 844 px bredd samt aktiv inspelning vid 320, 390 och 844 px. Åtgärdat överlapp mellan mätare och stoppknapp.
 - [ ] Pending validation · iOS Safari, Android, riktiga kameralinser, Hevy med användarsession, fysisk GPU, batteri och verklig tracking under träning. Ingen Device verified.
+- [x] Tested · Vercel Preview 9bbbff4 READY. /app och /app/motion visar 4.3.26 med private, no-store. body-store.js och orbit.js svarade HTTP 200 med JavaScript. Pektestet godkänt igen efter justerade marginaler. Hela Anatomy syns vid 320 px.
