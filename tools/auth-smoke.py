@@ -88,9 +88,15 @@ def check(browser, base, label, width):
         assert href=='/api/auth/hevy/login?view=recovery'
         other=context.new_page()
         other.goto(base+href)
-        other.get_by_text('Allow',exact=True).click()
+        with other.expect_response('**/api/auth/hevy/callback?*') as returned:
+            other.get_by_text('Allow',exact=True).click()
+        assert returned.value.status==303
+        assert returned.value.headers['location']=='/app?bodyView=Recovery#body'
+        # The model consumes bodyView and removes it from the address bar.
         expect(other.locator('.pill')).to_contain_text('Connected',timeout=90000)
-        assert other.url==base+'/app?bodyView=Recovery#body'
+        expect(other.locator('.hfBody .hfMode')).to_have_value('Recovery',timeout=90000)
+        expect(other.locator('.hfActivityLine')).to_contain_text('Time, volume and logged failure',timeout=90000)
+        assert other.url==base+'/app#body'
         other.close()
         page.bring_to_front()
         # Headless tabs may all be visible. Simulate the OS resume signal.

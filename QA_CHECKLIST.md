@@ -21,7 +21,9 @@ För varje kontroll ska bevis, datum, version och miljö skrivas intill status. 
 - [x] Visually verified · Granskat skärmbilder av Profile och felsida med simulerad data. UI och viktflöden testade separat med tools/ui-smoke.py och tools/lift-smoke.py vid båda bredderna.
 - [ ] Pending validation · Exakt första fel på telefonen. Riktig Hevy-auktorisering och synk mot privat konto, verklig appväxling, långsam mobilanslutning och operativsystemen i 1.5 återstår. Miljövariabler kontrollerades genom kod och publik omdirigering. Hemliga värden lästes aldrig.
 
-- [ ] Pending validation · WebKit på 1366 px rapporterade sporadiskt ett åtkomstfel för surface-05138a477d96.bin under upprepade sidbyten, även vid ett av omtesten med produktionslik cachepolicy. Inloggningskontrollerna passerade. Bakgrundsstart har nu ett skydd vid snabba sidbyten. Kontrollera kall cache och snabb navigering i Safari i fas 2.13. Orsaken på webbläsarnivå är inte säkerställd.
+- [x] Tested · Slutlig appkod 4416170 i Vercel Preview var READY. / och /coach-v42.html visade 4.3.24, äldre Motion och Feedback visade aktuella sidor. /api/exercises gav 401 utan session. Tom callback gav 400 med Connection reference. Preview skickade Recovery till rätt produktionsvärd innan en cookie sattes.
+- [x] Tested · Chromium 390 verifierade serverns 303 med bodyView=Recovery, valt läge Recovery, laddad aktivitet med simulerad historik och rensad parameter i adressfältet. Den andra fliken kunde återuppta samma vy.
+- [ ] Pending validation · WebKit 1366 rapporterade sporadiska åtkomstfel vid upprepade sidbyten. Efter skyddet för bakgrundsladdning passerade inloggningssviten och fem cykler med ny sida och omladdning efter att Sign in syntes. Ett separat stresstest med omedelbar navigering innan första synken var färdig gav fortfarande avbrutna hämtningar av modell och övningar. Sista sidan laddade modellen. Kontrollera kall cache och snabb navigering i Safari i fas 2.13. Orsaken på webbläsarnivå är inte säkerställd.
 
 ## 1.1 Nuvarande problem
 

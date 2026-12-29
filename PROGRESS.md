@@ -21,3 +21,7 @@ Tillagt tests/routing.test.mjs, tools/auth-fixture.mjs, tools/auth-smoke.py och 
 ## Exakt nästa moment · Fas 2.1, EXTRA HIGH
 
 Efter nivåbyte enligt MASTER_PROMPT.md 0.2, verifiera releasen och skapa en separat gren från aktuell main. Läs fas 2. Lås kamera, pose och ljus i en reproducerbar testscen. Fånga överarmen vid biceps från sidan vid utsträckt arm och jämför med böjd arm. Kontrollera trianglar, ytnormaler och ledvikter innan någon geometri ändras. Spara basbilder och mät laddningstid samt bildtid för att kunna upptäcka försämringar. Behåll färger, muskelval och befintlig viktvisualisering.
+
+## Fas 1d · Releasekontroll
+
+Vercel Preview 4416170 var READY. Äldre länkar, startsida, historik, 401 utan session och callback utan parametrar kontrollerades. tools/auth-smoke.py granskar nu både HTTP-returen och öppnad Recovery efter att vyn har förbrukat parametern bodyView. Tidigare kontroll av adressfältet kunde köras före eller efter den avsedda rensningen. Tillhörande verifiering anges i QA_CHECKLIST.md. Inga ändringar av produktionskod efter 4416170. Fortsätt enligt fas 2.1 ovan efter nivåbyte.
