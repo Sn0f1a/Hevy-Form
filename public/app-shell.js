@@ -98,6 +98,14 @@ window.mountHForm = function ({
         try {
           const { response, data } = await window.hfRead('/api/auth/session', check.signal);
           if (check.signal.aborted) return;
+          if(response.ok){
+            try { window.hfBodyStore.identify(response.headers); }
+            catch { location.reload(); return; }
+            if(status==='Connected'){
+              window.hfBodyStore.markStale();
+              window.dispatchEvent(new Event('hf-history-resume'));
+            }
+          }else if(response.status===401)window.hfBodyStore.reset();
           if (status === 'Connected' && (response.status === 401 ||
               (expires.current && data?.expiresAt && expires.current !== data.expiresAt))) {
             location.reload();
@@ -121,12 +129,14 @@ window.mountHForm = function ({
       const controller = new AbortController();
       async function load() {
         setStatus('Syncing');
-        const index = new Map();
+        const index = new Map(), templates=[];
+        let sessionHeaders;
         for (let page = 1; page <= 500; page++) {
           const { response, data } = await window.hfRead('/api/exercises?page=' + page, controller.signal);
           if (controller.signal.aborted) return;
           if (!response.ok) {
             if (response.status === 401) {
+              window.hfBodyStore.reset();
               setLibrary([]);
               expires.current = null;
             }
@@ -134,6 +144,10 @@ window.mountHForm = function ({
               response.status === 403 ? 'Permission needed' : 'Offline');
             return;
           }
+          try { window.hfBodyStore.identify(response.headers); }
+          catch { return location.reload(); }
+          sessionHeaders=response.headers;
+          templates.push(...data.items);
           const expiry = response.headers.get('X-HForm-Session-Expires');
           if (page === 1) expires.current = expiry;
           else if (expiry !== expires.current) return location.reload();
@@ -141,6 +155,7 @@ window.mountHForm = function ({
           if (page >= data.pages) break;
         }
         if (controller.signal.aborted) return;
+        window.hfBodyStore.seed(templates,sessionHeaders);
         setLibrary([...index.values()]);
         setStatus('Connected');
         if (version) window.hfNotice('Exercise library updated');
@@ -322,6 +337,7 @@ window.mountHForm = function ({
           cache: 'no-store',
         });
         if (res.status !== 204) throw Error();
+        window.hfBodyStore.reset();
         try {
           localStorage.setItem('hf-signed-out', Date.now().toString());
         } catch {}

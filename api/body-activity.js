@@ -9,7 +9,7 @@ export default async function handler(req,res) {
   const kind=req.query?.kind,page=Number(req.query?.page??1);
   if(!['templates','workouts'].includes(kind)||!Number.isSafeInteger(page)||page<1||page>500)return res.status(400).json({error:'Invalid request'});
   try{
-    const user=await getAuthenticatedUser(req);
+    const user=await getAuthenticatedUser(req,res);
     if(!user)return res.status(401).json({error:'Sign in again'});
     const token=await getAccessToken(user);
     const isTemplate=kind==='templates';

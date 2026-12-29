@@ -242,12 +242,6 @@ function bodyLighting(activity,groups,reference,rest){
  const colors=muscles.map((m,g)=>availableGroups.has(g)?volumeColor(m.score,reference,scale):0xbcc9c9);
  return {colors,levels:{rest,values}};
 }
-async function activityPage(kind,page,signal){
- const {response:r,data:x}=await window.hfRead('/api/body-activity?kind='+kind+'&page='+page,signal);
- if(!r.ok){const e=new Error(r.status===401?'Connect Hevy':r.status===403?'Read permission needed':r.status===404?'Activity API not installed':r.status===429?'Rate limit · try again':'Sync unavailable');e.status=r.status;throw e}
- if(!Array.isArray(x.items)||!Number.isInteger(x.pages)||x.pages<0)throw Error('Invalid activity data');return x
-}
-
 // One high-resolution lossless anatomy atlas, shared by every Form Guide viewer.
 const atlasTexture=new T.Texture();
 atlasTexture.colorSpace=T.NoColorSpace;atlasTexture.minFilter=T.NearestFilter;atlasTexture.magFilter=T.NearestFilter;atlasTexture.generateMipmaps=false;atlasTexture.flipY=true;
@@ -2202,6 +2196,11 @@ class Viewer extends HTMLElement{
  shell.append(img);this.replaceChildren(shell);
  setTimeout(()=>{if(shell.isConnected&&this.epoch===epoch)shell.append(label)},750);
  const live=()=>this.isConnected&&this.epoch===epoch;
+ // Start independent reads together. Navigation may detach this element
+ // while the same login is still loading its shared history.
+ if(!move&&this.closest('.hfBody')&&(new URLSearchParams(location.search).get('bodyView')||this.dataset.bodyView)!=='Anatomy'){
+  window.hfBodyStore.load(this.dataset.period==='year'?365:90).catch(()=>{});
+ }
  loadBody(move).then(()=>{
   if(!live())return;
   try{this.mount()}catch(e){this.stop?.();this.textContent='Could not display this model. Please reopen the exercise.';console.error(e)}
@@ -2220,6 +2219,20 @@ class Viewer extends HTMLElement{
   }else view=scene(c)
  }catch{this.innerHTML='<small>3D unavailable. Enable WebGL to explore this model.</small>';return}
  let t=0,yaw=0,pitch=0,zoom=1,pan=0,ry=0,rp=0,rz=1,rpan=0,selected=null,selectedGroup=null,region=null,mode=null,groupTab='muscles',light=true,speed=1,active=!still&&!matchMedia('(prefers-reduced-motion: reduce)').matches,last=0,raf=0,dirty=true;
+ let stopped=false,onscreen=true,contextLost=false,idleTimer=0,running=true;
+ function schedule(){
+  if(!stopped&&!running&&!raf&&onscreen&&!contextLost&&!document.hidden){
+   clearTimeout(idleTimer);raf=requestAnimationFrame(tick)
+  }
+ }
+ function invalidate(){dirty=true;schedule()}
+ function suspend(){cancelAnimationFrame(raf);raf=last=stamp=0;clearTimeout(idleTimer)}
+ function visibilityChange(){if(document.hidden)suspend();else invalidate()}
+ function lost(e){e.preventDefault();contextLost=true;suspend()}
+ function restore(){contextLost=false;resize()}
+ c.addEventListener('webglcontextlost',lost);
+ c.addEventListener('webglcontextrestored',restore);
+ document.addEventListener('visibilitychange',visibilityChange);
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let focus=[0,91,0,180,60,30,0], currentFocus=focus.slice(), pickedSide=0;
  const fullFocus=()=>{focus=[0,91,0,180,60,30,0];zoom=1;pan=0};
@@ -2231,13 +2244,13 @@ class Viewer extends HTMLElement{
   if(!fromTap||bilateral){const rear=bilateral||[3,10,12,13].includes(g);let targetYaw=rear?pi-.23:-.23;
   if(id!==null&&!bilateral){const special={3:1.28,4:2.22,8:3.58,9:2.52,12:3.1,13:1.05,22:2.66,23:2.49,47:2.55,27:1.98,30:1,31:-.58,33:2.65,35:3.55,40:-1.1,41:-1.45,39:2.45,43:1.3,44:1.16,53:2.04,54:3.76,57:1.35};if(special[id]!=null)targetYaw=special[id]}
   yaw=ry+Math.atan2(Math.sin(targetYaw-ry),Math.cos(targetYaw-ry));pitch=bilateral?-.04:0;lightBtn.textContent=rear?'Front':'Back'}
-  dirty=true
+  invalidate()
  }
 
  if(play)play.textContent=active?'Pause':'Play';
  if(map){tag.hidden=true;detail.hidden=true;find('.hfView').append(lightBtn);find('.hfBar').hidden=true}
  let variant='';
- const newLoad=()=>{dirty=true};
+ const newLoad=()=>{invalidate()};
  host.addEventListener('hform-load',newLoad);
  if(variants[n]){
   const choices=variants[n],switcher=el('div','hfVariant'),caption=el('span');
@@ -2246,7 +2259,7 @@ class Viewer extends HTMLElement{
   function select(indexChange){
    index=(index+choices.length+indexChange)%choices.length;
    variant=choices[index][0];caption.textContent=choices[index][1]+' · '+(index+1)+'/'+choices.length;
-   dirty=true;
+   invalidate();
   }
   for(const [delta,glyph,label] of [[-1,'‹','Previous variant'],[1,'›','Next variant']]){
    const arrow=button('',glyph,()=>select(delta));
@@ -2259,12 +2272,13 @@ class Viewer extends HTMLElement{
  let qualityCap=2,slow=0,mapMoving=false,mapIdleSince=0;
  const resize=()=>{
   const budget=map?(mapMoving?650000:2500000):850000;
-  const d=Math.min(map?(mapMoving?1.2:3):qualityCap,Math.max(map?1.95:1.45,devicePixelRatio||1),
+  const d=Math.min(map?(mapMoving?1.2:2.4):qualityCap,Math.max(1,devicePixelRatio||1),
    Math.sqrt(budget/Math.max(1,c.clientWidth*c.clientHeight)));
-  view.renderer.setSize(Math.max(1,c.clientWidth*d),Math.max(1,c.clientHeight*d),false);
-  dirty=true
+  const width=Math.max(1,Math.floor(c.clientWidth*d)),height=Math.max(1,Math.floor(c.clientHeight*d));
+  if(width!==c.width||height!==c.height)view.renderer.setSize(width,height,false);
+  invalidate()
  };
- const observer=new ResizeObserver(resize);observer.observe(c);resize();window.hfAtlasReady?.then(()=>{dirty=true});
+ const observer=new ResizeObserver(resize);observer.observe(c);resize();window.hfAtlasReady?.then(()=>{invalidate()});
  let hover=-1,lift=0,want=-1,stamp=0,probe=null;
  if(n)this.removeTip=window.hfTip22?.(find('.hfView'),n);
  const readout=find('.hfLabel'),hint=readout.textContent;
@@ -2276,6 +2290,8 @@ class Viewer extends HTMLElement{
   readout.textContent=m?m.label+(score===null?'':' · '+score+(score===1?' weighted set':' weighted sets')):hint
  }
  function tick(now){
+   running=true;raf=0;
+   if(stopped||!onscreen||contextLost||document.hidden){running=false;return}
    const dt=Math.min(map?145:60,now-stamp||16);stamp=now;
    if(personal&&activityOn&&activityState==='ready'&&now>=nextHistoryCheck){
     refreshLocalHistory();
@@ -2290,24 +2306,24 @@ class Viewer extends HTMLElement{
     renderActivityStatus();
    }
    if(probe){const {x,y}=probe;probe=null;want=view.pick(x,y)}
-   if(want!==hover&&lift<.045){hover=want;lift=0;updateLabel();dirty=true}
+   if(want!==hover&&lift<.045){hover=want;lift=0;updateLabel();invalidate()}
    const target=hover>=0&&want===hover?1:0;
-   if(Math.abs(target-lift)>.002){lift+=(target-lift)*(reduce?1:1-Math.exp(-dt/66));dirty=true}
+   if(Math.abs(target-lift)>.002){lift+=(target-lift)*(reduce?1:1-Math.exp(-dt/66));invalidate()}
 
    if(!map&&active&&!document.hidden&&last&&now-last>=15){
     slow=Math.max(0,slow+(now-last>35?1:-1));
     if(slow>=10&&qualityCap>1.2){qualityCap=Math.max(1.2,qualityCap-.4);slow=0;resize()}
    }
-   if(active&&!document.hidden&&last&&now-last>=15){t=(t+Math.min(90,now-last)*speed/(/muscle-up|Toes to bar/i.test(n)?6000:3800))%1;last=now;scrub.value=t*1000;dirty=true}
+   if(active&&!document.hidden&&last&&now-last>=15){t=(t+Math.min(90,now-last)*speed/(/muscle-up|Toes to bar/i.test(n)?6000:3800))%1;last=now;scrub.value=t*1000;invalidate()}
    if(!last||document.hidden||!active)last=now;
    // Ease toward the actual pointer target; never change the selected muscle on rotation.
    const f=reduce?1:1-Math.exp(-dt/(map?145:60));
    const move=Math.abs(ry-yaw)+Math.abs(rp-pitch)+Math.abs(rz-zoom)+Math.abs(rpan-pan);
-   if(move>.001){ry+=(yaw-ry)*f;rp+=(pitch-rp)*f;rz+=(zoom-rz)*f;rpan+=(pan-rpan)*f;dirty=true}
-   else if(move>0){ry=yaw;rp=pitch;rz=zoom;rpan=pan;dirty=true}
+   if(move>.001){ry+=(yaw-ry)*f;rp+=(pitch-rp)*f;rz+=(zoom-rz)*f;rpan+=(pan-rpan)*f;invalidate()}
+   else if(move>0){ry=yaw;rp=pitch;rz=zoom;rpan=pan;invalidate()}
    const desiredHeat=personal&&activityOn&&activityState==='ready'?1:0;
-   if(Math.abs(heat-desiredHeat)>.002){heat+=(desiredHeat-heat)*(reduce?1:1-Math.exp(-dt/115));dirty=true}else if(heat!==desiredHeat){heat=desiredHeat;dirty=true}
-   if(map){for(let i=0;i<focus.length;i++)if(Math.abs(currentFocus[i]-focus[i])>.001){currentFocus[i]+=(focus[i]-currentFocus[i])*f;dirty=true}else if(currentFocus[i]!==focus[i]){currentFocus[i]=focus[i];dirty=true}}
+   if(Math.abs(heat-desiredHeat)>.002){heat+=(desiredHeat-heat)*(reduce?1:1-Math.exp(-dt/115));invalidate()}else if(heat!==desiredHeat){heat=desiredHeat;invalidate()}
+   if(map){for(let i=0;i<focus.length;i++)if(Math.abs(currentFocus[i]-focus[i])>.001){currentFocus[i]+=(focus[i]-currentFocus[i])*f;invalidate()}else if(currentFocus[i]!==focus[i]){currentFocus[i]=focus[i];invalidate()}}
    // Lower the cost of consecutive slow Body frames during an orbit or
    // focus transition. Restore the full-resolution still once motion ends.
    if(map){
@@ -2321,19 +2337,24 @@ class Viewer extends HTMLElement{
      if(mapMoving&&now-mapIdleSince>=140){mapMoving=false;resize()}
     }
    }
+   const rendered=dirty;
    if(dirty){view.render(n,t,ry,rp,rz,selected,light,rpan,selectedGroup,{variant,playing:active,load:host.hfLoad,hover,lift,colors:activityColors,levels:activityLevels,heat,focus:map?currentFocus:null,reserveLegend:personal&&activityOn&&mode===null&&activityState==='ready'?Math.min(116,(recovery?restLegend:legendBox).offsetHeight+10):0});positionAlert();dirty=false}
-   raf=requestAnimationFrame(tick)
+   running=false;
+   if(active||rendered||mapMoving||want!==hover)schedule();
+   else if(personal&&activityOn&&activityState==='ready'){
+    idleTimer=setTimeout(invalidate,Math.max(1,nextHistoryCheck-performance.now()));
+   }
  }
  function el(tag,cls,content){const a=document.createElement(tag);if(cls)a.className=cls;if(content)a.textContent=content;return a}
  function button(cls,label,fn,pressed){const b=el('button',cls,label);b.type='button';b.onclick=fn;if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));return b}
- const closePanel=()=>{mode=null;region=null;selectedGroup=selected=null;groupTab='muscles';fullFocus();dirty=true;info()};
+ const closePanel=()=>{mode=null;region=null;selectedGroup=selected=null;groupTab='muscles';fullFocus();invalidate();info()};
  const reframeIfOpening=()=>{if(mode===null){zoom=1;pan=0}};
  let updateExercises=null, updateRegion=null;
  function chooseRegion(next){
   region=next;
   selectedGroup=selected=null;
   fullFocus();
-  dirty=true;
+  invalidate();
   if(mode==='browse'&&updateRegion){
    updateRegion();
    return;
@@ -2351,7 +2372,7 @@ class Viewer extends HTMLElement{
   groupTab='muscles';
   pickedSide=0;
   setFocus(group);
-  dirty=true;
+  invalidate();
   info();
  }
  function choose(id,fromTap=false){
@@ -2367,7 +2388,7 @@ class Viewer extends HTMLElement{
   groupTab='muscles';
   if(!fromTap)pickedSide=1;
   setFocus(muscle.group,id,fromTap);
-  dirty=true;
+  invalidate();
   if(sameGroup&&updateExercises){
    dock.querySelector('.hfSheetTitle small').textContent=region+' · '+pretty(muscle);
    dock.querySelector('.hfAnatomyLine').textContent=anatomyLine(muscle);
@@ -2381,7 +2402,7 @@ class Viewer extends HTMLElement{
   }
   info();
  }
- function browse(){if(mode){closePanel();return}reframeIfOpening();region=null;selectedGroup=selected=null;mode='browse';fullFocus();dirty=true;info()}
+ function browse(){if(mode){closePanel();return}reframeIfOpening();region=null;selectedGroup=selected=null;mode='browse';fullFocus();invalidate();info()}
  if(map){const b=button('hfBrowse','Muscles',browse);b.setAttribute('aria-expanded','false');find('.hfTools').append(b)}
   // Activity mode only lives on the Body tab (the Guide's generic anatomy
  // dialog remains independent). Only dismissal keys and expiry times persist.
@@ -2390,7 +2411,7 @@ class Viewer extends HTMLElement{
  let dismissed=new Set();
  try{dismissed=new Set(JSON.parse(localStorage.getItem(dismissKey)||'[]').filter(x=>x.expires>Date.now()).map(x=>x.key))}catch{}
  let recovery=false,history=[],signals=[],lastById=new Map(),lastByTitle=new Map(),historyGroups=[],restLegend,sortMode='latest';let activityOn=personal,period='week',reference=12,activity=null,activityColors=null,activityLevels=null,heat=0;
- let templates=new Map(),templatesReady=false,workouts=new Map(),loaded=0,pages=1,orderedPages=true,oldest=Infinity,controller=null,activityState='idle',activityError='';
+ let templates=new Map(),workouts=new Map(),requestId=0,activityState='idle',activityError='';
  let warn=null,leader=null,alertGroup=null,rankButton=null;let toolbar=null,selectRange=null,toggleMode=null,activityLine=null,legendBox=null;
   const keyName=s=>String(s||'').toLowerCase().replace(/[^a-z0-9åäö]/g,'');
  function since(t){
@@ -2439,7 +2460,7 @@ class Viewer extends HTMLElement{
   const {colors,levels}=bodyLighting(activity,historyGroups,reference,recovery);
   activityColors=colors;
   activityLevels=levels;
-  dirty=true
+  invalidate()
  }
  function showHistory(){
   header('Recovery','Last 90 days · Latest session first',null);
@@ -2495,7 +2516,7 @@ class Viewer extends HTMLElement{
  function restControls(){
   restLegend=el('div','hfActivityLegend hfRestLegend');restLegend.hidden=true;
   const row=el('div','hfRestScale');row.append(el('span','','Recent load'),el('span','hfRamp'),el('span','','More time off'));
-  const infoRow=el('div','hfLegendFoot');infoRow.append(el('small','','Grey · No log in 90 days'),button('hfRank','Last trained',()=>{mode='rest';fullFocus();dirty=true;info()}));
+  const infoRow=el('div','hfLegendFoot');infoRow.append(el('small','','Grey · No log in 90 days'),button('hfRank','Last trained',()=>{mode='rest';fullFocus();invalidate();info()}));
   restLegend.append(row,infoRow);find('.hfView').append(restLegend)
  }
 
@@ -2505,7 +2526,7 @@ class Viewer extends HTMLElement{
  function initAlert(){
   warn=button('hfWarning','',()=>{
    if(warn.dataset.notice==='true'){
-    mode='notices';fullFocus();dirty=true;info()
+    mode='notices';fullFocus();invalidate();info()
    }else if(alertGroup!==null)chooseGroup(alertGroup)
   });
   warn.hidden=true;
@@ -2538,7 +2559,7 @@ class Viewer extends HTMLElement{
     warn.replaceChildren(el('b','','Review final set'),el('span','',notice.exercise),el('small','',notice.drop.before+' → '+notice.drop.after+' reps'));
     warn.title='Review the change in repetitions.';
     warn.setAttribute('aria-label','Review final set for '+notice.exercise);
-    dirty=true;
+    invalidate();
     return
    }
    if(status&&!first)status.textContent='Review your workout note';
@@ -2548,7 +2569,7 @@ class Viewer extends HTMLElement{
    warn.replaceChildren(el('b','',lower?'Lower load logged':'Injury note'),el('span','',notice.exercise),el('small','','Review workout'));
    warn.title='Review the exercise and source workout.';
    warn.setAttribute('aria-label',(lower?'Lower load logged for ':'Injury note for ')+notice.exercise+'. Open workout notes');
-   dirty=true;
+   invalidate();
    return
   }
   warn.dataset.tone='red';
@@ -2556,7 +2577,7 @@ class Viewer extends HTMLElement{
   warn.replaceChildren(el('b','',fineGroups[first.g]+' ↗'),el('span','',first.score+' / '+Number(target.toFixed(1))+' sets'),el('small','','Above reference'));
   warn.title='Review your recovery and performance before adding volume.';
   warn.setAttribute('aria-label',fineGroups[first.g]+' above reference. Open details');
-  dirty=true
+  invalidate()
  }
  function positionAlert(){
   if(!warn||warn.hidden)return;
@@ -2670,7 +2691,7 @@ class Viewer extends HTMLElement{
   }
   const showNotices=()=>{
    if(!signals.some(item=>!dismissed.has(item.key)&&(item.status!=='checkIn'||recovery)))return;
-   line.append(' ',button('hfRetry','Workout notes',()=>{mode='notices';fullFocus();dirty=true;info()}));
+   line.append(' ',button('hfRetry','Workout notes',()=>{mode='notices';fullFocus();invalidate();info()}));
   };
   if(recovery&&activity){line.textContent='Time, volume and logged failure';showNotices();return}
   if(!activity){line.textContent='Waiting for Hevy';return}
@@ -2679,33 +2700,41 @@ class Viewer extends HTMLElement{
   showNotices();
   if(activity.unmapped.length)line.title='Unmapped: '+activity.unmapped.slice(0,12).join(', ');
  }
+ function forgetHistory(){
+  requestId++;
+  templates=new Map();workouts=new Map();history=[];signals=[];historyGroups=[];
+  lastById.clear();lastByTitle.clear();activity=activityColors=activityLevels=null;
+  nextHistoryCheck=Infinity;heat=0;activityState='error';activityError='Connect Hevy';
+  if(mode)closePanel();
+  renderActivityStatus();invalidate()
+ }
+ function showData(data){
+  templates=data.templates;workouts=data.workouts;
+  refreshLocalHistory();activityState='ready';activityError='';
+ }
  async function loadActivity(refresh=false){
   if(!personal||!activityOn)return;
-  controller?.abort();const ac=new AbortController();controller=ac;
-  const key=period,now=Date.now(),cut=Math.min(periodStart(key,now),now-90*dayMs);
-  activityState='loading';activity=null;activityLevels=null;activityColors=null;activityError='';dirty=true;renderActivityStatus();
-  if(refresh){signals=[];if(mode==='notices')closePanel();lastById.clear();lastByTitle.clear();historyGroups=[];workouts=new Map();loaded=0;pages=1;oldest=Infinity;orderedPages=true;templates=new Map();templatesReady=false}
+  const store=window.hfBodyStore,days=period==='year'?365:90;
+  const cached=store.current(),id=++requestId;
+  if(cached&&cached.days>=days)showData(cached);
+  else{activityState='loading';activity=null;activityLevels=activityColors=null;activityError=''}
+  invalidate();renderActivityStatus();
+  if(!refresh&&activity&&Date.now()-cached.checked<30000){
+   if(mode)info();
+   return;
+  }
   try{
-   if(!templatesReady){
-    const first=await activityPage('templates',1,ac.signal);if(ac.signal.aborted||controller!==ac)return;
-    for(const x of first.items)templates.set(x.id,x);
-    if(first.pages>500)throw Error('Too many templates');
-    for(let i=2;i<=first.pages;i++){const p=await activityPage('templates',i,ac.signal);if(ac.signal.aborted||controller!==ac)return;for(const x of p.items)templates.set(x.id,x)}
-    templatesReady=true
-   }
-   const need=()=>loaded===0||loaded<pages&&((!orderedPages||oldest>=cut));
-   while(need()){
-    if(loaded>=500)throw Error('History limit reached');
-    const page=await activityPage('workouts',loaded+1,ac.signal);if(ac.signal.aborted||controller!==ac)return;pages=page.pages;loaded++;
-    for(const w of page.items){const d=Date.parse(w.date);if(Number.isFinite(d)){if(d>oldest)orderedPages=false;oldest=Math.min(oldest,d);workouts.set(w.id,w)}else orderedPages=false}
-    if(!page.items.length&&loaded<pages)throw Error('Incomplete history');
-   }
-   if(ac.signal.aborted||controller!==ac)return;
-   refreshLocalHistory();
-   activityState='ready';
-   if(refresh)window.hfNotice?.('Training data updated');
-  }catch(e){if(ac.signal.aborted||controller!==ac)return;activityState='error';activityError=e.status?e.message:'Sync unavailable';activity=null;activityLevels=null;activityColors=null}
-  dirty=true;renderActivityStatus();if(mode&&!dock.contains(document.activeElement))info();
+   const data=await store.load(days,refresh===true?'manual':refresh||'open');
+   if(id!==requestId||stopped)return;
+   showData(data);
+   if(refresh===true)window.hfNotice?.('Training data updated');
+  }catch(e){
+   if(id!==requestId||stopped)return;
+   if(activity){window.hfNotice?.('Sync unavailable · Showing saved data');return}
+   activityState='error';activityError=e.status?e.message:'Sync unavailable';
+  }
+  invalidate();renderActivityStatus();
+  if(mode&&!dock.contains(document.activeElement))info();
  }
  function activityLabel(g){
   return recovery?'Last trained · '+since(historyGroups[g]?.last):fineGroups[g]+' · '+activity.muscles[g].score+' weighted sets';
@@ -2756,7 +2785,7 @@ class Viewer extends HTMLElement{
    if(mode==='volume'||mode==='rest'||mode==='notices')closePanel();
    activityOn=toggleMode.value!=='Anatomy';recovery=toggleMode.value==='Recovery';
    if(activityOn&&activity)refreshLocalHistory();
-   renderActivityStatus();dirty=true;
+   renderActivityStatus();invalidate();
    if(activityOn&&!activity&&activityState!=='loading')loadActivity();
    if(mode)info()
   };
@@ -2767,7 +2796,7 @@ class Viewer extends HTMLElement{
   row.append(toggleMode,selectRange,refresh);toolbar.append(row);activityLine=el('div','hfActivityLine');activityLine.setAttribute('role','status');toolbar.append(activityLine);host.prepend(toolbar);
   legendBox=el('div','hfActivityLegend');const label=el('div','hfLegendRange');for(const [color,labelText] of [['#f0f0eb','No sets'],['#e9ad68','Within ref.'],['#d94b45','Above ref.'],['#bcc9c9','No data']]){const a=el('span');const i=el('i');i.style.background=color;a.append(i,document.createTextNode(labelText));label.append(a)}legendBox.append(el('div','hfStatusText'),label);
   const sub=el('div','hfLegendFoot');const note=el('p','hfVolumeInfo','Glow increases with weighted sets relative to your reference. Sets apply to the whole muscle group. For example, 3 direct sets plus 4 supporting sets count as 5. Pale to orange means recorded volume up to your reference. Red means more than that. Check how you feel and how your performance is trending. A high count alone cannot show overtraining. A direct set counts as 1, a supporting set as ½. For today or one workout we compare with a full week. Longer periods scale by days. Grey means no separate mapping.');note.hidden=true;
- const why=button('hfExplain','How to read',()=>{note.hidden=!note.hidden;dirty=true;why.setAttribute('aria-expanded',String(!note.hidden))});why.setAttribute('aria-expanded','false');rankButton=button('hfRank','Breakdown',()=>{mode='volume';fullFocus();dirty=true;info()});sub.append(why,rankButton);initAlert();const settings=button('hfReference','12 sets/wk',()=>{const sel=el('select');sel.setAttribute('aria-label','Weekly volume reference');for(const k of [6,8,10,12,15,18,20]){const o=el('option','',k+' sets/wk');o.value=k;sel.append(o)}sel.value=reference;sel.onchange=()=>{reference=+sel.value;if(activity)paintHistory();settings.textContent=reference+' sets/wk';sel.replaceWith(settings);renderActivityStatus();if(mode)info()};settings.replaceWith(sel);sel.focus()});sub.append(settings);legendBox.append(sub,note);find('.hfView').append(legendBox);renderActivityStatus();loadActivity();
+ const why=button('hfExplain','How to read',()=>{note.hidden=!note.hidden;invalidate();why.setAttribute('aria-expanded',String(!note.hidden))});why.setAttribute('aria-expanded','false');rankButton=button('hfRank','Breakdown',()=>{mode='volume';fullFocus();invalidate();info()});sub.append(why,rankButton);initAlert();const settings=button('hfReference','12 sets/wk',()=>{const sel=el('select');sel.setAttribute('aria-label','Weekly volume reference');for(const k of [6,8,10,12,15,18,20]){const o=el('option','',k+' sets/wk');o.value=k;sel.append(o)}sel.value=reference;sel.onchange=()=>{reference=+sel.value;if(activity)paintHistory();settings.textContent=reference+' sets/wk';sel.replaceWith(settings);renderActivityStatus();if(mode)info()};settings.replaceWith(sel);sel.focus()});sub.append(settings);legendBox.append(sub,note);find('.hfView').append(legendBox);renderActivityStatus();loadActivity();
  }
 
  function anatomyLine(m){return m.latin+(m.deep?' · Deep / partly covered; not individually exposed on the model.':'')}
@@ -2906,33 +2935,42 @@ class Viewer extends HTMLElement{
  if(personal&&Number.isInteger(host.requestedGroup)&&fineGroups[host.requestedGroup])chooseGroup(host.requestedGroup);
  else info();
  const clamp=z=>Math.max(.7,Math.min(3.2,z));
- tools[0].onclick=()=>{zoom=clamp(zoom*1.22);dirty=true};tools[1].onclick=()=>{zoom=clamp(zoom/1.22);dirty=true};tools[2].onclick=()=>{fullFocus();yaw=pitch=pan=0;dirty=true;if(map)lightBtn.textContent='Back'};
+ tools[0].onclick=()=>{zoom=clamp(zoom*1.22);invalidate()};tools[1].onclick=()=>{zoom=clamp(zoom/1.22);invalidate()};tools[2].onclick=()=>{fullFocus();yaw=pitch=pan=0;invalidate();if(map)lightBtn.textContent='Back'};
  c.tabIndex=0;c.setAttribute('aria-label','Interactive 3D model. Arrow keys rotate, plus and minus zoom, Home resets.');
- c.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','Home'].includes(e.key))return;e.preventDefault();if(e.key==='ArrowLeft')yaw-=.15;if(e.key==='ArrowRight')yaw+=.15;if(e.key==='ArrowUp')pitch=Math.min(1.3,pitch+.12);if(e.key==='ArrowDown')pitch=Math.max(-1.3,pitch-.12);if(e.key==='+'||e.key==='=')zoom=clamp(zoom*1.15);if(e.key==='-')zoom=clamp(zoom/1.15);if(e.key==='Home'){yaw=pitch=pan=0;fullFocus()}dirty=true};
- c.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001));dirty=true};
+ c.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','Home'].includes(e.key))return;e.preventDefault();if(e.key==='ArrowLeft')yaw-=.15;if(e.key==='ArrowRight')yaw+=.15;if(e.key==='ArrowUp')pitch=Math.min(1.3,pitch+.12);if(e.key==='ArrowDown')pitch=Math.max(-1.3,pitch-.12);if(e.key==='+'||e.key==='=')zoom=clamp(zoom*1.15);if(e.key==='-')zoom=clamp(zoom/1.15);if(e.key==='Home'){yaw=pitch=pan=0;fullFocus()}invalidate()};
+ c.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001));invalidate()};
  const pointers=new Map();let moved=0,dist=0;
  const span=()=>{let [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
- function pointAt(e){if(!map)return;const r=c.getBoundingClientRect();probe={x:(e.clientX-r.left)*2/r.width-1,y:1-(e.clientY-r.top)*2/r.height}}
- const clearHover=()=>{probe=null;want=-1};
+ function pointAt(e){if(!map)return;const r=c.getBoundingClientRect();schedule();probe={x:(e.clientX-r.left)*2/r.width-1,y:1-(e.clientY-r.top)*2/r.height}}
+ const clearHover=()=>{probe=null;want=-1;schedule()};
  c.onpointerleave=clearHover;
  c.onpointerdown=e=>{pointAt(e);c.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2){dist=span();moved=20}else moved=0};
  c.onpointermove=e=>{let p=pointers.get(e.pointerId);if(!p){if(e.pointerType==="mouse"||e.pointerType==="pen")pointAt(e);return}let dx=e.clientX-p.x,dy=e.clientY-p.y;moved+=Math.abs(dx)+Math.abs(dy);p.x=e.clientX;p.y=e.clientY;
   if(moved>6)clearHover();if(pointers.size===2){let d=span();if(dist>0)zoom=clamp(zoom*d/dist);dist=d;pan=Math.max(-85,Math.min(85,pan+dy*.2))}
-  else{yaw-=dx*.012;pitch=Math.max(-1.3,Math.min(1.3,pitch+dy*.009))}dirty=true};
+  else{yaw-=dx*.012;pitch=Math.max(-1.3,Math.min(1.3,pitch+dy*.009))}invalidate()};
  c.onpointercancel=e=>{clearHover();pointers.delete(e.pointerId);dist=0;moved=20};c.onlostpointercapture=e=>pointers.delete(e.pointerId);
  c.onpointerup=e=>{clearHover();pointers.delete(e.pointerId);if(moved<7){let r=c.getBoundingClientRect(),id=view.pick((e.clientX-r.left)*2/r.width-1,1-(e.clientY-r.top)*2/r.height);if(id>=0){pickedSide=view.lastPickSide;choose(id,true)}else if(!map)closePanel()}};
  if(!map)lightBtn.setAttribute('aria-pressed',String(light));
- if(play){play.onclick=()=>{active=!active;if(!active){qualityCap=2;slow=0;resize()}last=0;play.textContent=active?'Pause':'Play'};scrub.oninput=()=>{active=false;play.textContent='Play';t=scrub.value/1000;dirty=true};find('.hfSpeed').onclick=e=>{speed=speed===1?.5:1;e.currentTarget.textContent=speed+'×'}}
- lightBtn.onclick=()=>{if(map){const back=lightBtn.textContent==='Back';yaw=back?pi-.23:-.23;pitch=-.04;lightBtn.textContent=back?'Front':'Back';dirty=true}else{light=!light;lightBtn.setAttribute('aria-pressed',String(light));dirty=true;info()}};
- let stopped=false;
+ if(play){play.onclick=()=>{active=!active;invalidate();if(!active){qualityCap=2;slow=0;resize()}last=0;play.textContent=active?'Pause':'Play'};scrub.oninput=()=>{active=false;play.textContent='Play';t=scrub.value/1000;invalidate()};find('.hfSpeed').onclick=e=>{speed=speed===1?.5:1;e.currentTarget.textContent=speed+'×'}}
+ lightBtn.onclick=()=>{if(map){const back=lightBtn.textContent==='Back';yaw=back?pi-.23:-.23;pitch=-.04;lightBtn.textContent=back?'Front':'Back';invalidate()}else{light=!light;lightBtn.setAttribute('aria-pressed',String(light));invalidate();info()}};
  const visibility=new IntersectionObserver(entries=>{
    if(stopped)return;
-   if(!entries[0].isIntersecting){cancelAnimationFrame(raf);raf=0;last=0}
-   else if(!raf){dirty=true;raf=requestAnimationFrame(tick)}
+   onscreen=entries[0].isIntersecting;
+   if(!onscreen)suspend();else schedule()
  });visibility.observe(c);
  const reconnect=()=>loadActivity(true);
+ const resumeHistory=()=>loadActivity('resume');
+ if(personal){
+  window.addEventListener('hf-history-reset',forgetHistory);
+  window.addEventListener('hf-history-resume',resumeHistory);
+ }
+
  if(personal)host.addEventListener('hform-reconnect',reconnect);
- this.stop=()=>{if(stopped)return;stopped=true;host.removeEventListener('hform-reconnect',reconnect);host.removeEventListener('hform-load',newLoad);cancelAnimationFrame(raf);visibility.disconnect();observer.disconnect();controller?.abort();
+ this.stop=()=>{if(stopped)return;stopped=true;host.removeEventListener('hform-reconnect',reconnect);host.removeEventListener('hform-load',newLoad);cancelAnimationFrame(raf);visibility.disconnect();observer.disconnect();requestId++;clearTimeout(idleTimer);
+ window.removeEventListener('hf-history-reset',forgetHistory);
+ window.removeEventListener('hf-history-resume',resumeHistory);
+ document.removeEventListener('visibilitychange',visibilityChange);
+ c.removeEventListener('webglcontextlost',lost);c.removeEventListener('webglcontextrestored',restore);
  for(const ev of ['onkeydown','onwheel','onpointerdown','onpointermove','onpointerleave','onpointerup','onpointercancel','onlostpointercapture'])c[ev]=null;
  document.removeEventListener('keydown',dismissPanel);this.showGroup=null;this.removeTip?.();this.removeTip=null;c.remove();release(view)};
  tick(performance.now());
