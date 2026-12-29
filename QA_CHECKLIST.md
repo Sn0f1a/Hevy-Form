@@ -804,3 +804,10 @@ Sex Node-tester av inloggning, inklusive verklig href från felsidan med simuler
 Tested · Node, 1 144 fingerkontroller i 87 övningsvarianter plus viloposen. Antalet varianter med fingerskärningar minskade från 48 till noll. 791 kontroller med audit.mjs 8 samt 144 med simulerad last. Inga träffar i de utvalda paren. Fyra tester av originalytan, normals, sömmar och tillgångar godkända. Separat kontroll av överarmens egna veck gav träffar i Commando pull-up och Push-up.
 
 Visually verified · Chromium på Linux, WebGL, granskade bröstkorg, mediala lår, ansikte, fot, hand och grepp i närbild. Ingen fysisk enhet.
+
+### Fas 2 · Slutkontroll · 2026-12-29
+
+- [x] Tested · Sista programkoden i 5f5207a. Node 24, 63 av 63 tester. Ytterligare 144 prov med 16 simulerade belastningar utan träff i testade kropps- och redskapspar.
+- [x] Tested · Lokal Chromium med SwiftShader. render.py genererade 870 bilder av 87 varianter. Inga tomma startbilder, kameraförskjutningar eller avvikelser mellan start och slut över toleranserna i skriptet. De tre ändrade rörelserna renderades om separat och lades in i slutgalleriet. Visuell granskning av ett urval, bland annat Toes to bar, planka, drag, assistansband, bältesvikter och kabelstation.
+- [x] Tested · Samtliga steg i tools/ui-smoke.py vid 390 × 844 och 1 366 × 900 med simulerad historik och lokal feedback. Bilder i användarflödet, muskelval, Recovery, Activity, Profil och Coach. Klick till förhandsbildens element respektive canvas i DOM var 61 och 2 362 ms vid 390 px samt 111 och 4 897 ms vid 1 366 px, under hög samtidig belastning. Ingen slutsats om verklig mobilhastighet. Båda fristående HTML-rapporterna kontrollerades vid 390 och 1 280 px.
+- [x] Tested · Vercel Preview 5f5207a READY. 4.3.25 och private, no-store för /app, /coach-v42.html, /app/motion och /app/feedback. De tre nya modellresurserna gav HTTP 200 med rätt innehållstyp och lång cachetid för sina unika adresser.

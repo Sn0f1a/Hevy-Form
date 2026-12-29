@@ -41,3 +41,11 @@ public/model4322.js formar huvudet och fötterna i bindläget och justerar hande
 ## Fas 2d · 4.3.25 · Releasekandidat
 
 Uppdaterade aktiva versioner i public/app-shell.js, public/coach-v4322.html, public/motion-v4322.html, public/feedback-v4322.html och api/feedback.js. Behöll 4.3.24 i listan över tillåtna versioner. Justerade armbåge, stöd och mjukdelar i public/model4322.js. Uppdaterade digits.mjs, folds.mjs och gallery.mjs samt lade till comparison.py under tools/motion-audit. Läs docs/PHASE_2.md för mål, reproduktion och begränsningar. Nästa moment på samma nivå är att jämföra Vercels förhandsbygge med grenens commit, slutföra WebGL-kontrollerna och kontrollera releasen.
+
+## Fas 2e · Testad version 4.3.25
+
+Programkod i 5f5207a. Vercel Preview READY på samma commit. Efter detta ändrades enbart QA_CHECKLIST.md och PROGRESS.md. 63 kodtester, 87 WebGL-varianter, två lokala webbläsarbredder samt separata tester av redskap, vikter och fingrar. Se QA_CHECKLIST.md och docs/PHASE_2.md för testresultat, begränsningar och två kvarvarande lokala veck i Commando pull-up. Originalet ligger på fede114. Återställ i så fall hela versionen så att modellskript och binärer matchar.
+
+## Nästa moment · Fas 3.1, HIGH
+
+Efter nivåbyte enligt MASTER_PROMPT.md 0.2, kontrollera GitHub main och Vercel, öppna en ny gren och börja med mobilmätning av 4.3.25. Separera resursladdning, shaderkompilering, första synliga 3D-bild och animatörens bildtid. Använd minst en kall och en varm öppning av samma övning. Undersök den högre kostnaden för axlar och normaler och förhindra att ett svep väljer en muskel. Testa därefter en- och tvåfingerinteraktioner, byte mellan fram- och baksida samt återställning av kameran. Ingen fysisk enhet har verifierats. Verklig Hevy-retur från telefon återstår från fas 1. Behåll lokal analys och befintliga färgroller.
