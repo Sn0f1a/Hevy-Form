@@ -4,11 +4,11 @@
   function createBodyStore(read,now=Date.now,onReset=()=>{}){
     let scope='',until=0,epoch=0,snapshot=null,flight=null,library=null;
     const fresh=30000,fullInterval=300000;
-    function reset(){
+    function reset(status){
       epoch++;
       flight?.abort.abort();
       scope='';until=0;snapshot=flight=library=null;
-      onReset();
+      onReset(status);
     }
     function identify(headers){
       const tag=headers.get('X-HForm-View'),expiry=Date.parse(headers.get('X-HForm-Session-Expires'));
@@ -46,7 +46,7 @@
         assertLive();
         if(!response.ok){
           const status=response.status;
-          if(status===401||status===403)reset();
+          if(status===401||status===403)reset(status);
           throw Object.assign(Error(({401:'Connect Hevy',403:'Read permission needed',429:'Rate limit · try again'})[status]||'Sync unavailable'),{status});
         }
         identify(response.headers);
@@ -111,7 +111,7 @@
   root.createBodyStore=createBodyStore;
   if(root.document){
     root.hfBodyStore=createBodyStore((...args)=>root.hfRead(...args),Date.now,
-      ()=>root.dispatchEvent(new Event('hf-history-reset')));
+      status=>root.dispatchEvent(new CustomEvent('hf-history-reset',{detail:status})));
     root.addEventListener('storage',e=>{if(e.key==='hf-signed-out')root.hfBodyStore.reset()});
     root.addEventListener('pagehide',()=>root.hfBodyStore.reset());
   }

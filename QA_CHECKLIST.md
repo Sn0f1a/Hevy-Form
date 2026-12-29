@@ -815,3 +815,12 @@ Visually verified · Chromium på Linux, WebGL, granskade bröstkorg, mediala l�
 ## Fas 3a · 2026-12-29
 
 Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdatering, borttagning och fel godkända. I Chromium med SwiftShader, 390 px och simulerade svar med 180 ms fördröjning tog andra Body-öppningen 2 382 ms till text i DOM på 64e949f och 11 ms efter ändring. Motsvarande två bildanrop tog 1 088 respektive 828 ms. Enstaka mätning, ingen fysisk telefon.
+
+## Fas 3b · 4.3.26 · 2026-12-29
+
+- [x] Tested · Node 24, 71 av 71 tester godkända på Linux. Efter ändrad 403-hantering kördes de åtta cache- och gesttesterna igen.
+- [x] Tested · Chromium på Linux, tools/ui-smoke.py med syntetiskt innehåll, 390 × 844 samt 1366 × 900. Lokal OAuth-simulering på båda bredderna i fas 3a.
+- [x] Tested · tools/mobile-touch.py med Chromium touch och SwiftShader, zoom, rotation, återställning, fram- och baksida, bröstval, menybyte mitt i animation, träffytor på fyra bredder.
+- [x] Tested · tools/mobile-coach.py, verklig MediaRecorder med syntetisk videoström, simulerad tracking och skärmlås. Appbyte, förlorad kamera, sent eller nekat lås och sidstängning godkända.
+- [x] Visually verified · Granskat skärmbilder av Body vid 320, 390, 768 och 844 px bredd samt aktiv inspelning vid 320, 390 och 844 px. Åtgärdat överlapp mellan mätare och stoppknapp.
+- [ ] Pending validation · iOS Safari, Android, riktiga kameralinser, Hevy med användarsession, fysisk GPU, batteri och verklig tracking under träning. Ingen Device verified.

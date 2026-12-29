@@ -15,7 +15,7 @@ function fixture(){
    ctx.requests.push(kind+page);
    const data=kind==='templates'?{pages:1,items:[{id:'bench'}]}:{items:ctx.pages[page-1],pages:ctx.pages.length};
    return {response:{status:ctx.status,ok:ctx.status===200,headers:ctx.headers()},data};
- },()=>ctx.time,()=>ctx.resets++);
+ },()=>ctx.time,status=>{ctx.resets++;ctx.statusAtReset=status});
  return ctx;
 }
 test('Body reuses the authenticated library and shares the same flight on rapid navigation',async()=>{
@@ -47,6 +47,7 @@ test('expiry, account switch, permission loss and sign out invalidate cached dat
   const f=fixture();await f.store.load();f.status=status;
   await assert.rejects(f.store.load(90,'resume'));
   assert.equal(f.store.current(),null);
+  assert.equal(f.statusAtReset,status);
  }
  const f=fixture();
  await f.store.load();f.user='two';

@@ -2131,7 +2131,13 @@ function scene(canvas){
  if(reserve){center.y-=baseline*.5*reserve/(1-reserve)/zoom;length/=1-reserve}
  if(extra?.focus){const f=extra.focus,blend=f[6];center.lerp(V(f[0],f[1]+pan,f[2]),blend);const desired=Math.max(29,f[3]*1.35,Math.max(f[4],f[5])*1.38/w);length=(baseline*(1-blend)+desired*blend)/zoom+(reserve?baseline*reserve/(1-reserve)*(1-blend)/zoom:0);}
  camera.position.copy(center).addScaledVector(V(Math.sin(theta)*Math.cos(phi),Math.sin(phi),Math.cos(theta)*Math.cos(phi)),500);camera.lookAt(center);
- camera.top=length/2;camera.bottom=-length/2;camera.right=length*w/2;camera.left=-length*w/2;camera.updateProjectionMatrix();renderer.render(world,camera)
+ camera.top=length/2;camera.bottom=-length/2;camera.right=length*w/2;camera.left=-length*w/2;
+ if(extra?.shift){
+  const [dx,dy]=extra.shift;
+  camera.left-=dx*length*w;camera.right-=dx*length*w;
+  camera.top+=dy*length;camera.bottom+=dy*length;
+ }
+ camera.updateProjectionMatrix();renderer.render(world,camera)
  }
  function focusBounds(group,id,side=0){
   const bilateral=isRearFocus(group,id);if(bilateral)side=0;
@@ -2227,20 +2233,21 @@ class Viewer extends HTMLElement{
  }
  function invalidate(){dirty=true;schedule()}
  function suspend(){cancelAnimationFrame(raf);raf=last=stamp=0;clearTimeout(idleTimer)}
- function visibilityChange(){if(document.hidden)suspend();else invalidate()}
+ function visibilityChange(){if(document.hidden){resetGesture();suspend()}else invalidate()}
  function lost(e){e.preventDefault();contextLost=true;suspend()}
  function restore(){contextLost=false;resize()}
  c.addEventListener('webglcontextlost',lost);
  c.addEventListener('webglcontextrestored',restore);
  document.addEventListener('visibilitychange',visibilityChange);
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let shiftX=0,shiftY=0;
  let focus=[0,91,0,180,60,30,0], currentFocus=focus.slice(), pickedSide=0;
- const fullFocus=()=>{focus=[0,91,0,180,60,30,0];zoom=1;pan=0};
+ const fullFocus=()=>{focus=[0,91,0,180,60,30,0];zoom=1;pan=shiftX=shiftY=0};
  function setFocus(g,id=null,fromTap=false){
   if(!map)return;
   const limb=[1,2,3,4,10,11,12,13,14,15,16,18].includes(g);
   const bilateral=isRearFocus(g,id);const side=!bilateral&&id!==null&&(limb||g===17)?(pickedSide||1):0;
-  focus=view.focusBounds(g,id,side);zoom=1;pan=0;
+  focus=view.focusBounds(g,id,side);zoom=1;pan=shiftX=shiftY=0;
   if(!fromTap||bilateral){const rear=bilateral||[3,10,12,13].includes(g);let targetYaw=rear?pi-.23:-.23;
   if(id!==null&&!bilateral){const special={3:1.28,4:2.22,8:3.58,9:2.52,12:3.1,13:1.05,22:2.66,23:2.49,47:2.55,27:1.98,30:1,31:-.58,33:2.65,35:3.55,40:-1.1,41:-1.45,39:2.45,43:1.3,44:1.16,53:2.04,54:3.76,57:1.35};if(special[id]!=null)targetYaw=special[id]}
   yaw=ry+Math.atan2(Math.sin(targetYaw-ry),Math.cos(targetYaw-ry));pitch=bilateral?-.04:0;lightBtn.textContent=rear?'Front':'Back'}
@@ -2317,7 +2324,7 @@ class Viewer extends HTMLElement{
    if(active&&!document.hidden&&last&&now-last>=15){t=(t+Math.min(90,now-last)*speed/(/muscle-up|Toes to bar/i.test(n)?6000:3800))%1;last=now;scrub.value=t*1000;invalidate()}
    if(!last||document.hidden||!active)last=now;
    // Ease toward the actual pointer target; never change the selected muscle on rotation.
-   const f=reduce?1:1-Math.exp(-dt/(map?145:60));
+   const f=reduce?1:1-Math.exp(-dt/(map?78:60));
    const move=Math.abs(ry-yaw)+Math.abs(rp-pitch)+Math.abs(rz-zoom)+Math.abs(rpan-pan);
    if(move>.001){ry+=(yaw-ry)*f;rp+=(pitch-rp)*f;rz+=(zoom-rz)*f;rpan+=(pan-rpan)*f;invalidate()}
    else if(move>0){ry=yaw;rp=pitch;rz=zoom;rpan=pan;invalidate()}
@@ -2338,7 +2345,7 @@ class Viewer extends HTMLElement{
     }
    }
    const rendered=dirty;
-   if(dirty){view.render(n,t,ry,rp,rz,selected,light,rpan,selectedGroup,{variant,playing:active,load:host.hfLoad,hover,lift,colors:activityColors,levels:activityLevels,heat,focus:map?currentFocus:null,reserveLegend:personal&&activityOn&&mode===null&&activityState==='ready'?Math.min(116,(recovery?restLegend:legendBox).offsetHeight+10):0});positionAlert();dirty=false}
+   if(dirty){view.render(n,t,ry,rp,rz,selected,light,rpan,selectedGroup,{variant,shift:[shiftX,shiftY],playing:active,load:host.hfLoad,hover,lift,colors:activityColors,levels:activityLevels,heat,focus:map?currentFocus:null,reserveLegend:personal&&activityOn&&mode===null&&activityState==='ready'?Math.min(116,(recovery?restLegend:legendBox).offsetHeight+10):0});positionAlert();dirty=false}
    running=false;
    if(active||rendered||mapMoving||want!==hover)schedule();
    else if(personal&&activityOn&&activityState==='ready'){
@@ -2347,8 +2354,32 @@ class Viewer extends HTMLElement{
  }
  function el(tag,cls,content){const a=document.createElement(tag);if(cls)a.className=cls;if(content)a.textContent=content;return a}
  function button(cls,label,fn,pressed){const b=el('button',cls,label);b.type='button';b.onclick=fn;if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));return b}
- const closePanel=()=>{mode=null;region=null;selectedGroup=selected=null;groupTab='muscles';fullFocus();invalidate();info()};
- const reframeIfOpening=()=>{if(mode===null){zoom=1;pan=0}};
+ let sheetMotion=null,closing=false;
+ function finishClose(){
+  closing=false;dock.inert=false;
+  sheetMotion?.cancel();sheetMotion=null;
+  mode=null;region=null;selectedGroup=selected=null;groupTab='muscles';fullFocus();invalidate();info()
+ }
+ function animateSheet(open){
+  if(reduce||!map||!dock.animate)return false;
+  if(!sheetMotion){
+   const wide=matchMedia('(min-width:740px), (min-width:600px) and (max-height:520px) and (orientation:landscape)').matches;
+   sheetMotion=dock.animate([{opacity:0,transform:wide?'translateX(32px)':'translateY(38px)'},{opacity:1,transform:'none'}],
+     {duration:255,fill:'both',easing:'cubic-bezier(.22,.74,.28,1)'});
+   sheetMotion.onfinish=()=>{if(closing)finishClose()};
+  }
+  sheetMotion.playbackRate=open?1:-1;
+  sheetMotion.play();
+  return true;
+ }
+ function closePanel(){
+  if(closing)return;
+  want=-1;probe=null;invalidate();
+  if(!mode||!animateSheet(false)){finishClose();return}
+  closing=true;dock.inert=true;
+  find('.hfBrowse')?.setAttribute('aria-expanded','false');
+ }
+ const reframeIfOpening=()=>{if(mode===null){zoom=1;pan=shiftX=shiftY=0}};
  let updateExercises=null, updateRegion=null;
  function chooseRegion(next){
   region=next;
@@ -2380,14 +2411,15 @@ class Viewer extends HTMLElement{
   const muscle=anatomy[id];
   if(!muscle)return;
   const sameGroup=mode==='muscle'&&anatomy[selected]?.group===muscle.group;
-  reframeIfOpening();
+  if(closing){closing=false;dock.inert=false;animateSheet(true)}
+  if(!fromTap)reframeIfOpening();
   selected=id;
   selectedGroup=null;
   region=regionFor(muscle.group);
   mode='muscle';
   groupTab='muscles';
   if(!fromTap)pickedSide=1;
-  setFocus(muscle.group,id,fromTap);
+  if(!fromTap)setFocus(muscle.group,id);
   invalidate();
   if(sameGroup&&updateExercises){
    dock.querySelector('.hfSheetTitle small').textContent=region+' · '+pretty(muscle);
@@ -2402,7 +2434,12 @@ class Viewer extends HTMLElement{
   }
   info();
  }
- function browse(){if(mode){closePanel();return}reframeIfOpening();region=null;selectedGroup=selected=null;mode='browse';fullFocus();invalidate();info()}
+ function browse(){
+  if(closing){
+   closing=false;dock.inert=false;animateSheet(true);
+   find('.hfBrowse').setAttribute('aria-expanded','true');return
+  }
+  if(mode){closePanel();return}reframeIfOpening();region=null;selectedGroup=selected=null;mode='browse';fullFocus();invalidate();info()}
  if(map){const b=button('hfBrowse','Muscles',browse);b.setAttribute('aria-expanded','false');find('.hfTools').append(b)}
   // Activity mode only lives on the Body tab (the Guide's generic anatomy
  // dialog remains independent). Only dismissal keys and expiry times persist.
@@ -2700,12 +2737,12 @@ class Viewer extends HTMLElement{
   showNotices();
   if(activity.unmapped.length)line.title='Unmapped: '+activity.unmapped.slice(0,12).join(', ');
  }
- function forgetHistory(){
+ function forgetHistory(event){
   requestId++;
   templates=new Map();workouts=new Map();history=[];signals=[];historyGroups=[];
   lastById.clear();lastByTitle.clear();activity=activityColors=activityLevels=null;
-  nextHistoryCheck=Infinity;heat=0;activityState='error';activityError='Connect Hevy';
-  if(mode)closePanel();
+  nextHistoryCheck=Infinity;heat=0;activityState='error';activityError=event?.detail===403?'Read permission needed':'Connect Hevy';
+  if(mode)finishClose();
   renderActivityStatus();invalidate()
  }
  function showData(data){
@@ -2786,7 +2823,7 @@ class Viewer extends HTMLElement{
    activityOn=toggleMode.value!=='Anatomy';recovery=toggleMode.value==='Recovery';
    if(activityOn&&activity)refreshLocalHistory();
    renderActivityStatus();invalidate();
-   if(activityOn&&!activity&&activityState!=='loading')loadActivity();
+   if(activityOn&&activityState!=='loading')loadActivity();
    if(mode)info()
   };
   restControls();
@@ -2843,11 +2880,12 @@ class Viewer extends HTMLElement{
  }
  function info(){
   const opening=dock.hidden;
+  if(closing)return;
   updateExercises=null;
   updateRegion=null;
   tag.replaceChildren();detail.replaceChildren();dock.replaceChildren();dock.scrollTop=0;dock.hidden=mode===null;
   host.classList.toggle('hfDockOpen',mode!==null);
-  if(opening&&mode&&!reduce)dock.animate([{opacity:.25,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.8,.2,1)'});
+  if(opening&&mode&&!animateSheet(true)&&!reduce)dock.animate([{opacity:.25,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.8,.2,1)'});
   find('.hfBrowse')?.setAttribute('aria-expanded',String(mode!==null));
   if(!map)for(const g of ids){
    const role=roleIndex(n,g),label=roleLabels[role];
@@ -2937,22 +2975,49 @@ class Viewer extends HTMLElement{
  const clamp=z=>Math.max(.7,Math.min(3.2,z));
  tools[0].onclick=()=>{zoom=clamp(zoom*1.22);invalidate()};tools[1].onclick=()=>{zoom=clamp(zoom/1.22);invalidate()};tools[2].onclick=()=>{fullFocus();yaw=pitch=pan=0;invalidate();if(map)lightBtn.textContent='Back'};
  c.tabIndex=0;c.setAttribute('aria-label','Interactive 3D model. Arrow keys rotate, plus and minus zoom, Home resets.');
- c.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','Home'].includes(e.key))return;e.preventDefault();if(e.key==='ArrowLeft')yaw-=.15;if(e.key==='ArrowRight')yaw+=.15;if(e.key==='ArrowUp')pitch=Math.min(1.3,pitch+.12);if(e.key==='ArrowDown')pitch=Math.max(-1.3,pitch-.12);if(e.key==='+'||e.key==='=')zoom=clamp(zoom*1.15);if(e.key==='-')zoom=clamp(zoom/1.15);if(e.key==='Home'){yaw=pitch=pan=0;fullFocus()}invalidate()};
+ c.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','Home'].includes(e.key))return;e.preventDefault();if(e.key==='ArrowLeft')yaw-=.15;if(e.key==='ArrowRight')yaw+=.15;if(e.key==='ArrowUp')pitch=Math.min(1.3,pitch+.12);if(e.key==='ArrowDown')pitch=Math.max(-1.3,pitch-.12);if(e.key==='+'||e.key==='=')zoom=clamp(zoom*1.15);if(e.key==='-')zoom=clamp(zoom/1.15);if(e.key==='Home')tools[2].click();invalidate()};
  c.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001));invalidate()};
- const pointers=new Map();let moved=0,dist=0;
- const span=()=>{let [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
- function pointAt(e){if(!map)return;const r=c.getBoundingClientRect();schedule();probe={x:(e.clientX-r.left)*2/r.width-1,y:1-(e.clientY-r.top)*2/r.height}}
- const clearHover=()=>{probe=null;want=-1;schedule()};
- c.onpointerleave=clearHover;
- c.onpointerdown=e=>{pointAt(e);c.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2){dist=span();moved=20}else moved=0};
- c.onpointermove=e=>{let p=pointers.get(e.pointerId);if(!p){if(e.pointerType==="mouse"||e.pointerType==="pen")pointAt(e);return}let dx=e.clientX-p.x,dy=e.clientY-p.y;moved+=Math.abs(dx)+Math.abs(dy);p.x=e.clientX;p.y=e.clientY;
-  if(moved>6)clearHover();if(pointers.size===2){let d=span();if(dist>0)zoom=clamp(zoom*d/dist);dist=d;pan=Math.max(-85,Math.min(85,pan+dy*.2))}
-  else{yaw-=dx*.012;pitch=Math.max(-1.3,Math.min(1.3,pitch+dy*.009))}invalidate()};
- c.onpointercancel=e=>{clearHover();pointers.delete(e.pointerId);dist=0;moved=20};c.onlostpointercapture=e=>pointers.delete(e.pointerId);
- c.onpointerup=e=>{clearHover();pointers.delete(e.pointerId);if(moved<7){let r=c.getBoundingClientRect(),id=view.pick((e.clientX-r.left)*2/r.width-1,1-(e.clientY-r.top)*2/r.height);if(id>=0){pickedSide=view.lastPickSide;choose(id,true)}else if(!map)closePanel()}};
+ const speedX=()=>Math.min(.014,4.35/Math.max(1,c.clientWidth))/Math.sqrt(Math.max(1,zoom));
+ function coords(e){
+  const r=c.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*2/r.width-1,y:1-(e.clientY-r.top)*2/r.height}
+ }
+ const resetGesture=window.hfOrbit(c,{
+  hover(e){if(map){probe=coords(e);schedule()}},
+  clear(){probe=null;want=-1;schedule()},
+  rotate(dx,dy){
+   yaw-=dx*speedX();pitch=Math.max(-1.3,Math.min(1.3,pitch+dy*speedX()*.76));
+   if(map)lightBtn.textContent=Math.cos(yaw+.23)<0?'Front':'Back';
+   invalidate()
+  },
+  coast(v){if(!reduce&&Math.abs(v)>.12){yaw-=v*speedX()*32;invalidate()}},
+  pinch(scale,dx,dy){
+   zoom=clamp(zoom*scale);
+   shiftX=Math.min(.35,Math.max(-.35,shiftX+dx/Math.max(1,c.clientWidth)));
+   shiftY=Math.min(.38,Math.max(-.38,shiftY+dy/Math.max(1,c.clientHeight)));
+   invalidate()
+  },
+  tap(e){
+   const {x,y}=coords(e);
+   if(Math.abs(x)>1||Math.abs(y)>1)return;
+   let id=view.pick(x,y);
+   // Exact hits always win. Only bridge small gaps at the edge of a
+   // muscle on the static map. Never redirect a tap to another face.
+   if(id<0&&map&&e.pointerType==='touch'){
+    for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]]){
+     id=view.pick(x+dx*10/c.clientWidth,y+dy*10/c.clientHeight);
+     if(id>=0)break;
+    }
+   }
+   if(id<0||id===selected){if(mode)closePanel();return}
+   pickedSide=view.lastPickSide;
+   if(map&&e.pointerType==='touch')want=id;
+   choose(id,true)
+  }
+ });
  if(!map)lightBtn.setAttribute('aria-pressed',String(light));
  if(play){play.onclick=()=>{active=!active;invalidate();if(!active){qualityCap=2;slow=0;resize()}last=0;play.textContent=active?'Pause':'Play'};scrub.oninput=()=>{active=false;play.textContent='Play';t=scrub.value/1000;invalidate()};find('.hfSpeed').onclick=e=>{speed=speed===1?.5:1;e.currentTarget.textContent=speed+'×'}}
- lightBtn.onclick=()=>{if(map){const back=lightBtn.textContent==='Back';yaw=back?pi-.23:-.23;pitch=-.04;lightBtn.textContent=back?'Front':'Back';invalidate()}else{light=!light;lightBtn.setAttribute('aria-pressed',String(light));invalidate();info()}};
+ lightBtn.onclick=()=>{if(map){const back=lightBtn.textContent==='Back';const angle=back?pi-.23:-.23;yaw=ry+Math.atan2(Math.sin(angle-ry),Math.cos(angle-ry));pitch=-.04;shiftX=shiftY=0;lightBtn.textContent=back?'Front':'Back';invalidate()}else{light=!light;lightBtn.setAttribute('aria-pressed',String(light));invalidate();info()}};
  const visibility=new IntersectionObserver(entries=>{
    if(stopped)return;
    onscreen=entries[0].isIntersecting;
@@ -2966,7 +3031,7 @@ class Viewer extends HTMLElement{
  }
 
  if(personal)host.addEventListener('hform-reconnect',reconnect);
- this.stop=()=>{if(stopped)return;stopped=true;host.removeEventListener('hform-reconnect',reconnect);host.removeEventListener('hform-load',newLoad);cancelAnimationFrame(raf);visibility.disconnect();observer.disconnect();requestId++;clearTimeout(idleTimer);
+ this.stop=()=>{if(stopped)return;stopped=true;sheetMotion?.cancel();resetGesture();host.removeEventListener('hform-reconnect',reconnect);host.removeEventListener('hform-load',newLoad);cancelAnimationFrame(raf);visibility.disconnect();observer.disconnect();requestId++;clearTimeout(idleTimer);
  window.removeEventListener('hf-history-reset',forgetHistory);
  window.removeEventListener('hf-history-resume',resumeHistory);
  document.removeEventListener('visibilitychange',visibilityChange);

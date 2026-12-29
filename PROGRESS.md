@@ -53,3 +53,7 @@ Efter nivåbyte enligt MASTER_PROMPT.md 0.2, kontrollera GitHub main och Vercel,
 ## Fas 3a · Mobilprestanda och datacache
 
 Baslinje main och produktion 64e949f. Ny gren feature/mobile-performance. Infört public/body-store.js med separata sessionsmarkörer, delad läsning och bakgrundskontroll. Ändrat API för Body, sessionskontroll och övningar, lib/hevy-api.js, public/app-shell.js, coach-v4322.html och model4322.js. Nya tester i tests/body-store.test.mjs och tools/mobile-bench.py. Nästa moment på HIGH är pekgester, menyanimering, kamera och webbläsarkontroll.
+
+## Fas 3b · Body och gymflöde · 4.3.26
+
+Pekgester och avbrytbar panel i public/orbit.js och model4322.js. Touchytor och kompakt vy i interface.css. Liveindikator, pausad tracking, kameraavbrott och skärmlås i motion-v4322.html. Versionsreferenser i coach, motion, feedback, app-shell och api/feedback.js. Behörighetsfel överförs genom body-store.js. Tester i tests/orbit.test.mjs, tests/body-store.test.mjs och tools/mobile-{touch,coach}.py. Se docs/PHASE_3.md och QA_CHECKLIST.md. Nästa moment på HIGH är att kontrollera Vercel Preview mot branchens SHA före produktionsbeslut, sedan fas 4.1.

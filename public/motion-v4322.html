@@ -202,21 +202,53 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
-*/</style><link rel="stylesheet" href="/interface.css?v=4.3.25"><script src="/interface.js?v=4.3.25"></script><script src="/exercise-names.js?v=4.3.25"></script>
+*/</style><link rel="stylesheet" href="/interface.css?v=4.3.26"><script src="/interface.js?v=4.3.26"></script><script src="/exercise-names.js?v=4.3.26"></script>
+<style>
+/* Mirror the live preview and overlay together, leaving video samples unchanged. */
+#stage[data-front] #view {scale:-1 1}
+#liveMeter {display:grid;grid-template-columns:1.1fr 1fr;gap:4px 16px;padding:12px 16px;background:var(--up);border-radius:18px;margin-block:10px;font-size:13px;font-weight:600}
+#liveMeter b {display:block;font:700 clamp(38px,10vw,64px)/1.1 system-ui;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+#tracking {grid-column:1/-1;color:var(--lime);font-size:clamp(17px,4vw,24px)}
+#tracking[data-limited] {color:#ffd096}
+.motionScreen.recording #cue {font-size:clamp(18px,4.2vw,26px);line-height:1.25}
+.motionScreen.recording :is(header,h1,#kind,#guide,#status:empty,#clear) {display:none}
+.motionScreen.recording #exercise {margin:0 0 8px;opacity:1}
+.motionScreen.recording {padding-top:max(8px,env(safe-area-inset-top,0px))}
+@media (max-height:610px){
+ .motionScreen.recording #exercise {display:none}
+ .motionScreen.recording #cue {margin-block:4px;padding-block:6px;font-size:17px}
+}
+.motionScreen.recording #view video {max-height:46dvh}
+.motionScreen.recording .setActions {position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:3;padding:6px 0;background:var(--bg)}
+.motionScreen #end,.motionScreen #record {min-height:54px;font-size:18px}
+.motionScreen #end {flex:1}
+@media (orientation:landscape) and (max-height:600px){
+ .motionScreen.recording .liveArea {display:grid;grid-template-columns:minmax(0,1.8fr) minmax(240px,1fr);gap:10px;align-items:center}
+ .motionScreen.recording #view video {max-height:52dvh}
+ .motionScreen.recording #liveMeter {margin:0;padding:10px;gap:4px}
+ .motionScreen.recording #liveMeter b {font-size:clamp(32px,5vw,46px)}
+ .motionScreen.recording #tracking {font-size:17px}
+}
+</style>
 <main class="motionScreen"><header><a class="brand" href="/app#home" aria-label="H Form home"><img src="/hform.svg" width="155" height="35" alt="H/FORM"></a><a href="/app#exercises">← Exercises</a></header>
 <h1>Form Coach</h1><small id="kind"></small>
 <select id="exercise" aria-label="Exercise"></select>
 <p id="guide"></p>
 <div id="setup"><label>Tracking <select id="quality"><option value="auto">Auto</option><option value="lite">Lite · fast</option><option value="full">Full · balanced</option><option value="heavy">Heavy · slower</option></select></label> <label>Voice guidance <select id="voice"><option value="0">Off</option><option value="1">Setup only</option><option value="2" selected>Balanced</option><option value="3">Detailed</option></select></label><div class="row"><button id="open" class="primary">Open camera</button><label class="file">Choose video<input type="file" id="file" accept="video/*"></label><button id="demo" hidden>Simulation</button></div>
-<small>One person, side view. A wider view unlocks more technique checks. Clips up to 3 minutes. Video stays on this device.</small></div>
-<div id="stage" hidden><div id="view"><video playsinline muted preload="auto"></video><canvas></canvas></div></div>
+<small>One person, side view. A wider view unlocks more technique checks. Clips up to 3 minutes. Video stays on this device. Switching apps ends recording and opens your set review when possible.</small></div>
+<div class="liveArea"><div id="stage" hidden><div id="view"><video playsinline muted preload="auto"></video><canvas></canvas></div></div>
+<div id="liveMeter" hidden>
+ <div>Time<b id="liveTime">0:00</b></div>
+ <div><span id="liveUnit">Reps</span><b id="liveCount">0</b></div>
+ <div id="tracking" role="status"></div>
+</div></div>
 <p role="status" id="status"></p><button hidden id="retryVision">Retry tracking</button><progress id="progress" hidden></progress>
 <div id="cam" hidden><div id="lenses"><div><button id="uw">UW</button><button id="main">M</button><button id="tp">TP</button><button id="flash" aria-label="Torch">ϟ</button></div><div><button id="front">Front</button></div></div><small>Crossed out = not exposed or unidentified by your browser. M / Front can use the default rear / front camera. All detected cameras are listed below.</small><select id="cameraList" aria-label="Camera"></select><div class="row"><button id="flip">Flip camera</button><button id="lamp">Torch</button></div>
 <label id="zl">Zoom</label><input id="zoom" type="range" aria-label="Zoom">
 <button class="primary" id="record" style="width:100%">Record & analyse</button></div>
 <div id="playback" hidden><input type="range" min="0" step=".01" id="seek" aria-label="Timeline"><div class="bar"><button id="play">Play</button><output id="time"></output><select id="speed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select><label><input type="checkbox" checked id="bones"> Skeleton</label></div></div>
 <div id="cue" hidden></div>
-<div class="row"><button hidden id="end" class="primary">Finish set</button><button id="clear" hidden>Close</button></div>
+<div class="row setActions"><button hidden id="end" class="primary">Finish set</button><button id="clear" hidden>Close</button></div>
 <section class="panel" hidden id="review"><h2>Set review</h2><div id="tabs" role="group" aria-label="Set review views"><button>Overview</button><button>Timeline</button><button>Advanced</button></div><p id="stats"></p><p id="tip"></p><div id="overview42">
  <div class="coaching-card"><h3 id="goodtitle42">What went well</h3><p id="good42"></p></div>
  <div class="coaching-card focus"><h3>Focus for your next set</h3><p id="focus42"></p><p id="why42"></p><h3 style="margin-top:14px">Try this</h3><p id="action42"></p><button id="moment42" hidden>Review this moment</button></div>
@@ -741,7 +773,38 @@ v.addEventListener('resize',()=>{if(!demo){size();ctx.clearRect(0,0,canvas.width
 v.addEventListener('loadedmetadata',()=>{if(!demo)size()});
 v.addEventListener('seeked',()=>{if(mode==='review'&&!demo)sync(v.currentTime)});
 
-function stopStream(){stream?.getTracks().forEach(x=>x.stop());stream=track=null;v.srcObject=null}
+let screenLock=null,lockRequest=0;
+function releaseScreen(){
+ lockRequest++;
+ const lock=screenLock;screenLock=null;
+ if(lock)lock.release().catch(()=>{});
+}
+async function keepScreen(){
+ const token=++lockRequest;
+ if(!navigator.wakeLock?.request||document.hidden)return;
+ try{
+  const lock=await navigator.wakeLock.request('screen');
+  if(token!==lockRequest||mode!=='live'||document.hidden){await lock.release();return}
+  screenLock=lock;
+ }catch{/* Power saving and browser policy may prevent a screen lock. */}
+}
+function liveUI(on){
+ document.querySelector('.motionScreen').classList.toggle('recording',on);
+ show('liveMeter',on);show('end',on);
+ if(!on){releaseScreen();return}
+ el('liveUnit').textContent=hold?'Hold (s)':'Reps';
+ show('cue',false);say('');meter(0,null);keepScreen();
+ el('stage').scrollIntoView({block:'start',behavior:'instant'});
+}
+function meter(t,f){
+ const write=(id,value)=>{if(el(id).textContent!==value)el(id).textContent=value};
+ const tracked=!!f?.m&&!f.dispute;
+ write('liveTime',Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'));
+ write('liveCount',hold?(tracked&&active?Math.floor(active.end-active.start).toString():'–'):String(rows.length));
+ write('tracking',!tracked?(t<.5?'Finding you…':'Tracking paused'):f.cropped?'Partial view':'Tracking');
+ el('tracking').toggleAttribute('data-limited',!tracked||!!f.cropped);
+}
+function stopStream(){liveUI(false);el('stage').removeAttribute('data-front');stream?.getTracks().forEach(x=>x.stop());stream=track=null;v.srcObject=null}
 function clear(){show('retryVision',false);loader++;fresh41();frameW422=frameH422=orientationChanges422=0;
  silence();smooth=null;stable=badSince=null;lastMessage="";lastSpoken=-10000;
  job++;mode='';cancelAnimationFrame(raf);v.pause();if(rec?.state==='recording')rec.stop();rec=null;stopStream();v.removeAttribute('src');v.style.aspectRatio='';v.load();if(url)URL.revokeObjectURL(url);url=blob=report=null;
@@ -770,14 +833,20 @@ async function camera(choice,expected,initial=false){
  try{
  const constraint=initial?{facingMode:{ideal:'user'}}:['user','environment'].includes(choice)?{facingMode:{exact:choice}}:{deviceId:{exact:choice}};
  const s=await navigator.mediaDevices.getUserMedia({video:{...constraint,width:{ideal:960},height:{ideal:540}},audio:false});
- if(id!==job){s.getTracks().forEach(x=>x.stop());return}
+ if(id!==job||document.hidden){s.getTracks().forEach(x=>x.stop());if(id===job)clear();return}
  const selected=s.getVideoTracks()[0],actual=selected.getSettings(),actualLabel=classify422(selected.label);
  const observed=actual.facingMode||(actualLabel?actualLabel==='front'?'user':'environment':null);
  if(!initial&&expected&&observed&&expected!==observed||!['user','environment'].includes(choice)&&actual.deviceId&&actual.deviceId!==choice){
   s.getTracks().forEach(x=>x.stop());return fail(id,'This browser returned a different camera. Choose a different lens or the rear/front camera.');
  }
  cameraFacing422=observed||(initial?'unknown':expected)||'unknown';stream=s;track=selected;v.muted=true;v.srcObject=s;
- selected.onended=()=>{if(job===id&&mode==='preview'&&track===selected)fail(id,'Camera disconnected. Reconnect it and try again.')};show('stage');await v.play();if(id!==job)return;size();
+ el('stage').toggleAttribute('data-front',cameraFacing422==='user');
+ selected.onended=()=>{
+  if(job!==id||track!==selected)return;
+  if(mode==='live')el('end').click();
+  else if(mode==='preview')fail(id,'Camera disconnected. Reconnect it and try again.')
+ };
+ show('stage');await v.play();if(id!==job)return;size();
  const devices=await (navigator.mediaDevices.enumerateDevices?.()||Promise.resolve([])).catch(()=>[]);if(id!==job)return;
  const list=el('cameraList');list.replaceChildren();let n=0;
  for(const d of devices.filter(d=>d.kind==='videoinput'&&d.deviceId))list.add(new Option(d.label||'Camera '+(++n),d.deviceId));
@@ -806,16 +875,30 @@ el('record').onclick=()=>{
  rec=new MediaRecorder(stream,type?{mimeType:type}:{});const recorder=rec;
  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
  recorder.onerror=()=>fail(id,'Recording failed. Try an existing video.');
- recorder.onstop=()=>{if(id!==job)return;stopStream();blob=new Blob(chunks,{type:recorder.mimeType||chunks[0]?.type});if(!blob.size)return fail(id,'Empty recording. Please retry.');url=URL.createObjectURL(blob);v.src=url;v.load();review()};
- orientationChanges422=0;recorder.start();mode='live';show('cam',false);show('end');const begin=performance.now();let then=-1;
+ recorder.onstop=()=>{if(id!==job)return;if(mode==='live')end();stopStream();blob=new Blob(chunks,{type:recorder.mimeType||chunks[0]?.type});if(!blob.size)return fail(id,'Empty recording. Please retry.');url=URL.createObjectURL(blob);v.src=url;v.load();review()};
+ orientationChanges422=0;recorder.start();mode='live';show('cam',false);liveUI(true);
+ const begin=performance.now();let then=-1,decoded=-1,seenAt=0;
  function tick(now){
  if(mode!=='live'||job!==id)return;const t=(now-begin)/1000;
  if(t>=180)return end();
- if(t-then>.08&&v.readyState>=2){then=t;try{detect(t)}catch{return fail(id,'Tracking failed. Try a shorter clip.')}cue(frames.at(-1),t);advise(t);say('● '+fmt(t)+' · '+(hold?'Hold tracking':rows.length+' reps'))}
+ if(t-then>.08){
+  then=t;
+  if(v.readyState>=2&&v.currentTime!==decoded){
+   decoded=v.currentTime;
+   const count=frames.length;
+   try{detect(t)}catch{return fail(id,'Tracking failed. Try a shorter clip.')}
+   if(frames.length>count){seenAt=t;cue(frames.at(-1),t);advise(t)}
+  }
+  const stale=t-seenAt>.5;
+  if(stale&&el('tracking').textContent!=='Tracking paused')cue(null,t);
+  meter(t,stale?null:frames.at(-1))
+ }
  raf=requestAnimationFrame(tick)
  }
  raf=requestAnimationFrame(tick);
- function end(){if(mode!=='live')return;duration=(performance.now()-begin)/1000;mode='finishing';show('end',false);recorder.stop()}
+ function end(){if(mode!=='live')return;duration=(performance.now()-begin)/1000;mode='finishing';liveUI(false);silence();
+ if(recorder.state!=='inactive')recorder.stop();
+ stopStream()}
  el('end').onclick=end
  }catch{fail(id,'Recording failed. Try choosing an existing clip.')}
 };
