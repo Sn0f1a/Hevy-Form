@@ -102,6 +102,7 @@ window.mountHForm = function ({
               (expires.current && data?.expiresAt && expires.current !== data.expiresAt))) {
             location.reload();
           } else if (status === 'Sign in' && data?.authenticated) {
+            document.querySelector('.hfBody hf-model')?.dispatchEvent(new Event('hform-reconnect'));
             reload(v => v + 1);
           }
         } catch { /* A temporary network error does not invalidate a session. */ }
@@ -355,7 +356,7 @@ window.mountHForm = function ({
               : waiting
                 ? 'Refreshing exercise library…'
                 : status === 'Connected'
-                  ? library.length + ' exercise templates loaded.'
+                  ? library.length + (library.length === 1 ? ' exercise template loaded.' : ' exercise templates loaded.')
                   : status === 'Permission needed'
                     ? 'Hevy did not grant library access. Check your permissions.'
                     : 'Could not sync right now. Try refreshing the library shortly.',

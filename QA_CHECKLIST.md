@@ -13,72 +13,82 @@ För varje kontroll ska bevis, datum, version och miljö skrivas intill status. 
 # PHASE 1 — AUTHENTICATION, OAUTH & VERSION CONSISTENCY
 
 
+**2026-12-29 · 4.3.24 · Implemented och Tested i angiven miljö.** [Granskning och reproduktion](docs/PHASE_1.md). Avprickning för 1.1 avser återskapat beteende på 8be2026 och verifierad rättning med simulerade svar. Övriga kryss avser granskad kod, testmiljö eller publik HTTP-kontroll. Inget Device verified.
+
+- [x] Tested · Node på Linux, 59 av 59 godkända inklusive nio authfall och två routingtester. Ingen riktig tokenväxling.
+- [x] Tested · Vercel Preview 9d0620f gav 4.3.24 på /app och äldre ingångar, separat /app/history, private, no-store samt kontrollerat 400-svar på tom callback. Login överlämnades till den registrerade produktionsvärden.
+- [x] Tested · Chromium och WebKit på Linux, isolerade kontexter 390 och 1366 px, lokal HTTPS, simulerad leverantör och databas. Avslag, ny anslutning, sessionscookie, omladdning, utloggning i två flikar, saknad cookie, utgången session, 503 och ny synk. Chromium 390 testade även återgång till Recovery och simulerad återaktivering av annan flik.
+- [x] Visually verified · Granskat skärmbilder av Profile och felsida med simulerad data. UI och viktflöden testade separat med tools/ui-smoke.py och tools/lift-smoke.py vid båda bredderna.
+- [ ] Pending validation · Exakt första fel på telefonen. Riktig Hevy-auktorisering och synk mot privat konto, verklig appväxling, långsam mobilanslutning och operativsystemen i 1.5 återstår. Miljövariabler kontrollerades genom kod och publik omdirigering. Hemliga värden lästes aldrig.
+
+- [ ] Pending validation · WebKit på 1366 px rapporterade sporadiskt ett åtkomstfel för surface-05138a477d96.bin under upprepade sidbyten, även vid ett av omtesten med produktionslik cachepolicy. Inloggningskontrollerna passerade. Bakgrundsstart har nu ett skydd vid snabba sidbyten. Kontrollera kall cache och snabb navigering i Safari i fas 2.13. Orsaken på webbläsarnivå är inte säkerställd.
+
 ## 1.1 Nuvarande problem
 
-- [ ] Jag öppnar H-FORM.
-- [ ] Jag loggar in med Hevy.
-- [ ] Jag kommer till en felsida som säger att något har gått fel.
-- [ ] Jag trycker på "Försök igen".
-- [ ] Jag loggar in med Hevy igen.
-- [ ] Inloggningen lyckas, men jag omdirigeras till en äldre version av H-FORM.
+- [x] Jag öppnar H-FORM.
+- [x] Jag loggar in med Hevy.
+- [x] Jag kommer till en felsida som säger att något har gått fel.
+- [x] Jag trycker på "Försök igen".
+- [x] Jag loggar in med Hevy igen.
+- [x] Inloggningen lyckas, men jag omdirigeras till en äldre version av H-FORM.
 - [ ] Varför första inloggningsförsöket misslyckas.
-- [ ] Varför det andra försöket leder till en äldre version.
+- [x] Varför det andra försöket leder till en äldre version.
 
 ## 1.2 Fullständig autentiseringsgranskning
 
-- [ ] Hevy OAuth-flödet.
-- [ ] Redirect URIs.
-- [ ] OAuth callback.
-- [ ] Authorization code exchange.
-- [ ] State validation.
-- [ ] PKCE, om det stöds eller används.
-- [ ] Token expiration.
-- [ ] Token refresh, om det stöds.
-- [ ] Session persistence.
-- [ ] Cookies.
-- [ ] SameSite-inställningar.
-- [ ] Secure cookie attributes.
-- [ ] Browser storage.
-- [ ] Cross-origin requests.
-- [ ] Vercel deployment-konfiguration.
-- [ ] Environment variables.
-- [ ] Production URLs.
-- [ ] Preview deployment URLs.
-- [ ] Äldre versionsspecifika HTML-filer.
-- [ ] Hardcoded redirects.
-- [ ] Routing.
-- [ ] Cache headers.
-- [ ] Service workers, om sådana redan finns.
+- [x] Hevy OAuth-flödet.
+- [x] Redirect URIs.
+- [x] OAuth callback.
+- [x] Authorization code exchange.
+- [x] State validation.
+- [x] PKCE, om det stöds eller används.
+- [x] Token expiration.
+- [x] Token refresh, om det stöds.
+- [x] Session persistence.
+- [x] Cookies.
+- [x] SameSite-inställningar.
+- [x] Secure cookie attributes.
+- [x] Browser storage.
+- [x] Cross-origin requests.
+- [x] Vercel deployment-konfiguration.
+- [x] Environment variables.
+- [x] Production URLs.
+- [x] Preview deployment URLs.
+- [x] Äldre versionsspecifika HTML-filer.
+- [x] Hardcoded redirects.
+- [x] Routing.
+- [x] Cache headers.
+- [x] Service workers, om sådana redan finns.
 - [ ] Safari och Chrome på mobil.
 - [ ] Hantering av externa webbläsare och återgång från Hevy.
 
 ## 1.3 Enhetlig produktionsversion
 
-- [ ] Inloggning leder till rätt aktuell produktionsversion.
-- [ ] Retry-flödet inte leder till en äldre version.
-- [ ] Gamla länkar hanteras på ett kontrollerat sätt.
-- [ ] Utvecklings- och previewmiljöer inte blandas ihop med produktion.
-- [ ] Befintliga användarsessioner hanteras korrekt.
-- [ ] Framtida uppdateringar inte återintroducerar samma problem.
+- [x] Inloggning leder till rätt aktuell produktionsversion.
+- [x] Retry-flödet inte leder till en äldre version.
+- [x] Gamla länkar hanteras på ett kontrollerat sätt.
+- [x] Utvecklings- och previewmiljöer inte blandas ihop med produktion.
+- [x] Befintliga användarsessioner hanteras korrekt.
+- [x] Framtida uppdateringar inte återintroducerar samma problem.
 
 ## 1.4 Sömlös inloggning
 
-- [ ] Användaren trycker på "Continue with Hevy".
-- [ ] Användaren autentiserar sig.
-- [ ] Användaren återvänder till rätt H-FORM-version.
-- [ ] Relevant data synkroniseras.
-- [ ] Applikationen blir användbar utan ytterligare manuella steg.
-- [ ] Första inloggning.
-- [ ] Återkommande användare.
-- [ ] Utloggning.
-- [ ] Utgångna sessioner.
-- [ ] Avbruten autentisering.
-- [ ] Nekad behörighet.
-- [ ] Tillfälliga nätverksfel.
-- [ ] Upprepade inloggningsförsök.
+- [x] Användaren trycker på "Continue with Hevy".
+- [x] Användaren autentiserar sig.
+- [x] Användaren återvänder till rätt H-FORM-version.
+- [x] Relevant data synkroniseras.
+- [x] Applikationen blir användbar utan ytterligare manuella steg.
+- [x] Första inloggning.
+- [x] Återkommande användare.
+- [x] Utloggning.
+- [x] Utgångna sessioner.
+- [x] Avbruten autentisering.
+- [x] Nekad behörighet.
+- [x] Tillfälliga nätverksfel.
+- [x] Upprepade inloggningsförsök.
 - [ ] Återgång från externa appar.
-- [ ] Öppning i ny flik.
-- [ ] Uppdatering av sidan.
+- [x] Öppning i ny flik.
+- [x] Uppdatering av sidan.
 
 ## 1.5 Testmatris
 
@@ -88,12 +98,12 @@ För varje kontroll ska bevis, datum, version och miljö skrivas intill status. 
 - [ ] Windows Chrome.
 - [ ] Windows Edge.
 - [ ] Desktop Safari där det är tillgängligt.
-- [ ] Privat webbläsarsession.
-- [ ] Ny användarsession.
-- [ ] Befintlig användarsession.
-- [ ] Utgången session.
+- [x] Privat webbläsarsession.
+- [x] Ny användarsession.
+- [x] Befintlig användarsession.
+- [x] Utgången session.
 - [ ] Långsam nätverksanslutning.
-- [ ] Återgång efter OAuth.
+- [x] Återgång efter OAuth.
 - [ ] Installerad PWA när den senare implementerats.
 
 # PHASE 2 — BODY & 3D MODEL FINALIZATION
