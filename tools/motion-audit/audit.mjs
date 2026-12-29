@@ -5,7 +5,13 @@ import {MeshBVH} from 'three-mesh-bvh';
 import * as T from 'three';
 import {createRig} from '../../tests/rig.mjs';
 
-const {body,names}=createRig();
+const {body,names,window}=createRig();
+// Optional synthetic PR fixtures exercise the actual geometry under load.
+const loadTest=process.env.HF_AUDIT_LOADS==='1';
+if(loadTest){
+  await import('../../public/loads.js');
+  window.hfLoads=globalThis.hfLoads;
+}
 const binary=readFileSync(new URL('../../public/body4322.bin',import.meta.url));
 // Rigid-segment assignment from the original mesh, also used by setRigidPull.
 const bone=binary.subarray(11109552,11109552+62678);
@@ -19,7 +25,7 @@ function mesh(position,index) {
   const geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.BufferAttribute(position,3));
   // Building a hierarchy sorts the triangles. Keep the application index intact.
-  geo.setIndex(new T.BufferAttribute(new Uint32Array(index),1));
+  if(index)geo.setIndex(new T.BufferAttribute(new Uint32Array(index),1));
   geo.boundsTree=new MeshBVH(geo,{maxLeafTris:6});
   return geo;
 }
@@ -88,15 +94,13 @@ function intersections(hit){
   body.root.traverseVisible(o=>{
     if(!o.isMesh||o.isSkinnedMesh||digits.includes(o))return;
     if(o.userData.id!==undefined&&o.userData.id!==-2)return;
-    // The small spheres at the wrist and elbow close joints, they are not props.
-    if(o.geometry.type==='SphereGeometry'&&o.scale.x<6)return;
     const label=o.name||o.geometry.type.replace('Geometry','');
-    let g=cache.get(o);
+    let g=cache.get(o.geometry);
     if(!g){
-      g=mesh(o.geometry.attributes.position.array,o.geometry.index.array);
-      cache.set(o,g);
+      g=mesh(o.geometry.attributes.position.array,o.geometry.index?.array);
+      cache.set(o.geometry,g);
     }
-    if(label==='Continuous band')refit(g);
+    if(o.geometry.attributes.position.version!==g.userData.version){refit(g);g.userData.version=o.geometry.attributes.position.version}
     const mat=new T.Matrix4();
     for(let j=0;j<(o.isInstancedMesh?o.count:1);j++){
       if(o.isInstancedMesh){o.getMatrixAt(j,mat);mat.premultiply(o.matrixWorld)}
@@ -115,17 +119,28 @@ function intersections(hit){
 }
 
 let total=0,failed=0;
-for(const name of moves){
+let checked=0;
+for(const name of moves)for(const [variant] of window.hfMotionVariants[name]||[['']]){
+  if(loadTest){
+    const kind=window.hfLoads.kindFor(name);
+    if(!kind)continue;
+    const kg={barbell:135,smith:120,dumbbell:22.5,belt:40,kettlebell:24,cable:32.5}[kind];
+    const plan=window.hfLoads.plan(kg,kind,'kg',{barKg:20});
+    if(!plan?.exact)throw Error('Missing fixture for '+name);
+    body.root.userData.load=plan;
+  }
+  checked++;
+  const full=name==='Walking lunge';
   const hits=new Map();
-  for(let i=0;i<=steps;i++){
-    // Playback is mirrored: f(t) = f(1-t). The independent unit tests compare
-    // both directions, including loop closure within cache precision and the grip frames.
-    body.pose(name,i/(steps*2));
+  // The return of a symmetric rep is checked against its outward limb in
+  // guide.test.mjs. Walking alternates feet and requires both halves.
+  for(let i=0;i<=(full?steps*2:steps);i++){
+    body.pose(name,i/(steps*2),variant);
     intersections(key=>{if(!hits.has(key))hits.set(key,i)});
     total++;
   }
   if(hits.size)failed++;
-  console.log(name,hits.size?Object.fromEntries(hits):'OK');
+  console.log(name+(variant?' / '+variant:''),hits.size?JSON.stringify(Object.fromEntries(hits)):'OK');
 }
-console.log({moves:moves.length,total,failed});
+console.log({moves:loadTest?checked:moves.length,checked,total,failed});
 process.exitCode=Number(failed>0);

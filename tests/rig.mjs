@@ -16,6 +16,6 @@ export function createRig(){
    window,bin.buffer.slice(bin.byteOffset,bin.byteOffset+bin.byteLength),
    {connection:{saveData:true}},class {},{define(){}}
  );
- return {body:window.hfRig(),names:Object.keys(window.hfZones),THREE,
+ return {window,body:window.hfRig(),names:Object.keys(window.hfZones),THREE,
    lighting:window.bodyLighting,summary:window.hfActivitySummary};
 }

@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport"
         content="width=device-width, initial-scale=1">
-  <link rel="icon" href="/hform-mark.svg" type="image/svg+xml"><link rel="preload" href="/hform.svg" as="image"><title>H/FORM</title>
+  <link rel="icon" href="/H-FORM-app-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/app-icon-180.png"><link rel="manifest" href="/manifest.webmanifest"><link rel="preload" href="/hform.svg" as="image"><title>H/FORM</title>
   <style>
     * { box-sizing: border-box; }
 
@@ -116,7 +116,7 @@
 <body>
   <main>
     <header>
-      <a class="logo" href="/app#home" aria-label="H Form home"><img src="/hform.svg" width="155" height="38" alt="H/FORM"></a>
+      <a class="logo" href="/app#home" aria-label="H Form home"><img src="/hform.svg" width="155" height="35" alt="H/FORM"></a>
 
       <button id="refresh" class="button secondary" hidden>
         Refresh
@@ -131,7 +131,7 @@
         your training history.
       </p>
 
-      <a class="button" href="/api/auth/hevy/login">
+      <a class="button" href="/api/auth/hevy/login?view=profile">
         Connect Hevy
       </a>
     </section>
@@ -157,11 +157,11 @@
       <div id="workouts"></div>
     </section>
 
-    <p id="status" role="status">Loading...</p>
+    <p id="status" role="status">Loading your workouts…</p>
 
     <a id="reconnect"
        class="button"
-       href="/api/auth/hevy/login"
+       href="/api/auth/hevy/login?view=profile"
        hidden>
       Reconnect Hevy
     </a>

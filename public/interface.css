@@ -422,3 +422,42 @@ main>header>a:not(.brand,.logo) {
   max-width:calc(100% - 96px);color:var(--accent);font-size:12px;gap:6px;
 }
 .moveTop .toast22 svg {flex-shrink:0}
+
+/* The shell replaces this immediately on mount. No timed splash delay. */
+.hfSplash {min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px}
+.hfSplash img {max-width:70vw;height:auto}
+.hfSplash span {font-size:13px;font-weight:470;letter-spacing:.14em;color:#e4ede7}
+@media (prefers-reduced-motion:no-preference) {
+  .hfSplash {animation:loadingMark 1.4s ease-in-out infinite alternate}
+  @keyframes loadingMark {from{opacity:.68}to{opacity:1}}
+}
+
+/* Per-template load. The preview remains mounted across every switch. */
+.liftSlab {margin-top:12px;padding:5px;border:1px solid #ffffff0f;border-radius:17px;background:#111713;font-size:13px;font-variant-numeric:tabular-nums}
+.liftSlab .liftRow,.liftSlab.emptyLift,.liftDetails label {display:flex;align-items:center;justify-content:space-between;gap:4px}
+.liftSlab.emptyLift {padding-left:12px;color:#afbeb3;font-size:12px}
+.liftSlab .liftModes {display:flex;align-items:center;gap:2px}
+.liftSlab button,.liftSlab select,.liftSlab input {font-size:13px;letter-spacing:0;border:0;border-radius:12px;min-height:36px;margin:0;font-weight:600;line-height:1.1;color:#d4dfd6}
+.liftSlab button {display:inline-flex;align-items:center;justify-content:center;gap:3px;background:transparent;padding:5px 9px;white-space:nowrap;min-width:36px}
+.liftSlab button[aria-pressed=true] {background:#29392b;color:var(--accent)}
+.liftSlab .liftValue {padding-inline:1px;flex-wrap:wrap}
+.liftSlab .liftValue strong {font-weight:655;color:#f5faf6}
+.liftSlab .liftValue svg:first-child {color:#ffd86a;flex-shrink:0}
+.liftSlab .liftValue[aria-expanded=true] svg:last-child {transform:rotate(90deg)}
+.liftSlab select,.liftSlab input {width:auto;padding:6px 21px 6px 9px;background-color:#202a24;background-position:right 7px center}
+.liftSlab input {width:112px;padding-right:6px}
+.liftSlab .liftHint,.liftSlab .liftDetails {display:block;padding:6px 8px;color:#eed8a0;font-size:12px}
+.liftSlab .liftDetails {display:grid;gap:5px;border-top:1px solid #ffffff13;line-height:1.45;color:#d9e2dc;padding-block:10px;overflow-wrap:anywhere}
+.liftSlab a {color:var(--accent);font-weight:600}
+.liftSlab .liftDetails label {margin-top:4px}
+.liftSource {display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#c5d0c9;margin:10px 0 0}
+.liftSource select {flex:1 1 190px;min-width:0;max-width:100%;font-size:13px;text-overflow:ellipsis}
+@media (max-width:375px) {
+  .liftSlab :is(button,select,.liftValue strong) {font-size:12px}
+  .liftSlab .liftValue {white-space:normal}
+  .liftSlab .liftValue svg:last-child {display:none}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .liftSlab .liftDetails {animation:open22 .18s ease-out}
+  .liftSlab button,.liftSlab button svg {transition:background .16s ease,color .16s ease,transform .2s ease}
+}
