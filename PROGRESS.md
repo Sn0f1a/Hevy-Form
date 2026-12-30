@@ -123,3 +123,7 @@ Läs docs/REVISED_PHASE_2_1.md tillsammans med MASTER_PROMPT.md. Revideringen er
 ### Nästa moment · 5.1 · EXTRA HIGH
 
 tests/coach-replay.test.mjs ger första baslinjen för push i public/motion-v4322.html. Räknaren är oförändrad. Granska motion41, observation42, stage41, avbrottsgränsen 0,38 s och villkoret seen >= 5 i förhållande till olika bildfrekvenser. Utöka provmatrisen med tidsskalning, oeniga sidor, statiska positioner och övningsprofiler innan ändringar. Validera mot märkta videor när de finns. Genomför Coach, kamerahantering och interaktiv resultatvy enligt planen. Först därefter kommer förstudien för helt ny modell och sedan fas 6.
+
+## 5.1a · Baslinje från 3edc482
+
+Gren feature/coach-replay. tests/coach-fixtures.mjs och tools/coach-audit.mjs matar samma syntetiska 2D-serier till appens ledvinkel-, sidvals-, utjämnings- och faslogik. Kör node tools/coach-audit.mjs 3edc482 från repots rot. Modellen och kameran är simulerade. Före ändringar i analysen gav en enda avvikande vinkel en extra träff, en falsk återgång delade en rörelse i två och ett spårningsavbrott i planka fick räknad tid. Korta knäböj ingick i samma totalsiffra som övriga försök. Jämför samma prov efter förändringarna. Kameraklipp med manuell märkning saknas.
