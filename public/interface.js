@@ -381,5 +381,18 @@
       wave.remove();
     };
   }
-  window.hfWave = { attach, dismiss: () => wave.remove() };
+  // Only delay a cold Home entry. Never replay on internal navigation,
+  // OAuth returns, history restoration or reduced motion.
+  const navigation = performance.getEntriesByType('navigation')[0];
+  const ref = document.referrer && new URL(document.referrer);
+  const returning = navigation?.type === 'back_forward' || navigation?.redirectCount ||
+    (navigation?.type !== 'reload' && ref && (ref.origin === location.origin || /(^|\.)hevy(app)?\.(com|co)$/.test(ref.hostname)));
+  let authReturn = false;
+  try {
+    authReturn = Number(sessionStorage.getItem('hf-auth-return')) > Date.now();
+    sessionStorage.removeItem('hf-auth-return');
+  } catch {}
+  const cold = !returning && !authReturn && !quiet.matches && !document.hidden &&
+    (!location.hash || location.hash === '#home') && !location.search;
+  window.hfWave = { attach, dismiss: () => wave.remove(), until: cold ? performance.now()+1550 : 0 };
 })();

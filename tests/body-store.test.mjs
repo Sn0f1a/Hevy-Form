@@ -65,3 +65,21 @@ test('transient errors never overwrite an intact snapshot and failed requests ca
  f.status=200;
  assert.ok(await f.store.load(90,'manual'));
 });
+test('Recent workouts shares Body history, probes edits and limits a standalone open to one page',async()=>{
+ const f=fixture(),{store,requests}=f;
+ const a=await store.load(0);
+ assert.deepEqual(requests,['workouts1']);
+ assert.equal(a.days,0);
+ const b=await store.load(90);
+ assert.equal(b.days,90);
+ requests.length=0;
+ assert.equal(await store.load(0),b);
+ assert.equal(await store.load(90),b);
+ assert.deepEqual(requests,[]);
+ f.time+=31000;
+ const c=await store.load(0);
+ assert.equal(c.workouts,b.workouts);
+ assert.deepEqual(requests,['workouts1']);
+ store.reset();
+ assert.equal(store.current(),null);
+});

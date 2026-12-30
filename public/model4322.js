@@ -1,3 +1,11 @@
+// The helper also builds passive links, so mark only actual departures.
+if(typeof document!=='undefined'){
+ document.addEventListener('click',event=>{
+  if(event.target.closest?.('a[href^="/api/auth/hevy/login"]')){
+   try{sessionStorage.setItem('hf-auth-return',String(Date.now()+600000))}catch{}
+  }
+ },true);
+}
 window.hfLoginPath = function () {
  const tab = location.hash.slice(1);
  const view = tab === 'body' ? document.querySelector('.hfBody .hfMode')?.value.toLowerCase() : tab;
@@ -2381,6 +2389,7 @@ class Viewer extends HTMLElement{
   reduce=motionPref.matches;
   if(reduce){
    if(play){active=false;play.textContent='Play'}
+   stopTransitions();
    cover.remove();
    c.getAnimations?.().forEach(a=>a.cancel());
    last=0;
@@ -2603,6 +2612,8 @@ class Viewer extends HTMLElement{
    }
    const chip=dock.querySelector('.hfSibling button[aria-pressed=true]');
    if(chip)chip.parentElement.scrollTo({left:chip.offsetLeft-(chip.parentElement.clientWidth-chip.offsetWidth)/2,behavior:reduce?'instant':'smooth'});
+   animateResults(dock.querySelector('.hfAnatomyLine'));
+   animateResults(dock.querySelector('.hfSheetTitle small'));
    updateExercises(muscle);
    return;
   }
@@ -2957,7 +2968,7 @@ class Viewer extends HTMLElement{
   try{
    const data=await store.load(days,refresh===true?'manual':refresh||'open');
    if(id!==requestId||stopped)return;
-   showData(data);
+   if(!activity||workouts!==data.workouts||templates!==data.templates)showData(data);
    if(refresh===true)window.hfNotice?.('Training data updated');
   }catch(e){
    if(id!==requestId||stopped)return;
@@ -3049,8 +3060,29 @@ class Viewer extends HTMLElement{
    const txt=el('div','hfSheetTitle');txt.append(el('strong','',title));if(sub)txt.append(el('small','',sub));h.append(txt);
    const x=button('hfSheetClose','×',closePanel);x.setAttribute('aria-label','Close muscle panel');h.append(x);dock.append(h)
  }
- function animateResults(list){
-  if(!reduce)list.animate([{opacity:.55,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'});
+ let levelKey='',levelDepth=0;
+ const transitions=new Map();
+ function stopTransitions(){
+  for(const a of transitions.values())a.cancel();
+  transitions.clear();
+ }
+ function animateResults(list,direction=0){
+  if(!list||reduce||!list.animate)return;
+  transitions.get(list)?.cancel();
+  const shift=direction?'translateX('+direction*14+'px)':'translateY(7px)';
+  const effect=list.animate([{opacity:.36,transform:shift},{opacity:1,transform:'none'}],
+   {duration:245,easing:'cubic-bezier(.2,.72,.28,1)'});
+  transitions.set(list,effect);
+  effect.onfinish=()=>{if(transitions.get(list)===effect)transitions.delete(list)};
+ }
+ function moveLevel(){
+  const depth=mode==='muscle'?3:mode==='group'?2:mode==='browse'&&region?1:0;
+  const key=[mode,region,selectedGroup,selected,groupTab].join('|');
+  if(levelKey!==key&&!dock.hidden&&levelKey&&map){
+   const direction=Math.sign(depth-levelDepth);
+   for(const node of dock.querySelectorAll(':scope > :not(.hfSheetHead), .hfSheetTitle'))animateResults(node,direction);
+  }
+  levelDepth=depth;levelKey=dock.hidden?'':key;
  }
  function exerciseOptions(m,whole){
   const byKey=new Map();
@@ -3082,6 +3114,7 @@ class Viewer extends HTMLElement{
  function info(){
   const opening=dock.hidden;
   if(closing)return;
+  stopTransitions();
   updateExercises=null;
   updateRegion=null;
   tag.replaceChildren();detail.replaceChildren();dock.replaceChildren();dock.scrollTop=0;dock.hidden=mode===null;
@@ -3129,6 +3162,7 @@ class Viewer extends HTMLElement{
    if(activeChip)siblings.scrollLeft=activeChip.offsetLeft-(siblings.clientWidth-activeChip.offsetWidth)/2;
    appendExerciseList(m)
   }
+  moveLevel();
   if(personal)renderActivityStatus();
   if(!map){
    const group=selectedGroup??groupFor(selected)??ids[0];
@@ -3233,7 +3267,7 @@ class Viewer extends HTMLElement{
  }
 
  if(personal)host.addEventListener('hform-reconnect',reconnect);
- this.stop=()=>{if(stopped)return;stopped=true;sheetMotion?.cancel();resetGesture();host.removeEventListener('hform-reconnect',reconnect);host.removeEventListener('hform-load',newLoad);cancelAnimationFrame(raf);visibility.disconnect();observer.disconnect();requestId++;clearTimeout(idleTimer);
+ this.stop=()=>{if(stopped)return;stopped=true;stopTransitions();sheetMotion?.cancel();resetGesture();host.removeEventListener('hform-reconnect',reconnect);host.removeEventListener('hform-load',newLoad);cancelAnimationFrame(raf);visibility.disconnect();observer.disconnect();requestId++;clearTimeout(idleTimer);
  window.removeEventListener('hf-history-reset',forgetHistory);
  window.removeEventListener('hf-history-resume',resumeHistory);
  motionPref.removeEventListener?.('change',motionChanged);cover.remove();

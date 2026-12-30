@@ -113,3 +113,13 @@ Läs MASTER_PROMPT.md avsnitt 5.1 och återanvänd planen ovan för lokala teste
 ### Export 4.3.28c
 
 Samma appversion 4.3.28 under utveckling. Uppdaterade omslag i public/model4322.js. tools/motion-audit/render.py och gallery.mjs visar en fri vy underifrån i Walking lunge i galleriet. För aktuell version av spelaren, kör tools/motion-audit/offline.py med sökväg för HTML-filen. Offlinevisningen använder exempelvikter och börjar med Toes to bar.
+
+## Ny prioritering · feature/activity-continuity
+
+Läs docs/REVISED_PHASE_2_1.md tillsammans med MASTER_PROMPT.md. Revideringen ersätter den gamla beställningen för 2.1. Utgångspunkt b0ca47d på feature/anatomy-21, produktion b0e46b7. Ingen ändring av den gamla kroppens grundgeometri. Fas 3–4 har lokalt testade funktioner, enhets- och integrationstester återstår enligt QA_CHECKLIST.md.
+
+Ändrat api/body-activity.js, public/body-store.js och public/app-shell.js för delad historik och fem passkort i #history. public/interface.js, interface.css, app-shell.js och model4322.js styr start, retur och avbrytbara rörelser i muskelpanelen. Se tests/body-store.test.mjs, tests/note-read.test.mjs, tools/startup-smoke.py, tools/history-smoke.py och QA_CHECKLIST.md. När ett dokument förstörs eller användaren byts ska tidigare data inte visas från beständig lagring. Den separata reservvägen /app/history finns kvar.
+
+### Nästa moment · 5.1 · EXTRA HIGH
+
+tests/coach-replay.test.mjs ger första baslinjen för push i public/motion-v4322.html. Räknaren är oförändrad. Granska motion41, observation42, stage41, avbrottsgränsen 0,38 s och villkoret seen >= 5 i förhållande till olika bildfrekvenser. Utöka provmatrisen med tidsskalning, oeniga sidor, statiska positioner och övningsprofiler innan ändringar. Validera mot märkta videor när de finns. Genomför Coach, kamerahantering och interaktiv resultatvy enligt planen. Först därefter kommer förstudien för helt ny modell och sedan fas 6.

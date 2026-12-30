@@ -58,7 +58,7 @@ window.mountHForm = function ({
   const isSaved = (items, move) => items.includes(favoriteId(move)) || items.includes(move.id);
   const modelOf = (move) => move.profile || move.preview;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const tabFromHash = () => tabs.find((name) => name.toLowerCase() === location.hash.slice(1)) || 'Home';
+  const tabFromHash = () => location.hash === '#history' ? 'History' : tabs.find((name) => name.toLowerCase() === location.hash.slice(1)) || 'Home';
   const icon = (name, size = 20, options = {}) =>
     h(icons[name] || icons.generic, { size, 'aria-hidden': true, ...options });
   const btn = (className, onClick, children, options = {}) =>
@@ -259,6 +259,54 @@ window.mountHForm = function ({
       ),
     );
   }
+  function RecentWorkouts({ status, go }) {
+    const store = window.hfBodyStore;
+    const [rows, setRows] = useState(null);
+    const [message, setMessage] = useState('');
+    const [revision, retry] = useState(0);
+    useLayoutEffect(() => {
+      if (status !== 'Connected') { setRows(null); return; }
+      let alive = true;
+      const clear = () => {
+        alive = false;
+        setRows(null);
+        setMessage('Reconnect Hevy to see your workouts.');
+      };
+      const show = snapshot => {
+        if (alive && snapshot) setRows(snapshot.recent);
+      };
+      const update = async reason => {
+        setMessage('');
+        show(store.current());
+        try { show(await store.load(0, reason)); }
+        catch { if (alive) setMessage('Could not update workouts. Try again.'); }
+      };
+      const resume = () => update('resume');
+      window.addEventListener('hf-history-reset', clear);
+      window.addEventListener('hf-history-resume', resume);
+      update(revision ? 'resume' : 'open');
+      return () => {
+        alive = false;
+        window.removeEventListener('hf-history-reset', clear);
+        window.removeEventListener('hf-history-resume', resume);
+      };
+    }, [status, revision]);
+    const total = rows?.reduce((n,w) => n + w.exercises.reduce((m,e) => m + e.sets.length, 0), 0);
+    return h('div', { className:'hfWorkoutHistory' },
+      h('div', { className:'profileActions' },
+        btn('link secondary', () => go('Profile'), '‹ Profile'),
+        btn('link', () => retry(v => v + 1), 'Refresh')),
+      h('h1', null, 'Recent workouts'),
+      h('p', { role:'status' }, status !== 'Connected' ? status :
+        message || (rows ? rows.length + (rows.length === 1 ? ' workout · ' : ' workouts · ') + total + (total === 1 ? ' set' : ' sets') : 'Loading workouts…')),
+      rows?.map(w => h('details', { key:w.id },
+        h('summary', null, w.title, h('small', null, new Date(w.date).toLocaleDateString())),
+        w.exercises.map((e,i) => h('section', { key:i },
+          h('strong', null, e.name),
+          e.sets.map((set,j) => h('div', { key:j },
+            set.map((v,k) => v == null ? '' : v + [' kg',' reps',' sec',' m'][k]).filter(Boolean).join(' × ') || 'Logged set')))))));
+  }
+
   function Profile({ status, library, sync, resetSaved }) {
     const [clear, setClear] = useState(false);
     const [leaving, setLeaving] = useState('');
@@ -317,7 +365,7 @@ window.mountHForm = function ({
             'div',
             { className: 'profileActions' },
             sync,
-            status === 'Connected' && h('a', { className: 'link secondary', href: '/app/history' }, 'Recent workouts'),
+            status === 'Connected' && h('a', { className: 'link secondary', href: '#history' }, 'Recent workouts'),
             status !== 'Sign in' &&
               !waiting &&
               btn('link secondary', signOut, leaving || 'Sign out of H/FORM', {
@@ -990,7 +1038,26 @@ window.mountHForm = function ({
     );
   }
 
+  const splash = document.querySelector('#root .hfSplash');
+  const until = window.hfWave?.until || 0;
+  if (splash) document.getElementById('root').before(splash);
   function App() {
+    // Let useLibrary run while the existing splash and SVG remain visible.
+    const [ready, setReady] = useState(() => performance.now() >= until);
+    useLayoutEffect(() => {
+      if (ready) { splash?.remove(); return; }
+      const finish = () => setReady(true);
+      const timer = setTimeout(finish, Math.max(0, until - performance.now()));
+      reduced.addEventListener?.('change', finish);
+      window.addEventListener('hashchange', finish);
+      document.addEventListener('visibilitychange', finish);
+      return () => {
+        clearTimeout(timer);
+        reduced.removeEventListener?.('change', finish);
+        window.removeEventListener('hashchange', finish);
+        document.removeEventListener('visibilitychange', finish);
+      };
+    }, [ready]);
     const [active, setActive] = useState(tabFromHash);
     const [filter, setFilter] = useState(initialFilter);
     const [favorites, setFavorites] = useState(() => getList('hf-stars'));
@@ -1148,6 +1215,7 @@ window.mountHForm = function ({
         ),
       );
     }
+    if (!ready) return null;
     const direction = tabs.indexOf(active) - tabs.indexOf(last.current);
     const pages = {
       Home: home,
@@ -1163,6 +1231,7 @@ window.mountHForm = function ({
           status,
           sync,
         }),
+      History: () => h(RecentWorkouts, { status, go }),
       Profile: () => h(Profile, { library, status, sync, resetSaved: clear }),
       Body: () =>
         h(
@@ -1185,7 +1254,11 @@ window.mountHForm = function ({
         h(Brand, { home: () => go('Home') }),
         btn(
           'pill',
-          () => (status === 'Sign in' ? location.assign(window.hfLoginPath()) : go('Profile')),
+          () => {
+            if (status !== 'Sign in') return go('Profile');
+            try { sessionStorage.setItem('hf-auth-return', String(Date.now()+600000)); } catch {}
+            location.assign(window.hfLoginPath());
+          },
           h(React.Fragment, null, h('em', { className: connected ? 'on' : '' }), 'Hevy · ', status),
           { 'data-state': status, 'aria-busy': status === 'Syncing' },
         ),
@@ -1200,7 +1273,7 @@ window.mountHForm = function ({
         },
         pages[active](),
       ),
-      h(Nav, { active, go }),
+      h(Nav, { active: active === 'History' ? 'Profile' : active, go }),
       h(MoveDialog, { item, close, actions, recents, showBody, origin, library, status }),
     );
   }

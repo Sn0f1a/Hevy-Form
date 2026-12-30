@@ -25,7 +25,17 @@ export default async function handler(req,res) {
       const text=originalNote(items,id,Number(index),template);
       return text?res.json({text}):res.status(404).json({error:'Refresh history'});
     }
-    return res.json({pages,items:isTemplate?items.map(t=>({id:String(t.id),primary:t.primary_muscle_group,secondary:Array.isArray(t.secondary_muscle_groups)?t.secondary_muscle_groups:[]})):
+    // Reuse the same Hevy page for the five expandable workout cards.
+    // Only numeric set fields cross this boundary. Notes stay on demand.
+    const recent=!isTemplate&&page===1?items.slice(0,5).map(w=>({
+      id:String(w.id),title:String(w.title||'Workout').slice(0,160),date:w.start_time||w.end_time,
+      exercises:(w.exercises||[]).map(e=>({
+        name:String(e.title||'').slice(0,160),
+        sets:(e.sets||[]).map(s=>[s.weight_kg,s.reps,s.duration_seconds,s.distance_meters]
+          .map(value=>Number.isFinite(value)?value:null))
+      }))
+    })):undefined;
+    return res.json({pages,recent,items:isTemplate?items.map(t=>({id:String(t.id),primary:t.primary_muscle_group,secondary:Array.isArray(t.secondary_muscle_groups)?t.secondary_muscle_groups:[]})):
       items.map(w=>({...summarizeWorkout(w),page}))});
   }catch(e){return res.status([401,403,409,429,503].includes(e?.status)?e.status:502).json({error:'Activity unavailable'})}
 }

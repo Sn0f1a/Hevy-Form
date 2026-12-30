@@ -874,3 +874,20 @@ Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdater
 - [x] Visuell granskning av mobilbilder från Home, Body, muskelval, Activity, Recovery och övningspanelen. Flera vinklar av bland annat hängande benlyft, Toes to bar, assisterade och viktade rörelser samt utfall. På bilderna av Toes to bar förs benen framåt mot stången. Granskningen gäller stickprov.
 - [ ] Fysisk telefon och riktig autentiserad Hevy-session saknas i dessa tester. Inga skrivningar till Hevy. Kontrollera kallstart och följsamhet på en svagare fysisk telefon före produktionsbyte.
 - [x] 87 serier om 12 bilder i Chromium. Kontroll av bildinnehåll i första rutan och likhet vid varvets slut. Samtliga 82 omslag genererade, varav 64 ändrade. I en separat omtagning under Walking lunge döljs mattan bara i bilden underifrån, med förklaring i galleriet. 87 alternativ, växling över sista raden och förstoring verifierade. Offlineversionen med slutlig kod laddad som HTML, 81 alternativ. Testat start, paus, variant och byte av övning vid 390 och 1 240 px utan externa hämtningar.
+
+## Revidering · Aktiv session före Coach
+
+- [x] 84 Node-tester inklusive delning av historik, utökning från bara första sidan, isolering, sidbyte, utloggning och bortfiltrering av anteckningar. Två ytterligare tester i tests/coach-replay.test.mjs kördes separat.
+- [x] tools/history-smoke.py med simulerade Hevy-svar i Chromium, 390 och 1 280 px. Home → Activity → Profile → Recent workouts → Home → Body. Ett anrop för träningshistorik, bevarad referens, inga nya synkmeddelanden, kortet visar 120 kg × 12 reps. Simulerat utloggning i annan flik tog bort passkort och lagrade pass.
+- [x] tools/startup-smoke.py med styrd skriptladdning på 390 och 1 280 px. Tidsgräns, återanvänd SVG, reducerad rörelse, navigation och simulerad OAuth-retur. Kontroll av gränsen gäller tiden till renderad Home, inte när bildpunkter först syns på fysisk telefon.
+- [x] Två tester av befintlig motion41 med syntetiska 2D-ledpunkter för armhävning i 10 Hz. Uppstart, två reps, paus, grunt rörelseutslag, ofullständig början och kort respektive långt bortfall. Avgränsat till vinkelberäkning och räknare efter spårning. Varken detektor, råvideo eller feedback utvärderas i dessa tester.
+- [ ] Fysisk telefon, inloggad Hevy, lång bakgrundstid, verklig OAuth-retur och installerad PWA. Efter en full dokumentväxling återläses data.
+
+## Ny modell · öppna kontrollpunkter enligt docs/REVISED_PHASE_2_1.md
+
+- [ ] A. Referensstudie före modellering. Ny oberoende topologi, proportioner, ansikte, händer, fötter, neutralt plagg, sammanhängande yta och vyer från alla håll.
+- [ ] B. Ledaxlar, skulderblad, latissimus, pronation och supination, armbågsflexion, häng, knäböj, planche, handstående och underarmsplanka.
+- [ ] C. Individuella fästen, deformation, ljus, pekning och touch. Granska särskilt gränsen mellan obliques och serratus anterior.
+- [ ] D. Samtliga övningar från start till slut mot verkligt referensmaterial. Logga avvikelse, orsak, åtgärd och omprov. Chin-up, Forearm Plank och Hip Thrust först.
+- [ ] E. Samtliga Body-lägen, bibliotek, muskelmeny, interaktioner, reducerad rörelse och återanslutning.
+- [ ] F. Laddning, minne och rörelse på representativ mobil och dator. Dokumentera mätmiljö och luckor före byte.

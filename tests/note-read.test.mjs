@@ -7,7 +7,7 @@ test('notes stay out of history and require the matching signed-in page, exercis
  Object.assign(process.env,{SUPABASE_URL:'https://db.example.invalid',SUPABASE_SECRET_KEY:'test',
   HEVY_TOKEN_ENCRYPTION_KEY:Buffer.alloc(32).toString('base64')});
  const expires=new Date(Date.now()+3600000).toISOString();
- const workout={id:'w',title:'Upper',exercises:[{title:'Bench',exercise_template_id:'a',notes:'Me duele el hombro izquierdo',sets:[]}]};
+ const workout={id:'w',title:'Upper',exercises:[{title:'Bench',exercise_template_id:'a',notes:'Me duele el hombro izquierdo',sets:[{weight_kg:0,reps:12,notes:'private',type:'warmup'}]}]};
  t.mock.method(globalThis,'fetch',async(url,options)=>{
   if(url.includes('hevy_sessions?'))return Response.json([{hevy_user_id:'u',expires_at:expires}]);
   if(url.includes('hevy_connections?'))return Response.json([{token_expires_at:expires,access_token_enc:encryptToken('sample','u:access')}]);
@@ -25,6 +25,10 @@ test('notes stay out of history and require the matching signed-in page, exercis
  const history=await read({kind:'workouts'});
  assert.equal(history.body.items[0].exercises[0].note.side,'left');
  assert.ok(!JSON.stringify(history.body).includes('Me duele'));
+ assert.deepEqual(history.body.recent[0].exercises[0].sets,[[0,12,null,null]]);
+ assert.equal(history.body.items[0].exercises[0].sets,0);
+ assert.ok(!JSON.stringify(history.body).includes('private'));
+ assert.equal((await read({kind:'workouts',page:2})).body.recent,undefined);
  for(const change of [{id:'other'},{template:'other'},{index:'1'}])assert.equal((await read(change)).code,404);
  const result=await read();
  assert.equal(result.headers['X-HForm-View'],history.headers['X-HForm-View']);

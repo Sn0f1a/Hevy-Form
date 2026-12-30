@@ -67,12 +67,14 @@
       }
       async function refresh(){
         const reuse=prior&&prior.days>=days&&!manual&&now()-prior.fetched<fullInterval;
-        const [first,labels]=await Promise.all([page('workouts',1),reuse?prior.templates:templates()]);
+        const [first,labels]=await Promise.all([page('workouts',1),depth===0?null:reuse?prior.templates:templates()]);
         assertLive();
         const head=JSON.stringify(first);
         // Page boundaries move on insert/delete. Rebuild the covered range
         // atomically if the first page changed, never append to stale totals.
         if(reuse&&head===prior.head)return {...prior,checked:now()};
+        const recent=first.recent||[];
+        if(depth===0)return {recent,days:0,head,checked:now(),fetched:now()};
         const workouts=new Map(),cut=now()-depth*86400000;
         let ordered=true,oldest=Infinity;
         for(let i=1;i<=Math.max(1,first.pages);i++){
@@ -93,13 +95,13 @@
         if(reuse&&[...workouts.values()].some(w=>w.exercises?.some(e=>!labels.has(e.id)))){
           library=null;mapped=await templates();
         }
-        return {templates:mapped,workouts,days:depth,head,checked:now(),fetched:now()};
+        return {recent,templates:mapped,workouts,days:depth,head,checked:now(),fetched:now()};
       }
       const promise=refresh().then(result=>{
         assertLive();
         if(scope&&until>now()){
           snapshot=result;
-          if(!library||library.rows!==result.templates)library={time:now(),rows:result.templates};
+          if(result.templates&&(!library||library.rows!==result.templates))library={time:now(),rows:result.templates};
         }
         return result;
       }).finally(()=>{abort.abort();if(flight?.abort===abort)flight=null});

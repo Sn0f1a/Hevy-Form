@@ -90,3 +90,11 @@ Behåll texturen på grafikkortet. Läs endast berörd pixel vid träff i ställ
 Behåll en enda uppspelningscykel per övning och variant. Lagra den färdigberäknade ytan vid symmetriska rörelser. 61 respektive 120 prov får tillsammans per aktiv cykel använda högst 48 MiB för sparade positioner och normaler. Använd full precision kring halsen samt i de symmetriska rörelsernas fot och axelveck. Låt gångens längre cykel behålla separat beräkning av överkroppen. En fast del av huvudet följer aktuell transform i stället för att lagras för varje prov. Minnesgränsen avser enbart rörelsecachen.
 
 Byt färgskala via neutral visning mellan Activity och Recovery. Förstärk det valda området under 235 ms utan att ändra underliggande värden. Avbryt rörelse vid ändrad systeminställning. Behåll förhandsbilden tills första rendering är skickad.
+
+## Reviderad plan och Hevy-historik
+
+b0ca47d sparas som referens för funktioner och som återställningspunkt. Den kommande kroppens geometri ska vara oberoende av tidigare ytor. Prioritera Coach innan modellbygget. Utgå från docs/REVISED_PHASE_2_1.md vid konflikt med tidigare fas 2.1.
+
+Recent workouts bytte dokument via /app/history. pagehide rensade därför den inloggade sidans minne. Behåll rensningen och den gamla direktlänken. Använd #history i appen och låt samma första sida från Hevy leverera fem expanderbara kort med endast nödvändiga setvärden. Kortens antal inkluderar uppvärmning. Activity använder fortsatt enbart relevanta arbetsset. Första besök i historik behöver bara första sidan. Kroppsvyn begär hela sitt tidsintervall vid behov. Ingen träningsdata i webbläsarlagring.
+
+Vågen får 1 550 ms från att SVG skapats vid kall Home-start. React laddar övningar under tiden. Tillfällig tidsstämpel i sessionStorage för inloggningsretur innehåller inga kontouppgifter. Reducerad rörelse, djuplänkar, interna återbesök och OAuth-returer går förbi minimitiden.

@@ -8,14 +8,22 @@ Baslinje 8be2026. Bevara fem flikar, befintlig design och logotyp, engelska i ap
 | 1 | HIGH | Reproducera första felet separat från returfelet. Testa förlorad state-cookie, behörighetsfel, exakt retry, timeout, tokenförnyelse och säker sessionslagring. Styr alla giltiga ingångar till /app. Verifiera i preview och med riktiga webbläsare före produktionsbeslut. |
 | 2 | EXTRA HIGH | Reproducera hål, armhålor och penetration med låsta vinklar. Justera bindyta och deformation före muskler, händer, ansikte och utrustning. Jämför samma poser, alla rörelser och tidskostnad mot 4.3.23. |
 | 3 | HIGH → MEDIUM | Mät laddning, tracking och touch på mobil. Prioritera träffytor, muskelmeny, gymflöde och isolerad användarcache med invalidering vid utloggning. |
-| 2.1 | EXTRA HIGH → HIGH | [Anatomisk ombyggnad](docs/PHASE_2_1_REQUEST.md) efter mobilfasen. Arbeta isolerat mot 4.3.27, bevara fas 4 och verifiera deformation, webbprestanda, modellval och vågrörelse före byte. |
 | 4 | HIGH | Utgå från nuvarande failure- och notislogik. Validera belastningsförklaring, flerspråkiga negationer, avvikelse och användarens möjlighet att korrigera. Ingen medicinsk diagnos. |
-| 5 | EXTRA HIGH | Separera reps, form och statiska positioner. Utvärdera mot märkta videor och redovisa osäkerhet per övning innan utökning. |
-| 6 | HIGH → EXTRA HIGH | Kontrollera anatomiska gränser, krafter, utrustning och kollisioner över cykler. Granska dynamiska muskelroller för varje ny profil. |
-| 7 | MEDIUM / HIGH | Installationsflöde, säker uppdatering och offlinegränser. Testa gammal cache mot nya releaser. Notiser kräver aktivt val. |
-| 8 | MEDIUM | Polera befintligt gränssnitt med tangentbord, kontrast, minskad rörelse, laddning och felåterhämtning. |
+| 3–4 uppföljning | HIGH | Säkerställ delad cache för Recent workouts och Body, isolerade sessioner och bakgrundskontroll. Förfina våg och muskelmeny. Behåll validerade funktioner i Recovery. |
+| 5.1 | EXTRA HIGH | Reproducera räknarens nuläge med lokala tidsserier. Testa hela och partiella reps, uppstart, pauser, tappade bildrutor, låg säkerhet och återfångad person. Separera statisk tid från dynamiska repetitioner. |
+| 5.2–5.4 | EXTRA HIGH | Övningsspecifik analys, täckning och osäkerhet. Koppla styrkor, prioriterad förbättring, konkret råd och tidsstämplat videobevis till uppmätta observationer. Avstå vid otillräcklig vinkel eller spårning. |
+| 5 resultat och kamera | HIGH | Följ avsnitt 8–9 i tillägget. Visa originalvideo med tidslinje bredvid på stor skärm och kompakt under videon på mobil. Advanced, vinklar, faser och reps söker till relevant sekvens med paus och valbar loop. Kontrollera redan beviljad kamera vid öppning, frigör vid avslut och bevara linsval, byte, zoom och lampa. |
+| 2.1 reviderad | EXTRA HIGH | Efter Coach. Anatomisk referensstudie och teknisk plan före modellering. Helt ny grundgeometri, topologi, rigg, rotationer, vävnad och muskelfästen. Ingen återanvändning av tidigare basnät. Bevara ID, data och interaktioner via ett separat gränssnitt. Kontroll A–C. |
+| 6 | EXTRA HIGH | Kontroll D för samtliga övningar mot referenser med flera kameravinklar och hela cykler. Prioritera Chin-up, Forearm Plank och Hip Thrust. Kontroll E–F före modellbyte. |
+| 7 | HIGH | PWA, offlinegränser, uppdatering och behörigheter. Verifiera kamera och återgång separat i iOS och Android, webbläsare och installerat läge. |
+| 8 | MEDIUM / HIGH | Tillgänglighet, muskelmenyer, gestavbrott, felåterhämtning och laddningsflöden. |
+| 8 utökning | EXTRA HIGH | Utöka Motion Coach först efter stabil kärna. Prioritera användarnytta, tillförlitlighet, popularitet, komplexitet och referenser. Behåll Basic Analysis tills varje profil har egna kriterier, kameravinkel och verifierad feedback. |
 | 9 | HIGH | Genomför hela användarresan, prestanda- och AI-granskning. Kontrollera regler, åtkomst för jury, integritet och låst demoversion inför inlämning. |
 
 Före varje fas läses motsvarande avsnitt i originalet. Spara avgränsade commits, uppdatera status, beslut och QA efter varje delmoment. Verifiera rätt SHA i Vercel Preview innan en produktionsändring. Vid betydande byte av resonemangsnivå används checkpointformatet i uppdraget.
 
 Prioritera en demonstrerbar kedja från Hevy-pass via Body till begriplig teknikfeedback om tiden blir knapp. Skjut upp ofärdiga experiment. Inga ändringar av användarens rutiner eller nya kostnader utan godkännande.
+
+## Styrande revidering
+
+[Fullständig revidering](docs/REVISED_PHASE_2_1.md) ersätter den tidigare 2.1-instruktionen och kompletterar fas 5–6 samt kamera, start och synk. 4.3.28c är en jämförelsepunkt. Tidigare tester gäller bara den version de utfördes på. Före modellbyte krävs godkända kontroller A–F i QA_CHECKLIST.md. Vid avvikelse återupptas ansvarigt moment. Prototypen utvecklas isolerat från fungerande vyer.
