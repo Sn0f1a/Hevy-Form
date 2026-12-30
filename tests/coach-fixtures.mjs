@@ -63,9 +63,9 @@ export function pose(angle,kind='push'){
     const dy=110*Math.cos(half),dx=110*Math.sin(half);
     return [[192,300],[215,330],[260,350],[192+dx,300-dy],[192+2*dx,300],[445,397]];
   }
-  if(kind==='plank'){
+  if(kind==='plank'||kind==='high'){
     // angle is deviation of the shoulder–hip–ankle line from straight.
-    return [[110,180],[110,269],[198,269],[310,180+200*Math.tan(angle*rad/2)],[410,180],[510,180]];
+    return [[110,180],[110,269],kind==='high'?[110,357]:[198,269],[310,180+200*Math.tan(angle*rad/2)],[410,180],[510,180]];
   }
   throw Error(kind);
 }

@@ -100,13 +100,13 @@ test('Muscle-up needs transition, press and sustained support',()=>{
 });
 test('Hold timer excludes tracking gaps and resumes without joining intervals',()=>{
   const good=Array(11).fill(0);
-  for(const name of ['Forearm plank','High plank']){
-    const {rows}=run(name,series([...good,null,null,...good],'plank'));
+  for(const [name,kind] of [['Forearm plank','plank'],['High plank','high']]){
+    const {rows}=run(name,series([...good,null,null,...good],kind));
     assert.equal(rows.length,2);
     assert.equal(rows[0].reason,'tracking');
     assert.ok(Math.abs(rows.reduce((n,r)=>n+r.end-r.start,0)-2)<1e-6);
-    assert.equal(run(name,series([0,0,0,0,0],'plank')).rows.length,0);
-    const drift=run(name,series([...good,19,17,19,26,...good],'plank')).rows;
+    assert.equal(run(name,series([0,0,0,0,0],kind)).rows.length,0);
+    const drift=run(name,series([...good,19,17,19,26,...good],kind)).rows;
     assert.equal(drift.length,2);
     assert.equal(drift[0].reason,'position');
     assert.equal(drift[0].end,1.3);

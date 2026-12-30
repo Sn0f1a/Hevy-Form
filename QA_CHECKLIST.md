@@ -897,3 +897,12 @@ Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdater
 - [x] Före och efter med tools/coach-audit.mjs, samma 504 syntetiska serier med två cykler, sju övningar, åtta mätfrekvenser, tre tidsförskjutningar och tre tempon. Rätt totalsiffra i 497 före och 504 efter. Även vändtider och ordning kontrollerade efter ändringen. Denna matris användes under utveckling och är ingen uppskattning av precision på film.
 - [x] 17 riktade tester av bland annat start, paus, vändning, kortare rörelse, falsk återgång, avbrott, lågt förtroende, sidbyte, muscle-up och statiska positioner. Inbyggda armhävnings- och knäböjsdemonstrationer laddade i lokal Chromium. Knäböj visar nu fem räknade och fem möjliga delrepetitioner.
 - [ ] Oberoende filmtest med manuellt märkta rörelser och verklig spårning behövs för anspråk på träffsäkerhet.
+
+## 5.2–5.3 · Lokal Coach och återspelning
+
+- [x] 111 godkända Node-tester, varav 27 för Coach. Inkluderar saknade bildrutor, byte av synlig sida, variation i tempo och rörelseomfång, avvikande höftläge, böjd respektive sträckt arm i planka och byte av mätpunkt.
+- [x] 70 ytterligare syntetiska treserier med varierande registreringsintervall, brus och spegling gav rätt antal både på 3edc482 och på den nya grenen. Separat från de 504 tvårepssekvenserna.
+- [x] tools/coach-review.py i lokal Chromium vid 390 och 1 280 px. Knäböj och armhävningar med paus från översikt, tidslinje, diagram och export. WebM i mobilbredd med riktig videoavkodning och simulerade landmärken. Två intervall vid avbrott, sökning i videon, JSON och lokal lagring. Inga skrivande nätanrop i testet.
+- [x] tools/mobile-coach.py med simulerad kamera, spårning och skärmlås samt webbläsarens MediaRecorder. Fem fall för bakgrund, frånkoppling, sen återkoppling, avslag och sidbyte.
+- [ ] Filma uppmärkta set med faktisk MediaPipe-inferens. Jämför räknefel, felaktiga råd, missade vändningar och tidsfel per övning, enhet, kameravinkel och tempo. Kontrollera avsiktliga delreps och pauser särskilt.
+- [ ] Fysisk iOS och Android, webbläsare och installerat läge. Verifiera linsval, behörighet, återgång, videorotation och avvikelser mellan inspelningsklocka och uppspelning. Gör även ett inloggat integrationstest före produktionsbeslut.

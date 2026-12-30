@@ -131,3 +131,7 @@ Gren feature/coach-replay. tests/coach-fixtures.mjs och tools/coach-audit.mjs ma
 ## 5.1b · Räknare och intervall
 
 public/coach-counter.mjs, public/motion-v4322.html och public/app-shell.js byter till Motion 4.3.0 för lokal mätning. Tester i tests/coach-replay.test.mjs. 504 av 504 syntetiska tvårepssekvenser gav rätt antal efter ändringen mot 497 innan. Se tools/coach-audit.mjs. Fortsätt med resultatens underlag, jämförelser och osäkerhet innan gränssnittet för videogranskning byggs ut.
+
+## 5.2–5.3 · Återkoppling med tid och mätvärde
+
+Arbetet finns på feature/coach-replay ovanpå 3edc482. Baslinje e2eaf12 och räknare d864896. public/coach-feedback.mjs separerar råd från DOM. Den befintliga översikten, tidslinjen, rapporten och Advanced i public/motion-v4322.html använder nu mätningen. Plankvarianterna prövas med olika armställning. 111 Node-tester, 27 för Coach, och lokala webbläsarprov är gröna. Se QA_CHECKLIST.md. Etiketterade inspelningar med riktiga personer saknas.

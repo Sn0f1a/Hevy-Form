@@ -106,3 +106,11 @@ Motion 4.3.0 är en separat analysversion. Bevara appens och Hevy-anslutningens 
 Bekräfta vändningen med en närliggande observation. Kräv stöd även för en återgång så att ett enstaka felaktigt sträckt arm- eller benläge mitt i en rörelse inte börjar nästa rep. Använd tid i sekunder för beslut och låt vinkelmarginalen för närliggande prov bero på tiden mellan dem. Mät utgångsläge och riktning för aktuell profil. En fullföljd cykel enligt dessa regler säger inget säkert om full anatomisk rörelsebana, kontakt med stång eller godkänd tävlingsrepetition.
 
 Behåll korta rörelser med observerad återgång som möjliga delrepetitioner utanför huvudräknaren. Låt statiska intervall börja automatiskt och acceptera en liten variation efter inträde. Avbryt vid utebliven observation, motstridiga sidor eller förlorad position. Redovisa tidsspann, sammanlagd tid i accepterade intervall och längsta sammanhängande tid separat. Alla tids- och vinkelgränser är experimentella produktval.
+
+## 5.2–5.3 · Underlag för råd
+
+Referens för denna ändring är 3edc482. public/coach-feedback.mjs väljer en prioriterad observation ur uppmätta intervall. Samma tid används i översikt, tidslinje och rapport. Behåll knäböjens detaljer och dess specifika råd vid stabil mätning. Jämför tid, rörelseutslag och eventuell handledsförskjutning bara när underlaget är jämförbart. Vid mindre än 70 procent tidsmässig täckning prioriteras kameravägledning. Varken detta värde eller övriga marginaler är kliniskt validerade.
+
+Låt en tydligt avvikande synlig armbågsvinkel hindra tidtagning av fel plankvariant. Vid saknad handled kan kroppslinjen fortfarande följas med en tydlig begränsning i resultatet. Blanda inte vinkelstatistik där mätpunkten växlat mellan knä och fotled. Kalla resultatet tid i observerad position. Underlagskontakt, kraft, anatomisk symmetri och säkerhet kan inte fastställas med dessa regler.
+
+Behåll nivåerna Motion och Basic. En lyckad syntetisk körning berättigar inte till uppflyttning av en övning. Appen behåller 4.3.28 och rapportformatet för denna förhandsversion använder Motion 4.3.0. Inga ändringar av inloggning, synk eller data hos Hevy.

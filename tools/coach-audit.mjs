@@ -30,3 +30,40 @@ example('Disagreement','Push-up',series([...start,...rep]).map(f=>({...f,other:p
 example('Missing landmarks','Push-up',cycles(12).map(f=>({...f,points:f.points.map(q=>({...q,visibility:.29}))})));
 example('Short gap','Forearm plank',series([...Array(11).fill(0),null,null,...Array(11).fill(0)],'plank'));
 example('Low confidence','Forearm plank',Array.from({length:24},(_,i)=>({t:i/10,points:landmarks(pose(0,'plank'),null,.15)})));
+
+// Additional robustness probe. The sequence lengths, mirror direction, noise
+// and per-frame cadence vary. These synthetic values are not detector data.
+let seed=35791;
+const noise=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/2**32)*2-1;
+let matched=0,all=0;
+for(const [name,kind,top,turn] of matrix){
+  const misses=[];
+  for(const hz of [6,9,13,19,25]){
+    for(const mirror of [false,true]){
+      const periods=[1.49,2.13,1.22];
+      let t=0;
+      const samples=[];
+      const perturb=p=>p.map(([x,y])=>[(mirror?640-x:x)+noise()*1.8,y+noise()*1.8]);
+      for(const seconds of periods){
+        const begin=t+.41;
+        while(t<begin+seconds){
+          const q=Math.max(0,(t-begin)/seconds);
+          const p=pose(top+(turn-top)*(1-Math.cos(2*Math.PI*q))/2,kind);
+          samples.push({t,points:landmarks(perturb(p),perturb(p))});
+          t+=(1+noise()*.14)/hz;
+        }
+      }
+      for(let j=0;j<hz/2;j++){
+        const p=pose(top,kind);
+        samples.push({t,points:landmarks(perturb(p),perturb(p))});
+        t+=1/hz;
+      }
+      const result=run(name,samples);
+      if(result.rows.length===3&&result.partials.length===0)matched++;
+      else misses.push({hz,mirror,reps:result.rows.length,partials:result.partials.length});
+      all++;
+    }
+  }
+  if(misses.length)console.log(name,misses);
+}
+console.log('Three cycles with position noise and cadence jitter, correct counts:',matched,'/',all);

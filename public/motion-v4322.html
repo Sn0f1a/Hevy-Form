@@ -261,6 +261,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </main>
 <script type="module">
 import {createTracker,timeCoverage,holdMetrics} from '/coach-counter.mjs?v=1';
+import {coachFeedback,comparablePaths} from '/coach-feedback.mjs?v=1';
 const $=s=>document.querySelector(s),el=id=>$('#'+id),v=$('video'),canvas=$('canvas'),ctx=canvas.getContext('2d');
 const show=(id,on=true)=>el(id).hidden=!on, say=t=>el('status').textContent=t;
 const groups=[
@@ -288,9 +289,17 @@ function features(p){
  const tilt=(u,z)=>Math.atan2(Math.abs(u[1]-z[1]),Math.abs(u[0]-z[0]))*180/Math.PI;
  return {elbow,hip,knee,line,tilt:tilt(s,a),leg:tilt(h,a),trunk:tilt(s,h),up:a[1]<s[1],over:w[1]<s[1]}
 }
+// Reject a clearly mismatched visible arm position. A missing wrist can
+// support timing of the body line, but cannot identify the type of support.
+function plankArmMatches(m,margin=0){
+ if(!Number.isFinite(m.elbow))return true
+ if(name==='Forearm plank')return m.elbow<150+margin
+ if(name==='High plank')return m.elbow>120-margin
+ return true
+}
 function shape(m,margin=0){
  switch(key){
- case 'plank':return m.line<18+margin&&m.tilt<35+margin;
+ case 'plank':return m.line<18+margin&&m.tilt<35+margin&&plankArmMatches(m,margin);
  case 'lever':return m.tilt<23+margin&&m.line<18+margin&&m.elbow>145-margin;
  case 'hand':return m.up&&m.tilt>65-margin&&m.elbow>145-margin&&m.line<22+margin;
  case 'lsit':return m.leg<25+margin&&m.knee>145-margin&&Math.abs(m.hip-90)<30+margin;
@@ -340,7 +349,6 @@ function foot421(pts,i){
 }
 function setupSquat(f,other,foot){
  const [s,,,h,k,a]=f.p
- f.side=side
  f.leg=dist42(k,a)+dist42(h,k)
  f.height=(a[1]-h[1])/f.leg
  f.foot=foot
@@ -367,7 +375,7 @@ function evaluateSquat(r){
  const all=frames.filter(f=>f.t>=r.start&&f.t<=r.end)
  const seg=all.filter(f=>f.sq&&!f.dispute)
  const low=seg.filter(f=>Math.abs(f.t-r.at)<=.19)
- const stable=seg.length>=5&&seg.length>=all.length*.8&&!seg.some((f,i)=>i&&f.t-seg[i-1].t>.25)
+ const stable=!r.uncertain&&seg.length>=5&&seg.length>=all.length*.8&&!seg.some((f,i)=>i&&f.t-seg[i-1].t>.25)
  const ref=rows.filter(q=>q.sq?.stable).slice(0,3)
  const prev=ref.length>=2?med(ref.map(q=>q.sq.bend)):null
  const bend=r.origin-r.extreme
@@ -420,7 +428,7 @@ function compare421(f,r){
  mark421(f,'torso','More forward lean here. Compare with your earlier reps.')
  }
 }
-function squatReview(c,coverage){
+function squatReview(c){
  const list=rows.map((r,i)=>({...r.sq,i:i+1}))
  report.squat=list
  const reliable=list.filter(q=>q.stable)
@@ -437,33 +445,24 @@ function squatReview(c,coverage){
  if(q.flags.length)b.style.color='#ffc275'
  details.append(b)
  }
- c.limits=['Torso tilt describes the shoulder–hip line. Spinal curvature, bracing and foot pressure cannot be verified.']
- if(demo)c.limits.unshift('Simulated tracking data for testing only.')
  if(measured.length<list.length)c.limits.unshift('The torso could not be assessed throughout. Keep your shoulders and hips in view.')
- if(coverage<70||!reliable.length){
- c.headline='Limited view of this set';c.focus='Check your camera position';c.good='The camera could not follow enough of the movement for a technique comparison.';c.why='Some parts of the movement were unclear.';c.action='Film from the side with shoulders, hips, knees and ankles visible.';c.moment=null;return
- }
+ c.limits.push('Torso tilt describes the shoulder–hip line. Spinal curvature and bracing cannot be verified.')
+ if(c.limited||!reliable.length)return
  const guides={
  rise:['Let your chest and hips rise together','Your hips appeared to move upward before your shoulders as you came out of the bottom.','Try a slower turnaround at a comfortable depth. Watch whether your shoulders and hips start rising together.'],
  lean:['Review your torso position','At similar knee bend, your torso tilted further forward than in the first few reps. Some forward lean is normal.','Compare the highlighted rep with an early one. If the change was unintentional, slow the descent and repeat your usual comfortable torso position.'],
- range:['Check the shorter reps','The highlighted reps used a shorter knee bend. They still count as movement attempts.','If you intended the same depth, use a comfortable, repeatable turnaround. Review a short rep beside an earlier one.'],
+ range:['Check the shorter reps','The highlighted reps showed less knee bend than earlier in the set.','If you intended the same depth, use a comfortable, repeatable turnaround. Review a short rep beside an earlier one.'],
  heel:['Check your foot position','The angle between the heel and toes changed. Camera perspective can affect this reading.','Replay the foot movement. If your heel lifted unintentionally, try a comfortable range where your whole foot stays supported.']
  }
  const findings=Object.keys(guides).map(kind=>({kind,items:reliable.filter(q=>q.flags.some(f=>f.kind===kind))})).filter(x=>x.items.length).sort((a,b)=>b.items.length-a.items.length)
- const short=findings.find(g=>g.kind==='range')?.items.length||0
- c.headline=list.length+' squat attempts'+(short?' · '+short+' shorter':'')
- c.good='You returned to the starting position in '+list.length+' tracked '+(list.length===1?'rep.':'reps.')
- if(reliable.length>=3&&Math.max(...reliable.slice(0,3).map(q=>q.bend))-Math.min(...reliable.slice(0,3).map(q=>q.bend))<10)c.good+=' Your first three readable reps reached a similar knee bend.'
- if(!findings.length){
- if(c.focus==='Repeat a controlled movement')c.why='No repeated change stood out in the parts I could compare. Review the turnaround to check whether the depth matches your goal.'
- return
- }
+ if(!findings.length)return
+ c.headline='Review the squat turnaround.'
  const first=findings[0],item=first.items[0]
  ;[c.focus,c.why,c.action]=guides[first.kind]
  c.moment=item.flags.find(f=>f.kind===first.kind).at
  c.why+=' Review '+(first.items.length>1?'reps ':'rep ')+first.items.map(q=>q.i).join(', ')+'.'
  if(findings.length>1)c.why+=findings[1].kind==='range'?' The knee bend was also shorter.':' A second change is marked in the timeline.'
- c.evidence=findings.map(g=>({type:g.kind,reps:g.items.map(q=>q.i)}))
+ c.evidence=findings.map(g=>({type:g.kind,reps:g.items.map(q=>q.i),time:g.items[0].flags.find(f=>f.kind===g.kind).at}))
 }
 
 function draw(f){
@@ -502,7 +501,7 @@ const profiles={
  'Squat (barbell)':['back','Show hips, knees and ankles from the side. Include your shoulders for more posture context. Start standing. The bar is not tracked.','back-squat','Descend','Stand'],
  'Pull-up':['pull','Show shoulders, elbows and wrists. Include hips and legs to review swing and body position. Bar clearance cannot be verified.','strict-pull-up','Pull','Return'],
  'Bar muscle-up (strict)':['muscle','Start hanging. Allow space above the bar for the press. This estimates transitions, not strictness or bar contact.','strict-bar-muscle-up','Pull','Support'],
- 'Forearm plank':['plank','Show shoulder, elbow, hip and at least the knee. Include the feet for full-body alignment.','https://www.acefitness.org/resources/everyone/exercise-library/32/front-plank/','Hold','Release']
+ 'Forearm plank':['plank','Film from the side. Include your shoulder, elbow, hip and knee. Show your wrist to check arm position and your feet for full-body alignment.','https://www.acefitness.org/resources/everyone/exercise-library/32/front-plank/','Hold','Release']
 }
 let profile,variant,loader=0,stamp,pace=[]
 function setup41(){
@@ -592,6 +591,7 @@ function placement42(f){
  if(Math.min(left,1-right,top,1-bottom)<.025)return 'Move a little farther away from the camera.'
  if(left+right<.65||left+right>1.35)return 'Move toward the centre of the frame.'
  if(key==='muscle'&&top<.28)return 'Leave more space above the bar.'
+ if(key==='plank'&&!plankArmMatches(f.m))return 'Check the plank variation and show your elbow and wrist from the side.'
  if(profile?!f.init:hold?!shape(f.m):Math.sign(peak-base)*(f.m[metric]-base)>10)return 'Move into the starting position.'
  return f.cropped?'Movement visible. Some technique checks will be limited. Tap record when ready.':'Framing looks ready. Tap record when ready.'
 }
@@ -681,10 +681,10 @@ function motion41(t,p,other,visibleOnly,foot){
  const dispute=bilateral&&dual&&diff>32
  if(bilateral&&dual&&diff<15)m[metric]=angle*.7+otherAngle*.3
  const x=m[metric],lift=(w[1]-s[1])/torso
- const init=!profile?(hold?shape(m):Math.sign(peak-base)*(x-base)<=0):key==='plank'?m.line<18:key==='muscle'||key==='pull'?lift<-.53&&x>142:key==='bench'?x>145&&lift<-.52:x>145
+ const init=!profile?(hold?shape(m):Math.sign(peak-base)*(x-base)<=0):key==='plank'?shape(m):key==='muscle'||key==='pull'?lift<-.53&&x>142:key==='bench'?x>145&&lift<-.52:x>145
  const xs=core.map(j=>p[j][0]/canvas.width),ys=core.map(j=>p[j][1]/canvas.height)
  const framed=!canvas.width||Math.min(...xs,...ys)>.025&&Math.max(...xs,...ys)<.975&&Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))>.24&&(key!=='muscle'||Math.min(...ys)>.28)
- const f={t,p,m,dual,diff,dispute,init,lift,scope,hipOffset,cropped,visible,measuredScale:Number.isFinite(measuredTorso),wrist:Number.isFinite(measuredTorso)?(w[0]-s[0])/measuredTorso:NaN,label:Math.round(x)+'° '+metric,text:'Tracking movement.',bad:false}
+ const f={t,p,m,side,dual,diff,dispute,init,lift,scope,hipOffset,cropped,visible,measuredScale:Number.isFinite(measuredTorso),wrist:Number.isFinite(measuredTorso)?(w[0]-s[0])/measuredTorso:NaN,label:Math.round(x)+'° '+metric,text:'Tracking movement.',bad:false}
  if(!profile){
   Object.assign(f,feedback(m))
   if(cropped){f.text='Movement visible. Some technique checks are limited.';f.bad=false}
@@ -694,7 +694,15 @@ function motion41(t,p,other,visibleOnly,foot){
  if(dispute){f.text='The two sides disagree. Check the camera angle.';f.init=false}
  if(mode==='preview'){f.init=f.init&&framed;return}
  issues42(f)
- if(hold)f.inPosition=shape(m,tracker.active?3:0)
+ if(hold){
+  const margin=tracker.continuingAt(t)?3:0
+  f.inPosition=shape(m,margin)
+  if(key==='plank'&&!plankArmMatches(m,margin)){
+   f.armMismatch=true
+   f.text='Check the plank variation. Keep your elbow and wrist visible from the side.'
+   f.issue=null;f.bad=false
+  }
+ }
  const r=tracker.observe(f)
  if(squat&&!dispute){
   const candidate=r||tracker.active
@@ -921,6 +929,12 @@ function review(){
  const events=el('events');events.replaceChildren();
  function add(t,text){report.moments.push({time:t,feedback:text});const b=document.createElement('button');b.className='event';b.dataset.t=t;b.textContent=fmt(t)+'  ·  '+text;b.onclick=()=>{pause();jump(t);el('stage').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})};events.append(b)}
  const notes=[];report.moments=[];
+ const c=coachFeedback({key,metric,rows,frames,partials,timing,coverage,demo})
+ show('squat421',isSquat())
+ if(isSquat())squatReview(c)
+ report.coaching=c
+ report.summary=[c.headline,c.good,c.focus,c.why,c.action,...c.limits].join(' ')
+ renderCoach42(c)
  for(const r of partials)add(r.at,'Possible partial · '+Math.round(r.travel)+'° of '+metric+' movement · excluded from the count');
  if(hold)for(const r of rows){
   const reason={tracking:'Tracking interrupted',position:'Position changed',camera:'Camera orientation changed'}[r.reason];
@@ -928,35 +942,33 @@ function review(){
  }
  if(orientationChanges422)notes.push('Camera frame dimensions changed during the set. Counting restarted at each change; pause movement while repositioning the phone.');
  if(coverage<70)notes.push('Movement tracking was intermittent. Refilm with the required joints in view.');
- if(hold&&rows.length&&coverage>=70){for(let i=1;i<rows.length;i++){const gap=frames.find(f=>f.t>rows[i-1].end&&f.t<rows[i].start&&f.bad);if(gap)add(gap.t,'Position changed · '+gap.text)}}
- if(!rows.length&&!partials.length)notes.push('No complete '+(hold?'hold':'cycle')+' detected. Check the exercise selection and framing.');
- if(coverage>=70&&!hold&&rows.length>=3&&!rows.some(r=>r.uncertain)){
- const a=rows[0],b=rows.at(-1),d=(b.extreme-a.extreme)*(peak>base?1:-1);
- notes.push('First to last rep · '+Math.round(a.extreme)+'° to '+Math.round(b.extreme)+'° at the '+metric+'. '+(d< -10?'The final rep covered less of the target range. Compare both moments and aim for repeatable movement.':Math.abs(d)<=8?'The two end positions were similar.':'The final rep reached further into the target range.'));
- const change=times.at(-1)/times[0];if(change>1.3||change<.7)notes.push('The last rep took '+times.at(-1).toFixed(1)+' s versus '+times[0].toFixed(1)+' s on the first. Review whether the tempo change was intentional.')
+ if(!hold&&coverage>=70&&rows.length>=3&&!rows.some(r=>r.uncertain||r.sq&&!r.sq.stable)){
+  notes.push('First and last rep · '+times[0].toFixed(1)+' s and '+times.at(-1).toFixed(1)+' s.'+
+   (key==='muscle'?'':' '+Math.round(rows[0].extreme)+'° and '+Math.round(rows.at(-1).extreme)+'° at the '+metric+' turn.'))
  }
+ if(!rows.length&&!partials.length)notes.push('No complete '+(hold?'hold':'cycle')+' detected. Check the exercise selection and framing.');
  let flagged=0;
  for(const [i,r] of rows.entries()){if(coverage<70)break;
  const seg=good.filter(f=>f.t>=r.start&&f.t<=r.end);if(!seg.length)continue;
  const target=seg.reduce((a,b)=>Math.abs(a.t-r.at)<Math.abs(b.t-r.at)?a:b);
- if(r.uncertain){add(target.t,'Rep '+(i+1)+' · Tracking interruption. Check the replay before comparing tempo or range.');continue}
+ if(r.uncertain||r.sq&&!r.sq.stable){add(target.t,'Rep '+(i+1)+' · Limited tracking. Check the replay before comparing tempo or range.');continue}
  if(r.sq)for(const issue of r.sq.flags)add(issue.at,'Rep '+(i+1)+' · '+issue.txt)
- const bad=seg.filter(x=>x.bad&&!r.sq);
- const repeated=bad.length>=3&&bad.length>=seg.length*.25&&bad.at(-1).t-bad[0].t>=.25
+ const repeated=c.evidence.some(e=>e.reps?.includes(i+1));
  if(repeated){flagged++;r.flagged=true}
  add(target.t,(hold?'Hold ':'Rep ')+(i+1)+' · '+times[i].toFixed(1)+' s · '+(hold?'Measured hold position':key==='muscle'?'Review pull-to-support transition':'Turning point of movement')+(repeated?' · Review body position':''));
  for(const [t,desc] of r.steps||[])if(Math.abs(t-target.t)>.08||key==='muscle')add(t,desc);
- if(repeated&&!target.bad)add(bad[Math.floor(bad.length/2)].t,'Review · '+bad[Math.floor(bad.length/2)].text)
  }
- if(flagged)notes.push('Review the highlighted positions in '+flagged+' of '+rows.length+' cycles. Tap a timestamp to pause there.');
- else if(rows.length)notes.push('Tap a timestamp to inspect your position. Replay at ½× to compare the transitions.');
+ if(Number.isFinite(c.moment)&&!report.moments.some(e=>Math.abs(e.time-c.moment)<.001))add(c.moment,c.focus)
+
+ if(flagged)notes.push('Review the highlighted positions in '+flagged+' of '+rows.length+(hold?' holds.':' reps.')+' Tap a timestamp to pause there.');
+ else if(rows.length&&coverage>=70)notes.push('Tap a timestamp to inspect your position. Replay at ½× to compare the transitions.');
  Array.from(events.children).sort((a,b)=>a.dataset.t-b.dataset.t).forEach(b=>events.append(b))
  report.moments.sort((a,b)=>a.time-b.time)
  show('save',!demo&&!!rows.length&&coverage>=70);report.dualFrames=good.filter(f=>f.dual).length
  report.disputedFrames=frames.filter(f=>f.dispute).length
  notes.unshift('Model · '+report.model+'. '+(profile?'Both sides usable in '+report.dualFrames+' frames. '+report.disputedFrames+' conflicting frames excluded. ':''))
- if(key==='bench'&&rows.length&&coverage>=70&&rows.every(r=>Number.isFinite(r.path)))notes.push('Wrist position relative to shoulder at deepest elbow bend, in torso lengths (positive = screen right) · '+rows.map(r=>r.path.toFixed(2)).join(' / '))
- summary(coverage,notes,flagged,times,good);show('export',true);sync(0);
+ if(key==='bench'&&coverage>=70&&comparablePaths(rows))notes.push('Wrist position relative to shoulder at deepest elbow bend, in torso lengths (positive = screen right) · '+rows.map(r=>r.path.toFixed(2)).join(' / '))
+ summary(coverage,notes,times);show('export',true);sync(0);
  if(!demo){if(v.readyState)v.currentTime=0;else v.addEventListener('loadedmetadata',()=>{if(mode==='review')v.currentTime=0},{once:true})}
  historyList()
 }
@@ -1072,158 +1084,11 @@ function tab(i){
  show('events',i===1);show('advanced',i===2);show('tip',i===0);show('overview42',i===0)
 }
 Array.from(el('tabs').children).forEach((b,i)=>b.onclick=()=>tab(i))
-const guides42={
- push:{action:'Brace your stomach and gently tighten your glutes before lowering. Let your chest and hips rise together.',why:'A steadier body position makes it easier to repeat the intended press.',limit:'Chest-to-floor distance, grip and shoulder comfort cannot be verified from body points.'},
- knees:{action:'Keep the line from your shoulders to your knees steady as you lower and press.',why:'A repeatable body position makes each press easier to compare.',limit:'The camera cannot verify your contact with the floor.'},
- pike:{action:'Set a comfortable hip height and keep it steady. Lower and press without repeatedly changing the shape of your body.',why:'A consistent setup helps you compare the pressing range between reps.',limit:'Hip height depends on your proportions and variation; there is no single correct angle.'},
- inverted:{action:'Move slowly through a range you can control. Review the head, hands and torso in the playback before progressing.',why:'A repeatable path makes the next set easier to assess.',limit:'Balance, assistance, surface contact and head clearance are not verified.'},
- dip:{action:'Use the same comfortable torso position on each repetition. Pause at the top if you need to reset.',why:'A consistent torso position helps you repeat the intended dip variation.',limit:'Grip, shoulder comfort and bar or bench contact cannot be verified.'},
- pull:{action:'Begin each rep from a controlled hang and pull without deliberately building swing. Lower under control.',why:'A consistent starting position makes consecutive pulls comparable.',limit:'Chin clearance, grip and leg swing outside the frame cannot be verified.'},
- row:{action:'Set a repeatable body position before pulling. Keep the torso steady while bringing yourself toward the handles.',why:'Maintaining the setup makes it easier to compare the range between reps.',limit:'The camera cannot confirm chest-to-bar contact or support position.'},
- squat:{action:'Use a comfortable, repeatable depth. Keep your feet stable and rise smoothly from the bottom.',why:'Repeating the same position helps you compare your squat across the set.',limit:'This side view cannot confirm knee tracking across the toes, balance or exact squat depth.'},
- back:{action:'Set your stance before the lift. Aim for a comfortable, repeatable depth and a steady ascent.',why:'Consistency helps you compare your repetitions at the same load.',limit:'The actual bar position, foot pressure, front-view knee alignment and precise depth are not measured.'},
- single:{action:'Use a range where you can stay balanced and smoothly return to the start.',why:'A steady repetition makes your range easier to compare.',limit:'Balance and load on the working foot cannot be verified.'},
- lunge:{action:'Reset your stance between reps if needed. Lower and rise at a pace you can control.',why:'Keeping the setup consistent helps you compare the working side.',limit:'Foot pressure and front-view alignment are not measured.'},
- bench:{action:'In a comfortable warm-up set, practise repeating your lowering position and press smoothly from there. Use appropriate safeties or a spotter.',why:'A steady setup and repeatable path make each press easier to compare.',limit:'The wrist is only a proxy for the bar. Grip, bar contact, arch, leg drive and safety cannot be confirmed.'},
- muscle:{action:'Review the high pull, transition and press in slow motion. Practise a controlled transition with suitable assistance if needed.',why:'Separating these phases helps you locate where the sequence changes.',limit:'Bar contact, strict versus kipping technique, grip and control on the return are not verified.'},
- plank:{action:'Hold a comfortable position with your shoulders, hips and feet aligned. Reset when you can no longer maintain the position.',why:'A repeatable body position makes the hold easier to compare.',limit:'Breathing, abdominal tension and pain cannot be measured from the camera.'},
- raise:{action:'Start from a steady position and raise your legs through a range you can control.',why:'A consistent start makes the movement easier to compare.',limit:'The camera cannot verify assistance, grip or abdominal tension.'},
- tuck:{action:'Keep the movement deliberate as you draw your knees in and return.',why:'A steady pace makes consecutive movements comparable.',limit:'The camera cannot measure muscle tension or support.'},
- sit:{action:'Use a range and pace you can comfortably repeat, without rushing the return.',why:'Compare the same start and end position across reps.',limit:'Muscle tension and spinal loading cannot be determined.'},
- bridge:{action:'Lift smoothly, pause briefly at a comfortable top position and lower under control.',why:'A steady top position helps you compare each repetition.',limit:'Foot pressure, muscle activation and external load are not assessed.'},
- lever:{action:'Use a progression you can hold under control. Try to repeat the same body position.',why:'A consistent shape makes hold duration comparable.',limit:'Grip, assistance, contact and exact force are not measured.'},
- hand:{action:'Use a safe progression and review your balance and body line in the video.',why:'Repeating a stable setup makes comparisons more useful.',limit:'Balance and hand pressure cannot be verified.'},
- lsit:{action:'Keep the chosen leg position steady and reset when it changes.',why:'A consistent position makes hold duration comparable.',limit:'Hand support and muscular tension cannot be measured.'},
- wall:{action:'Repeat the same foot placement and hold at a comfortable depth.',why:'This makes your holds comparable.',limit:'Wall contact and foot pressure cannot be verified.'},
- hang:{action:'Review your start position and aim for a controlled, repeatable hold.',why:'Consistent setup makes hold duration comparable.',limit:'Grip security and shoulder tension cannot be measured.'},
- hollow:{action:'Choose a manageable body position and try to hold it steadily.',why:'Consistency makes the duration easier to compare.',limit:'Back contact with the floor and abdominal tension cannot be measured.'}
-}
-const issueGuides42={
- hip_low:{title:'Keep your hips from dropping',why:'Your hips moved below the visible body line. That changes the position you are pressing or holding from.',action:'Gently brace your stomach and glutes before starting. Let your hips follow your shoulders. Keep the movement comfortable.'},
- hip_high:{title:'Keep your hips level with your torso',why:'Your hips rose above the visible body line during the movement.',action:'Bring your hips down slightly and keep your torso steady. Try one slow repetition before continuing.'},
- alignment:{title:'Keep your body position steady',why:'The alignment of the visible body segments changed during the movement.',action:'Set a comfortable starting position and move your shoulders and hips together.'}
-}
 const pct42=(n,d)=>Math.round(n*100/Math.max(1,d))
 const middle42=a=>a[Math.floor(a.length/2)]
-function summarize42(coverage,good,rows,times){
- const guide=guides42[key]||{action:'Repeat the movement at a comfortable, controlled pace.',why:'Consistent movement makes comparison easier.',limit:'Only visible movement is assessed.'}
- const partial=pct42(good.filter(f=>f.cropped).length,good.length)
- const completeLine=pct42(good.filter(f=>f.scope==='body').length,good.length)
- const count=rows.length
- const result={headline:'',good:'',focus:'',why:'',action:'',moment:null,limits:[],evidence:[],partial,completeLine}
- const plausible=coverage>=70&&count>0
- if(demo)result.limits.push('This is a simulated set, not a real training video.')
- if(partial>=20){
- let msg='Some joints were outside the frame. The count is based on the visible movement.'
- if(['push','plank','row'].includes(key)&&completeLine<70)msg='The lower body was not visible throughout. Full shoulder-to-ankle alignment could not be assessed.'
- if(['bench','pull','muscle','dip'].includes(key))msg='A close-up can track the arms. Lower-body position and equipment contact may be unassessable.'
- if(['squat','back','single','lunge'].includes(key))msg='The legs were visible, but some upper-body details could not be assessed.'
- result.limits.push(msg)
- }
- result.limits.push(guide.limit)
- if(!plausible){
- result.headline=count?'Only part of this set was clear.':'No complete movement was confirmed.'
- if(count)result.good='I detected '+count+' '+(hold?'hold interval(s)':'movement cycle(s)')+' in the usable parts of the clip.'
- else result.good=coverage>=70?'I could follow the visible body points, but the selected movement did not complete its tracking pattern.':'Too much of the movement was outside the frame or unclear.'
- result.focus='Make the next clip easier to assess'
- result.why='Missing or conflicting observations can change what I can reliably measure.'
- result.action=coverage>=70?'Show the starting position, complete one comfortable movement, then return to the start. Confirm that the selected exercise matches the video.':'Film from the side with the required joints visible. Improve lighting if the visible points keep disappearing. '+(key==='push'||key==='bench'||key==='pull'?'Keep shoulders, elbows and wrists in view.':'Follow the exercise-specific framing guide.')
- return result
- }
- result.headline=hold?'Your hold is ready to review.':key==='muscle'?'Your pull-to-support sequence is ready.':'Here’s what stood out in your set.'
- const productive=times.filter(Number.isFinite)
- const range=rows.map(r=>r.extreme).filter(Number.isFinite)
- const steady=productive.length>=3&&Math.max(...productive)-Math.min(...productive)<=Math.max(.4,median41(productive)*.25)
- if(hold)result.good='I tracked a continuous '+Math.max(...times).toFixed(1)+'-second hold.'+(key==='plank'&&completeLine>=70?' Your shoulders, hips and ankles stayed close to one line in the measured interval.':' This covers the position I could see.')
- else{
- const type=key==='muscle'?'pull-to-support sequence':partial>=20?(['squat','back','single','lunge'].includes(key)?'leg movement cycle':['push','pull','bench','dip','row','pike','knees','inverted'].includes(key)?'arm movement cycle':'visible movement cycle'):'movement cycle'
- result.good='I detected '+count+' '+type+(count===1?'':'s')+'.'
- if(steady)result.good+=' You kept a similar rhythm across them.'
- else if(range.length>=3&&Math.max(...range)-Math.min(...range)<=10)result.good+=' You reached similar turning positions across the set.'
- }
- // Only use recurring, visible, confident observations; a moment alone is not a diagnosis.
- const assess=good.filter(f=>f.scope&&!f.dispute&&Number.isFinite(f.m.line))
- const groups=new Map()
- for(const f of assess){
- if(!f.issue)continue
- if(!hold&&!rows.some(r=>r.start<=f.t&&f.t<=r.end))continue
- if(!groups.has(f.issue))groups.set(f.issue,[])
- groups.get(f.issue).push(f)
- }
- let chosen=null
- for(const [id,arr] of groups){
- const runs=[];let run=[]
- for(const f of arr){
- if(run.length&&f.t-run.at(-1).t>.23){runs.push(run);run=[]}
- run.push(f)
- }
- if(run.length)runs.push(run)
- const sustained=runs.filter(r=>r.length>=3&&r.at(-1).t-r[0].t>=.25).flat()
- const affected=rows.filter(r=>{
- const local=assess.filter(f=>f.t>=r.start&&f.t<=r.end)
- const seen=sustained.filter(f=>f.t>=r.start&&f.t<=r.end)
- return seen.length>=3&&local.length&&seen.length/local.length>=.22
- })
- if((affected.length||hold&&sustained.length>=Math.max(3,Math.ceil(assess.length*.12)))&&(!chosen||sustained.length>chosen.frames.length))chosen={id,frames:sustained,affected:affected.length}
- }
- if(chosen){
- const detail=issueGuides42[chosen.id],f=middle42(chosen.frames)
- result.focus=detail.title;result.action=detail.action;result.why=detail.why+(chosen.affected&&!hold?' I saw this in '+chosen.affected+' of '+count+' tracked repetitions.':'')
- if(chosen.frames.some(f=>f.scope!=='body')){result.why+=' This is based on the visible shoulder-to-knee segment where ankles were out of view.'}
- result.moment=f.t
- result.evidence.push({type:'alignment',time:f.t,frames:chosen.frames.length,scope:f.scope})
- }
- if(!result.focus&&!hold&&count>=3&&range.length===count&&key!=='muscle'){
- const n=Math.max(1,Math.floor(count/3))
- const early=median41(range.slice(0,n)),late=median41(range.slice(-n)),delta=(late-early)*Math.sign(peak-base)
- if(delta<-15||delta>15){
- result.focus=delta<-15?'Keep the movement range repeatable':'Review the change in range'
- result.why=delta<-15?'The later repetitions stopped sooner than the earlier ones. Check whether that was intentional or whether the position changed.':'The later repetitions went further into the movement. Check whether you meant to change the range.'
- result.action=guide.action;result.moment=rows.at(-1).at;result.evidence.push({type:'range-change',early,late})
- }
- }
- if(!result.focus&&key==='bench'&&count>=3&&rows.every(r=>Number.isFinite(r.path))){
- const paths=rows.map(r=>r.path)
- if(Math.max(...paths)-Math.min(...paths)>.22){
- const center=median41(paths),idx=paths.reduce((j,v,i)=>Math.abs(v-center)>Math.abs(paths[j]-center)?i:j,0)
- result.focus='Repeat your lowering position';result.why='At the turning point, the wrist position shifted relative to the shoulder. The bar is not tracked, so compare those frames before changing technique.'
- result.action=guide.action;result.moment=rows[idx].at;result.evidence.push({type:'wrist-path',variation:Math.max(...paths)-Math.min(...paths)})
- }
- }
- if(!result.focus&&!hold&&count>=3&&['bench','push','back','squat','pull'].includes(key)){
- const phases=rows.map(r=>key==='pull'?r.at-r.start:r.end-r.at)
- const n=Math.max(1,Math.floor(count/3)),early=median41(phases.slice(0,n)),late=median41(phases.slice(-n))
- if(early>.1&&late>early*1.5&&late-early>.25){
- result.focus='Review the slower '+(key==='pull'?'pull':key==='back'||key==='squat'?'ascent':'press')
- result.why='The lifting phase took longer later in the set. That is an observation about timing; the video alone cannot determine the cause.'
- result.action='Review the earlier and later lifts side by side. Keep your intended range and a comfortable, controlled movement. If needed, use a manageable load or progression.'
- result.moment=rows.at(-1).at;result.evidence.push({type:'lifting-phase',early,late})
- }
- }
- if(!result.focus&&!hold&&count>=3&&key!=='muscle'){
- const n=Math.max(1,Math.floor(count/3))
- const early=median41(times.slice(0,n)),late=median41(times.slice(-n))
- if(late>early*1.35&&late-early>.25||late<early*.7&&early-late>.25){
- result.focus='Keep your pace deliberate'
- result.why='The later repetitions were '+(late>early?'slower':'faster')+' than the early ones. A tempo change can be intentional or can make the positions harder to repeat.'
- result.action='Pause briefly to reset if needed. Use a comfortable pace you can control through the whole movement.';result.moment=rows.at(-1).start;result.evidence.push({type:'timing',early,late})
- }
- }
- if(!chosen&&['push','row','plank'].includes(key)&&assess.length>=10&&assess.filter(f=>f.scope==='body'&&f.m.line<=18).length/assess.length>=.85&&!hold)result.good+=' Your visible body line stayed steady in most of the readable frames.'
- if(!result.focus){
- if(hold&&count>1){
- result.focus='Review where the hold was interrupted';result.why='The position was captured in separate intervals. The change could come from movement or a brief tracking gap.';result.action=guide.action;result.moment=rows[0].end
- }else if(key==='muscle'){
- result.focus='Review the transition';result.why=guide.why;result.action=guide.action;result.moment=rows[0].steps?.find(s=>s[1]==='Transition')?.[0]??rows[0].at
- }else{
- result.focus='Repeat a controlled '+(hold?'hold':'movement');result.why='The visible measurements did not establish a clear recurring technique issue. '+guide.why;result.action=guide.action;result.moment=rows[0].at
- }
- }
- return result
-}
 function renderCoach42(result){
  el('tip').textContent=result.headline
- el('goodtitle42').textContent=result.headline.startsWith('No complete')||result.headline.startsWith('Only part')?'What I could see':'What went well'
+ el('goodtitle42').textContent=result.limited?'What I could see':'What went well'
  el('good42').textContent=result.good
  el('focus42').textContent=result.focus
  el('why42').textContent=result.why
@@ -1234,14 +1099,8 @@ function renderCoach42(result){
  el('moment42').onclick=()=>{if(mode==='review'&&Number.isFinite(result.moment)){pause();jump(result.moment);el('stage').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}}
 }
 
-function summary(coverage,notes,flagged,times,good){
+function summary(coverage,notes,times){
  tab(0)
- const c=summarize42(coverage,good,rows,times)
- show('squat421',isSquat())
- if(isSquat())squatReview(c,coverage)
- report.coaching=c
- report.summary=[c.headline,c.good,c.focus,c.why,c.action,...c.limits].join(' ')
- renderCoach42(c)
  const vis=el('visibility42');vis.replaceChildren()
  const box=(label,value)=>{const a=document.createElement('div'),b=document.createElement('b');b.textContent=value;a.append(b,document.createTextNode(label));vis.append(a)}
  if(hold&&rows.length){

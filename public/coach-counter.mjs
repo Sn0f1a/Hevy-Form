@@ -113,13 +113,13 @@ export function createTracker({key,metric,base,peak,profile}) {
       Math.abs(s.t-r.at)<=.3 && s.diff>=travel*.58 && (!r.hit || s.credible));
     if(!support)return;
     if(!r.hit){
-      if(travel>=Math.max(22,r.needed*.45)){
+      if(!r.uncertain && travel>=Math.max(22,r.needed*.45)){
         partials.push({start:r.start,at:r.at,end,angle:r.extreme,travel});
       }
       return;
     }
     return {start:r.start,at:r.at,end,origin:r.origin,extreme:r.extreme,
-      path:r.path,travel,uncertain:!!r.uncertain,
+      path:r.path,side:r.side,travel,uncertain:!!r.uncertain,
       steps:[[r.start,phases[0]],[r.at,phases[1]+' phase begins'],[end,'Return to start']]};
   }
 
@@ -137,7 +137,7 @@ export function createTracker({key,metric,base,peak,profile}) {
       if(pattern ? diff<16 : sign*(x-base)<6)return;
       phase=phases[0];
       const needed=pattern?.travel ?? sign*(peak-origin);
-      active={start:previous.t,startLift:previous.lift,origin,needed,at:t,extreme:x,path:f.wrist,samples:[]};
+      active={start:previous.t,startLift:previous.lift,origin,needed,at:t,extreme:x,path:f.wrist,side:f.side,samples:[]};
     }
     const r=active;
     if(t-r.start>18)return reset();
@@ -154,7 +154,7 @@ export function createTracker({key,metric,base,peak,profile}) {
       return;
     }
     r.rest=null;
-    if(sign*(x-r.extreme)>0){r.at=t;r.extreme=x;r.path=f.wrist}
+    if(sign*(x-r.extreme)>0){r.at=t;r.extreme=x;r.path=f.wrist;r.side=f.side}
     const towardTarget=key!=='pull'||!profile||f.lift>-.68;
     const reached=pattern ? diff>=r.needed && x<=pattern.turn : sign*(x-peak)>=0;
     // A pull only needs to reach its highest point once. The adjacent
@@ -170,7 +170,7 @@ export function createTracker({key,metric,base,peak,profile}) {
     if(!Number.isFinite(t) || t<=lastTime)return;
     lastTime=t;
     const gap=t-lastGood;
-    if(active && gap>.25)active.uncertain=true;
+    if(base && active && gap>.25)active.uncertain=true;
     const ended=gap>maxGap ? interrupt('tracking') : undefined;
     if(!Number.isFinite(f.m?.[metric]) || f.dispute){
       if(!base)return ended || interrupt('tracking');
@@ -199,7 +199,7 @@ export function createTracker({key,metric,base,peak,profile}) {
     return row;
   }
 
-  return {observe,interrupt,partials,get active(){return active}};
+  return {observe,interrupt,partials,get active(){return active},continuingAt:t=>!!active && t-lastGood<=maxGap};
 }
 
 // Integrate only supported time. A stalled video stream may emit no samples
@@ -223,13 +223,14 @@ export function holdMetrics(rows,frames,metric){
   if(!rows.length)return {span:0,valid:0,longest:0,spread:null,metric};
   const duration=r=>r.end-r.start;
   const best=rows.reduce((a,b)=>duration(a)>=duration(b)?a:b);
-  const values=frames.filter(f=>f.t>=best.start&&f.t<=best.end&&f.inPosition&&!f.dispute)
-    .map(f=>f.m[metric]).filter(Number.isFinite).sort((a,b)=>a-b);
+  const local=frames.filter(f=>f.t>=best.start&&f.t<=best.end&&f.inPosition&&!f.dispute);
+  const sameReference=metric!=='line'||new Set(local.map(f=>f.scope)).size===1;
+  const values=local.map(f=>f.m[metric]).filter(Number.isFinite).sort((a,b)=>a-b);
   const percentile=p=>values[Math.floor((values.length-1)*p)];
   return {
     span:rows.at(-1).end-rows[0].start,
     valid:rows.reduce((sum,r)=>sum+duration(r),0),
     longest:duration(best),start:best.start,metric,
-    spread:values.length>=8?percentile(.9)-percentile(.1):null,
+    spread:sameReference&&values.length>=8?percentile(.9)-percentile(.1):null,
   };
 }
