@@ -126,4 +126,8 @@ for key,data in [('shoulders',patch),('motion',motion)]:
     js,count=re.subn('("'+key+'": ")[^"]+',r'\g<1>'+path,js,count=1)
     assert count==1
     print(key,len(data),path)
-source.write_text(js)
+# The old shoulder generator is retained for reproducing the registration.
+if 'patchBytes=' not in js:
+    source.write_text(js)
+else:
+    print('Registration only. Rebuild the live geometry using tools/anatomy/build.py.')

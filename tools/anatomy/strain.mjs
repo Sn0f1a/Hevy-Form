@@ -19,6 +19,7 @@ for(const name of ['Dead hang','Pull-up','Chin-up','Commando pull-up','Parallel 
  for(let i=0;i<=12;i++){
   body.pose(name,i/24);
   const a=body.shell.geometry.attributes.artPosition.array;
+  if(!a.every(Number.isFinite))throw Error("Nonfinite pose in "+name);
   for(const [key,edges] of Object.entries(regions)){
    const r=edges.map(([k,l,d])=>Math.hypot(a[k]-a[l],a[k+1]-a[l+1],a[k+2]-a[l+2])/d).sort((a,b)=>a-b);
    const v=report[key]??=[1,1,1];

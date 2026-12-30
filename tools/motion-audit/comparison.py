@@ -8,8 +8,8 @@ def frame(path):
     return 'data:image/png;base64,'+base64.b64encode(path.read_bytes()).decode()
 
 shots=[
-    ('hang','Överarm vid häng','Titta på kanten av överarmen intill biceps. Huden sitter nu ihop med samma trianglar som i den stilla kroppsvyn.'),
-    ('rear','Axel bakifrån','Den nya ytan följer axelns rotation hela vägen ut mot överarmen.'),
+    ('hang','Överarm vid häng','Jämför övergången mellan överarmen och revbenen vid full sträckning.'),
+    ('rear','Axel bakifrån','Följ muskelfälten över skulderbladet och längs armens baksida.'),
     ('hangside','Armhåla från sidan','Följ övergången mellan överarmen och sidan av bröstkorgen.'),
     ('inside','På väg upp','Samma rörelse sedd underifrån, strax före halva draget.'),
     ('under','Toppläge underifrån','Armbåge och armhåla i den övre vändningen av en pull-up.'),
@@ -38,10 +38,10 @@ button:hover,select:hover{border-color:#b1f775}select{flex:1;min-width:0}figure{
 figcaption{padding:10px 14px;font-size:14px;background:#192126}#status{font-variant-numeric:tabular-nums}h2{font-size:19px;margin:32px 0 14px}section{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:26px}section div{background:#101618;border-radius:12px;overflow:hidden}section div span{display:block;padding:10px;font-size:14px}
 @media(max-width:620px){body{padding:18px 12px}figure,nav{gap:6px}section{grid-template-columns:1fr 1fr}figcaption{padding:9px;font-size:12px}nav button{padding:6px 12px}#status{font-size:13px}}
 </style>
-<header>LOGO<span>4.3.25 / WEBGL</span></header>
+<header>LOGO<span>4.3.28 / WEBGL</span></header>
 <nav><button aria-label="Föregående bild">←</button><select aria-label="Jämförelse"></select><span id="status"></span><button aria-label="Nästa bild">→</button></nav>
-<h1 aria-live="polite"></h1><p></p><figure><div><figcaption>Före · 4.3.24</figcaption><img></div><div><figcaption><strong>Efter · 4.3.25</strong></figcaption><img></div></figure>
-<h2>Detaljer i 4.3.25</h2><section></section>
+<h1 aria-live="polite"></h1><p></p><figure><div><figcaption>Före · 4.3.27</figcaption><img></div><div><figcaption><strong>Efter · 4.3.28</strong></figcaption><img></div></figure>
+<h2>Detaljer i 4.3.28</h2><section></section>
 <small>Lokala WebGL-bilder från Chromium. Varje par visar samma kamera och fas. Bilderna illustrerar resultatet vid en tidpunkt. De visar inte alla vinklar eller hela rörelseförloppet.</small>
 <script>
 const frames=FRAMES,details=DETAILS,q=s=>document.querySelector(s),menu=q('select');

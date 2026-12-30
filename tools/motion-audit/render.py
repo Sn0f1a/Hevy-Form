@@ -38,7 +38,7 @@ with sync_playwright() as pw:
       window.capture=(name,cover,variant='')=>{
         const shots=cover?[[name===''?0:.31,/^Weighted|weighted|Assisted pull-up/.test(name)?-.27:0,0]]:
           [[0,0,0],[1/6,0,0],[1/3,0,0],[.5,0,0],[.5,'side'],[.5,'front'],
-           [.5,'back'],[2/3,'diagonal'],[5/6,'above'],[1,0,0]];
+           [.5,'back'],[.5,'left'],[2/3,'diagonal'],[.75,'below'],[5/6,'above'],[1,0,0]];
         const fixed=new Map();
         const size=cover?384:204;
         view.renderer.setSize(size,size,false);
@@ -52,8 +52,8 @@ with sync_playwright() as pw:
           let ax=angle,ay=tilt;
           if(typeof angle==='string'){
             const [,,,,yaw,pitch]=view.render.cam;
-            ax=({side:Math.PI/2,front:0,back:Math.PI,diagonal:Math.PI/4,above:0})[angle]-yaw;
-            ay=(angle==='above'?1.39:0)-pitch;
+            ax=({side:Math.PI/2,left:-Math.PI/2,front:0,back:Math.PI,diagonal:Math.PI/4,above:0,below:0})[angle]-yaw;
+            ay=(angle==='above'?1.39:angle==='below'?-1.39:0)-pitch;
           }
           view.render(name,phase,ax,ay,1,null,true,0,null,{variant});
           const matrix=JSON.stringify([view.camera.matrixWorld.elements,view.camera.projectionMatrix.elements]);

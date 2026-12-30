@@ -8,6 +8,7 @@ from pathlib import Path
 from hashlib import sha256
 from io import BytesIO
 import numpy as np
+import sys
 from PIL import Image
 
 public=Path(__file__).resolve().parents[2]/'public'
@@ -23,6 +24,9 @@ tri=np.frombuffer(binary,'<u4',300000,683076).reshape(-1,3)
 x,y,z=xyz.T
 x=abs(x)
 roi=((x<9)&(y>51)&(y<87))|((x>10)&(x<25)&(y>111)&(y<138)&(z>-5))
+rebind='--rebind' in sys.argv
+if rebind:
+    roi|=(x>4)&(x<33)&(y>108)&(y<146)
 coords=np.column_stack([xyz,arm])
 
 # Interpolate model coordinates at the centre of each affected texel.
@@ -96,6 +100,35 @@ ham=(label==35)&(x<6)&(y>76)
 strength[ham]*=(1-step(79.4,84.6,y+.28*(x-3)**2))[ham]
 # Suppress sub-pixel colour bleed across UV island edges.
 strength[(label==41)&(y>81.5)]=0
+if rebind:
+    # Preserve the registration coordinates. Do not project these boundaries
+    # onto a moving arm or choose a muscle by its proximity in the current pose.
+    # Fade the shorter belly into the distal tendon, narrow both upper-arm
+    # groups medially, and separate their fibres from the rib cage.
+    anterior=(label==5)|(label==6)
+    posterior=(label==8)|(label==9)
+    upper=anterior|posterior
+    local=x-26.1+.21*(y-116.7)
+    taper=step(116.8,121.3,y-.09*local**2)*step(141,136,y)
+    taper*=step(.12,.79,limb)*step(16.8,20.7,x)
+    strength[upper]*=taper[upper]
+    # The posterior axillary fold sweeps from the lateral thorax
+    # towards the humerus. Follow its curve instead of a vertical cut.
+    rib=step(.73,.05,limb)
+    arc=123.6+.94*(x-10)-.059*(x-15)**2
+    distance=y-arc
+    size=1.2+5.25*step(20,11,x)
+    tip=step(11,15.2,x)*step(19.72,18.64,x)*step(-2.2,-4.65,z)*rib
+    tip*=step(size+.4,.68*size,abs(distance))
+    extend=((label==63)|(label==24)|((label==8)&(limb<.35)))&(tip>.015)
+    old=np.where(label==24,strength,0)
+    add=extend&(255*tip>old)
+    label[add]=24
+    strength[add]=255*tip[add]
+    fibre[add]=128+15*np.sin(12*distance[add])
+    lat=label==24
+    strength[lat]*=(rib*step(19.86,17.92,x+.041*distance**2*step(11,16,x)))[lat]
+    strength[np.isin(label,[0,1,22,23,44,47])]*=rib[np.isin(label,[0,1,22,23,44,47])]
 data=np.column_stack([label,strength,fibre]).round().clip(0,255).astype('uint8')
 changed=(table[j,i,:3]!=data).any(axis=1)
 table[j,i,:3]=data

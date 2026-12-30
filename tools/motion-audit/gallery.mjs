@@ -21,7 +21,7 @@ rows.sort((a,b)=>a.title.localeCompare(b.title,'en'));
 const svg=readFileSync(new URL('../../public/hform.svg',import.meta.url),'utf8');
 writeFileSync(dest,`<!doctype html><html lang="sv"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>H/FORM · Rörelsegranskning 4.3.25</title>
+<title>H/FORM · Rörelsegranskning 4.3.28</title>
 <style>
 *{box-sizing:border-box}body{margin:0 auto;max-width:1280px;padding:24px;color:#eff5f1;background:#0e1210;font:15px/1.5 system-ui,sans-serif}
 header,nav,.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -35,10 +35,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #results{height:60vh;overflow:auto}#results button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:transparent;font-size:13px;font-weight:600;padding:7px}
 #results button[aria-pressed=true]{background:#263b2b;color:#b5f47a}#results button:hover{background:#243029}
 #results small{display:block;color:#a8b7ac;margin-top:2px;font-weight:450}
-.frame{background-repeat:no-repeat;background-size:1000% 100%;background-position:0 0;aspect-ratio:1;border-radius:14px;display:block;width:100%;background-color:#101513}
+.frame{background-repeat:no-repeat;background-size:1200% 100%;background-position:0 0;aspect-ratio:1;border-radius:14px;display:block;width:100%;background-color:#101513}
 #results .frame{min-width:45px;width:45px;border-radius:9px}.top{margin:10px 0 17px}
 h2{font-size:23px;margin:0;letter-spacing:-.04em;line-height:1.15}#variant{color:#b5f47a;font-size:14px}
-nav button{padding:9px 15px;font-size:20px}#grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+nav button{padding:9px 15px;font-size:20px}#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 #grid button{font-size:12px;background:#1a231e;border:1px solid #28352d;line-height:1.25;color:#cad9ce;display:grid;gap:10px;padding:5px 5px 11px}
 #grid button:hover{border-color:#b5f47a}#roles{display:flex;gap:16px;flex-wrap:wrap;margin:20px 0}
 #roles div{flex:1;min-width:120px;color:#c4cfc8;font-size:14px}#roles b{display:block;color:var(--tone);font-size:12px;text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px}
@@ -49,7 +49,7 @@ select{display:none}#count{font-variant-numeric:tabular-nums;font-size:13px;colo
 @media(max-width:920px){main{grid-template-columns:1fr;gap:7px}body{padding:15px}#results{display:none}select{display:block;width:100%;font-size:14px}#grid{grid-template-columns:repeat(3,minmax(0,1fr))}header svg{width:104px}}
 @media(max-width:560px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}h2{font-size:18px}nav{gap:5px}nav button{padding:6px 12px}#roles{gap:10px}#roles div{min-width:96px;font-size:13px}header{font-size:10px}}
 </style>
-<header>${svg}<span>4.3.25 &nbsp; / &nbsp; WEBGL</span></header>
+<header>${svg}<span>4.3.28 &nbsp; / &nbsp; WEBGL</span></header>
 <h1>Rörelsegranskning</h1><p>${names.length} övningar och ${rows.length-names.length} extra varianter. Välj en övning och öppna en bild för att se den i större format.</p>
 <main><aside><input type="search" placeholder="Sök på övning eller muskel" aria-label="Sök på övning eller muskel">
 <select aria-label="Övning"></select><div id="results"></div></aside>
@@ -60,10 +60,10 @@ select{display:none}#count{font-variant-numeric:tabular-nums;font-size:13px;colo
 </article></main><dialog><span class="frame"></span><div class="top"><b></b><button>Stäng</button></div></dialog>
 <script>
 const data=${JSON.stringify(rows)},q=s=>document.querySelector(s),list=q('#results'),menu=q('select'),input=q('input'),grid=q('#grid'),dialog=q('dialog');
-const phases=['Start','På väg ut','Mellanläge','Vändläge','Från sidan','Framifrån','Bakifrån','45° på väg tillbaka','Ovanifrån','Slut'];
+const phases=['Start','På väg ut','Mellanläge','Vändläge','Höger','Framifrån','Bakifrån','Vänster','45° på väg tillbaka','Underifrån','Ovanifrån','Slut'];
 const tags=['Primary','Secondary','Involved'];
 let matches=[],at=0;
-function frame(o,i){const v=document.createElement('span');v.className='frame';v.style.backgroundImage='url('+o.sheet+')';v.style.backgroundPositionX=(i*100/9)+'%';return v}
+function frame(o,i){const v=document.createElement('span');v.className='frame';v.style.backgroundImage='url('+o.sheet+')';v.style.backgroundPositionX=(i*100/11)+'%';return v}
 function show(index){
  if(!matches.length)return;
  at=(index+matches.length)%matches.length; const o=matches[at];

@@ -77,3 +77,7 @@ Senaste testade programkod för 4.3.27 är 76a478f i feature/recovery-check-in. 
 ## Ny prioritet · 2.1 före 5.1
 
 Originaluppdrag i docs/PHASE_2_1_REQUEST.md. Baslinje 4.3.27 b0e46b7 bekräftad mot GitHub och Vercel. Gren feature/anatomy-21. Läs docs/PHASE_2_1.md för diagnos och ritning. Verktyget tools/anatomy/strain.mjs mäter kanter i 13 faser per rörelse. Nästa moment på EXTRA HIGH är att generera den nya bindytan isolerat.
+
+## 2.1a · Ny anatomi i separat gren
+
+Ny byggkedja i tools/anatomy med registrering, nya tvärsnitt, sammanfogad yta, skulderankare och komprimerade resurser. Ändringar i public/model4322.js, public/assets, tester och tools/motion-audit. Samma 58 etiketter, ny atlas för axelpartiet. Befintliga koordinater för bäckenet behålls. Grepp, tår, armveck, armbåge, biceps, bröst, rygg, material och huvud omarbetade. Gren feature/anatomy-21, bas och reservversion b0e46b7. Ingen produktionsväxling. Pågående validering av samtliga rörelser inklusive extra kameravinklar, cache och volym. Nästa tekniska risk är att gångcykeln blir större än minnesgränsen för interpolerad uppspelning.

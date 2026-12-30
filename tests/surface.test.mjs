@@ -1,10 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {createRig} from './rig.mjs';
-const {body,THREE}=createRig();
-const binary=readFileSync(new URL('../public/body4322.bin',import.meta.url));
-const inv=new Uint32Array(binary.buffer,binary.byteOffset+8302944,56923);
+const {body,THREE,inv}=createRig();
 const rest=body.shell.geometry;
 const aliases=[],first=new Map();
 for(const [i,id] of inv.entries()){
@@ -27,7 +24,8 @@ test('Body and exercise skin have one closed, consistently wound surface with no
     edge.sum+=Math.sign(a-b);
     edges.set(key,edge);
   }
-  assert.equal(edges.size,150000);
+  assert.equal(edges.size,index.length/2);
+  assert.ok(edges.size>150000);
   for(const {count,sum} of edges.values()){
     assert.equal(count,2,'open or non-manifold edge');
     assert.equal(sum,0,'inconsistent winding');
@@ -62,5 +60,33 @@ test('face and foot refinement preserves finite unit normals, ground contact and
   assert.ok(Math.abs(bottom)<.02,bottom);
   for(const [a,b] of aliases)for(let k=0;k<3;k++){
     assert.equal(position.array[a+k],position.array[b+k]);
+  }
+});
+
+test('five distinct toe tips per foot beyond the metatarsal seam',()=>{
+  const p=rest.attributes.position,index=rest.index.array;
+  for(const side of [-1,1]){
+    const adjacency=new Map();
+    for(let i=0;i<p.count;i++){
+      const x=side*p.getX(i),v=(x-12.6)*Math.sin(Math.PI/18)+p.getZ(i)*Math.cos(Math.PI/18);
+      if(x>0&&p.getY(i)<6&&v>13.6)adjacency.set(inv[i],[]);
+    }
+    for(let i=0;i<index.length;i++){
+      const a=inv[index[i]],b=inv[index[i%3===2?i-2:i+1]];
+      if(adjacency.has(b))adjacency.get(a)?.push(b);
+    }
+    let count=0;
+    while(adjacency.size){
+      const stack=[adjacency.keys().next().value];
+      let size=0;
+      while(stack.length){
+        const id=stack.pop();
+        if(!adjacency.has(id))continue;
+        size++;stack.push(...adjacency.get(id));adjacency.delete(id);
+      }
+      assert.ok(size>80);
+      count++;
+    }
+    assert.equal(count,5);
   }
 });

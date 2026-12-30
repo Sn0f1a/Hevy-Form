@@ -64,3 +64,7 @@ Ge endast en neutral fråga vid ett kraftigt reptapp och redovisa jämförbar vi
 ## 2.1 · Gemensam grundmodell
 
 Använd den tidigare modellens bäcken, registrering och skelett som kompatibilitetsgräns. Ny sammanhängande geometri ska följa samma spelare, muskel-ID och kamera. Se docs/PHASE_2_1.md för tekniska val före konstruktion.
+
+## Anatomisk bindyta och ledkontakt · 2.1a
+
+Båda vyerna använder en sluten, svetsad yta med separata UV-kopior. Registrering mot 4.3.27 behåller skelett, muskel-ID, övningsprofiler och bäcken. Huvudet och framfötterna har nya tvärsnitt. En lokalt utjämnad bindyta tar bort gamla skärningar i armhålan före beräkning av axelankare. Skulderbladets och överarmens andelar förberäknas i två lokala koordinatsystem. Bicepsformen följer armbågsflexionen. En gemensam begränsning separerar vävnad runt armbågens mittplan under djup böjning. Underarmsrotation och armbågsflexion räknas separat. Ingen extra fysikmotor. Värden för utjämning, krökning, glöd och förkortning är visuella modellparametrar. De beskriver inte en individs fysiologi.

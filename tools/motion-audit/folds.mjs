@@ -1,38 +1,75 @@
-import {MeshBVH} from 'three-mesh-bvh';
+// Test non-neighbouring triangles on the actual welded surface. Adjacent
+// UV copies are neighbours even when their render indices differ.
+import {MeshBVH,ExtendedTriangle} from 'three-mesh-bvh';
 import * as T from 'three';
 import {createRig} from '../../tests/rig.mjs';
-import {readFileSync} from 'node:fs';
-const {body}=createRig();
-const binary=readFileSync(new URL('../../public/body4322.bin',import.meta.url));
-const inv=new Uint32Array(binary.buffer,binary.byteOffset+8302944,56923);
-const moves=process.argv.slice(2);
+const {body,inv,names,window}=createRig();
+const args=process.argv.slice(2);
 const steps=Number(process.env.HF_FOLD_STEPS||4);
-for(const name of moves.length?moves:['Pull-up','Chin-up','Parallel bar dip','Push-up','Bench press (barbell)','Lateral raise (dumbbell)','Cable biceps curl']){
-for(let frame=0;frame<=steps;frame++){
- body.pose(name,frame/(steps*2));
- const g=body.shell.geometry,idx=g.index.array,p=g.attributes.position.array;
- const geo=new T.BufferGeometry(),indices=[];
- for(let i=0;i<idx.length;i+=3){
-  const k=idx[i]*3;
-  if(Math.abs(p[k])>6&&p[k+1]>117&&p[k+1]<155)indices.push(idx[i],idx[i+1],idx[i+2])
+const lower=Number(process.env.HF_FOLD_MIN||94);
+const moves=args.includes('--all')?names:args.length?args:['Pull-up','Chin-up','Parallel bar dip','Push-up','Bench press (barbell)','Lateral raise (dumbbell)','Cable biceps curl'];
+const identity=new T.Matrix4(),a=new ExtendedTriangle(),b=new ExtendedTriangle();
+const mesh=body.shell.geometry,idx=mesh.index.array,p=mesh.attributes.position.array;
+const indices=[],bind=args.includes('--bind');
+if(!Number.isInteger(steps)||steps<1||!Number.isFinite(lower))throw Error('Invalid settings');
+for(let i=0;i<idx.length;i+=3){
+ const k=idx[i]*3;
+ if(bind||Math.abs(p[k])>6&&p[k+1]>lower&&p[k+1]<155)indices.push(idx[i],idx[i+1],idx[i+2]);
+}
+const geo=new T.BufferGeometry();
+geo.setAttribute('position',mesh.attributes.position);
+geo.setIndex(indices);
+const tree=new MeshBVH(geo,{maxLeafTris:6});
+const arr=geo.index.array,boxes=new Float32Array(arr.length*2);
+function triangle(t,i){
+ const pos=geo.attributes.position;
+ t.a.fromBufferAttribute(pos,arr[i]);
+ t.b.fromBufferAttribute(pos,arr[i+1]);
+ t.c.fromBufferAttribute(pos,arr[i+2]);
+ t.needsUpdate=true;
+}
+function report(name,frame){
+ const q=geo.attributes.position.array;
+ if(!q.every(Number.isFinite))throw Error('Nonfinite pose in '+name);
+ tree.refit();
+ for(let i=0;i<arr.length;i+=3){
+  const u=3*arr[i],v=3*arr[i+1],w=3*arr[i+2];
+  for(let k=0;k<3;k++){
+   boxes[2*i+k]=Math.min(q[u+k],q[v+k],q[w+k]);
+   boxes[2*i+k+3]=Math.max(q[u+k],q[v+k],q[w+k]);
+  }
  }
- geo.setAttribute('position',g.attributes.artPosition);
- geo.setIndex(indices);
- const bvh=new MeshBVH(geo,{maxLeafTris:6});
- const arr=geo.index.array;
  let count=0,x=0;
  const sums={};
- bvh.bvhcast(bvh,new T.Matrix4(),{intersectsTriangles:(a,b,i,j)=>{
-  if(i>=j)return false;
-  for(let k=i*3;k<i*3+3;k++)for(let m=j*3;m<j*3+3;m++)if(inv[arr[k]]===inv[arr[m]])return false;
-  if(a.intersectsTriangle(b)){
-   count++;
-   const k=3*arr[3*i],m=3*arr[3*j],d=Math.hypot(p[k]-p[m],p[k+1]-p[m+1],p[k+2]-p[m+2]);
-   x=Math.max(d,x);
-   const id=Math.floor(p[k+1]/5)*5;
-   sums[id]=(sums[id]||0)+1;
+ tree.bvhcast(tree,identity,{intersectsRanges:(l,n,r,m)=>{
+  if(l>r)return false;
+  for(let i=l*3;i<3*(l+n);i+=3){
+   next:for(let j=Math.max(i+3,r*3);j<3*(r+m);j+=3){
+    for(let k=0;k<3;k++)if(boxes[2*i+k]>boxes[2*j+k+3]||boxes[2*j+k]>boxes[2*i+k+3])continue next;
+    for(let k=i;k<i+3;k++)for(let v=j;v<j+3;v++)if(inv[arr[k]]===inv[arr[v]])continue next;
+    triangle(a,i);triangle(b,j);
+    if(!a.intersectsTriangle(b))continue;
+    count++;
+    const u=3*arr[i],v=3*arr[j];
+    x=Math.max(x,Math.hypot(p[u]-p[v],p[u+1]-p[v+1],p[u+2]-p[v+2]));
+    const id=Math.floor(p[u+1]/5)*5;
+    sums[id]=(sums[id]||0)+1;
+   }
   }
-  return false
+  return false;
  }});
- console.log(name,frame,count,x.toFixed(1),JSON.stringify(sums))
-}}
+ console.log(name,frame,count,x.toFixed(1),JSON.stringify(sums));
+ if(count)process.exitCode=1;
+}
+if(bind)report('Bind',0);
+else for(const name of moves){
+ if(!names.includes(name))throw Error('Unknown move '+name);
+ for(const [variant] of window.hfMotionVariants[name]||[['']]){
+  const end=name==='Walking lunge'?2*steps:steps;
+  for(let f=0;f<=end;f++){
+   body.pose(name,f/(2*steps),variant);
+   geo.setAttribute('position',body.shell.geometry.attributes.artPosition);
+   report(name+(variant?' / '+variant:''),f);
+  }
+ }
+}

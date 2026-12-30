@@ -844,3 +844,9 @@ Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdater
 ## 2.1 · Före ombyggnad
 
 - [x] b0e46b7, 22 närbilder i Chromium med SwiftShader. Node-mätning av 11 rörelser, 13 lägen vardera. Vid häng är högsta 95:e percentilen för kantlängd relativt vila 3,09 i ryggregionen, 3,46 i överarmen, 3,20 vid armbågen och 4,88 i axelvecket. Regioner definieras geometriskt i tools/anatomy/strain.mjs.
+
+## 2.1a · Geometri på utvecklingsgren
+
+- [x] Samma kontroll av icke angränsande trianglar gav 244 korsningar i den tidigare bindytan, samtliga vid armhålorna. Nu noll. Tre nya snitt är sammanfogade och båda fötterna har fem separata distala volymer.
+- [x] Utökat lokaltest till underarm. Hittade och korrigerade genomskärningar vid djup flexion. Rättade även kontakt med golv, vägg, stång och ringar. Tumme och underarm kontrollerade i 19 lägen vid ring dips.
+- [ ] Slutlig genomgång av hela biblioteket, versionsmärkning och jämförelse av prestanda före release.
