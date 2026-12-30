@@ -1,6 +1,6 @@
 # Återstart · H/FORM
 
-Läs MASTER_PROMPT.md och detta dokument först. Kontrollera git status -sb och git log -5 --oneline. Läs DEVELOPMENT_PLAN.md, DECISIONS.md, QA_CHECKLIST.md och docs/PHASE_0.md. Arbete för 4.3.25 ligger på feature/body-surface. Läs docs/PHASE_2.md och sista avsnittet i detta dokument för nästa moment. Jämför GitHub main och Vercels produktions-SHA före fortsatt arbete. Läs även docs/PHASE_1.md.
+Läs MASTER_PROMPT.md och detta dokument först. Kontrollera git status -sb och git log -5 --oneline. Läs DEVELOPMENT_PLAN.md, DECISIONS.md, QA_CHECKLIST.md och docs/PHASE_0.md. Läs sista avsnittet först för nästa arbetsmoment. Jämför GitHub main och Vercels produktions-SHA före fortsatt arbete. Bakgrund och testgränser finns i docs/PHASE_1.md till docs/PHASE_4.md.
 
 ## Fas 0 · Klar
 
@@ -69,3 +69,7 @@ Vercel Preview READY på 9bbbff4. Föregående stabila version 64e949f finns som
 ## Fas 4b · Träningssignaler och Workout notes
 
 Ändrat lib/hevy-recovery.js för uttryck på sju språk och arbetsset. API i api/body-activity.js för explicit visning av en matchad anteckning. public/recovery-signals.js, recovery-check.js, model4322.js och interaction.css visar arbetsset, frivilliga svar, bekräftelse, korrigering, historik och avvisning. Uppdaterat tests/recovery.test.mjs och tools/recovery-smoke.py. Nytt tests/note-read.test.mjs. Bekräftat med lokala syntetiska data enligt QA_CHECKLIST.md. Läs docs/PHASE_4.md för begränsningar. Nästa moment på HIGH är att jämföra Vercel Preview med rätt SHA och gå igenom det avslutande UI-testet innan produktion.
+
+## Nästa moment · Fas 5.1 · EXTRA HIGH
+
+Senaste testade programkod för 4.3.27 är 76a478f i feature/recovery-check-in. Verifierad preview och UI, se QA_CHECKLIST.md. Efter detta ändrades bara QA och status. Återställningspunkt ad00963 för 4.3.26. Bekräfta main och produktion vid återstart. Läs MASTER_PROMPT.md avsnitt 5 och arkiverade planer. Börja med att kartlägga tillstånd och tidsgränser i public/motion-v4322.html. Skapa reproducerbara tester för hela och partiella reps, uppstart, pauser, tappade bildrutor och förlorad tracking innan räkningen ändras. EXTRA HIGH motiveras av kopplingen mellan bildfrekvens, ledvinklar, rörelseriktning, övningsprofiler och dubbelräkning. Behåll lokal analys. Verifiering på fysisk enhet, riktiga Hevy-pass och faktisk kameratracking återstår.
