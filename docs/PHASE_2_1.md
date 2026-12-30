@@ -65,3 +65,35 @@ python3 tools/motion-audit/offline.py /tmp/hform-review.html
 ```
 
 Arbeta på utvecklingsgrenen vid ombyggnad. Kör tools/anatomy/build.py med NumPy och Pillow mot de sparade registreringsfilerna. Kör därefter node tools/motion-audit/framing.mjs vid ändrade rörelsebanor. Uppdatera miniatyrerna med python3 tools/motion-audit/render.py /tmp/hform-sheets --update-covers när den slutliga modellen är klar. Behåll de äldre resurserna för återställning.
+
+## 2.1c · Kostnad vid första visning och återspelning
+
+Lokalt A/B-prov mot 4.3.27 b0e46b7. Samma två virtuella processorkärnor, utan samtidig galleriinsamling. Den interaktiva koden i 623da02 ingick. Utväxlingen mellan minne och CPU syns först när en pose återanvänds.
+
+| Rörelse | 4.3.27 första | 4.3.28c första | 4.3.27 sparad | 4.3.28c sparad |
+| --- | ---: | ---: | ---: | ---: |
+| Bodyweight squat | 63,26 | 96,25 | 9,37 | 2,18 |
+| Pull-up | 7,25 | 25,50 | 5,12 | 2,00 |
+| Reverse crunch | 62,42 | 80,57 | 6,12 | 2,03 |
+| Standing calf raise | 32,06 | 43,71 | 5,64 | 1,98 |
+
+Processortid i ms per pose via node tools/motion-audit/benchmark.mjs med respektive rotkatalog. Första 60 lägena och sedan medianen av tre upprepade genomgångar. Även det första varvet kan återanvända symmetriska lägen i den riktiga spelaren. Dessa tal säger inget om faktisk bildfrekvens, hur många lägen en mobil hinner lagra eller tid för grafikdrivrutinen. Särskilt den första knäböjen kan fortfarande hacka på en långsam enhet. Nästa optimering bör profilera ledveck och normaler innan beräkningsordningen ändras.
+
+Node med exponerad minnesstädning gav 71,31 MB kvarvarande ArrayBuffer för riggen efter knäböj och 73,99 MB efter Walking lunge. Det är mer än i 2.1b. Interpolering fungerade efter både 61 och 120 prov. Bara den aktiva cykelns lagrade positioner och normaler har gränsen 48 MiB. I webbläsaren försvann två separata 3 072² bytekartor, totalt 18 MiB, samt en temporär läsning på 36 MiB. GPU-texturen och källbilden behövs fortfarande. Siffrorna kommer från olika miljöer och ska inte summeras till en uppskattad total minnesvinst.
+
+### Första visning av Anatomy
+
+HF_REPEATS=2 python3 tools/body-startup.py med sökväg till 4.3.27. Två omgångar i omvänd ordning på localhost, Chromium med SwiftShader, 390 × 844, tomt webbläsarsammanhang, simulerat utloggad, databesparing och reducerad rörelse. Tid från navigeringsstart för direktlänk och från klick via Home. Tider i ms.
+
+| Version och väg | Förhandsbild i DOM | Första renderingsanrop avslutat | Två efterföljande bildrutor begärda och körda |
+| --- | ---: | ---: | ---: |
+| 4.3.27 direkt | 720–1 097 | 2 835–3 214 | 5 383–6 054 |
+| 4.3.28c direkt | 694–1 028 | 2 501–4 057 | 4 295–5 290 |
+| 4.3.27 via Home | 30–44 | 1 680–2 366 | 3 309–4 417 |
+| 4.3.28c via Home | 28–57 | 1 760–2 914 | 3 438–6 372 |
+
+Ett bildelement i DOM garanterar inte att bilden är avkodad. Två anrop till requestAnimationFrame är ett ungefärligt mått efter renderingsanropet. De bevisar inte exakt när användaren ser modellen. Underlaget är för litet och variationen för stor för att slå fast en förbättrad kallstart. Databesparing innebär också att 3D-motorn nu hämtas först när den behövs. Mät på verklig hårdvara innan produktionsbyte.
+
+### Hur kontrollerna hänger ihop
+
+Fas 2.1b testade den beräknade ytan och utrustningen. I 2.1c gav återspelning med enhetlig avrundning lokala skärningar i täta trianglar. Efter riktad precisionsändring gav 439 återspelade lägen och 32 lägen mellan sparade poser ingen träff. Galleriet visar kameravinklar och rörelsebanor. Det fångades under arbetet med lagringsprecisionen och är inte mätunderlag för avrundningen. Den fristående spelaren använder slutlig kod. Varken stationära bilder eller dessa geometriprov är medicinsk validering.

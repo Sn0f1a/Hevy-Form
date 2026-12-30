@@ -57,6 +57,16 @@ with sync_playwright() as pw:
             ay=(angle==='above'?1.39:angle==='below'?-1.39:0)-pitch;
           }
           view.render(name,phase,ax,ay,1,null,true,0,null,{variant});
+          // A camera underneath the opaque track sees only its backing.
+          // Hide the track just for this anatomical inspection, then restore it.
+          if(name==='Walking lunge'&&angle==='below'){
+            const world=view.grid.parent;
+            const track=['Track backing','Walking lane'].map(label=>world.getObjectByName(label));
+            const visible=track.map(m=>m.visible);
+            track.forEach(m=>m.visible=false);
+            try{view.renderer.render(world,view.camera)}
+            finally{track.forEach((m,j)=>m.visible=visible[j])}
+          }
           const matrix=JSON.stringify([view.camera.matrixWorld.elements,view.camera.projectionMatrix.elements]);
           if(fixed.has(angle)&&fixed.get(angle)!==matrix)throw Error('Moving camera: '+name);
           fixed.set(angle,matrix);

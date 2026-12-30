@@ -101,3 +101,15 @@ Uppdaterade public/interface.js, interface.css och app-shell.js. Test med tools/
 ## 2.1c · 3D och träfftest
 
 Ändrat public/coach-v4322.html och public/model4322.js. Nya tester i tests/surface.test.mjs, tools/atlas-smoke.py och tools/body-startup.py. tools/motion-audit/folds.mjs kan kontrollera återspelning med HF_WARM=1. Kall beräkning av muskel- och ledpositioner är oförändrad. Sparade poser hade små avrundningsfel som kunde ge skärningar i hals, fötter och axelveck. Utökat precisionen i dessa regioner. Kontrollerar hela ytan, samtliga omslag och förhandsgranskning inför överlämning.
+
+## 2.1c · Mätning och återstart
+
+Kod 623da02 och interpolationskontroll b206525. 83 tester godkända. Avslutade kontroller och mätvärden finns i QA_CHECKLIST.md och docs/PHASE_2_1.md. Sparade poser går snabbare att återspela. Första varvet kräver mer processortid än 4.3.27. Avvakta produktionsbyte tills kallstart och rörelse har kontrollerats på telefon tillsammans med verklig inloggning. Behåll 4.3.27 b0e46b7 på main under tiden.
+
+## Nästa kodmoment · 5.1 · EXTRA HIGH
+
+Läs MASTER_PROMPT.md avsnitt 5.1 och återanvänd planen ovan för lokala tester av rörelsesekvenser i public/motion-v4322.html. Börja med reproducerbara fall för tappade bildrutor, partiella repetitioner och pauser. Skilj simulerade tester från manuell utvärdering av faktiska videor. Ändra inte räknaren innan nuläget har mätts. Kontrollera aktiv gren mot main och bevara 2.1c som separat återställningspunkt.
+
+### Export 4.3.28c
+
+Samma appversion 4.3.28 under utveckling. Uppdaterade omslag i public/model4322.js. tools/motion-audit/render.py och gallery.mjs visar en fri vy underifrån i Walking lunge i galleriet. För aktuell version av spelaren, kör tools/motion-audit/offline.py med sökväg för HTML-filen. Offlinevisningen använder exempelvikter och börjar med Toes to bar.

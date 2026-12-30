@@ -73,6 +73,7 @@ function show(index){
  list.children[at].scrollIntoView({block:'nearest'});menu.selectedIndex=at;
  grid.replaceChildren();q('#roles').replaceChildren();
  phases.forEach((phase,i)=>{
+   if(o.title.startsWith('Walking Lunge')&&i===9)phase='Underifrån utan matta';
    const b=document.createElement('button');b.append(frame(o,i),phase);b.onclick=()=>{
     dialog.querySelector('.frame').replaceWith(frame(o,i));dialog.querySelector('b').textContent=o.title+' · '+phase;dialog.showModal()
    };grid.append(b)
