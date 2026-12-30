@@ -53,3 +53,24 @@ hf-model .hfTags button.hfRole[aria-pressed=true]{color:white;border-color:var(-
 .hfDetail .hfRoleKey span{display:grid;grid-template-columns:10px 1fr;gap:0 6px;font-size:12px;line-height:1.55}
 .hfDetail .hfRoleKey b{color:#e5ebe8;font-weight:600}
 .hfDetail .hfRoleKey small{grid-column:2;font-size:11px;color:#b1bfba}
+
+.hfBody .hfActivityCard>small,.hfBody .hfCheck {font-size:13px;line-height:1.45;color:#c1ccc4;overflow-wrap:anywhere}
+.hfBody .hfCheck {min-width:0;border-top:1px solid #ffffff17}
+.hfBody .hfCheck summary,.hfBody .hfCheck a {display:flex;align-items:center;min-height:44px;font-weight:590;color:var(--ink);gap:8px}
+.hfBody .hfCheck summary::after {content:'+';margin-left:auto;color:var(--accent)}
+.hfBody .hfCheck[open] summary::after {content:'−'}
+.hfBody .hfCheck select {display:block;width:100%;min-width:0;min-height:46px;font-size:16px;margin-block:4px 8px}
+.hfBody .hfCheck a {color:var(--accent);line-height:1.35}
+.hfBody .hfCheck p {margin:4px 0 10px}
+.hfBody .hfCheck [role=status] {color:var(--ink);font-size:15px}
+.hfLoadLabel {font-size:14px;color:#b9c9c4}
+.hfLoadLabel[data-level=usual] {color:#b5f47a}
+.hfLoadLabel[data-level=above] {color:#ffd096}
+.hfLoadLabel[data-level=high] {color:#ff997e}
+.hfBody .hfReport {min-height:44px;border-radius:12px;color:#ffb6ab;background:#3e2525}
+.hfBody .hfRestRow .hfLoadLabel {display:block;white-space:normal;font-weight:500;line-height:1.35;font-size:12px}
+.hfBody .hfActivityCard {grid-template-columns:minmax(0,1fr)}
+.hfBody .hfEvent {display:grid;gap:8px;grid-template-columns:minmax(0,1fr);padding-top:10px}
+.hfBody .hfEvent .hfAction {width:100%;min-height:44px;background:var(--up);border:1px solid var(--stroke);border-radius:12px;padding:8px;color:var(--ink);font-weight:550}
+.hfBody .hfEvent .hfOriginal {white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;padding:12px 4px;color:var(--ink)}
+.hfBody .hfEvent label {color:var(--ink)}

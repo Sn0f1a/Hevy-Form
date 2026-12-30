@@ -52,3 +52,11 @@ Cachen gäller endast ett öppet dokument. Servern skickar en separat, icke aute
 Låt en rörelse som passerat tröskeln eller använt flera fingrar förbli en gest tills alla fingrar lämnat skärmen. Vid direkt val behålls kameravinkeln. Endast missade tryck på den statiska kartan får en extra sökning fem CSS-pixlar från trycket. Menyn kan byta riktning i samma animation på 255 ms. Reducerad rörelse ger direkt byte.
 
 Spegla förhandsbild och skelett tillsammans endast när främre kameran kan identifieras. Behåll originalorientering i fil och analys. Begär skärmlås enbart under aktiv inspelning. Vid appbyte avslutas setet för lokal granskning om webbläsaren tillåter det. Stäng kameran direkt och starta aldrig inspelningen på nytt automatiskt. Vid sidstängning rensas tillståndet. Ingen förändring av modell eller repkriterier.
+
+## Fas 4a · Separera belastning från symtom
+
+Använd en beskrivande median i Recovery och behåll det justerbara målet i Activity. De mäter olika saker. Motiveringar, felkällor och forskningsunderlag finns i docs/PHASE_4.md. Dagens svar lagras bara i flikens minne, per grupp och senaste pass, och rensas vid historikåterställning. Inget skickas till tredje part.
+
+## Fas 4b · Dataminimering och signaler
+
+Ge endast en neutral fråga vid ett kraftigt reptapp och redovisa jämförbar vikt, failure, tidigare slutset och loggad RPE när det finns. Utelämna gissningar om vila eller RIR. Slå upp en matchad originalanteckning via samma autentiserade sida vid uttryckligt val. Rå text ska inte följa med all historik. Behåll den befintliga lokala avvisningsfunktionen. Nya symtomsvar, rättningar och markeringar om att något gått över är tillfälliga eftersom en bestående hälsodagbok kräver särskilda beslut om integritet. Se docs/PHASE_4.md.
