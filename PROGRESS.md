@@ -85,3 +85,11 @@ Ny byggkedja i tools/anatomy med registrering, nya tvärsnitt, sammanfogad yta, 
 ## 2.1b · Hela ytan och rörelsecachen
 
 Ändrat public/model4322.js för överarmsrotation, ledveck, tåstöd, grepp, kameragränser och rörelsecache. Uppdaterat versioner i app-shell.js, coach-, motion- och feedbacksidorna och api/feedback.js. Centrerat variantpilar i interaction.css. Uppdaterat tests/surface.test.mjs, tools/motion-audit/{detail.py,folds.mjs,render.py} samt lagt till offline.py och tools/anatomy/memory.mjs. Testresultat i QA_CHECKLIST.md. 4.3.27 b0e46b7 är fortsatt reserv och produktion. Grenen ska stanna i preview tills prestanda, övergångar och slutförda kontroller är klara.
+
+## Nästa moment · 2.1c · HIGH
+
+Kod 6a7e232 i feature/anatomy-21 är verifierad i Vercel Preview. Efter denna commit ändrades endast dokumentation. Se docs/PHASE_2_1.md, QA_CHECKLIST.md och särskilt punkterna 8–12 i docs/PHASE_2_1_REQUEST.md. Återgå inte till 5.1 förrän 2.1 är klar. Ingen produktion eller ändring av Hevy-data.
+
+1. Börja med profilerad CPU-kostnad i public/model4322.js och startordningen i public/coach-v4322.html. Mät första visning av Body direkt och från Home. Jämför samma prov flera gånger med 4.3.27. Behåll fungerande cache, adaptiv upplösning, äldre reservresurs, hänsyn till databesparing och inaktiv bakgrund. Upprepa geometritester om beräkningsordningen ändras.
+2. Förfina introduktion, markeringar och övergångar i Body, Activity och Recovery med reducerad rörelse och touch. Återanvänd samma SVG för verklig uppstart och Movement Understood. Undersök Flow i public/app-shell.js samt public/interface.js och public/interface.css. Inga artificiella väntetider.
+3. Gör ny full visuell genomgång på slutlig kod, uppdatera samtliga omslag och kör lokala tester samt Vercel Preview. Kontrollera tillgång till verklig mobil och autentiserad integration för återstående steg. Bedöm release först efter detta. När 2.1 är klar gäller nästa checkpoint inför 5.1 med EXTRA HIGH.

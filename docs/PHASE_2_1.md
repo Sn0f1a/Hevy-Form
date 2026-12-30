@@ -18,3 +18,50 @@ Huvudets tidigare yta har mycket glest fördelade punkter över läpparna och en
 
 - [OpenStax 7.2, skallen](https://openstax.org/books/anatomy-and-physiology-2e/pages/7-2-the-skull), [8.2, arm och hand](https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb), [8.4, fot](https://openstax.org/books/anatomy-and-physiology-2e/pages/8-4-bones-of-the-lower-limb) och [11.5, skuldergördel och överarm](https://openstax.org/books/anatomy-and-physiology-2e/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limb).
 - [Kavan m.fl., dubbelkvaternioner](https://users.cs.utah.edu/~ladislav/dq/index.html) och [Müller m.fl., positionsbaserad dynamik](https://matthias-research.github.io/pages/publications/posBasedDyn.pdf). Modellens proportioner, kontakttoleranser och visuella respons är illustrativa val. Ingen mätning av faktisk muskelkraft.
+
+## 2.1b · Mätning efter ombyggnad
+
+Samma Node-skript och samma lokala maskin för båda versionerna. Varje mätning av processortid avser 60 poser per körning. De varma talen är medianen av tre upprepade körningar, i millisekunder per pose. Resultaten är inte bildfrekvenser.
+
+| Övning | 4.3.27 första | 4.3.28 första | 4.3.27 varm | 4.3.28 varm |
+| --- | ---: | ---: | ---: | ---: |
+| Bodyweight squat | 57,33 | 84,94 | 4,24 | 10,29 |
+| Pull-up | 5,56 | 10,32 | 4,86 | 10,56 |
+| Reverse crunch | 55,71 | 65,86 | 6,17 | 8,46 |
+| Standing calf raise | 37,02 | 29,48 | 4,81 | 7,36 |
+
+Kvarvarande ArrayBuffer-minne efter explicit minnesstädning i Node var 47,30 MB mot tidigare 52,64 MB efter 61 knäböjslägen. Efter 120 lägen av Walking lunge var det 70,20 MB mot 76,77 MB. Interpolering fungerade i båda versionerna. Separat minne för JavaScript-objekt, texturer och GPU ingår inte.
+
+En lokal körning per version i Chromium med SwiftShader, 390 × 844, simulerad touch och data, 180 ms fördröjning på API, begränsad förladdning och minskad rörelse. Pull-up öppnades först, därefter Body i samma dokument. Tiden gäller första anropet till renderaren. Två bildrutor redovisas också för att visa kostnaden efter det anropet.
+
+| Vy | 4.3.27 första anrop / två bildrutor | 4.3.28 första anrop / två bildrutor |
+| --- | ---: | ---: |
+| Pull-up, första öppning | 1 923 / 3 650 ms | 2 719 / 4 449 ms |
+| Pull-up, återbesök | 21 / 859 ms | 14 / 1 143 ms |
+| Body, redan laddad modell | 469 / 2 647 ms | 952 / 3 243 ms |
+| Body, återbesök | 21 / 1 778 ms | 17 / 846 ms |
+
+Body hämtade workouts och templates en gång. Vid återbesök förekom inga nya hämtningar av dessa resurser. Det här är ett lokalt jämförelseprov med programvarurendering. Variationen är stor och resultatet säger inget säkert om en viss telefon. Den högre kostnaden per pose och längre tid till första visning motiverar separat optimering före produktion.
+
+## Reproduktion
+
+Kör från rotkatalogen. Börja med npm ci --prefix tools/motion-audit för BVH-verktygen. Närbilder och webbkontroller behöver Chromium och Python Playwright. Ange HF_REFERENCE till rotkatalogen för ett separat referensutcheck för samma kamera på den äldre modellen.
+
+```sh
+node --test tests/*.test.mjs
+node tools/motion-audit/folds.mjs --bind
+HF_FOLD_STEPS=4 node tools/motion-audit/folds.mjs --full --all
+node tools/motion-audit/audit.mjs 8
+HF_AUDIT_LOADS=1 node tools/motion-audit/audit.mjs 8
+node tools/motion-audit/digits.mjs
+node tools/anatomy/volume.mjs
+node tools/anatomy/strain.mjs
+node --expose-gc tools/anatomy/memory.mjs
+node tools/motion-audit/benchmark.mjs
+python3 tools/mobile-bench.py
+python3 tools/motion-audit/playback.py /tmp/hform-check
+python3 tools/motion-audit/detail.py /tmp/hform-after
+python3 tools/motion-audit/offline.py /tmp/hform-review.html
+```
+
+Arbeta på utvecklingsgrenen vid ombyggnad. Kör tools/anatomy/build.py med NumPy och Pillow mot de sparade registreringsfilerna. Kör därefter node tools/motion-audit/framing.mjs vid ändrade rörelsebanor. Uppdatera miniatyrerna med python3 tools/motion-audit/render.py /tmp/hform-sheets --update-covers när den slutliga modellen är klar. Behåll de äldre resurserna för återställning.
