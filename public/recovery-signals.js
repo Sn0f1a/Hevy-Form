@@ -65,6 +65,18 @@
       return null;
     }
 
+    function previousFinish(exercise,at){
+      if(!exercise.performanceDrop||!exercise.id||!exercise.finalWork)return null;
+      for(const row of history){
+        if(Date.parse(row.date)>=at)continue;
+        const matching=row.exercises?.filter(x=>x.id===exercise.id&&x.sets>0);
+        if(matching?.length!==1)continue;
+        const last=matching[0].finalWork;
+        if(!last||last.weight===null||last.weight!==exercise.finalWork.weight)continue;
+        return {date:row.date,reps:last.reps};
+      }
+      return null;
+    }
     const signals = [];
     for (const workout of history) {
       const at = Date.parse(workout.date);
@@ -73,7 +85,8 @@
         const isReport = Boolean(exercise.note);
         if (!isReport && (!exercise.performanceDrop || now - at >= reviewWindow)) continue;
         const explicitGroup = groups[exercise.note?.area];
-        const group = explicitGroup ?? groups[templates.get(exercise.id)?.primary];
+        const group = exercise.note?.area || exercise.note?.ambiguous
+          ? explicitGroup : groups[templates.get(exercise.id)?.primary];
         const comparison = isReport ? followUp(workout, exercise, group, at) : null;
         const status = isReport ? comparison?.status ?? "reported" : "checkIn";
         if (status === "resolved") continue;
@@ -81,7 +94,8 @@
           key: JSON.stringify([workout.id, exercise.index ?? exercise.id, isReport ? "note" : "reps"]),
           workoutId: workout.id, title: workout.title || "Workout", date: workout.date,
           exercise: exercise.name || "Exercise", group, explicitGroup: explicitGroup !== undefined,
-          status, comparison, drop: exercise.performanceDrop
+          status, comparison, drop: exercise.performanceDrop, context:exercise.dropContext, previous:previousFinish(exercise,at),
+          note:exercise.note, page:workout.page, index:exercise.index, template:exercise.id
         });
       }
     }

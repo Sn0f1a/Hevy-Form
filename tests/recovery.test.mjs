@@ -110,3 +110,40 @@ test("ignore hypothetical notes and check the last completed exercise", () => {
   ]);
   assert.deepEqual(signals(current).map(item => item.status), ["checkIn"]);
 });
+
+test('recognize localized discomfort, laterality and joint references without persisting text',async()=>{
+ const {originalNote}=await import('../lib/hevy-recovery.js');
+ for(const [text,area,side] of [['Jag skadade axeln.','shoulders',null],['Fick ont i vänster armbåge.','elbow','left'],['Sharp pain in my lower back.','lower_back',null],['Had to stop because of knee pain.','knee',null],['Me duele el hombro derecho.','shoulders','right'],['Douleur épaule gauche','shoulders','left'],['Schmerzen im Knie','knee',null],['Mi fa male il ginocchio','knee',null],['Dor no ombro','shoulders',null]]){
+   const w={id:'w',exercises:[exercise('bench',[set(8)],text)]};
+   const row=summarizeWorkout(w).exercises[0];
+   assert.equal(row.note?.area,area,text);assert.equal(row.note.side,side);
+   assert.equal(JSON.stringify(row).includes(text),false);
+   assert.equal(originalNote([w],'w',0,'bench'),text);
+   assert.equal(originalNote([w],'another',0,'bench'),null);
+   assert.equal(originalNote([w],'w',0,'different'),null);
+ }
+});
+test('ignore resolved, hypothetical and negative phrases, rest-pause and intentional reductions',()=>{
+ for(const text of ['Axeln gör inte ont längre','Ingen smärta idag','Finally training pain-free','Previous injury has healed','No more pain in shoulder','Sin dolor de hombro','No me duele el hombro','If I feel pain in my knee','My friend has knee pain','Trained without shoulder pain']){
+  assert.equal(workout('x',1,[exercise('bench',[set(8)],text)]).exercises[0].note,null,text);
+ }
+ for(const text of ['rest pause','myo-reps','intentional','Med flit']){
+  assert.equal(workout('x',1,[exercise('bench',[set(10),set(2)],text)]).exercises[0].performanceDrop,null);
+ }
+});
+test('prior comparisons require the same exercise and logged weight, never a timed set',()=>{
+ const previous=workout('prior',120,[exercise('bench',[set(10),set(8)])]);
+ const other=workout('other',50,[exercise('bench',[set(7,'normal',80)])]);
+ const current=workout('current',1,[exercise('bench',[set(10),{...set(2,'failure'),rpe:10}])]);
+ const signal=signals(current,other,previous)[0];
+ assert.equal(signal.previous.reps,8);
+ assert.equal(signal.context.rpe,10);
+ assert.equal(signal.status,'checkIn');
+ assert.equal(signals(current,other)[0].previous,null);
+ assert.equal(workout('timer',1,[exercise('bench',[set(10),{...set(2),duration_seconds:12}])]).exercises[0].performanceDrop,null);
+});
+test('a joint mention is never projected onto the primary muscle of the exercise',()=>{
+ const [signal]=signals(workout('w',1,[exercise('bench',[set(10)],'Fick ont i vänster armbåge')]));
+ assert.equal(signal.note.area,'elbow');
+ assert.equal(signal.group,undefined);
+});

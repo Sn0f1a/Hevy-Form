@@ -56,3 +56,7 @@ Spegla förhandsbild och skelett tillsammans endast när främre kameran kan ide
 ## Fas 4a · Separera belastning från symtom
 
 Använd en beskrivande median i Recovery och behåll det justerbara målet i Activity. De mäter olika saker. Motiveringar, felkällor och forskningsunderlag finns i docs/PHASE_4.md. Dagens svar lagras bara i flikens minne, per grupp och senaste pass, och rensas vid historikåterställning. Inget skickas till tredje part.
+
+## Fas 4b · Dataminimering och signaler
+
+Ge endast en neutral fråga vid ett kraftigt reptapp och redovisa jämförbar vikt, failure, tidigare slutset och loggad RPE när det finns. Utelämna gissningar om vila eller RIR. Slå upp en matchad originalanteckning via samma autentiserade sida vid uttryckligt val. Rå text ska inte följa med all historik. Behåll den befintliga lokala avvisningsfunktionen. Nya symtomsvar, rättningar och markeringar om att något gått över är tillfälliga eftersom en bestående hälsodagbok kräver särskilda beslut om integritet. Se docs/PHASE_4.md.

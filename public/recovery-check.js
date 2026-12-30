@@ -75,7 +75,7 @@
     select.add(new Option('Choose how it feels',''));
     for(const [id,title] of choices)select.add(new Option(title,id));
     const reply=node('p');reply.setAttribute('role','status');
-    const key=group+'|'+r.last;
+    const key=group+'|'+(r.sessions[0]?.workoutId??'')+'|'+r.last;
     const today=()=>new Date().toDateString();
     if(answers.get(key)?.day===today())select.value=answers.get(key).value;
     function update(){
@@ -95,5 +95,100 @@
     }
     card.append(sources());
   }
-  root.hfRecoveryCheck={summarize,append,labels,suggestion,events};
+  function reviewed(item){
+    const value=events.get(item.key);
+    if(!value)return item;
+    const updated={...item,answer:value.answer,reviewed:true};
+    if(value.answer==='resolved'||value.answer==='other')updated.inactive=true;
+    if(value.answer==='pain'||value.answer==='possible')updated.status='reported';
+    if(value.answer==='confirmed'){
+      updated.group=value.group;
+      updated.area=value.area;
+      updated.side=value.side;
+      updated.explicitGroup=true;
+      if(value.group!==item.group&&item.comparison?.unit==='sets'){
+        updated.comparison=null;updated.status='reported';
+      }
+    }
+    return updated;
+  }
+  function selectField(title,entries,selected){
+    const label=node('label',title),select=node('select');
+    select.setAttribute('aria-label',title);
+    for(const [id,value] of entries)select.add(new Option(value,id));
+    select.value=selected;label.append(select);return [label,select];
+  }
+  function action(title,fn){
+    const b=node('button',title,'hfAction');b.type='button';b.onclick=fn;return b;
+  }
+  function original(item){
+    const box=node('div',null,'hfCheck'),text=node('p');
+    text.hidden=true;text.dir='auto';text.className='hfOriginal';
+    const b=action('View original note',async()=>{
+      if(!text.hidden){text.textContent='';text.hidden=true;b.textContent='View original note';return}
+      b.disabled=true;b.textContent='Reading note…';
+      try{
+        const query=new URLSearchParams({kind:'note',page:item.page,id:item.workoutId,index:item.index,template:item.template});
+        const {response,data}=await root.hfRead('/api/body-activity?'+query);
+        if(!box.isConnected)return;
+        if(!response.ok){
+          if([401,403].includes(response.status))root.hfBodyStore.reset(response.status);
+          throw Error();
+        }
+        root.hfBodyStore.identify(response.headers);
+        if(!data?.text||!box.isConnected)throw Error();
+        text.textContent=data.text;
+      }catch{text.textContent='Note unavailable. Refresh your workout history and try again.'}
+      finally{b.disabled=false}
+      text.hidden=false;b.textContent='Hide note';
+    });
+    box.append(b,text);return box;
+  }
+  function reviewEvent(card,item,names,refresh,dismiss){
+    const box=node('div',null,'hfCheck hfEvent');
+    function record(value){
+      events.set(item.key,value);refresh();
+    }
+    if(item.note){
+      if(item.page)box.append(original(item));
+      const joint=item.note.area&&!item.explicitGroup?item.note.area:null;
+      const fields=fold(item.reviewed?'Edit area or side':'Confirm or correct');
+      const [areaField,area]=selectField('Area',[
+        ['','Not sure'],...names.map((name,i)=>[String(i),name]),
+        ...['elbow','knee','wrist','ankle','hip','back'].map(name=>[name,name[0].toUpperCase()+name.slice(1)])
+      ],String(item.area??joint??item.group??''));
+      const [sideField,side]=selectField('Side',[['','Not specified'],['left','Left'],['right','Right'],['both','Both']],item.side??item.note.side??'');
+      fields.append(areaField,sideField,action('Confirm',()=>record({answer:'confirmed',area:area.value,
+        group:/^\d+$/.test(area.value)?Number(area.value):undefined,side:side.value})));
+      box.append(fields);
+    }else if(item.drop){
+      const ctx=item.context||{};
+      const details=[ctx.failure?'Logged to failure':'Working set',ctx.weight>0?ctx.weight+' kg':'',ctx.rpe?'RPE '+ctx.rpe:''].filter(Boolean);
+      box.append(node('p',details.join(' · ')));
+      if(item.previous){
+        const date=new Date(item.previous.date).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+        box.append(node('p','Previous final set at the same logged weight · '+item.previous.reps+' reps on '+date));
+      }
+      if(!item.reviewed){
+        const [label,answer]=selectField('What happened?',[
+          ['','Choose a reason'],['intentional','Intentional'],['fatigue','Fatigue'],['pain','Pain or discomfort'],
+          ['possible','Possible injury'],['interrupted','Interrupted set'],['mistake','Logging mistake'],['other','Other'],['dismiss','Dismiss']
+        ],'');
+        answer.onchange=()=>{
+          if(!answer.value)return;
+          if(answer.value==='dismiss')return dismiss();
+          if(['pain','possible'].includes(answer.value))return record({answer:answer.value});
+          record({answer:'other',reason:answer.options[answer.selectedIndex].text});
+        };
+        box.append(label);
+      }else if(['pain','possible'].includes(item.answer)){
+        box.append(node('p','You reported '+(item.answer==='possible'?'a possible injury':'discomfort')+'. Avoid the painful movement. Consider professional assessment.'));
+      }else if(item.answer==='other')box.append(node('p','Your answer · '+events.get(item.key).reason));
+    }
+    if(!item.inactive&&item.status!=='checkIn')box.append(action('Mark as resolved',()=>record({answer:'resolved'})));
+    if(item.reviewed)box.append(action('Clear my answer',()=>{events.delete(item.key);refresh()}));
+    box.append(node('small','Answers stay in this tab. Dismiss hides this alert on this device. Your Hevy log stays unchanged.'));
+    card.append(box);
+  }
+  root.hfRecoveryCheck={summarize,append,labels,suggestion,reviewEvent,reviewed};
 })(globalThis);

@@ -65,3 +65,7 @@ Vercel Preview READY på 9bbbff4. Föregående stabila version 64e949f finns som
 ## Fas 4a · Belastningsjämförelse och check-in
 
 4.3.26 ad00963 verifierad i produktion, 15 av 15 jämförda svar matchade. Gren feature/recovery-check-in, version 4.3.27. Ändrat public/model4322.js, lagt till recovery-check.js, uppdaterat interaction.css och versionsreferenser för app, Coach och feedback. Tester i tests/recovery-check.test.mjs och tools/recovery-smoke.py. Se docs/PHASE_4.md. Fortsätt på HIGH med 4.5–4.7, bekräftelse av avvikelser och flerspråkiga anteckningar. Granska integritet före visning av originaltext.
+
+## Fas 4b · Träningssignaler och Workout notes
+
+Ändrat lib/hevy-recovery.js för uttryck på sju språk och arbetsset. API i api/body-activity.js för explicit visning av en matchad anteckning. public/recovery-signals.js, recovery-check.js, model4322.js och interaction.css visar arbetsset, frivilliga svar, bekräftelse, korrigering, historik och avvisning. Uppdaterat tests/recovery.test.mjs och tools/recovery-smoke.py. Nytt tests/note-read.test.mjs. Bekräftat med lokala syntetiska data enligt QA_CHECKLIST.md. Läs docs/PHASE_4.md för begränsningar. Nästa moment på HIGH är att jämföra Vercel Preview med rätt SHA och gå igenom det avslutande UI-testet innan produktion.

@@ -831,3 +831,10 @@ Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdater
 - [x] Tested · Nio tester i tests/recovery*.test.mjs. Kontrollerar bland annat veckogräns, median, tunt underlag, varning och skilda råd vid smärta och failure.
 - [x] Tested / Visually verified · tools/recovery-smoke.py, lokal Chromium 390 × 844. Fem syntetiska pass, hög volym 9 mot 5, val av skarp smärta, tre passlänkar, källor och återställning. Granskat gruppkort, råd och källor.
 - [ ] Pending validation · verkliga pass och fysisk telefon. Inga diagnostiska slutsatser.
+
+## Fas 4b · 4.3.27 · 2026-12-30
+
+- [x] Tested · Node 24, 78 av 78 tester. Separat kontroll av autentisering, privat cachepolicy, övnings-ID och inloggad historiksida för visning av anteckning. Databas och Hevy simulerade lokalt.
+- [x] Tested · tools/recovery-smoke.py, Chromium 390 × 844 med syntetiska uppgifter. Validerat att originaltext inte hämtas i förväg, att HTML visas som text, rättning av led och sida, markering som övergånget, svar om trötthet, ångrat svar, rapporterade besvär och tömning av historik.
+- [x] Visually verified · Granskat skärmbilder för rättning och besvarad setfråga i mobilvy. Inga personliga uppgifter användes.
+- [ ] Pending validation · Frasigenkänningen täcker testfall på sju språk. Klinisk bedömning, generell träffsäkerhet, verifiering med riktiga privata anteckningar och fysisk enhet saknas.

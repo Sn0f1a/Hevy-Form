@@ -70,3 +70,7 @@ hf-model .hfTags button.hfRole[aria-pressed=true]{color:white;border-color:var(-
 .hfBody .hfReport {min-height:44px;border-radius:12px;color:#ffb6ab;background:#3e2525}
 .hfBody .hfRestRow .hfLoadLabel {display:block;white-space:normal;font-weight:500;line-height:1.35;font-size:12px}
 .hfBody .hfActivityCard {grid-template-columns:minmax(0,1fr)}
+.hfBody .hfEvent {display:grid;gap:8px;grid-template-columns:minmax(0,1fr);padding-top:10px}
+.hfBody .hfEvent .hfAction {width:100%;min-height:44px;background:var(--up);border:1px solid var(--stroke);border-radius:12px;padding:8px;color:var(--ink);font-weight:550}
+.hfBody .hfEvent .hfOriginal {white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;padding:12px 4px;color:var(--ink)}
+.hfBody .hfEvent label {color:var(--ink)}

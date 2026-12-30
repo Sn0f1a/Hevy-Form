@@ -2495,7 +2495,7 @@ class Viewer extends HTMLElement{
    }
   }
   for(const m of historyGroups)m.week=window.hfRecoveryCheck.summarize(m.sessions,now);
-  signals=window.hformRecovery.sessionSignals(history,templates,activityGroup,now);
+  signals=window.hformRecovery.sessionSignals(history,templates,activityGroup,now).map(window.hfRecoveryCheck.reviewed);
  }
  let nextHistoryCheck=Infinity;
  function refreshLocalHistory(){
@@ -2600,8 +2600,8 @@ class Viewer extends HTMLElement{
    status.classList.toggle('above',!!first)
   }
   const visible=activityOn&&activityState==='ready'&&mode===null
-    ? signals.filter(item=>!dismissed.has(item.key)) : [];
-  const notice=visible.find(item=>item.status!=='checkIn') ?? (recovery ? visible[0] : null);
+    ? signals.filter(item=>!item.inactive&&!dismissed.has(item.key)) : [];
+  const notice=visible.find(item=>item.status!=='checkIn') ?? visible[0];
   warn.dataset.notice=Boolean(notice);
   if(notice){
    if(notice.status==='checkIn'){
@@ -2618,9 +2618,9 @@ class Viewer extends HTMLElement{
    alertGroup=notice.group??null;warn.hidden=false;
    const lower=notice.status==='lower'||notice.status==='lowerSets';
    warn.dataset.tone=lower?'amber':'red';
-   warn.replaceChildren(el('b','',lower?'Lower load logged':'Injury note'),el('span','',notice.exercise),el('small','','Review workout'));
+   warn.replaceChildren(el('b','',lower?'Lower load logged':notice.reviewed?'Reported concern':'Check note'),el('span','',notice.exercise),el('small','','Review workout'));
    warn.title='Review the exercise and source workout.';
-   warn.setAttribute('aria-label',(lower?'Lower load logged for ':'Injury note for ')+notice.exercise+'. Open workout notes');
+   warn.setAttribute('aria-label',(lower?'Lower load logged for ':'Review note for ')+notice.exercise+'. Open workout notes');
    invalidate();
    return
   }
@@ -2664,15 +2664,15 @@ class Viewer extends HTMLElement{
   for(const signal of visible){
    const card=el('section','hfActivityCard hfSignalCard');
    const messages={
-    reported:'Your notes mention an injury. Check how you feel before your next set.',
+    reported:signal.reviewed?'Reported concern. Check how the movement feels.':'Possible discomfort in a note. Review the wording before drawing conclusions.',
     lower:'The later workout shows less volume for this exercise.',
     lowerSets:'You logged fewer weighted sets for this muscle group.',
     early:'You returned to a similar or higher volume within three days. Check how the movement feels.',
     earlySets:'You logged a similar or higher set count for this group within three days.',
     checkIn:signal.drop&&'The final working set fell from '+signal.drop.before+' to '+signal.drop.after+' reps compared with the previous set. Review whether that was intentional.'
    };
-   const title=signal.status==='checkIn'?'Review final set':'Injury note';
-   card.dataset.tone=signal.status==='checkIn'?'neutral':signal.status.startsWith('lower')?'amber':'red';
+   const title=signal.inactive?(signal.answer==='resolved'?'Resolved':'Reviewed'):signal.status==='checkIn'?'Review final set':signal.reviewed?'Reported concern':'Check note';
+   card.dataset.tone=signal.inactive||signal.status==='checkIn'?'neutral':signal.status.startsWith('lower')?'amber':'red';
    const heading=el('div','hfSignalHeading');
    heading.append(el('strong','',title+' · '+signal.exercise),button('hfExplain','Dismiss',()=>{
     dismissed.add(signal.key);
@@ -2685,9 +2685,11 @@ class Viewer extends HTMLElement{
     else{closePanel();toggleMode.focus()}
    }));
    card.append(heading,workoutLink(signal));
-   if(signal.group!==undefined&&signal.status!=='checkIn'){
-    const label=(signal.explicitGroup?'Area in note: ':'Exercise’s primary group: ')+fineGroups[signal.group];
-    card.append(el('small','',label));
+   if(signal.status!=='checkIn'){
+    const side=signal.side??signal.note?.side;
+    const area=fineGroups[signal.group]??signal.area??signal.note?.area;
+    const lead=signal.answer==='confirmed'?'Confirmed area':!signal.explicitGroup&&signal.group!==undefined?'Exercise group':'Possible area';
+    card.append(el('small','',lead+' · '+(area||'Unclear')+(side?' · '+side:'')));
    }
    const comparison=signal.comparison;
    if(comparison){
@@ -2696,7 +2698,10 @@ class Viewer extends HTMLElement{
     const summary=el('div','hfSignalChange',format(comparison.before)+' → '+format(comparison.after)+' '+unit);
     card.append(summary,workoutLink(comparison));
    }
-   card.append(el('small','',messages[signal.status]));
+   if(!signal.inactive)card.append(el('small','',messages[signal.status]));
+   window.hfRecoveryCheck.reviewEvent(card,signal,fineGroups,()=>{
+    refreshLocalHistory();renderActivityStatus();info()
+   },()=>heading.querySelector('button').click());
    list.append(card);
   }
   dock.append(list);
@@ -2742,7 +2747,7 @@ class Viewer extends HTMLElement{
    return
   }
   const showNotices=()=>{
-   if(!signals.some(item=>!dismissed.has(item.key)&&(item.status!=='checkIn'||recovery)))return;
+   if(!signals.some(item=>!dismissed.has(item.key)))return;
    line.append(' ',button('hfRetry','Workout notes',()=>{mode='notices';fullFocus();invalidate();info()}));
   };
   if(recovery&&activity){
@@ -2805,12 +2810,15 @@ class Viewer extends HTMLElement{
     const detail=r.lateFailures?' Extra load fades more slowly after two comparable working sets.':' These sets add to estimated load.';
     card.append(el('small','hfFailureDetail',r.failures+' '+(r.failures===1?'set':'sets')+' to failure.'+detail));
    }
-   const noted=signals.some(s=>s.group===g&&s.status!=='checkIn'&&!dismissed.has(s.key));
+   const noted=signals.some(s=>!s.inactive&&s.group===g&&s.status!=='checkIn'&&!dismissed.has(s.key));
    window.hfRecoveryCheck.append(card,g,fineGroups[g],r,workoutLink,noted?()=>{mode='notices';fullFocus();invalidate();info()}:null);
    return card
   }
   const m=activity.muscles[g];if(!m)return;
   const card=el('section','hfActivityCard');
+  if(signals.some(s=>!s.inactive&&s.group===g&&!dismissed.has(s.key))){
+   card.append(button('hfReport','Review workout ↗',()=>{mode='notices';fullFocus();invalidate();info()}))
+  }
   const top=el('div','hfActivityStatsHead');top.append(el('strong','',fineGroups[g]+' · activity'),el('span','',periods.find(p=>p[0]===period)?.[1]||period));
   card.append(top);
   if(!activity.availableGroups.has(g)){card.append(el('small','','Not separately mapped by Hevy. No individual volume estimate available.'));return card;}
