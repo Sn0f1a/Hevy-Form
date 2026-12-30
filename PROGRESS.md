@@ -127,3 +127,7 @@ tests/coach-replay.test.mjs ger första baslinjen för push i public/motion-v432
 ## 5.1a · Baslinje från 3edc482
 
 Gren feature/coach-replay. tests/coach-fixtures.mjs och tools/coach-audit.mjs matar samma syntetiska 2D-serier till appens ledvinkel-, sidvals-, utjämnings- och faslogik. Kör node tools/coach-audit.mjs 3edc482 från repots rot. Modellen och kameran är simulerade. Före ändringar i analysen gav en enda avvikande vinkel en extra träff, en falsk återgång delade en rörelse i två och ett spårningsavbrott i planka fick räknad tid. Korta knäböj ingick i samma totalsiffra som övriga försök. Jämför samma prov efter förändringarna. Kameraklipp med manuell märkning saknas.
+
+## 5.1b · Räknare och intervall
+
+public/coach-counter.mjs, public/motion-v4322.html och public/app-shell.js byter till Motion 4.3.0 för lokal mätning. Tester i tests/coach-replay.test.mjs. 504 av 504 syntetiska tvårepssekvenser gav rätt antal efter ändringen mot 497 innan. Se tools/coach-audit.mjs. Fortsätt med resultatens underlag, jämförelser och osäkerhet innan gränssnittet för videogranskning byggs ut.

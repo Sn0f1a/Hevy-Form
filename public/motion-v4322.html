@@ -260,6 +260,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <details><summary>How to read the feedback</summary><p>MediaPipe estimates body points locally. A rule engine compares 2D joint angles, alignment and timing. Choose the correct movement and film from the side. Variations share movement rules. Grip, assistance, equipment, force, pain and exact depth cannot be verified. Orange cues are moments to review, not diagnoses.</p><p>Counting gates and hold tolerances are experimental. A missed rep may reflect tracking or range. Hold time is time inside the selected shape. Body bend measures deviation from a straight shoulder–hip–ankle line. Landmarks may drift, especially if limbs overlap. No form score or injury prediction.</p><p>MediaPipe loads from jsDelivr and Google. No video or report is sent to Hevy. Close clears the current review. Saved reports stay in browser storage until deleted or cleared.</p><p>For squats, short knee bends with a visible hip drop can count as attempts. Torso tilt is compared with up to three early reps at similar knee bends. They are a personal reference, not a standard of correct form. Heel movement is estimated from foot angle. <a target="_blank" rel="noopener noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10987311/">Squat biomechanics review</a>. References describe the movement. Detection thresholds and timing rules are experimental estimates by H Form. A repetition count does not certify technique. Auto selects a model based on device capabilities and recording mode. A smaller model may load if needed.</p><a id="ref" target="_blank" rel="noopener noreferrer"></a></details>
 </main>
 <script type="module">
+import {createTracker,timeCoverage,holdMetrics} from '/coach-counter.mjs?v=1';
 const $=s=>document.querySelector(s),el=id=>$('#'+id),v=$('video'),canvas=$('canvas'),ctx=canvas.getContext('2d');
 const show=(id,on=true)=>el(id).hidden=!on, say=t=>el('status').textContent=t;
 const groups=[
@@ -287,15 +288,15 @@ function features(p){
  const tilt=(u,z)=>Math.atan2(Math.abs(u[1]-z[1]),Math.abs(u[0]-z[0]))*180/Math.PI;
  return {elbow,hip,knee,line,tilt:tilt(s,a),leg:tilt(h,a),trunk:tilt(s,h),up:a[1]<s[1],over:w[1]<s[1]}
 }
-function shape(m){
+function shape(m,margin=0){
  switch(key){
- case 'plank':return m.line<18&&m.tilt<35;
- case 'lever':return m.tilt<23&&m.line<18&&m.elbow>145;
- case 'hand':return m.up&&m.tilt>65&&m.elbow>145&&m.line<22;
- case 'lsit':return m.leg<25&&m.knee>145&&Math.abs(m.hip-90)<30;
- case 'wall':return Math.abs(m.knee-90)<25&&m.trunk>60;
- case 'hang':return m.over&&m.elbow>150&&m.trunk>55;
- case 'hollow':return m.hip>105&&m.hip<168&&m.tilt<28&&m.knee>145;
+ case 'plank':return m.line<18+margin&&m.tilt<35+margin;
+ case 'lever':return m.tilt<23+margin&&m.line<18+margin&&m.elbow>145-margin;
+ case 'hand':return m.up&&m.tilt>65-margin&&m.elbow>145-margin&&m.line<22+margin;
+ case 'lsit':return m.leg<25+margin&&m.knee>145-margin&&Math.abs(m.hip-90)<30+margin;
+ case 'wall':return Math.abs(m.knee-90)<25+margin&&m.trunk>60-margin;
+ case 'hang':return m.over&&m.elbow>150-margin&&m.trunk>55-margin;
+ case 'hollow':return m.hip>105-margin&&m.hip<168+margin&&m.tilt<28+margin&&m.knee>145-margin;
  }
 }
 function feedback(m){
@@ -317,37 +318,16 @@ function feedback(m){
  }
  return {label,text,bad}
 }
-let frames=[],rows=[],active,armed,side,last,mode='',job=0,model,clock=0,stream,track,rec,blob,url,duration=0,report,raf,zoom=1,hardware=false,torch=false,demo=false,previous=-1;
-function reset(){active=null;armed=false;side=null;last=-10}
-function closeHold(){if(hold&&active&&active.end-active.start>=.5)rows.push(active);active=null}
-function feed(t,p,other,foot){if(profile)return motion41(t,p,other,null,foot);
- if(t-last>.46){const currentSide=side;closeHold();reset();if(p)side=currentSide}
- if(!p){frames.push({t});return}
- const obs=observation42(p),m=obs.m
- if(!obs.complete||!Number.isFinite(m[metric])){frames.push({t,p});return}
- last=t;const a=m[metric],f={t,p,m,...obs,...feedback(m)}
- if(obs.cropped){
- f.text='Movement visible. Some technique checks are limited.';f.bad=false
- }
- if(['push','plank','row'].includes(key))issues42(f)
- frames.push(f);
- if((key==='push'||key==='row')&&(Number.isFinite(m.tilt)?m.tilt>58:Number.isFinite(m.trunk)&&m.trunk>58)||key==='inverted'&&pointOK(p,5)&&!m.up||key==='pull'&&!m.over){
- frames[frames.length-1]={t,p};armed=false;active=null;return
- }
- if(hold){
- if(shape(m)){active??={start:t,at:t,end:t,extreme:a};active.end=t}
- else closeHold();return
- }
- const sign=peak>base?1:-1,start=sign*(a-base)<=0,deep=sign*(a-peak)>=0;
- if(start){
- if(active?.hit&&t-active.start>.36){active.end=t;rows.push(active)}
- armed=true;active=null
- }else if(armed&&sign*(a-base)>6){
- active??={start:t,at:t,extreme:a,hit:false};
- if(sign*(a-active.extreme)>0){active.extreme=a;active.at=t}
- if(deep)active.hit=true
- }
+let frames=[],rows=[],tracker,side,last,mode='',job=0,model,clock=0,stream,track,rec,blob,url,duration=0,report,raf,zoom=1,hardware=false,torch=false,demo=false,previous=-1;
+function reset(){
+ tracker=createTracker({key,metric,base,peak,profile});
+ side=null;last=-10
 }
+function closeHold(reason='finish'){
+ const interval=tracker?.interrupt(reason);
+ if(interval)rows.push(interval)
+}
+function feed(t,p,other,foot){motion41(t,p,other,null,foot)}
 const isSquat=()=>!!profile&&['back','squat'].includes(key)
 const med=xs=>xs.length?median41(xs):null
 const valid=Number.isFinite
@@ -510,7 +490,8 @@ function draw(f){
 function cue(f,t){
  if(f?.dispute){draw(f);show('cue');el('cue').className='';el('cue').textContent='Camera views disagree. Technique judgement paused.';return}show('cue');el('cue').dataset.level=f?.bad?'deviation':'';el('cue').className=f?.bad?'warn':'';
  const r=rows.findIndex(x=>x.start<=t&&t<=x.end);
- el('cue').textContent=f?.m?((r>=0&&!hold?'Rep '+(r+1)+' · ':'')+f.text+(f.cropped?' · Partial view':'')):'Movement tracking paused. Visible joints are still shown.';
+ const partial=tracker?.partials.some(x=>x.start<=t&&t<=x.end);
+ el('cue').textContent=f?.m?((partial?'Possible partial · ':r>=0&&!hold?'Rep '+(r+1)+' · ':'')+f.text+(f.cropped?' · Partial view':'')):'Movement tracking paused. Visible joints are still shown.';
  draw(f)
 }
 const sdk='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304';
@@ -523,11 +504,11 @@ const profiles={
  'Bar muscle-up (strict)':['muscle','Start hanging. Allow space above the bar for the press. This estimates transitions, not strictness or bar contact.','strict-bar-muscle-up','Pull','Support'],
  'Forearm plank':['plank','Show shoulder, elbow, hip and at least the knee. Include the feet for full-body alignment.','https://www.acefitness.org/resources/everyone/exercise-library/32/front-plank/','Hold','Release']
 }
-let profile,variant,loader=0,stamp,pace=[],prep=[],origin=null,stage41='',since41=0,last41=-100,seen=0
+let profile,variant,loader=0,stamp,pace=[]
 function setup41(){
  profile=profiles[name]
  el('guide').textContent=profile?profile[1]:el('guide').textContent
- el('kind').textContent=profile?'MOTION 4.2.2 · EXPERIMENTAL':'BASIC ANALYSIS'
+ el('kind').textContent=profile?'MOTION 4.3.0 · EXPERIMENTAL':'BASIC ANALYSIS'
  if(isSquat())el('guide').textContent='Film from the side with a level, fixed camera. Show shoulders through feet. Start standing still. Green tracks the movement, amber marks a change and grey means no comparison.'
  show('ref',!!profile)
  if(profile){
@@ -536,7 +517,7 @@ function setup41(){
  }
 }
 function fresh41(){
- prep=[];origin=null;stage41='';since41=0;last41=-100;seen=0;stamp=null;pace=[]
+ stamp=null;pace=[]
 }
 async function init(force){
  const run=++loader,sel=el('quality').value,fast=mode==='preview'
@@ -627,7 +608,7 @@ function issues42(f){
 }
 
 function detect(t){
- if(!sample422())return;
+ if((frames.length&&t<=frames.at(-1).t)||!sample422())return;
  const start=performance.now()
  clock+=stamp===null?500:Math.max(1,Math.round((t-stamp)*1000));stamp=t
  const pts=model.detectForVideo(inference422,clock).landmarks[0]
@@ -635,7 +616,11 @@ function detect(t){
  pace.push(performance.now()-start)
  const both=[0,1].map(n=>{
  const ps=[11,13,15,23,25,27].map(i=>pts?.[i+n])
- const conf=ps.map(q=>q&&Number.isFinite(q.x)&&Number.isFinite(q.y)&&q.x>0&&q.x<1&&q.y>0&&q.y<1?q.visibility??0:0)
+ const conf=ps.map(q=>{
+  if(!q||!(q.x>0&&q.x<1&&q.y>0&&q.y<1))return 0
+  const score=Math.min(q.visibility??0,q.presence??1)
+  return Number.isFinite(score)?score:0
+ })
  const p=ps.map((q,j)=>conf[j]>=.52?[q.x*canvas.width,q.y*canvas.height]:[NaN,NaN])
  const need=required42(p),score=Math.min(...need.map(j=>conf[j]))
  return {score,p,seen:conf.filter(x=>x>=.52).length}
@@ -644,111 +629,92 @@ function detect(t){
  if(side!=null&&both[side].score>=.52&&both[i].score-both[side].score<.18)i=side
  const a=both[i],b=both[1-i]
  if(a.score<.52){
+ smooth=null
  const p=a.seen>=b.seen?a.p:b.p
- if(profile)motion41(t,null,null,p);else {feed(t,null);frames[frames.length-1].p=p}
+ motion41(t,null,null,p)
  if(frames.length>frameIndex422)Object.assign(frames.at(-1),{fw422:frameW422,fh422:frameH422});
  return
  }
- const k=t-last>.24||!smooth||i!==side?1:1-Math.exp(-(t-last)/.06)
- smooth=a.p.map((q,j)=>q.map((v,d)=>k===1||!Number.isFinite(smooth[j][d])?v:smooth[j][d]+k*(v-smooth[j][d])))
- if(side!==null&&side!==i&&active&&Math.abs(features(smooth)[metric]-(frames.at(-1)?.m?.[metric]??NaN))>32){closeHold();reset();fresh41()}
+ // Filter both sides with the same time constant before comparing angles.
+ const k=t-last>.24||!smooth?1:1-Math.exp(-(t-last)/.06)
+ smooth=both.map(({p},n)=>p.map((q,j)=>q.map((v,d)=>{
+  const prior=smooth?.[n][j][d]
+  return k===1||!Number.isFinite(prior)?v:prior+k*(v-prior)
+ })))
+ if(side!==null&&side!==i&&tracker?.active){
+  const before=frames.findLast(f=>f.m&&!f.dispute)?.m[metric]
+  const angle=features(smooth[i])[metric]
+  if(Math.abs(angle-before)>32||['single','lunge'].includes(key)||name.startsWith('Archer'))closeHold('tracking')
+ }
  side=i
- feed(t,smooth,b.score>=.6?b.p:null,isSquat()?foot421(pts,i):null)
+ feed(t,smooth[i],b.score>=.6?smooth[1-i]:null,isSquat()?foot421(pts,i):null)
  if(frames.length>frameIndex422)Object.assign(frames.at(-1),{fw422:frameW422,fh422:frameH422});
 }
 const median41=xs=>[...xs].sort((a,b)=>a-b)[Math.floor(xs.length/2)]
 function motion41(t,p,other,visibleOnly,foot){
- if(t-last41>.38){closeHold();reset();stage41='';prep=[];origin=null;seen=0}
- if(!p){frames.push({t,p:visibleOnly});return}
+ if(frames.length&&t<=frames.at(-1).t)return;
+ function missing(points){
+  const f={t,p:points};frames.push(f);
+  if(mode!=='preview'){
+   const interval=tracker.observe(f);
+   if(interval)rows.push(interval);
+  }
+ }
+ if(!p)return missing(visibleOnly);
  const {m,scope,hipOffset,cropped,visible,core,complete}=observation42(p)
  const om=other&&frameFeatures42(other),otherM=om?.m
  const [s,e,w,h,k,a]=p,measuredTorso=dist42(s,h),torso=Number.isFinite(measuredTorso)?measuredTorso:1.65*dist42(s,e)
- const squat=key==='squat'||key==='back',hang=key==='pull'||key==='muscle'
+ const squat=isSquat(),hang=key==='pull'||key==='muscle'
  const horizontal=key==='push'||key==='plank'
  const angle=m[metric]
- const eligible=complete&&Number.isFinite(angle)&&
+ const eligible=complete&&Number.isFinite(angle)&&(profile?(
  (squat||Number.isFinite(torso)&&torso>18)&&
  (!horizontal||(!Number.isFinite(m.tilt)?key==='push'&&(!Number.isFinite(m.trunk)||m.trunk<43):m.tilt<43))&&
  (!squat||h[1]<a[1]&&dist42(k,a)>12&&dist42(h,k)>12)&&(!hang||!pointOK(p,3)||s[1]<h[1])&&
  (key!=='bench'||(!Number.isFinite(m.trunk)||m.trunk<40)&&w[1]<s[1]+torso*.2)
- if(!eligible){frames.push({t,p,visible,cropped});return}
+ ):!((key==='push'||key==='row')&&(Number.isFinite(m.tilt)?m.tilt>58:Number.isFinite(m.trunk)&&m.trunk>58)||key==='inverted'&&pointOK(p,5)&&!m.up||key==='pull'&&!m.over))
+ if(!eligible)return missing(p)
  const otherAngle=otherM?.[metric],dual=Number.isFinite(otherAngle)&&(!hold||scope===om?.scope)
  const diff=dual?Math.abs(angle-otherAngle):null
- const dispute=dual&&diff>32
- if(dual&&diff<15)m[metric]=angle*.7+otherAngle*.3
+ // Only compare sides where both are expected to follow the same path.
+ const bilateral=profile||!['single','lunge'].includes(key)&&!name.startsWith('Archer')
+ const dispute=bilateral&&dual&&diff>32
+ if(bilateral&&dual&&diff<15)m[metric]=angle*.7+otherAngle*.3
  const x=m[metric],lift=(w[1]-s[1])/torso
- const init=key==='plank'?m.line<18:key==='muscle'||key==='pull'?lift<-.53&&x>142:key==='bench'?x>145&&lift<-.52:x>145
+ const init=!profile?(hold?shape(m):Math.sign(peak-base)*(x-base)<=0):key==='plank'?m.line<18:key==='muscle'||key==='pull'?lift<-.53&&x>142:key==='bench'?x>145&&lift<-.52:x>145
  const xs=core.map(j=>p[j][0]/canvas.width),ys=core.map(j=>p[j][1]/canvas.height)
  const framed=!canvas.width||Math.min(...xs,...ys)>.025&&Math.max(...xs,...ys)<.975&&Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))>.24&&(key!=='muscle'||Math.min(...ys)>.28)
- const f={t,p,m,dual,diff,dispute,init:init&&framed,lift,scope,hipOffset,cropped,visible,measuredScale:Number.isFinite(measuredTorso),wrist:Number.isFinite(measuredTorso)?(w[0]-s[0])/measuredTorso:NaN,label:Math.round(x)+'° '+metric,text:'Tracking movement.',bad:false}
+ const f={t,p,m,dual,diff,dispute,init,lift,scope,hipOffset,cropped,visible,measuredScale:Number.isFinite(measuredTorso),wrist:Number.isFinite(measuredTorso)?(w[0]-s[0])/measuredTorso:NaN,label:Math.round(x)+'° '+metric,text:'Tracking movement.',bad:false}
+ if(!profile){
+  Object.assign(f,feedback(m))
+  if(cropped){f.text='Movement visible. Some technique checks are limited.';f.bad=false}
+ }
  if(squat)setupSquat(f,otherM,foot)
- frames.push(f);last=t;last41=t
+ frames.push(f);last=t
  if(dispute){f.text='The two sides disagree. Check the camera angle.';f.init=false}
- if(mode==='preview')return
+ if(mode==='preview'){f.init=f.init&&framed;return}
  issues42(f)
- if(hold){
- if(shape(m)&&!dispute){
- active??={start:t,at:t,end:t,extreme:x}
- active.end=t;f.phase='Hold'
- }else closeHold()
- return
+ if(hold)f.inPosition=shape(m,tracker.active?3:0)
+ const r=tracker.observe(f)
+ if(squat&&!dispute){
+  const candidate=r||tracker.active
+  if(candidate){
+   if(candidate.startSide===undefined){
+    const idle=frames.slice(-15,-1).filter(z=>z.sq&&!z.dispute&&z.t>t-1.1&&z.m.knee>=candidate.origin-12)
+    candidate.startSide=f.side
+    const feet=idle.filter(z=>z.foot&&z.side===f.side).map(z=>z.foot.angle)
+    candidate.footBase=feet.length>=3?med(feet):null
+   }
+   compare421(f,candidate)
+   if(valid(candidate.footBase)&&f.foot&&candidate.startSide===f.side)f.footDelta=f.foot.angle-candidate.footBase
+  }
+  if(r){
+   evaluateSquat(r)
+   r.trace=frames.filter(z=>z.t>=r.start&&z.t<=r.end&&z.sq&&!z.dispute&&valid(z.lean)).map(z=>({lean:z.lean,knee:z.m.knee,rising:z.t>r.at&&z.m.knee>r.extreme+7}))
+  }
  }
- if(!stage41){
- if(!init||dispute){prep=[];return}
- prep.push(x)
- if(prep.length>=2){origin=median41(prep);stage41='Ready'}
- return
- }
- if(stage41==='Ready'){
- if(init&&prep.length<20){prep.push(x);origin=median41(prep)}
- if(x>origin-(squat?10:14)||dispute)return
- active={start:t,at:t,extreme:x,hit:false,steps:[]};seen=0;stage41=profile[3]
- if(squat){
- const idle=frames.slice(-15,-1).filter(z=>z.sq&&!z.dispute&&z.t>t-1.1&&z.m.knee>=origin-12)
- active.origin=origin;active.top=med(idle.map(z=>z.height));active.startSide=f.side
- const feet=idle.filter(z=>z.foot&&z.side===f.side).map(z=>z.foot.angle)
- active.footBase=feet.length>=3?med(feet):null
- }
- }
- if(!active)return
- const r=active
- if(t-r.start>18){active=null;stage41='';prep=[];return}
- if(dispute){r.uncertain=true;r.lost??=t;if(t-r.lost>.25){active=null;stage41='';prep=[]}return}delete r.lost
- seen++
- if(x<r.extreme){r.at=t;r.extreme=x;r.path=f.wrist}
- if(key==='muscle'){
- if(stage41==='Pull'&&x<122&&lift>-.72){stage41='Transition';r.steps.push([t,stage41])}
- else if(stage41==='Transition'&&lift>.12){stage41='Press';r.steps.push([t,stage41])}
- else if(stage41==='Press'&&lift>.44&&x>145){stage41='Support';since41=t}
- else if(stage41==='Support'){
- if(lift<.25||x<132)stage41='Press'
- else if(t-since41>.1){r.end=t;r.steps.push([t,'Support']);rows.push(r);active=null;stage41='';prep=[]}
- }
- if(lift<-.66&&x>150){stage41='';active=null;prep=[]}
- }else{
- if(squat){
- compare421(f,r)
- if(valid(r.footBase)&&f.foot&&r.startSide===f.side)f.footDelta=f.foot.angle-r.footBase
- if(origin-x>=20&&valid(r.top)&&r.top-f.height>.014)r.dips=(r.dips||0)+1
- if(origin-x>=20&&origin-x<52&&r.dips>=2)r.hit=true
- }
- const required=key==='pull'?58:squat?52:46
- if(origin-x>=required&&(!hang||lift>-.68))r.hit=true
- if(r.hit&&x-r.extreme>8)stage41=profile[4]
- if(x>=Math.max(140,origin-(squat?9:12))&&(!hang||lift<-.52)&&(key!=='bench'||lift<-.52)){
- if(r.hit&&seen>=5&&t-r.start>.38&&t-r.at>.07){
- if(squat){
- r.end=t
- evaluateSquat(r)
- r.trace=frames.filter(z=>z.t>=r.start&&z.sq&&!z.dispute&&valid(z.lean)).map(z=>({lean:z.lean,knee:z.m.knee,rising:z.t>r.at&&z.m.knee>r.extreme+7}))
- }
- r.end=t;r.steps=[[r.start,profile[3]],[r.at,profile[4]+' phase begins'],[t,'Return to start']];rows.push(r)
- }
- active=null;stage41='Ready'
- }
- }
- f.phase=stage41
- if(!horizontal&&!f.bad)f.text=f.phase||'Return to the start position.'
+ if(r)rows.push(r)
+ if(profile&&!horizontal&&!f.bad&&!dispute)f.text=f.phase||'Return to the start position.'
 }
 const inference422=document.createElement('canvas'), pixels422=inference422.getContext('2d',{alpha:false});
 let frameW422=0,frameH422=0,orientationChanges422=0;
@@ -762,7 +728,7 @@ function sample422(){
  if(!size())return false;
  const w=v.videoWidth,h=v.videoHeight;
  if(frameW422!==w||frameH422!==h){
-  if(frameW422){orientationChanges422++;closeHold();reset();fresh41();smooth=null;stable=badSince=null;readyTime=null;ready=false}
+  if(frameW422){orientationChanges422++;closeHold('camera');side=null;last=-10;fresh41();smooth=null;stable=badSince=null;readyTime=null;ready=false}
   frameW422=w;frameH422=h;inference422.width=w;inference422.height=h;
  }
  // Copy the decoded and display-oriented pixels. The model never reads a raw camera texture.
@@ -800,7 +766,7 @@ function meter(t,f){
  const write=(id,value)=>{if(el(id).textContent!==value)el(id).textContent=value};
  const tracked=!!f?.m&&!f.dispute;
  write('liveTime',Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'));
- write('liveCount',hold?(tracked&&active?Math.floor(active.end-active.start).toString():'–'):String(rows.length));
+ write('liveCount',hold?(tracked&&tracker?.active?Math.floor(tracker.active.end-tracker.active.start).toString():'–'):String(rows.length));
  write('tracking',!tracked?(t<.5?'Finding you…':'Tracking paused'):f.cropped?'Partial view':'Tracking');
  el('tracking').toggleAttribute('data-limited',!tracked||!!f.cropped);
 }
@@ -943,20 +909,28 @@ el('seek').oninput=e=>jump(+e.target.value);el('bones').onchange=()=>sync(+el('s
 function review(){
  silence();closeHold();mode='review';pause();show('review');show('playback');show('progress',false);show('clip',!!blob);show('save',!demo&&!!rows.length);
  el('seek').max=duration;el('speed').value='1';v.playbackRate=1;demoTime=0;
- const good=frames.filter(x=>x.m&&!x.dispute),coverage=Math.round(100*good.length/Math.max(1,frames.length));
- const times=rows.map(r=>r.end-r.start),total=times.reduce((x,y)=>x+y,0);
- const score=hold?(times.length?Math.max(...times):0):rows.length;
- report={version:'4.2.2',model:demo?'simulation':variant,exercise:name,date:new Date().toISOString(),demo,coverage,score,unit:hold?'s longest hold':'reps',meanSeconds:times.length?avg(times):null,rows:rows.map(r=>({start:r.start,end:r.end,at:r.at,phases:r.steps,angle:hold?undefined:r.extreme}))};
+ const good=frames.filter(x=>x.m&&!x.dispute),coverage=timeCoverage(frames,duration);
+ const times=rows.map(r=>r.end-r.start),partials=tracker.partials;
+ const timing=hold?holdMetrics(rows,frames,metric):undefined;
+ const score=hold?timing.longest:rows.length;
+ report={version:'4.3.0',timing,partials,model:demo?'simulation':variant,exercise:name,date:new Date().toISOString(),demo,coverage,score,unit:hold?'s longest hold':'reps',meanSeconds:times.length?avg(times):null,rows:rows.map(r=>({start:r.start,end:r.end,at:r.at,phases:r.steps,breakReason:r.reason,travel:r.travel,interrupted:r.uncertain||false,angle:hold?undefined:r.extreme}))};
  say((demo?'Simulated set · ':'')+'Set review ready');
  el('stats').textContent=(demo?'Simulation · ':'')+(hold?score.toFixed(1)+' s longest observed hold':rows.length+' tracked '+(key==='muscle'?'sequence'+(rows.length===1?'':'s'):'rep'+(rows.length===1?'':'s')));
+ if(partials.length)el('stats').textContent+=' · '+partials.length+' possible partial'+(partials.length===1?'':'s');
+ if(hold&&rows.length)el('stats').textContent+=' · '+timing.valid.toFixed(1)+' s total in position';
  const events=el('events');events.replaceChildren();
  function add(t,text){report.moments.push({time:t,feedback:text});const b=document.createElement('button');b.className='event';b.dataset.t=t;b.textContent=fmt(t)+'  ·  '+text;b.onclick=()=>{pause();jump(t);el('stage').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})};events.append(b)}
  const notes=[];report.moments=[];
+ for(const r of partials)add(r.at,'Possible partial · '+Math.round(r.travel)+'° of '+metric+' movement · excluded from the count');
+ if(hold)for(const r of rows){
+  const reason={tracking:'Tracking interrupted',position:'Position changed',camera:'Camera orientation changed'}[r.reason];
+  if(reason)add(r.end,reason+' · timer stopped');
+ }
  if(orientationChanges422)notes.push('Camera frame dimensions changed during the set. Counting restarted at each change; pause movement while repositioning the phone.');
  if(coverage<70)notes.push('Movement tracking was intermittent. Refilm with the required joints in view.');
  if(hold&&rows.length&&coverage>=70){for(let i=1;i<rows.length;i++){const gap=frames.find(f=>f.t>rows[i-1].end&&f.t<rows[i].start&&f.bad);if(gap)add(gap.t,'Position changed · '+gap.text)}}
- if(!rows.length)notes.push('No complete '+(hold?'hold':'cycle')+' detected. Check the exercise selection and framing.');
- if(coverage>=70&&!hold&&rows.length>=3){
+ if(!rows.length&&!partials.length)notes.push('No complete '+(hold?'hold':'cycle')+' detected. Check the exercise selection and framing.');
+ if(coverage>=70&&!hold&&rows.length>=3&&!rows.some(r=>r.uncertain)){
  const a=rows[0],b=rows.at(-1),d=(b.extreme-a.extreme)*(peak>base?1:-1);
  notes.push('First to last rep · '+Math.round(a.extreme)+'° to '+Math.round(b.extreme)+'° at the '+metric+'. '+(d< -10?'The final rep covered less of the target range. Compare both moments and aim for repeatable movement.':Math.abs(d)<=8?'The two end positions were similar.':'The final rep reached further into the target range.'));
  const change=times.at(-1)/times[0];if(change>1.3||change<.7)notes.push('The last rep took '+times.at(-1).toFixed(1)+' s versus '+times[0].toFixed(1)+' s on the first. Review whether the tempo change was intentional.')
@@ -965,6 +939,7 @@ function review(){
  for(const [i,r] of rows.entries()){if(coverage<70)break;
  const seg=good.filter(f=>f.t>=r.start&&f.t<=r.end);if(!seg.length)continue;
  const target=seg.reduce((a,b)=>Math.abs(a.t-r.at)<Math.abs(b.t-r.at)?a:b);
+ if(r.uncertain){add(target.t,'Rep '+(i+1)+' · Tracking interruption. Check the replay before comparing tempo or range.');continue}
  if(r.sq)for(const issue of r.sq.flags)add(issue.at,'Rep '+(i+1)+' · '+issue.txt)
  const bad=seg.filter(x=>x.bad&&!r.sq);
  const repeated=bad.length>=3&&bad.length>=seg.length*.25&&bad.at(-1).t-bad[0].t>=.25
@@ -1269,6 +1244,13 @@ function summary(coverage,notes,flagged,times,good){
  renderCoach42(c)
  const vis=el('visibility42');vis.replaceChildren()
  const box=(label,value)=>{const a=document.createElement('div'),b=document.createElement('b');b.textContent=value;a.append(b,document.createTextNode(label));vis.append(a)}
+ if(hold&&rows.length){
+  const h=report.timing
+  box('Hold span incl. breaks',h.span.toFixed(1)+' s')
+  box('Time in position',h.valid.toFixed(1)+' s')
+  box('Longest stretch',h.longest.toFixed(1)+' s')
+  if(h.spread!==null)box((metric==='line'?'Body bend':metric)+' spread · middle 80%',Math.round(h.spread)+'°')
+ }
  box('Movement coverage',coverage+'%')
  for(const [i,name] of labels42.entries())box(name,pct42(frames.filter(f=>pointOK(f.p,i)).length,frames.length)+'%')
  box('Conflicting frames',String(report.disputedFrames))
@@ -1279,7 +1261,7 @@ function summary(coverage,notes,flagged,times,good){
  function bar(root,value,height,i,unit){
  const b=document.createElement('button');b.style.height=height+'px';
  b.style.setProperty('--delay',Math.min(i,8)*24+'ms');
- b.setAttribute('aria-label','Review rep '+(i+1)+' · '+value.toFixed(unit==='s'?1:0)+unit);b.textContent='#'+(i+1)+' · '+value.toFixed(unit==='s'?1:0)+unit
+ b.setAttribute('aria-label',(hold?'Review hold ':'Review rep ')+(i+1)+' · '+value.toFixed(unit==='s'?1:0)+unit);b.textContent='#'+(i+1)+' · '+value.toFixed(unit==='s'?1:0)+unit
  b.onclick=()=>{pause();jump(unit==='s'?rows[i].start:rows[i].at);el('stage').scrollIntoView({block:'center'})}
  root.append(b)
  }

@@ -891,3 +891,9 @@ Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdater
 - [ ] D. Samtliga övningar från start till slut mot verkligt referensmaterial. Logga avvikelse, orsak, åtgärd och omprov. Chin-up, Forearm Plank och Hip Thrust först.
 - [ ] E. Samtliga Body-lägen, bibliotek, muskelmeny, interaktioner, reducerad rörelse och återanslutning.
 - [ ] F. Laddning, minne och rörelse på representativ mobil och dator. Dokumentera mätmiljö och luckor före byte.
+
+## 5.1b · Lokala mätregler
+
+- [x] Före och efter med tools/coach-audit.mjs, samma 504 syntetiska serier med två cykler, sju övningar, åtta mätfrekvenser, tre tidsförskjutningar och tre tempon. Rätt totalsiffra i 497 före och 504 efter. Även vändtider och ordning kontrollerade efter ändringen. Denna matris användes under utveckling och är ingen uppskattning av precision på film.
+- [x] 17 riktade tester av bland annat start, paus, vändning, kortare rörelse, falsk återgång, avbrott, lågt förtroende, sidbyte, muscle-up och statiska positioner. Inbyggda armhävnings- och knäböjsdemonstrationer laddade i lokal Chromium. Knäböj visar nu fem räknade och fem möjliga delrepetitioner.
+- [ ] Oberoende filmtest med manuellt märkta rörelser och verklig spårning behövs för anspråk på träffsäkerhet.

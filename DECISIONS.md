@@ -98,3 +98,11 @@ b0ca47d sparas som referens för funktioner och som återställningspunkt. Den k
 Recent workouts bytte dokument via /app/history. pagehide rensade därför den inloggade sidans minne. Behåll rensningen och den gamla direktlänken. Använd #history i appen och låt samma första sida från Hevy leverera fem expanderbara kort med endast nödvändiga setvärden. Kortens antal inkluderar uppvärmning. Activity använder fortsatt enbart relevanta arbetsset. Första besök i historik behöver bara första sidan. Kroppsvyn begär hela sitt tidsintervall vid behov. Ingen träningsdata i webbläsarlagring.
 
 Vågen får 1 550 ms från att SVG skapats vid kall Home-start. React laddar övningar under tiden. Tillfällig tidsstämpel i sessionStorage för inloggningsretur innehåller inga kontouppgifter. Reducerad rörelse, djuplänkar, interna återbesök och OAuth-returer går förbi minimitiden.
+
+## 5.1b · Rörelsefaser och hålltid
+
+Motion 4.3.0 är en separat analysversion. Bevara appens och Hevy-anslutningens version under förhandsprov. Gemensam lokal modul i public/coach-counter.mjs tar emot tidsstämplade observationer. Kameran, MediaPipe och 3D-visningen behövs inte för att prova själva räknaren.
+
+Bekräfta vändningen med en närliggande observation. Kräv stöd även för en återgång så att ett enstaka felaktigt sträckt arm- eller benläge mitt i en rörelse inte börjar nästa rep. Använd tid i sekunder för beslut och låt vinkelmarginalen för närliggande prov bero på tiden mellan dem. Mät utgångsläge och riktning för aktuell profil. En fullföljd cykel enligt dessa regler säger inget säkert om full anatomisk rörelsebana, kontakt med stång eller godkänd tävlingsrepetition.
+
+Behåll korta rörelser med observerad återgång som möjliga delrepetitioner utanför huvudräknaren. Låt statiska intervall börja automatiskt och acceptera en liten variation efter inträde. Avbryt vid utebliven observation, motstridiga sidor eller förlorad position. Redovisa tidsspann, sammanlagd tid i accepterade intervall och längsta sammanhängande tid separat. Alla tids- och vinkelgränser är experimentella produktval.

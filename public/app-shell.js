@@ -414,7 +414,7 @@ window.mountHForm = function ({
             null,
             'MediaPipe estimates body points locally. Experimental rules interpret movement from a single view. Basic profiles share rules across variants. No strength or injury predictions.',
           ),
-          h('small', null, 'H/FORM · 4.3.28 · MOTION 4.2.2'),
+          h('small', null, 'H/FORM · 4.3.28 · MOTION 4.3.0'),
         ),
       ),
     );
@@ -928,7 +928,7 @@ window.mountHForm = function ({
       ? 'H/FORM · 3D'
       : item?.profile
         ? tracked.includes(name)
-          ? 'MOTION 4.2.2 · BETA'
+          ? 'MOTION 4.3.0 · BETA'
           : 'BASIC ANALYSIS'
         : item?.preview
           ? '3D PREVIEW'
