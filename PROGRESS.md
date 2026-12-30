@@ -135,3 +135,9 @@ public/coach-counter.mjs, public/motion-v4322.html och public/app-shell.js byter
 ## 5.2–5.3 · Återkoppling med tid och mätvärde
 
 Arbetet finns på feature/coach-replay ovanpå 3edc482. Baslinje e2eaf12 och räknare d864896. public/coach-feedback.mjs separerar råd från DOM. Den befintliga översikten, tidslinjen, rapporten och Advanced i public/motion-v4322.html använder nu mätningen. Plankvarianterna prövas med olika armställning. 111 Node-tester, 27 för Coach, och lokala webbläsarprov är gröna. Se QA_CHECKLIST.md. Etiketterade inspelningar med riktiga personer saknas.
+
+### Nästa moment · Resultatvy och kamera · HIGH
+
+Senaste analyserade kodpunkt b4fbdfb. [Fasrapporten](docs/PHASE_5.md) anger metoder, prov, begränsningar och källor. tools/coach-offline.py paketerar en lokal demo för granskning. Källgren feature/coach-replay. Kontrollera Git och aktuell Vercel Preview mot grenens senaste commit vid återstart. Produktionsgrenen main var b0e46b7 vid kontrollen. Ingen sammanslagning i detta moment.
+
+Läs revideringens avsnitt 8–9 och kameratillägget. Börja i review, sync, jump och summary i public/motion-v4322.html. Behåll de exakta tiderna i report.coaching, report.partials, report.timing och report.moments. Visa video och navigerbar tidslinje samtidigt i bred vy, kompakt tidslinje under videon i mobilvy. Samordna paus, markerat avsnitt, valbar loop och markörer från Advanced. Utöka tools/coach-review.py med kontroller för detta. Bevara kamerans kontroller och hantera redan beviljad åtkomst samt återgång. Separat fysisk PWA-verifiering i fas 7. Ingen ny kropp innan Coach-momentet är säkrat.

@@ -27,3 +27,9 @@ Prioritera en demonstrerbar kedja från Hevy-pass via Body till begriplig teknik
 ## Styrande revidering
 
 [Fullständig revidering](docs/REVISED_PHASE_2_1.md) ersätter den tidigare 2.1-instruktionen och kompletterar fas 5–6 samt kamera, start och synk. 4.3.28c är en jämförelsepunkt. Tidigare tester gäller bara den version de utfördes på. Före modellbyte krävs godkända kontroller A–F i QA_CHECKLIST.md. Vid avvikelse återupptas ansvarigt moment. Prototypen utvecklas isolerat från fungerande vyer.
+
+## Fas 5 · Efter den lokala analysen
+
+Mätning och återkoppling för 5.1–5.3 finns som testbar grund i [fasrapporten](docs/PHASE_5.md). Behåll de experimentella beteckningarna. Nästa moment på HIGH är spelarens samordning med tidslinje och avancerad analys på dator och telefon enligt revideringens avsnitt 9. Behåll fungerande filimport och manuell kamera. Hantera behörigheter, återgång och frigöring tillsammans med spelarens livscykel.
+
+Samla därefter profilmetadata och valideringsstatus enligt 5.4 utan att utöka Motion-märkning på syntetiskt underlag. Pröva räknare och råd på manuellt märkta filmer när de finns. Återgå till EXTRA HIGH för ändringar i analysregler eller biomekanik. Prioritera den reviderade anatomiska förstudien efter Coach. Den breda biblioteksutökningen ligger kvar sent före slutkontrollen.
