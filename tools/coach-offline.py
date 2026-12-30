@@ -6,11 +6,12 @@ import sys
 
 public=Path(__file__).resolve().parents[1]/'public'
 page=(public/'motion-v4322.html').read_text()
+page=page.replace('<link rel="stylesheet" href="/coach-review.css?v=1">','<style>'+(public/'coach-review.css').read_text()+'</style>')
 page=re.sub(r'<link[^>]*>', '', page)
 page=page.replace('<title>',"""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src blob:">
 <title>Offline demo · """)
 page=page.replace('<main class="motionScreen">','''<style>
-#setup,#ref,#history,#clear,#review>a,#review>small,header a:not(.brand){display:none!important}
+#setup,#ref,#history,#clear,#closeReview,#review>a,#review>small,header a:not(.brand){display:none!important}
 #examples{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
 #examples button{flex:1;padding:8px;white-space:nowrap;min-height:44px}
 #examples button[aria-pressed=true]{background:var(--lime);color:#152110}

@@ -57,7 +57,38 @@ def check_demo(page,base,case,width):
     if squat:
         assert page.locator('#squatData button').count()==5
     page.locator('#rangechart button').last.click()
-    check_seek(page,report['rows'][-1]['at'])
+    last=report['rows'][-1]
+    page.wait_for_function("t=>+document.querySelector('#seek').value>=t-.01",arg=last['at'])
+    assert float(page.locator('#seek').input_value())<=last['end']+.01
+    expect(page.locator('#play')).to_have_text('Play')
+    check_seek(page,last['end'])
+    page.locator('#loop').click()
+    phase=page.locator('#phases button').first
+    phase.click()
+    expect(page.locator('#play')).to_have_text('Pause')
+    bounds=[float(phase.get_attribute('data-'+k)) for k in ('start','end')]
+    page.evaluate('''() => {
+      window.previousPos=0;window.wrapped=false;
+      function watch(){
+        const t=+document.querySelector('#seek').value;
+        if(t<previousPos-.03){window.wrapped=true;return}
+        window.previousPos=t;requestAnimationFrame(watch)
+      }
+      watch()
+    }''')
+    page.wait_for_function('window.wrapped')
+    page.locator('#play').click()
+    assert bounds[0]-.01<=float(page.locator('#seek').input_value())<=bounds[1]+.01
+    assert page.locator('#stage').evaluate("e=>e.getBoundingClientRect().top>=-1")
+    save(page,f'{width}-{case}-advanced')
+    page.locator('#fullSet').click()
+    expect(page.locator('#selection')).to_be_hidden()
+    expect(page.locator('#loop')).to_have_attribute('aria-pressed','false')
+    page.locator('#play').click()
+    page.locator('#tabs button').nth(1).click()
+    page.locator('#events button').first.click()
+    check_seek(page,report['moments'][0]['time'])
+    save(page,f'{width}-{case}-timeline')
     print(width,case,'OK',report['score'],'counted',len(report['partials']),'possible partials')
 
 def check_upload(page,base):
@@ -98,6 +129,10 @@ def check_upload(page,base):
     save(page,'390-plank-metrics')
     assert page.locator('#chart button').count()==2
     assert not page.locator('#rangeblock').is_visible()
+    page.locator('#chart button').last.click()
+    expect(page.locator('#play')).to_have_text('Pause')
+    expect(page.locator('#play')).to_have_text('Play')
+    check_seek(page,47/12)
     page.locator('#save').click()
     assert page.evaluate("JSON.parse(localStorage['form-local-42'])[0].timing.valid")==h['valid']
     print('Local WebM, simulated poses, pause, report, saved metrics OK',h)

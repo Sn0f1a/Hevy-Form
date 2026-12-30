@@ -276,7 +276,7 @@
     if (target.matches('.hfTools button[aria-label="Reset view"]')) {
       respond(target, [{ rotate: '-55deg' }, { rotate: '0deg' }], 320);
     }
-    if (target.matches('#events .event,#chart button,#rangechart button')) {
+    if (!target.closest('#studio') && target.matches('#events .event,#chart button,#rangechart button')) {
       const section = target.closest('#review');
       section.querySelectorAll('[aria-current=true]').forEach((other) => other.removeAttribute('aria-current'));
       target.setAttribute('aria-current', 'true');

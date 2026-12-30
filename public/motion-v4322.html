@@ -230,13 +230,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  .motionScreen.recording #tracking {font-size:17px}
 }
 </style>
+<link rel="stylesheet" href="/coach-review.css?v=1">
 <main class="motionScreen"><header><a class="brand" href="/app#home" aria-label="H Form home"><img src="/hform.svg" width="155" height="35" alt="H/FORM"></a><a href="/app#exercises">← Exercises</a></header>
 <h1>Form Coach</h1><small id="kind"></small>
 <select id="exercise" aria-label="Exercise"></select>
 <p id="guide"></p>
 <div id="setup"><label>Tracking <select id="quality"><option value="auto">Auto</option><option value="lite">Lite · fast</option><option value="full">Full · balanced</option><option value="heavy">Heavy · slower</option></select></label> <label>Voice guidance <select id="voice"><option value="0">Off</option><option value="1">Setup only</option><option value="2" selected>Balanced</option><option value="3">Detailed</option></select></label><div class="row"><button id="open" class="primary">Open camera</button><label class="file">Choose video<input type="file" id="file" accept="video/*"></label><button id="demo" hidden>Simulation</button></div>
 <small>One person, side view. A wider view unlocks more technique checks. Clips up to 3 minutes. Video stays on this device. Switching apps ends recording and opens your set review when possible.</small></div>
-<div class="liveArea"><div id="stage" hidden><div id="view"><video playsinline muted preload="auto"></video><canvas></canvas></div></div>
+<div id="studio"><div id="player">
+<div id="reviewTitle" hidden><div><small id="reviewMode"></small><strong id="reviewExercise"></strong></div><button id="closeReview">Close</button></div>
+<div class="liveArea"><div id="stage" hidden><div id="view"><video playsinline muted preload="auto"></video><canvas></canvas></div>
+<label id="skeleton" hidden><span><input type="checkbox" checked id="bones"> Skeleton</span></label>
+<span id="readout" hidden></span></div>
 <div id="liveMeter" hidden>
  <div>Time<b id="liveTime">0:00</b></div>
  <div><span id="liveUnit">Reps</span><b id="liveCount">0</b></div>
@@ -246,20 +251,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div id="cam" hidden><div id="lenses"><div><button id="uw">UW</button><button id="main">M</button><button id="tp">TP</button><button id="flash" aria-label="Torch">ϟ</button></div><div><button id="front">Front</button></div></div><small>Crossed out = not exposed or unidentified by your browser. M / Front can use the default rear / front camera. All detected cameras are listed below.</small><select id="cameraList" aria-label="Camera"></select><div class="row"><button id="flip">Flip camera</button><button id="lamp">Torch</button></div>
 <label id="zl">Zoom</label><input id="zoom" type="range" aria-label="Zoom">
 <button class="primary" id="record" style="width:100%">Record & analyse</button></div>
-<div id="playback" hidden><input type="range" min="0" step=".01" id="seek" aria-label="Timeline"><div class="bar"><button id="play">Play</button><output id="time"></output><select id="speed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select><label><input type="checkbox" checked id="bones"> Skeleton</label></div></div>
+<div id="playback" hidden><div id="scrubber"><div id="segments" aria-hidden="true"><b id="cursor"></b></div><input type="range" min="0" step=".01" id="seek" aria-label="Timeline"></div><div class="bar"><button id="play">Play</button><span id="time"></span><button id="loop" aria-pressed="false">Loop</button><select id="speed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select></div>
+<div id="selection" hidden><span id="segmentLabel"></span><button id="fullSet">Full set</button></div></div>
 <div id="cue" hidden></div>
 <div class="row setActions"><button hidden id="end" class="primary">Finish set</button><button id="clear" hidden>Close</button></div>
-<section class="panel" hidden id="review"><h2>Set review</h2><div id="tabs" role="group" aria-label="Set review views"><button>Overview</button><button>Timeline</button><button>Advanced</button></div><p id="stats"></p><p id="tip"></p><div id="overview42">
+</div><section class="panel" hidden id="review"><h2>Set review</h2><div id="tabs" role="group" aria-label="Set review views"><button>Overview</button><button>Timeline</button><button>Advanced</button></div><p id="stats"></p><p id="tip"></p><div id="overview42">
  <div class="coaching-card"><h3 id="goodtitle42">What went well</h3><p id="good42"></p></div>
  <div class="coaching-card focus"><h3>Focus for your next set</h3><p id="focus42"></p><p id="why42"></p><h3 style="margin-top:14px">Try this</h3><p id="action42"></p><button id="moment42" hidden>Review this moment</button></div>
  <p id="limits42"></p>
- </div><div id="events"></div><div id="advanced" hidden><section hidden id="squat421"><h3>Squat breakdown</h3><div id="squatData"></div></section><h3>What the camera could see</h3><div id="visibility42"></div><h3>Duration · seconds</h3><div id="chart"></div><div id="rangeblock"><h3>Turnaround angle · degrees</h3><div id="rangechart"></div></div><p id="analysis"></p><small>Tap a bar to replay. Timings cover the detected movement window. Angles are estimates from one camera.</small></div>
+ </div><div id="events"></div><div id="advanced" hidden><div id="phaseBlock" hidden><h3>Movement phases</h3><div id="phases"></div></div><section hidden id="squat421"><h3>Squat breakdown</h3><div id="squatData"></div></section><h3>Duration · seconds</h3><div id="chart"></div><div id="rangeblock"><h3>Turnaround angle · degrees</h3><div id="rangechart"></div></div><h3>What the camera could see</h3><div id="visibility42"></div><p id="analysis"></p><small>Tap a bar to replay. Timings cover the detected movement window. Angles are estimates from one camera.</small></div>
 <div class="row"><button id="save">Save on device</button><button id="export">Export report</button><button id="clip">Save video</button></div><p id="saved" role="status"></p><a href="/app/feedback">Send feedback about this coach</a>
 <small>Reports include measurements only. Download the video separately to keep a copy.</small></section>
-<details id="history"><summary>Compare sets on this device</summary><p>Saved reports are visible to anyone using this browser profile. Compare the same camera angle and exercise.</p><select id="past" aria-label="Past set"></select><p id="comparison"></p><button id="remove">Delete selected report</button></details>
+</div><details id="history"><summary>Compare sets on this device</summary><p>Saved reports are visible to anyone using this browser profile. Compare the same camera angle and exercise.</p><select id="past" aria-label="Past set"></select><p id="comparison"></p><button id="remove">Delete selected report</button></details>
 <details><summary>How to read the feedback</summary><p>MediaPipe estimates body points locally. A rule engine compares 2D joint angles, alignment and timing. Choose the correct movement and film from the side. Variations share movement rules. Grip, assistance, equipment, force, pain and exact depth cannot be verified. Orange cues are moments to review, not diagnoses.</p><p>Counting gates and hold tolerances are experimental. A missed rep may reflect tracking or range. Hold time is time inside the selected shape. Body bend measures deviation from a straight shoulder–hip–ankle line. Landmarks may drift, especially if limbs overlap. No form score or injury prediction.</p><p>MediaPipe loads from jsDelivr and Google. No video or report is sent to Hevy. Close clears the current review. Saved reports stay in browser storage until deleted or cleared.</p><p>For squats, short knee bends with a visible hip drop can count as attempts. Torso tilt is compared with up to three early reps at similar knee bends. They are a personal reference, not a standard of correct form. Heel movement is estimated from foot angle. <a target="_blank" rel="noopener noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10987311/">Squat biomechanics review</a>. References describe the movement. Detection thresholds and timing rules are experimental estimates by H Form. A repetition count does not certify technique. Auto selects a model based on device capabilities and recording mode. A smaller model may load if needed.</p><a id="ref" target="_blank" rel="noopener noreferrer"></a></details>
 </main>
 <script type="module">
+import {intervalsFor,reviewWindow,phasesFor,currentEvent} from '/coach-playback.mjs?v=1';
 import {createTracker,timeCoverage,holdMetrics} from '/coach-counter.mjs?v=1';
 import {coachFeedback,comparablePaths} from '/coach-feedback.mjs?v=1';
 const $=s=>document.querySelector(s),el=id=>$('#'+id),v=$('video'),canvas=$('canvas'),ctx=canvas.getContext('2d');
@@ -282,7 +289,7 @@ let group;
 for(const [category,key,names] of groups){if(group?.label!==category){group=document.createElement('optgroup');group.label=category;el('exercise').append(group)}for(const name of names.split('|')){let option=new Option(hfNames.display(name),name);option.dataset.key=key;group.append(option)}}
 let key,name,metric,base,peak,hold;
 const deg=(a,b,c)=>{let x=a[0]-b[0],y=a[1]-b[1],u=c[0]-b[0],w=c[1]-b[1];return Math.hypot(x,y)<5||Math.hypot(u,w)<5?NaN:Math.abs(Math.atan2(x*w-y*u,x*u+y*w))*180/Math.PI};
-const fmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0'),avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const fmt=t=>Math.floor(Math.round(t*10)/600)+':'+(Math.round(t*10)%600/10).toFixed(1).padStart(4,'0'),avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
 function select(){name=el('exercise').value;key=el('exercise').selectedOptions[0].dataset.key;[metric,base,peak]=config[key];hold=!base;el('guide').textContent=config[key][3]+' '+(hold?'Hold timer':'Rep counter')+' · '+metric+' tracking.';setup41();historyList()}
 function features(p){
  const [s,e,w,h,k,a]=p,elbow=deg(s,e,w),hip=deg(s,h,k),knee=deg(h,k,a),line=180-deg(s,h,key==='knees'?k:a);
@@ -441,7 +448,7 @@ function squatReview(c){
  const b=document.createElement('button');b.className='event'
  const fmt=x=>valid(x)?x+'°':'—'
  b.textContent='Rep '+q.i+' · '+(q.stable?'Knee '+fmt(q.bend)+' · Lean '+fmt(q.trunk)+' · Hip '+fmt(q.hip)+' · Heel '+fmt(q.heel):'Limited view')
- b.onclick=()=>{pause();jump(q.flags[0]?.at??rows[q.i-1].at);el('stage').scrollIntoView({block:'center'})}
+ b.dataset.rep=q.i-1;b.onclick=()=>inspect(q.flags[0]?.at??rows[q.i-1].at,true)
  if(q.flags.length)b.style.color='#ffc275'
  details.append(b)
  }
@@ -744,7 +751,7 @@ function sample422(){
  return true;
 }
 v.addEventListener('resize',()=>{if(!demo){size();ctx.clearRect(0,0,canvas.width,canvas.height);if(mode==='review')sync(v.currentTime)}});
-v.addEventListener('loadedmetadata',()=>{if(!demo)size()});
+v.addEventListener('loadedmetadata',()=>{if(!demo){size();if(mode==='review')jump(+el('seek').value)}});
 v.addEventListener('seeked',()=>{if(mode==='review'&&!demo)sync(v.currentTime)});
 
 let screenLock=null,lockRequest=0;
@@ -779,7 +786,11 @@ function meter(t,f){
  el('tracking').toggleAttribute('data-limited',!tracked||!!f.cropped);
 }
 function stopStream(){liveUI(false);el('stage').removeAttribute('data-front');stream?.getTracks().forEach(x=>x.stop());stream=track=null;v.srcObject=null}
-function clear(){show('retryVision',false);loader++;fresh41();frameW422=frameH422=orientationChanges422=0;
+function clear(){
+ playRequest++;playing=false;selection=null;intervals=[];eventButtons=[];eventTimes=[];
+ screenRoot.classList.remove('reviewing');
+ for(const id of ['skeleton','readout','reviewTitle'])show(id,false);
+ show('retryVision',false);loader++;fresh41();frameW422=frameH422=orientationChanges422=0;
  silence();smooth=null;stable=badSince=null;lastMessage="";lastSpoken=-10000;
  job++;mode='';cancelAnimationFrame(raf);v.pause();if(rec?.state==='recording')rec.stop();rec=null;stopStream();v.removeAttribute('src');v.style.aspectRatio='';v.load();if(url)URL.revokeObjectURL(url);url=blob=report=null;
  frames=[];rows=[];reset();duration=0;demo=false;previous=-1;ctx.clearRect(0,0,canvas.width,canvas.height);zoom=1;el('view').style.transform='';el('exercise').disabled=false;
@@ -895,25 +906,155 @@ el('file').onchange=async e=>{
  review()
  }catch(err){fail(id,'Video or model could not be read. Try a short MP4 (H.264) and check your connection.')}
 };
-function sync(t){
- if(!demo)size();
- const f=frames[Math.max(0,Math.min(frames.length-1,lower(t)))];
- el('seek').value=t;el('time').textContent=fmt(t)+' / '+fmt(duration);cue(f&&Math.abs(f.t-t)<.23?f:null,t);
- for(const btn of el('events').children)btn.classList.toggle('active',Math.abs(+btn.dataset.t-t)<.35)
+const studio=el('studio'),screenRoot=$('.motionScreen');
+let demoTime=0,playing=false,playRequest=0,selection=null,looping=false;
+let phaseButtons=[],phaseTimes=[],activePhase=null;
+let intervals=[],eventButtons=[],eventTimes=[],activeButton=null,activeRange=null;
+function setLoop(on){
+ looping=on;el('loop').setAttribute('aria-pressed',String(on))
 }
-function lower(t){let l=0,r=frames.length;while(l<r){const i=(l+r)>>1;if(frames[i].t<=t)l=i+1;else r=i}return l-1}
-let demoTime=0,playing=false;
-function pause(){playing=false;cancelAnimationFrame(raf);v.pause();el('play').textContent='Play'}
-function jump(t){t=Math.max(0,Math.min(duration,t));if(demo){demoTime=t;sync(t)}else if(v.readyState){v.currentTime=t;ctx.clearRect(0,0,canvas.width,canvas.height);if(!v.seeking)sync(t)}else sync(t)}
-el('play').onclick=async()=>{
- if(playing)return pause();const id=job;
- if((demo?demoTime:v.currentTime)>=duration-.04)jump(0);
- if(!demo){try{await v.play()}catch{say('Playback unavailable. Download the clip or try another format.');return}}
- if(job!==id)return;playing=true;el('play').textContent='Pause';let lastTick=performance.now();
- function tick(now){if(!playing||mode!=='review')return;if(demo)demoTime+=(now-lastTick)*v.playbackRate/1000;lastTick=now;let t=demo?demoTime:v.currentTime;sync(Math.min(t,duration));if(t>=duration||v.ended&&!demo)return pause();raf=requestAnimationFrame(tick)}
+function setSelection(section){
+ selection=section;show('selection',!!section);
+ if(section)el('segmentLabel').textContent=section.label+' · '+fmt(section.start)+' – '+fmt(section.end);
+ else setLoop(false)
+}
+function updateActive(t){
+ const i=currentEvent(eventTimes,t);
+ const button=!playing&&activeButton&&Math.abs(+activeButton.dataset.t-t)<.001?activeButton:eventButtons[i];
+ if(activeButton!==button){
+  activeButton?.removeAttribute('aria-current');
+  activeButton=button;
+  if(button){
+   button.setAttribute('aria-current','true');
+   if(playing&&!el('events').hidden)revealEvent()
+  }
+ }
+ const item=intervals.find(x=>x.start<=t&&t<=x.end);
+ if(item!==activeRange){
+  activeRange=item;
+  for(const x of intervals)x.mark.classList.toggle('current',x===item);
+  for(const b of studio.querySelectorAll('[data-rep]')){
+   if(+b.dataset.rep===item?.index)b.setAttribute('aria-current','true');
+   else b.removeAttribute('aria-current')
+  }
+ }
+ const candidate=phaseButtons[currentEvent(phaseTimes,t)];
+ const phase=candidate&&t<+candidate.dataset.end?candidate:null;
+ if(phase!==activePhase){
+  activePhase?.removeAttribute('aria-current');
+  activePhase=phase;
+  phase?.setAttribute('aria-current','true')
+ }
+}
+function revealEvent(){
+ if(!activeButton)return;
+ const list=el('events'),box=list.getBoundingClientRect(),b=activeButton.getBoundingClientRect();
+ if(b.top<box.top||b.bottom>box.bottom)list.scrollTop+=b.top-box.top;
+ if(b.left<box.left||b.right>box.right)list.scrollLeft+=b.left-box.left
+}
+function sync(t){
+ if(mode!=='review')return;
+ if(!demo)size();
+ const f=frames[lower(t)],visible=f&&Math.abs(f.t-t)<.23?f:null;
+ el('seek').value=t;el('time').textContent=fmt(t)+' / '+fmt(duration);el('seek').setAttribute('aria-valuetext',el('time').textContent);
+ el('cursor').style.width=t/duration*100+'%';
+ cue(visible,t);
+ const angle=visible&&!visible.dispute?visible.m?.[metric]:NaN;
+ updateActive(t);
+ const turn=!hold&&activeRange&&Math.abs(t-activeRange.at)<.04;
+ const phase=turn?'Turn':activePhase?.dataset.label||visible?.phase||'';
+ el('readout').textContent=Number.isFinite(angle)?[phase,Math.round(angle)+'° '+(metric==='line'?'body bend':metric)].filter(Boolean).join(' · '):'Tracking paused';
+}
+function lower(t){let l=0,r=frames.length;while(l<r){const i=(l+r)>>1;if(frames[i].t<=t+.001)l=i+1;else r=i}return l-1}
+function pause(){
+ playRequest++;playing=false;cancelAnimationFrame(raf);v.pause();el('play').textContent='Play'
+}
+function jump(t){
+ t=Math.max(0,Math.min(duration,t));
+ if(demo)demoTime=t;
+ else if(v.readyState)v.currentTime=t;
+ sync(t);
+ if(!demo&&v.seeking)ctx.clearRect(0,0,canvas.width,canvas.height)
+}
+async function play(){
+ const request=++playRequest;
+ const current=demo?demoTime:v.currentTime;
+ if(current>=(selection?.end??duration)-.01)jump(selection?.start??0);
+ playing=true;el('play').textContent='Pause';
+ if(!demo){
+  try{await v.play()}catch{
+   if(request===playRequest){pause();say('Playback unavailable. Download the clip or try another format.')}
+   return
+  }
+ }
+ if(request!==playRequest||mode!=='review')return;
+ let lastTick=performance.now();
+ function tick(now){
+  if(request!==playRequest||mode!=='review')return;
+  if(demo)demoTime+=(now-lastTick)*v.playbackRate/1000;
+  lastTick=now;
+  const t=demo?demoTime:v.currentTime,stop=selection?.end??duration;
+  if(t>=stop||(!demo&&v.ended)){
+   if(!looping){pause();jump(Math.min(t,stop));return}
+   jump(selection?.start??0);
+   if(!demo&&v.paused)return play()
+  }else if(demo||!v.seeking)sync(t);
+  raf=requestAnimationFrame(tick)
+ }
  raf=requestAnimationFrame(tick)
+}
+function inspect(t,autoplay=false,phase=null){
+ if(mode!=='review')return;
+ pause();
+ const item=intervals.find(x=>x.start<=t&&t<=x.end);
+ const section=reviewWindow(t,duration,item,phase);
+ setSelection({...section,label:phase?.label||item?.label||'Moment'});
+ jump(section.at);
+ const player=el('player').getBoundingClientRect();
+ if(player.top<0||player.bottom>innerHeight)studio.scrollIntoView({block:'start'});
+ if(autoplay)play()
+}
+el('play').onclick=()=>playing?pause():play();
+el('loop').onclick=()=>setLoop(!looping);
+el('fullSet').onclick=()=>{pause();setSelection(null);jump(0);play()};
+el('seek').oninput=e=>{
+ const t=+e.target.value;
+ if(selection&&(t<selection.start||t>selection.end))setSelection(null);
+ jump(t)
 };
-el('seek').oninput=e=>jump(+e.target.value);el('bones').onchange=()=>sync(+el('seek').value);el('speed').onchange=e=>v.playbackRate=+e.target.value;
+el('bones').onchange=()=>sync(+el('seek').value);
+el('speed').onchange=e=>v.playbackRate=+e.target.value;
+el('closeReview').onclick=()=>el('clear').click();
+function mountReview(){
+ screenRoot.classList.add('reviewing');
+ show('reviewTitle');show('skeleton');show('readout');
+ el('reviewExercise').textContent=hfNames.display(name);
+ el('reviewMode').textContent=demo?'Coach · Simulation':'Form Coach · Set review';
+ setSelection(null);
+ activeButton=activeRange=null;
+ eventButtons=[...el('events').children];eventTimes=eventButtons.map(b=>+b.dataset.t);
+ const moments=el('segments');moments.replaceChildren(el('cursor'));
+ intervals=intervalsFor(rows,report.partials,hold);
+ for(const x of intervals){
+  const mark=x.mark=document.createElement('i');
+  mark.style.left=x.start/duration*100+'%';mark.style.width=(x.end-x.start)/duration*100+'%';
+  if(x.partial)mark.className='partial';
+  moments.prepend(mark)
+ }
+ if(Number.isFinite(report.coaching.moment)){
+  const mark=document.createElement('em');mark.style.left=report.coaching.moment/duration*100+'%';moments.append(mark)
+ }
+ const phases=el('phases');phases.replaceChildren();
+ for(const phase of phasesFor(rows)){
+  const b=document.createElement('button'),label=document.createElement('small');
+  label.textContent='Rep '+(phase.index+1)+' · '+fmt(phase.start);
+  b.append(label,phase.label);b.dataset.start=phase.start;b.dataset.end=phase.end;b.dataset.label=phase.label;
+  b.onclick=()=>inspect(phase.start,true,phase);phases.append(b)
+ }
+ phaseButtons=[...phases.children];phaseTimes=phaseButtons.map(b=>+b.dataset.start);activePhase=null;
+ show('phaseBlock',!!phases.children.length);
+ window.scrollTo({top:0,behavior:'instant'})
+}
 function review(){
  silence();closeHold();mode='review';pause();show('review');show('playback');show('progress',false);show('clip',!!blob);show('save',!demo&&!!rows.length);
  el('seek').max=duration;el('speed').value='1';v.playbackRate=1;demoTime=0;
@@ -922,12 +1063,25 @@ function review(){
  const timing=hold?holdMetrics(rows,frames,metric):undefined;
  const score=hold?timing.longest:rows.length;
  report={version:'4.3.0',timing,partials,model:demo?'simulation':variant,exercise:name,date:new Date().toISOString(),demo,coverage,score,unit:hold?'s longest hold':'reps',meanSeconds:times.length?avg(times):null,rows:rows.map(r=>({start:r.start,end:r.end,at:r.at,phases:r.steps,breakReason:r.reason,travel:r.travel,interrupted:r.uncertain||false,angle:hold?undefined:r.extreme}))};
- say((demo?'Simulated set · ':'')+'Set review ready');
+ say('');
  el('stats').textContent=(demo?'Simulation · ':'')+(hold?score.toFixed(1)+' s longest observed hold':rows.length+' tracked '+(key==='muscle'?'sequence'+(rows.length===1?'':'s'):'rep'+(rows.length===1?'':'s')));
  if(partials.length)el('stats').textContent+=' · '+partials.length+' possible partial'+(partials.length===1?'':'s');
  if(hold&&rows.length)el('stats').textContent+=' · '+timing.valid.toFixed(1)+' s total in position';
  const events=el('events');events.replaceChildren();
- function add(t,text){report.moments.push({time:t,feedback:text});const b=document.createElement('button');b.className='event';b.dataset.t=t;b.textContent=fmt(t)+'  ·  '+text;b.onclick=()=>{pause();jump(t);el('stage').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})};events.append(b)}
+ function add(t,text){
+  report.moments.push({time:t,feedback:text});
+  const b=document.createElement('button'),stamp=document.createElement('time');
+  b.className='event';b.dataset.t=t;stamp.textContent=fmt(t);
+  if(t===report.coaching.moment)b.dataset.focus='';
+  b.append(stamp,text);
+  b.onclick=()=>{
+   inspect(t);
+   if(activeButton!==b){
+    activeButton?.removeAttribute('aria-current');activeButton=b;b.setAttribute('aria-current','true')
+   }
+  };
+  events.append(b)
+ }
  const notes=[];report.moments=[];
  const c=coachFeedback({key,metric,rows,frames,partials,timing,coverage,demo})
  show('squat421',isSquat())
@@ -969,7 +1123,7 @@ function review(){
  notes.unshift('Model · '+report.model+'. '+(profile?'Both sides usable in '+report.dualFrames+' frames. '+report.disputedFrames+' conflicting frames excluded. ':''))
  if(key==='bench'&&coverage>=70&&comparablePaths(rows))notes.push('Wrist position relative to shoulder at deepest elbow bend, in torso lengths (positive = screen right) · '+rows.map(r=>r.path.toFixed(2)).join(' / '))
  summary(coverage,notes,times);show('export',true);sync(0);
- if(!demo){if(v.readyState)v.currentTime=0;else v.addEventListener('loadedmetadata',()=>{if(mode==='review')v.currentTime=0},{once:true})}
+ if(!demo&&v.readyState)v.currentTime=0;
  historyList()
 }
 function download(file,title){const a=document.createElement('a'),u=URL.createObjectURL(file);a.href=u;a.download=title;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)}
@@ -1082,6 +1236,7 @@ function advise(t){
 function tab(i){
  Array.from(el('tabs').children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
  show('events',i===1);show('advanced',i===2);show('tip',i===0);show('overview42',i===0)
+ if(i===1)revealEvent()
 }
 Array.from(el('tabs').children).forEach((b,i)=>b.onclick=()=>tab(i))
 const pct42=(n,d)=>Math.round(n*100/Math.max(1,d))
@@ -1096,7 +1251,11 @@ function renderCoach42(result){
  el('limits42').textContent=result.limits.join(' ')
  show('moment42',Number.isFinite(result.moment))
  el('moment42').textContent=Number.isFinite(result.moment)?'Review this moment · '+fmt(result.moment):''
- el('moment42').onclick=()=>{if(mode==='review'&&Number.isFinite(result.moment)){pause();jump(result.moment);el('stage').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}}
+ el('moment42').onclick=()=>{
+  inspect(result.moment);
+  if(getComputedStyle(studio).display==='block')studio.scrollIntoView({block:'start'})
+ }
+
 }
 
 function summary(coverage,notes,times){
@@ -1121,14 +1280,15 @@ function summary(coverage,notes,times){
  const b=document.createElement('button');b.style.height=height+'px';
  b.style.setProperty('--delay',Math.min(i,8)*24+'ms');
  b.setAttribute('aria-label',(hold?'Review hold ':'Review rep ')+(i+1)+' · '+value.toFixed(unit==='s'?1:0)+unit);b.textContent='#'+(i+1)+' · '+value.toFixed(unit==='s'?1:0)+unit
- b.onclick=()=>{pause();jump(unit==='s'?rows[i].start:rows[i].at);el('stage').scrollIntoView({block:'center'})}
+ b.dataset.rep=i;
+ b.onclick=()=>unit==='s'?inspect(rows[i].start,true,{end:rows[i].end,label:(hold?'Hold ':'Rep ')+(i+1)}):inspect(rows[i].at,true)
  root.append(b)
  }
  times.forEach((v,i)=>bar(el('chart'),v,40+v/longest*80,i,'s'))
  show('rangeblock',!hold&&rows.length>0&&key!=='muscle')
  if(!hold&&key!=='muscle')rows.forEach((r,i)=>{if(Number.isFinite(r.extreme))bar(el('rangechart'),r.extreme,40+r.extreme/180*75,i,'°')})
  if(!el('events').children.length)el('events').textContent='No complete movement to show.'
- el('review').scrollIntoView({block:'start'})
+ mountReview()
 }
 
 window.addEventListener('pagehide',()=>{pause();clear()});select()
