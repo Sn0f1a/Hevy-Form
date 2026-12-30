@@ -80,3 +80,13 @@ Den fristående HTML-filen för granskning genereras utanför webbappen. Den bä
 ## 2.1c · Från laddning till Home
 
 Låt en enda SVG med två grupper leva utanför React-roten vid uppstart. Flytta samma nod från den uppmätta startytan till Home när komponenten monteras. Avsluta direkt vid navigering, rullning, ändrad skärmstorlek eller reducerad rörelse. Den nya sidan ska alltid gå att använda medan övergången pågår. Behåll de ursprungliga kurvorna. Flytta grupperna i olika takt med CSS. Händelser för mus, penna och touch behöver högst en positionsuppdatering per bildruta och ska inte hindra naturlig rullning.
+
+## 2.1c · Laddning och återspelning
+
+Låt övningsnamn, inloggning och förhandsbilder fungera innan Three.js behövs. Dela en pågående begäran och släpp den vid fel, även när bilden och motorn laddas samtidigt. Med databesparing eller 2G väntar motorn på faktisk användning. Vid 3G eller begränsad rapporterad hårdvara förbereds bara motorn automatiskt. Vid fokus, pekning eller öppning kan aktuell vy prioritera sin data. Behåll de innehållsnamngivna modellfilerna och reservvägen utan DecompressionStream.
+
+Behåll texturen på grafikkortet. Läs endast berörd pixel vid träff i stället för att duplicera hela atlasen i arbetsminnet. Atlasen har 44 olika valbara ID bland 58 etiketter. Gammal och ny avläsning jämförs i tools/atlas-smoke.py.
+
+Behåll en enda uppspelningscykel per övning och variant. Lagra den färdigberäknade ytan vid symmetriska rörelser. 61 respektive 120 prov får tillsammans per aktiv cykel använda högst 48 MiB för sparade positioner och normaler. Använd full precision kring halsen samt i de symmetriska rörelsernas fot och axelveck. Låt gångens längre cykel behålla separat beräkning av överkroppen. En fast del av huvudet följer aktuell transform i stället för att lagras för varje prov. Minnesgränsen avser enbart rörelsecachen.
+
+Byt färgskala via neutral visning mellan Activity och Recovery. Förstärk det valda området under 235 ms utan att ändra underliggande värden. Avbryt rörelse vid ändrad systeminställning. Behåll förhandsbilden tills första rendering är skickad.

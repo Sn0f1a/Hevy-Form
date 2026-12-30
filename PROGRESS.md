@@ -97,3 +97,7 @@ Kod 6a7e232 i feature/anatomy-21 är verifierad i Vercel Preview. Efter denna co
 ## 2.1c · Gemensam våg i laddningsvyn och på Home
 
 Uppdaterade public/interface.js, interface.css och app-shell.js. Test med tools/startup-smoke.py godkänt. Ingen minimitid på startskärmen. Pågående arbete på samma gren med uppskjuten 3D-laddning, rörelsecache och kontroller i Chromium.
+
+## 2.1c · 3D och träfftest
+
+Ändrat public/coach-v4322.html och public/model4322.js. Nya tester i tests/surface.test.mjs, tools/atlas-smoke.py och tools/body-startup.py. tools/motion-audit/folds.mjs kan kontrollera återspelning med HF_WARM=1. Kall beräkning av muskel- och ledpositioner är oförändrad. Sparade poser hade små avrundningsfel som kunde ge skärningar i hals, fötter och axelveck. Utökat precisionen i dessa regioner. Kontrollerar hela ytan, samtliga omslag och förhandsgranskning inför överlämning.

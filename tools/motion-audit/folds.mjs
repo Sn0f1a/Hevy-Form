@@ -67,6 +67,12 @@ else for(const name of moves){
  if(!names.includes(name))throw Error('Unknown move '+name);
  for(const [variant] of window.hfMotionVariants[name]||[['']]){
   const end=name==='Walking lunge'?2*steps:steps;
+  if(process.env.HF_WARM==='1'){
+   if(60%steps!==0)throw Error('Use steps that divide 60 to check cached frames');
+   for(let f=0;f<=end;f++)body.pose(name,f/(2*steps),variant);
+   // Leave the last frame for a different cached sample before replay.
+   body.pose(name,1/(2*steps),variant);
+  }
   for(let f=0;f<=end;f++){
    body.pose(name,f/(2*steps),variant);
    geo.setAttribute('position',body.shell.geometry.attributes.artPosition);

@@ -866,3 +866,5 @@ Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdater
 ## 2.1c · Start och interaktion
 
 - [x] tools/startup-smoke.py håller kvar en riktig skriptbegäran i enbart testmiljön. Samma SVG verifierad före och efter laddning samt vid återbesök. Kontrollerat mus på 1 280 px och touch vid 390 px med respektive utan reducerad rörelse. Inga förfrågningar efter Three.js eller modellfiler vid Home → Coach → Home med aktiverad databesparing.
+- [x] tools/atlas-smoke.py. Blockerade första begäran av Three.js. Tre samtidiga anrop efter felet delade på en lyckad hämtning. Samtliga 44 aktiva ID och stickprov över atlasen gav samma träff med 1 × 1 pixel som med den gamla 3 072 × 3 072-kartan.
+- [x] tools/ui-smoke.py i Chromium vid 390 och 1 366 px med syntetisk historik. Home, övningslista, övningsvisning, muskelval, byte av vy, Body, profil och Coach.

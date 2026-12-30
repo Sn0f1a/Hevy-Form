@@ -134,3 +134,40 @@ test('overhead reach stays below the stretch regressions in the old axilla and e
     assert.ok(r.length>100&&r[Math.floor(.95*r.length)]<limit,key);
   }
 });
+
+test('warm surface matches a fresh solve including high bars, head frames and unilateral variants',()=>{
+  const shell=body.shell;
+  for(const [name,variant] of [
+    ['Pull-up',''],['Bar muscle-up (strict)',''],['Toes to bar',''],
+    ['Sit-up','head'],['Assisted pull-up','single'],['Bodyweight squat',''],
+    ['Handstand',''],['Reverse plank',''],['Box squat',''],
+  ]){
+    const first=24/120,mid=24.5/120;
+    body.pose(name,first,variant);
+    const {artPosition:p,artNormal:n}=shell.geometry.attributes;
+    const pos=p.array.slice(),normal=n.array.slice();
+    body.pose(name,25/120,variant);
+    assert.equal(shell.userData.playTime(name,variant,mid),mid,name);
+    assert.notEqual(shell.userData.playTime(name,'unseen',mid),mid,name);
+    body.pose(name,1-first,variant);
+    let distance=0,angle=0;
+    for(let i=0;i<pos.length;i++){
+      distance=Math.max(distance,Math.abs(p.array[i]-pos[i]));
+      angle=Math.max(angle,Math.abs(n.array[i]-normal[i]));
+    }
+    const rest=shell.geometry.attributes.position;
+    for(let i=0;i<rest.count;i++){
+      const y=rest.getY(i),x=Math.abs(rest.getX(i));
+      if((y>=149&&y<=159)||y<10||(y>=120&&y<=136&&x>12&&x<26)){
+        for(let j=3*i;j<3*i+3;j++)assert.equal(p.array[j],pos[j],name+' precision at '+i);
+      }
+    }
+    assert.ok(distance<.00421,name+' position '+distance);
+    assert.ok(angle<.0002,name+' normal '+angle);
+    body.audit.playing=true;
+    body.pose(name,mid,variant);
+    body.audit.playing=false;
+    body.pose(name,mid,variant);
+    assert.ok(p.array.every(Number.isFinite));
+  }
+});

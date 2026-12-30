@@ -8,7 +8,8 @@ window.hfLoginPath = function () {
 window.hfSkin439={"matrices":[[1,0,0,0,0,1,0,0,0,0,1,0,0,93,0,1],[1,0,0,0,0,1,0,0,0,0,1,0,0,93,0,1],[1,0,0,0,0,1,0,0,0,0,1,0,0,154,0,1],[-0.977635589759438,0.20979624315286013,0.014635231281462099,0,-0.21030232130564427,-0.9756648676966773,-0.06205642268035402,0,0.0012598766500937731,-0.06374639049680533,0.997965335274455,0,-20,145,0,1],[-0.9821408578566919,0.18746129186461352,0.016049902833725326,0,-0.18132981488599953,-0.9658588099029779,0.18503042335306083,0,0.0501879822460615,0.1788156128117843,0.9826017214786543,0,-26.1,116.7,-1.8,1],[-0.9828295308599464,0.18451588893539211,0,0,-0.18132981488599953,-0.9658588099029779,0.18503042335306075,0,0.03414105304508194,0.18185336417890596,0.9827327929980698,0,-31,90.6,3.2,1],[-0.9985462591337959,0.051959500470077774,-0.014338015232333004,0,-0.05349673746847004,-0.9878792626648103,0.14571431459215245,0,-0.006592984918245939,0.14626952077494193,0.989222805965439,0,-9,93,0,1],[-0.9995242305909575,0.030797560505740448,-0.0016800977500367404,0,-0.030224192764088078,-0.9888649233817015,-0.14571431459215242,0,-0.006149035153068162,-0.14559420858055025,0.9893252831068705,0,-11.300359711144212,50.521191705413166,6.265715527462554,1],[0.984807753012208,0,0.17364817766693033,0,0,1,0,0,-0.17364817766693033,0,0.984807753012208,0,-12.6,8,0,1],[-0.977635589759438,-0.20979624315286013,-0.014635231281462099,0,0.21030232130564427,-0.9756648676966773,-0.06205642268035402,0,-0.0012598766500937731,-0.06374639049680533,0.997965335274455,0,20,145,0,1],[-0.9821408578566919,-0.18746129186461352,-0.016049902833725326,0,0.18132981488599953,-0.9658588099029779,0.18503042335306083,0,-0.0501879822460615,0.1788156128117843,0.9826017214786543,0,26.1,116.7,-1.8,1],[-0.9828295308599464,-0.18451588893539211,0,0,0.18132981488599953,-0.9658588099029779,0.18503042335306075,0,-0.03414105304508194,0.18185336417890596,0.9827327929980698,0,31,90.6,3.2,1],[-0.9985462591337959,-0.051959500470077774,0.014338015232333004,0,0.05349673746847004,-0.9878792626648103,0.14571431459215245,0,0.006592984918245939,0.14626952077494193,0.989222805965439,0,9,93,0,1],[-0.9995242305909575,-0.030797560505740448,0.0016800977500367404,0,0.030224192764088078,-0.9888649233817015,-0.14571431459215242,0,0.006149035153068162,-0.14559420858055025,0.9893252831068705,0,11.300359711144212,50.521191705413166,6.265715527462554,1],[0.984807753012208,0,-0.17364817766693033,0,0,1,0,0,0.17364817766693033,0,0.984807753012208,0,12.6,8,0,1],[0.984807753012208,0.0,0.17364817766693033,0.0,0.0,1.0,0.0,0.0,-0.17364817766693033,0.0,0.984807753012208,0.0,-14.805331856370014,1.8499999999999996,12.50705846325504,1.0],[0.984807753012208,0.0,-0.17364817766693033,0.0,0.0,1.0,0.0,0.0,0.17364817766693033,0.0,0.984807753012208,0.0,14.805331856370014,1.8499999999999996,12.50705846325504,1.0]],"p":[0,745884],"i":[745884,1356984],"j":[2102868,497256],"w":[2600124,994512],"areas":[3594636,62157],"fade":[3656796,62157],"dqMix":[3718956,62157],"uv":[3781116,248628],"normal":[4029744,372942],"tone":[4402688,62157],"outer":[0,745884],"outerNormal":[4029744,372942]};
 window.hfArticulation4314={"p":[4464848,678516],"j":[5143364,452344],"w":[5595708,904688],"c":[6500396,678516],"e":[7178912,716200],"l":[7895112,358100],"m":[8253212,226172],"inv":[8479384,248628],"i":[8728012,1356984]};
 (()=>{
-const T=window.THREE,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Y=V(0,1),X=V(1),pi=Math.PI,rad=pi/180;
+let T,Y,X,atlasTexture;
+const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),pi=Math.PI,rad=pi/180;
 const names=['Chest','Shoulders','Biceps','Triceps','Forearms','Abs','Obliques','Upper back','Lats','Lower back','Glutes','Quads','Hamstrings','Calves'];
 // Movement roles, sources and limitations: docs/MUSCLE_ROLES.md.
 // Preserve the original zone API for the catalog. No role changes a logged set.
@@ -243,9 +244,27 @@ function bodyLighting(activity,groups,reference,rest){
  return {colors,levels:{rest,values}};
 }
 // One high-resolution lossless anatomy atlas, shared by every Form Guide viewer.
-const atlasTexture=new T.Texture();
-atlasTexture.colorSpace=T.NoColorSpace;atlasTexture.minFilter=T.NearestFilter;atlasTexture.magFilter=T.NearestFilter;atlasTexture.generateMipmaps=false;atlasTexture.flipY=true;
-const atlasState={ready:0,ids:null,masks:null,size:3072};
+// Keep login, exercise metadata and thumbnails independent of WebGL.
+function initEngine(){
+ if(T)return;
+ if(!window.THREE)throw Error('Missing 3D engine');
+ T=window.THREE;Y=V(0,1);X=V(1);
+ atlasTexture=new T.Texture();
+ atlasTexture.colorSpace=T.NoColorSpace;atlasTexture.minFilter=T.NearestFilter;
+ atlasTexture.magFilter=T.NearestFilter;atlasTexture.generateMipmaps=false;atlasTexture.flipY=true;
+}
+if(window.THREE)initEngine(); // Also supports the standalone and headless rigs.
+async function loadEngine(){
+ if(!window.THREE)await new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='/three43.js';
+  script.onload=resolve;
+  script.onerror=()=>{script.remove();reject(Error('3D engine unavailable'))};
+  document.head.append(script);
+ });
+ initEngine();
+}
+const atlasState={ready:0,probe:null,size:3072};
 const graphics = {
   "skin": "/assets/form-3582eaabce25.bin",
   "shoulders": "/assets/girdle-efe6c3becb4c.bin",
@@ -296,26 +315,15 @@ function decode([offset,bytes],Type){
 async function loadAtlas(){
  const img=new Image();
  img.src=graphics.atlas;
- await img.decode();
- const canvas=document.createElement('canvas');
- canvas.width=img.width;
- canvas.height=img.height;
- const ctx=canvas.getContext('2d',{willReadFrequently:true});
- ctx.drawImage(img,0,0);
- const pixels=ctx.getImageData(0,0,img.width,img.height).data;
- const ids=new Uint8Array(img.width*img.height), masks=new Uint8Array(ids.length);
- for(let i=0;i<ids.length;i++){
-  ids[i]=pixels[4*i];
-  masks[i]=pixels[4*i+1];
- }
- canvas.width=canvas.height=1;
+ await Promise.all([img.decode(),once('engine',loadEngine)]);
  atlasTexture.image=img;
  atlasTexture.needsUpdate=true;
- Object.assign(atlasState,{ids,masks,size:img.width,ready:1});
+ atlasState.size=img.width;
+ atlasState.ready=1;
 }
 
 async function loadBody(move=''){
- const jobs=[once('atlas',loadAtlas)];
+ const jobs=[once('engine',loadEngine),once('atlas',loadAtlas)];
  if(move)jobs.push(once('shoulders',async()=>{
   const response=await fetch(graphics.shoulders,{cache:'force-cache'});
   if(!response.ok)throw Error('Missing shoulder data');
@@ -346,7 +354,12 @@ if(!constrained){
   // Skip speculative fetches on short-lived OAuth returns and during unload.
   // Direct Body requests and touch/hover hints still run immediately.
   let leaving=false;
-  const warm=()=>{if(!leaving&&!document.hidden)loadBody().catch(()=>{})};
+  const warm=()=>{
+   if(leaving||document.hidden)return;
+   const weak=navigator.deviceMemory<=2||navigator.hardwareConcurrency<=2||navigator.connection?.effectiveType==='3g';
+   if(weak)once('engine',loadEngine).catch(()=>{});
+   else loadBody().catch(()=>{});
+  };
   const timer=setTimeout(()=>{
    if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:1150});
    else warm();
@@ -361,9 +374,21 @@ function release(v){
 }
 window.hfLoadBody=loadBody;
 function atlasPick(uv){
- if(!atlasState.ids||!uv)return -1;
+ if(!atlasState.ready||!uv)return -1;
+ // Read only the hit texel. Avoid a 36 MiB readback and two persistent
+ // 3072² CPU maps on every device, including viewers that never pick.
+ if(!atlasState.probe){
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=1;
+  atlasState.probe=canvas.getContext('2d',{willReadFrequently:true});
+  atlasState.probe.imageSmoothingEnabled=false;
+ }
  const n=atlasState.size,x=Math.min(n-1,Math.max(0,Math.floor(uv.x*n))),y=Math.min(n-1,Math.max(0,Math.floor((1-uv.y)*n)));
- const id=atlasState.ids[y*n+x];return id===63||atlasState.masks[y*n+x]<31?-1:id;
+ const ctx=atlasState.probe;
+ ctx.clearRect(0,0,1,1);
+ ctx.drawImage(atlasTexture.image,x,y,1,1,0,0,1,1);
+ const pixel=ctx.getImageData(0,0,1,1).data;
+ return pixel[0]===63||pixel[1]<31?-1:pixel[0];
 }
 
 function rig(){
@@ -884,67 +909,119 @@ function setRigidPull(name){
  pos.needsUpdate=normal.needsUpdate=true;return true
 }
 
-// Cache only deforming vertices. Opposite phases share one pose.
-let cycleName='',cycle=[],cycleIndices=null,rigidHead=null;
+// A single active cycle owns at most 48 MiB. Cache the final deformed
+// surface for symmetric repetitions. Walking uses 120 different frames,
+// so only its lower body is stored. The head is always rigid above the neck.
+let cycleName='',cycle=[],layout=null;
 const phaseTick=(name,t)=>(name==='Walking lunge'?t%1:Math.min(t,1-t))*120;
 function playTime(name,variant,t){
- // Run IK at display rate once the two adjacent skin samples are warm.
- // Never interpolate across a variant switch or during manual scrubbing.
- if(!rigidSquat(name))return t;
  const tick=phaseTick(name,t),i=Math.floor(tick);
  return cycleName===name+'|'+variant&&cycle[i]&&cycle[(i+1)%120]?t:Math.round(t*120)/120
 }
+function cacheLayout(){
+ const lower=[],full=[],skull=[],upper=[],staticLegs=[],{p,bones}=fixedPull;
+ const {skinIndex,skinWeight}=geometry.attributes;
+ for(let i=0;i<bones.length;i++){
+  const k=i*3,y=p[k+1];
+  if(y>159&&skinIndex.getX(i)===2&&skinWeight.getX(i)===1&&!bones[i])skull.push(k);
+  else{
+   full.push(k);
+   if(y<90&&!bones[i])staticLegs.push(k);else upper.push(k);
+   if(!bones[i]&&(y<112||y>151))lower.push(k);
+  }
+ }
+ // Small triangles at the neck, sole and armpit can fold when rounded.
+ // The longer walking cycle retains its own lower-body memory budget.
+ function split(list,walking=false){
+  const dense=[],regular=[];
+  for(const k of list){
+   const y=p[k+1],x=Math.abs(p[k]);
+   const precise=y>=149||(!walking&&(y<10||(y>=120&&y<=136&&x>12&&x<26)));
+   (precise?dense:regular).push(k);
+  }
+  return {regular:new Uint32Array(regular),dense:new Uint32Array(dense)};
+ }
+ return {lower:split(lower,true),full:split(full),upper:split(upper),
+  skull:new Uint32Array(skull),fixed:new Uint32Array(staticLegs.concat(skull))};
+}
+function remember(name,frame,walking){
+ const {regular,dense}=walking?layout.lower:rigidSquat(name)?layout.full:layout.upper;
+ const size=regular.length*12+dense.length*18;
+ if(size*(walking?120:61)>48*1024*1024)return;
+ const attrs=fixedPull.g.attributes;
+ const a=walking?posePosition:attrs.artPosition.array,b=walking?poseNormal:attrs.artNormal.array;
+ const buffer=new ArrayBuffer(size);
+ const exact=new Float32Array(buffer,0,dense.length*3);
+ const packed=new Int16Array(buffer,exact.byteLength);
+ for(let i=0;i<regular.length;i++){
+  const k=regular[i],o=i*6;
+  for(let j=0;j<3;j++){
+   // Offset the vertical axis to include high bars and muscle-ups.
+   const v=Math.round((a[k+j]-(j===1?100:0))*120);
+   if(Math.abs(v)>32767)return;
+   packed[o+j]=v;packed[o+3+j]=Math.round(b[k+j]*32767);
+  }
+ }
+ for(let i=0;i<dense.length;i++)for(let j=0;j<3;j++){
+  const k=dense[i]+j,o=i*3+j;
+  exact[o]=a[k];packed[regular.length*6+o]=Math.round(b[k]*32767);
+ }
+ cycle[frame]={exact,packed};
+}
+function replay(name,walking,from,to,fraction){
+ const {regular,dense}=walking?layout.lower:rigidSquat(name)?layout.full:layout.upper;
+ const left=from.packed,right=to.packed;
+ // Hanging guides use the torso frame for the fixed head and legs.
+ const fixed=!rigidSquat(name),rigid=fixed?layout.fixed:layout.skull;
+ const {g,p,n}=fixedPull,attrs=g.attributes,m=dqMatrices[fixed?0:2].elements;
+ const a=walking?posePosition:attrs.artPosition.array,b=walking?poseNormal:attrs.artNormal.array;
+ for(let i=0;i<regular.length;i++){
+  const k=regular[i],o=i*6;
+  for(let j=0;j<3;j++){
+   const x=o+j,z=x+3;
+   a[k+j]=(left[x]+(right[x]-left[x])*fraction)/120+(j===1?100:0);
+   b[k+j]=(left[z]+(right[z]-left[z])*fraction)/32767;
+  }
+ }
+ for(let i=0;i<dense.length;i++)for(let j=0;j<3;j++){
+  const k=dense[i]+j,o=i*3+j,z=regular.length*6+o;
+  a[k]=from.exact[o]+(to.exact[o]-from.exact[o])*fraction;
+  b[k]=(left[z]+(right[z]-left[z])*fraction)/32767;
+ }
+ for(let i=0;i<rigid.length;i++){
+  const k=rigid[i];
+  for(let j=0;j<3;j++){
+   a[k+j]=m[j]*p[k]+m[j+4]*p[k+1]+m[j+8]*p[k+2]+m[j+12];
+   b[k+j]=(m[j]*n[k]+m[j+4]*n[k+1]+m[j+8]*n[k+2])/32767;
+  }
+ }
+ if(walking)setRigidPull(name);
+ else{
+  shell.geometry=g;shell.userData.rigidPull=!rigidSquat(name);
+  attrs.artPosition.needsUpdate=attrs.artNormal.needsUpdate=true;
+ }
+}
 function solveArticulation(name,time){
- const squatMode=rigidSquat(name);
- if(!squatMode&&setRigidPull(name)){activePose.value=1;articulatedLast=null;return}
  if(!name){activePose.value=0;articulatedLast=null;return}
  activePose.value=1;
  const key=name+'|'+(audit.variant||'');
  if(articulatedLast===key&&Math.abs(artTime-time)<1e-9&&(!interpolated||audit.playing))return;
- interpolated=false;
- initArt();articulatedLast=key;artTime=time;
+ interpolated=false;articulatedLast=key;artTime=time;
  if(cycleName!==key){cycleName=key;cycle=[]}
- const tick=phaseTick(name,time),frame=Math.round(tick);
- const reusable=Math.abs(frame-tick)<1e-6;
- if(!cycleIndices){
-  // The head above the neck transition has one bone, no solver
-  // constraints and no changing expression. Storing all its vertices in
-  // 120 snapshots would displace the walking cycle from the 48 MiB cache.
-  const indices=[],skull=[];
-  setRigidPull(name);const {p:rest,bones}=fixedPull;
-  const {skinIndex,skinWeight}=geometry.attributes;
-  for(let i=0;i<bones.length;i++){
-   const k=i*3,y=rest[k+1];
-   if(bones[i]||y>=112&&y<=151)continue;
-   if(y>159&&skinIndex.getX(i)===2&&skinWeight.getX(i)===1)skull.push(k);
-   else indices.push(k);
-  }
-  cycleIndices=new Uint32Array(indices);
-  rigidHead=new Uint32Array(skull);
- }
- const lo=reusable?frame:Math.floor(tick);
+ const walking=name==='Walking lunge',tick=phaseTick(name,time),frame=Math.round(tick);
+ const reusable=Math.abs(frame-tick)<1e-6,lo=reusable?frame:Math.floor(tick);
  const left=cycle[lo],right=reusable?left:cycle[(lo+1)%120];
  if(left&&right&&(reusable||audit.playing)){
   interpolated=!reusable;
-  const fraction=reusable?0:tick-lo;
-  for(let i=0;i<cycleIndices.length;i++){
-   const k=cycleIndices[i],o=i*6;
-   for(let j=0;j<3;j++){
-    const x=o+j,z=x+3;
-    posePosition[k+j]=(left[x]+(right[x]-left[x])*fraction)/120;
-    poseNormal[k+j]=(left[z]+(right[z]-left[z])*fraction)/32767;
-   }
-  }
-  const {p,n}=fixedPull,m=dqMatrices[2].elements;
-  for(let i=0;i<rigidHead.length;i++){
-   const k=rigidHead[i];
-   for(let j=0;j<3;j++){
-    posePosition[k+j]=m[j]*p[k]+m[j+4]*p[k+1]+m[j+8]*p[k+2]+m[j+12];
-    poseNormal[k+j]=(m[j]*n[k]+m[j+4]*n[k+1]+m[j+8]*n[k+2])/32767;
-   }
-  }
-  setRigidPull(name);return
+  replay(name,walking,left,right,reusable?0:tick-lo);return
  }
+ if(!rigidSquat(name)){
+  setRigidPull(name);
+  if(!layout)layout=cacheLayout();
+  if(reusable)remember(name,frame,false);
+  return
+ }
+ initArt();
  // Sign-consistent quaternion rotations along the actual anatomical hierarchy.
  for(let k=0;k<17;k++){
   const q=dqReal[k],o=k*4,parent=artParents[k],a=parent*4;
@@ -1112,18 +1189,9 @@ function solveArticulation(name,time){
  for(let i=0;i<am.length;i++){const k=i*3,len=1/Math.max(1e-10,Math.sqrt(solvedNormal[k]**2+solvedNormal[k+1]**2+solvedNormal[k+2]**2));solvedNormal[k]*=len;solvedNormal[k+1]*=len;solvedNormal[k+2]*=len}
  for(let i=0;i<ai.length;i++){const a=ai[i]*3,b=i*3;posePosition[b]=solvedPose[a];posePosition[b+1]=solvedPose[a+1];posePosition[b+2]=solvedPose[a+2];poseNormal[b]=solvedNormal[a];poseNormal[b+1]=solvedNormal[a+1];poseNormal[b+2]=solvedNormal[a+2]}
  geometry.attributes.artPosition.needsUpdate=true;geometry.attributes.artNormal.needsUpdate=true;
- if(reusable && cycleIndices.length*12*(name==='Walking lunge'?120:61)<48*1024*1024){
-  const saved=new Int16Array(cycleIndices.length*6);let valid=true;
-  for(let i=0;i<cycleIndices.length;i++){
-   const k=cycleIndices[i],o=i*6;
-   for(let j=0;j<3;j++){
-    const v=Math.round(posePosition[k+j]*120);if(Math.abs(v)>32767)valid=false;
-    saved[o+j]=v;saved[o+3+j]=Math.round(poseNormal[k+j]*32767)
-   }
-  }
-  if(valid)cycle[frame]=saved;
- }
- if(squatMode)setRigidPull(name);
+ setRigidPull(name);
+ if(!layout)layout=cacheLayout();
+ if(reusable)remember(name,frame,walking);
 }
 
 const dqShader=`
@@ -1176,11 +1244,11 @@ function cpuDeform(mesh,i,target){
   const palette=Array.from({length:64},()=>new T.Vector4(0,0,0,0)),paletteBytes=new Uint8Array(64*4);
   const paletteTex=new T.DataTexture(paletteBytes,64,1,T.RGBAFormat);
   paletteTex.colorSpace=T.NoColorSpace;paletteTex.magFilter=paletteTex.minFilter=T.NearestFilter;paletteTex.needsUpdate=true;
-  const bodyMap={value:0},probeLight={value:new T.Vector4(-1,0,0,0)},energy=new Float32Array(64);
+  const focusStrength={value:1},bodyMap={value:0},probeLight={value:new T.Vector4(-1,0,0,0)},energy=new Float32Array(64);
   const surface=new T.MeshStandardMaterial({roughness:.65,metalness:.018,transparent:false,depthWrite:true,side:T.FrontSide});
   surface.onBeforeCompile=shader=>{
    Object.assign(shader.uniforms,contact);shader.uniforms.bodyMap=bodyMap;
-   shader.uniforms.probeLight=probeLight;shader.uniforms.palette={value:palette};shader.uniforms.anatomyMap={value:atlasTexture};shader.uniforms.paletteMap={value:paletteTex};shader.uniforms.anatomyReady={get value(){return atlasState.ready}};
+   shader.uniforms.focusStrength=focusStrength;shader.uniforms.probeLight=probeLight;shader.uniforms.palette={value:palette};shader.uniforms.anatomyMap={value:atlasTexture};shader.uniforms.paletteMap={value:paletteTex};shader.uniforms.anatomyReady={get value(){return atlasState.ready}};
    shader.vertexShader='uniform vec4 palette[64];attribute float area,relief,cavity,segment;varying float armMask;varying vec3 tint;varying float axillaSoft;varying vec3 kitXYZ;varying float bakedLight;varying vec2 anatomyUV;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
    vec4 layer=palette[int(area)];
    float edge=smoothstep(.03,.85,relief);
@@ -1212,6 +1280,7 @@ function cpuDeform(mesh,i,target){
    useDQ(shader);
    shader.fragmentShader=`
    uniform sampler2D anatomyMap,paletteMap;
+   uniform float focusStrength;
    uniform vec4 probeLight; // hover id, hover strength, history mix, recovery mode
    // Sample only the illuminated regions of the anatomy atlas. No fullscreen pass.
    vec3 signalAt(vec2 uvp){
@@ -1329,8 +1398,8 @@ function cpuDeform(mesh,i,target){
      vec3 warm=mix(vec3(1.,.46,.105),vec3(1.,.068,.032),smoothstep(.32,.50,bodyDetail.r-bodyDetail.g));
      vec3 training=mix(warm,vec3(.11,.68,.37),probeLight.w);
      vec3 focusTone=mix(vec3(1.,.125,.074),mix(vec3(.62,.80,.85),training,smoothstep(0.,.12,max(core.x,around.x))),probeLight.z);
-     float edge=contour.z*(.57+.42*integratedMask)+.048*around.z;
-     float focusLight=core.z*(.154+.23*rim+detail)*(1.-.60*core.x);
+     float edge=(contour.z*(.57+.42*integratedMask)+.048*around.z)*focusStrength;
+     float focusLight=focusStrength*core.z*(.154+.23*rim+detail)*(1.-.60*core.x);
      vec3 lime=vec3(.48,1.,.16);
      outgoingLight+=(training*power.x+focusTone*focusLight+mix(focusTone,vec3(1.),.30)*edge)*(1.-core.y);
      outgoingLight+=lime*power.y*.92+vec3(.19,.26,.12)*contour.y;
@@ -1338,7 +1407,7 @@ function cpuDeform(mesh,i,target){
     }
     #include <opaque_fragment>`);
   };
-  shell=new T.SkinnedMesh(geometry,surface);shell.userData={energy,probeLight,palette,paletteTex,paletteBytes,areas,contact,updateDQ,bodyMap,solveArticulation,playTime};shell.renderOrder=1;shell.getVertexPosition=(i,target)=>activePose.value>.5?target.fromBufferAttribute(shell.geometry.attributes.artPosition,i):cpuDeform(shell,i,target);
+  shell=new T.SkinnedMesh(geometry,surface);shell.userData={energy,focusStrength,probeLight,palette,paletteTex,paletteBytes,areas,contact,updateDQ,bodyMap,solveArticulation,playTime};shell.renderOrder=1;shell.getVertexPosition=(i,target)=>activePose.value>.5?target.fromBufferAttribute(shell.geometry.attributes.artPosition,i):cpuDeform(shell,i,target);
   shell.name='Continuous body surface';shell.frustumCulled=false;root.add(shell);shell.bind(skeleton,new T.Matrix4());
   const depthMaterial=surface.clone();depthMaterial.colorWrite=false;depthMaterial.depthWrite=true;depthMaterial.transparent=false;
   depthMaterial.onBeforeCompile=shader=>{surface.onBeforeCompile(shader);shader.fragmentShader='void main(){gl_FragColor=vec4(0.);}';};
@@ -2184,6 +2253,7 @@ function scene(canvas){
  const w=canvas.width/canvas.height;
  render.cam=n?frameGuide(n,w,yaw,pitch):render.rest;
  const [x,y,z,h,a,e]=render.cam;
+ body.shell.userData.focusStrength.value=extra?.focusStrength??1;
  body.highlight(selectedGroup!==null?[selectedGroup]:lit&&selected===null?zones[n]||[]:[],selected,null,extra?.colors,extra?.heat||0,!n,extra?.hover,extra?.lift,extra?.levels);
  const theta=a+yaw,phi=Math.min(1.43,Math.max(-1.43,e+pitch)),center=V(x,y+pan,z);
  if(/^Wall /.test(n)&&body.bench.visible){
@@ -2275,10 +2345,10 @@ class Viewer extends HTMLElement{
  }
  loadBody(move).then(()=>{
   if(!live())return;
-  try{this.mount()}catch(e){this.stop?.();this.textContent='Could not display this model. Please reopen the exercise.';console.error(e)}
+  try{this.mount(img)}catch(e){this.stop?.();this.textContent='Could not display this model. Please reopen the exercise.';console.error(e)}
  }).catch(()=>{if(!live())return;const retry=document.createElement('button');retry.type='button';retry.textContent='Retry 3D preview';retry.onclick=()=>this.connectedCallback();shell.replaceChildren(img,retry)})
  }
- mount(){
+ mount(cover){
  const host=this,n=this.getAttribute('move')||'',map=!n,ids=zones[n]||[],still=map||holds.test(n),ref=refs[n];
  this.innerHTML='<div class="hfView"><canvas aria-label="Interactive 3D body"></canvas><div class="hfTools"><button aria-label="Zoom in">+</button><button aria-label="Zoom out">−</button><button aria-label="Reset view">↺</button></div><div class="hfLabel">'+(map?'Drag to rotate · Tap a muscle':still?'Hold position':'3D preview')+'</div></div><div class="hfDock" hidden></div><div class="hfBar">'+(still?'':'<button class="hfPlay">Pause</button><input type="range" min="0" max="1000" value="0" aria-label="Movement position"><button class="hfSpeed">1×</button>')+'<button class="hfLight">'+(map?'Back':'Muscles')+'</button></div><div class="hfTags"></div><div class="hfDetail"></div>';
  const find=s=>this.querySelector(s);
@@ -2305,7 +2375,26 @@ class Viewer extends HTMLElement{
  c.addEventListener('webglcontextlost',lost);
  c.addEventListener('webglcontextrestored',restore);
  document.addEventListener('visibilitychange',visibilityChange);
- const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const motionPref=matchMedia('(prefers-reduced-motion: reduce)');
+ let reduce=motionPref.matches;
+ const motionChanged=()=>{
+  reduce=motionPref.matches;
+  if(reduce){
+   if(play){active=false;play.textContent='Play'}
+   cover.remove();
+   c.getAnimations?.().forEach(a=>a.cancel());
+   last=0;
+  }
+  invalidate();
+ };
+ motionPref.addEventListener?.('change',motionChanged);
+ // The cover stays in place through shader setup. A cached viewer may
+ // mount before the thumbnail is even decoded, so don't flash a late one.
+ let reveal=!reduce&&cover.complete&&cover.naturalWidth>0;
+ if(reveal){
+  cover.className='hfModelCover';find('.hfView').append(cover);
+ }
+ let focusKey='',focusStart=-Infinity,focusStrength=1;
  let shiftX=0,shiftY=0;
  let focus=[0,91,0,180,60,30,0], currentFocus=focus.slice(), pickedSide=0;
  const fullFocus=()=>{focus=[0,91,0,180,60,30,0];zoom=1;pan=shiftX=shiftY=0};
@@ -2344,7 +2433,8 @@ class Viewer extends HTMLElement{
  }
  let qualityCap=2,slow=0,mapMoving=false,mapIdleSince=0;
  const resize=()=>{
-  const budget=map?(mapMoving?650000:2500000):850000;
+  const low=navigator.deviceMemory<=2||navigator.hardwareConcurrency<=2;
+  const budget=map?(mapMoving?(low?380000:650000):(low?1100000:2500000)):(low&&active?420000:850000);
   const d=Math.min(map?(mapMoving?1.2:2.4):qualityCap,Math.max(1,devicePixelRatio||1),
    Math.sqrt(budget/Math.max(1,c.clientWidth*c.clientHeight)));
   const width=Math.max(1,Math.floor(c.clientWidth*d)),height=Math.max(1,Math.floor(c.clientHeight*d));
@@ -2399,6 +2489,13 @@ class Viewer extends HTMLElement{
    const move=Math.abs(ry-yaw)+Math.abs(rp-pitch)+Math.abs(rz-zoom)+Math.abs(rpan-pan);
    if(move>.001){ry+=(yaw-ry)*f;rp+=(pitch-rp)*f;rz+=(zoom-rz)*f;rpan+=(pan-rpan)*f;invalidate()}
    else if(move>0){ry=yaw;rp=pitch;rz=zoom;rpan=pan;invalidate()}
+   if(map){
+    const key=selected!==null?'m'+selected:selectedGroup!==null?'g'+selectedGroup:'';
+    if(key!==focusKey){focusKey=key;focusStart=key?now:-Infinity}
+    const elapsed=reduce?1:Math.min(1,(now-focusStart)/235);
+    const strength=1-.68*(1-elapsed)**3;
+    if(focusStrength!==strength){focusStrength=strength;invalidate()}
+   }
    const desiredHeat=personal&&activityOn&&activityState==='ready'?1:0;
    if(Math.abs(heat-desiredHeat)>.002){heat+=(desiredHeat-heat)*(reduce?1:1-Math.exp(-dt/115));invalidate()}else if(heat!==desiredHeat){heat=desiredHeat;invalidate()}
    if(map){for(let i=0;i<focus.length;i++)if(Math.abs(currentFocus[i]-focus[i])>.001){currentFocus[i]+=(focus[i]-currentFocus[i])*f;invalidate()}else if(currentFocus[i]!==focus[i]){currentFocus[i]=focus[i];invalidate()}}
@@ -2416,7 +2513,13 @@ class Viewer extends HTMLElement{
     }
    }
    const rendered=dirty;
-   if(dirty){view.render(n,t,ry,rp,rz,selected,light,rpan,selectedGroup,{variant,shift:[shiftX,shiftY],playing:active,load:host.hfLoad,hover,lift,colors:activityColors,levels:activityLevels,heat,focus:map?currentFocus:null,reserveLegend:personal&&activityOn&&mode===null&&activityState==='ready'?Math.min(116,(recovery?restLegend:legendBox).offsetHeight+10):0});positionAlert();dirty=false}
+   if(dirty){view.render(n,t,ry,rp,rz,selected,light,rpan,selectedGroup,{variant,shift:[shiftX,shiftY],playing:active,load:host.hfLoad,hover,lift,colors:activityColors,levels:activityLevels,heat,focusStrength,focus:map?currentFocus:null,reserveLegend:personal&&activityOn&&mode===null&&activityState==='ready'?Math.min(116,(recovery?restLegend:legendBox).offsetHeight+10):0});positionAlert();dirty=false}
+   if(reveal&&rendered){
+    reveal=false;
+    const fade=!reduce&&cover.animate?.([{opacity:.8},{opacity:0}],{duration:190,easing:'ease-out'});
+    if(fade)fade.onfinish=fade.oncancel=()=>cover.remove();
+    else cover.remove();
+   }
    running=false;
    if(active||rendered||mapMoving||want!==hover)schedule();
    else if(personal&&activityOn&&activityState==='ready'){
@@ -2915,6 +3018,9 @@ class Viewer extends HTMLElement{
   toggleMode.onchange=()=>{
    toolbar.dataset.view=toggleMode.value;
    if(mode==='volume'||mode==='rest'||mode==='notices')closePanel();
+   // Rebuild the recorded hue from neutral when switching between
+   // volume and recovery. No intermediate colour encodes a new load.
+   if(!reduce&&activityOn&&activity&&toggleMode.value!=='Anatomy'&&recovery!==(toggleMode.value==='Recovery'))heat=0;
    activityOn=toggleMode.value!=='Anatomy';recovery=toggleMode.value==='Recovery';
    if(activityOn&&activity)refreshLocalHistory();
    renderActivityStatus();invalidate();
@@ -3112,7 +3218,7 @@ class Viewer extends HTMLElement{
   }
  });
  if(!map)lightBtn.setAttribute('aria-pressed',String(light));
- if(play){play.onclick=()=>{active=!active;invalidate();if(!active){qualityCap=2;slow=0;resize()}last=0;play.textContent=active?'Pause':'Play'};scrub.oninput=()=>{active=false;play.textContent='Play';t=scrub.value/1000;invalidate()};find('.hfSpeed').onclick=e=>{speed=speed===1?.5:1;e.currentTarget.textContent=speed+'×'}}
+ if(play){play.onclick=()=>{active=!active;invalidate();if(!active){qualityCap=2;slow=0}resize();last=0;play.textContent=active?'Pause':'Play'};scrub.oninput=()=>{active=false;play.textContent='Play';t=scrub.value/1000;invalidate()};find('.hfSpeed').onclick=e=>{speed=speed===1?.5:1;e.currentTarget.textContent=speed+'×'}}
  lightBtn.onclick=()=>{if(map){const back=lightBtn.textContent==='Back';const angle=back?pi-.23:-.23;yaw=ry+Math.atan2(Math.sin(angle-ry),Math.cos(angle-ry));pitch=-.04;shiftX=shiftY=0;lightBtn.textContent=back?'Front':'Back';invalidate()}else{light=!light;lightBtn.setAttribute('aria-pressed',String(light));invalidate();info()}};
  const visibility=new IntersectionObserver(entries=>{
    if(stopped)return;
@@ -3130,6 +3236,7 @@ class Viewer extends HTMLElement{
  this.stop=()=>{if(stopped)return;stopped=true;sheetMotion?.cancel();resetGesture();host.removeEventListener('hform-reconnect',reconnect);host.removeEventListener('hform-load',newLoad);cancelAnimationFrame(raf);visibility.disconnect();observer.disconnect();requestId++;clearTimeout(idleTimer);
  window.removeEventListener('hf-history-reset',forgetHistory);
  window.removeEventListener('hf-history-resume',resumeHistory);
+ motionPref.removeEventListener?.('change',motionChanged);cover.remove();
  document.removeEventListener('visibilitychange',visibilityChange);
  c.removeEventListener('webglcontextlost',lost);c.removeEventListener('webglcontextrestored',restore);
  for(const ev of ['onkeydown','onwheel','onpointerdown','onpointermove','onpointerleave','onpointerup','onpointercancel','onlostpointercapture'])c[ev]=null;
