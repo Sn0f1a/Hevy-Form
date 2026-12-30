@@ -1,0 +1,20 @@
+# Fas 2.1 · Konstruktion och granskning
+
+## Diagnos innan implementation
+
+Referens b0e46b7, 4.3.27 på main och Vercel. Den statiska modellen är sluten efter sammanslagning av UV-kopior. Det räcker inte för att förhindra töjning. Tvärsnitt visar att bröstkorgens sida och överarm redan möts cirka 20 cm nedanför axelcentrum. Två intilliggande punkter kring x 18 och y 125 hamnar flera centimeter från varandra i häng. Axeltabellens utjämning utgår från en i huvudsak binär tillhörighet, och dess blandning skriver även över delar av armbågsrotationen. De längsta töjningarna finns alltså även med nästan raka armar. Vid höjning fördelas för mycket rörelse över vävnad som hör till rygg och överarm. UV-koordinaterna är fasta men huden de sitter på töjs. Några biceps- och bröstetiketter förekommer på fel sida om segmentgränsen. Armvecket roteras kring en sfärisk led utan egen kompression eller volymförändring för överarmens vävnader.
+
+Huvudets tidigare yta har mycket glest fördelade punkter över läpparna och en nästan jämn öronplatta. Hjässan avslutas brant. Fotens tvärsnitt är fortfarande en enda sammanhängande ring 15,5 cm framför fotleden. De fyra gamla fårorna drar tillbaka framkanten och ger spetsar. Fingrarnas cirkulära tvärsnitt och glesa toppsegment ger styva avslut. Bäcken och tidigare användbara grepp skall vara referensområden.
+
+## Arkitektur beslutad före geometri
+
+1. Använd den slutna 4.3.27-ytan som registreringsunderlag för muskel-ID, UV, ben och tidigare godkända kontakter. Bygg en ny sammanhängande triangulering med egen topologi för huvud och framfötter, ny bindform för överkropp, armhålor och armar. Behåll bäckenets koordinater och dess lokala längdbegränsning. Bygg båda vyernas index, normala riktningar, längder, rörelsemappning och grafiska resurser i ett gemensamt offline-steg. Separata kroppar för Body och övningar riskerar olika träffytor.
+2. Använd anatomiska tvärsnitt med tätare ringar vid läppar, ögon och tår. Sy mot den befintliga halsen och metatarsalregionen via ordnade randkanter. Varje tå ska ha egen distal volym och avrundad topp. Huvud, händer och fötter följer gemensamt skelett.
+3. Separera överarmens och bröstkorgens lokala koordinater. Fördela lyft och framåtföring över skuldergördeln. Använd förberäknade deformationer och korrigeringar styrda av ledvinkeln. Biceps förkortas och buktar vid flexion. Triceps följer sträcksidan. Dubbelkvaternioner lämpar sig för vridning men kan inte ensamma lösa den hopvuxna armhålan. Återanvänd tvåbens-IK, gränser och kontaktmål. Välj lokala längd- och kontaktvillkor framför en dynamisk fysikmotor eftersom animationerna ska gå att spola och återge deterministiskt.
+4. Behåll muskelhierarkin. Arbeta med vävnad på bindytan, gemensam färg- och träffkarta samt neutralt täckande material över bäckenet. Testa ID, sömmar, töjning, volym, lokala veck, vikter och redskap över rörelsecykler. Jämför samma ortografiska närbilder.
+5. Behåll tvåstegsladdning med versionsmärkta komprimerade resurser. Ett byte till GLB med separat avkodare löser inte behovet av svetsade index, lokala ankare och atlas. Undvik att ladda animationstabeller i enbart Body. Mät kostnaden och använd den befintliga begränsningen av bildtäthet. Gör vågen sist enligt uppdraget.
+
+## Underlag
+
+- [OpenStax 7.2, skallen](https://openstax.org/books/anatomy-and-physiology-2e/pages/7-2-the-skull), [8.2, arm och hand](https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb), [8.4, fot](https://openstax.org/books/anatomy-and-physiology-2e/pages/8-4-bones-of-the-lower-limb) och [11.5, skuldergördel och överarm](https://openstax.org/books/anatomy-and-physiology-2e/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limb).
+- [Kavan m.fl., dubbelkvaternioner](https://users.cs.utah.edu/~ladislav/dq/index.html) och [Müller m.fl., positionsbaserad dynamik](https://matthias-research.github.io/pages/publications/posBasedDyn.pdf). Modellens proportioner, kontakttoleranser och visuella respons är illustrativa val. Ingen mätning av faktisk muskelkraft.

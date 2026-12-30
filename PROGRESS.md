@@ -73,3 +73,7 @@ Vercel Preview READY på 9bbbff4. Föregående stabila version 64e949f finns som
 ## Nästa moment · Fas 5.1 · EXTRA HIGH
 
 Senaste testade programkod för 4.3.27 är 76a478f i feature/recovery-check-in. Verifierad preview och UI, se QA_CHECKLIST.md. Efter detta ändrades bara QA och status. Återställningspunkt ad00963 för 4.3.26. Bekräfta main och produktion vid återstart. Läs MASTER_PROMPT.md avsnitt 5 och arkiverade planer. Börja med att kartlägga tillstånd och tidsgränser i public/motion-v4322.html. Skapa reproducerbara tester för hela och partiella reps, uppstart, pauser, tappade bildrutor och förlorad tracking innan räkningen ändras. EXTRA HIGH motiveras av kopplingen mellan bildfrekvens, ledvinklar, rörelseriktning, övningsprofiler och dubbelräkning. Behåll lokal analys. Verifiering på fysisk enhet, riktiga Hevy-pass och faktisk kameratracking återstår.
+
+## Ny prioritet · 2.1 före 5.1
+
+Originaluppdrag i docs/PHASE_2_1_REQUEST.md. Baslinje 4.3.27 b0e46b7 bekräftad mot GitHub och Vercel. Gren feature/anatomy-21. Läs docs/PHASE_2_1.md för diagnos och ritning. Verktyget tools/anatomy/strain.mjs mäter kanter i 13 faser per rörelse. Nästa moment på EXTRA HIGH är att generera den nya bindytan isolerat.

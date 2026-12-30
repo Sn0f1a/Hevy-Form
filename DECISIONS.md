@@ -60,3 +60,7 @@ Använd en beskrivande median i Recovery och behåll det justerbara målet i Act
 ## Fas 4b · Dataminimering och signaler
 
 Ge endast en neutral fråga vid ett kraftigt reptapp och redovisa jämförbar vikt, failure, tidigare slutset och loggad RPE när det finns. Utelämna gissningar om vila eller RIR. Slå upp en matchad originalanteckning via samma autentiserade sida vid uttryckligt val. Rå text ska inte följa med all historik. Behåll den befintliga lokala avvisningsfunktionen. Nya symtomsvar, rättningar och markeringar om att något gått över är tillfälliga eftersom en bestående hälsodagbok kräver särskilda beslut om integritet. Se docs/PHASE_4.md.
+
+## 2.1 · Gemensam grundmodell
+
+Använd den tidigare modellens bäcken, registrering och skelett som kompatibilitetsgräns. Ny sammanhängande geometri ska följa samma spelare, muskel-ID och kamera. Se docs/PHASE_2_1.md för tekniska val före konstruktion.

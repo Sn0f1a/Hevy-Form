@@ -840,3 +840,7 @@ Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdater
 - [ ] Pending validation · Frasigenkänningen täcker testfall på sju språk. Klinisk bedömning, generell träffsäkerhet, verifiering med riktiga privata anteckningar och fysisk enhet saknas.
 - [x] Tested · Sista programkod 76a478f. tools/ui-smoke.py och tools/auth-smoke.py i lokal Chromium vid 390 och 1366 px, syntetisk Hevy och Supabase. Alla flöden godkända, inklusive retur till Recovery i 390 px och simulerad återgång till fliken.
 - [x] Tested · Vercel Preview 76a478f READY, /app och /app/motion visar 4.3.27, båda Recovery-skripten svarar HTTP 200. Anonym begäran om anteckning gav 401, private, no-store.
+
+## 2.1 · Före ombyggnad
+
+- [x] b0e46b7, 22 närbilder i Chromium med SwiftShader. Node-mätning av 11 rörelser, 13 lägen vardera. Vid häng är högsta 95:e percentilen för kantlängd relativt vila 3,09 i ryggregionen, 3,46 i överarmen, 3,20 vid armbågen och 4,88 i axelvecket. Regioner definieras geometriskt i tools/anatomy/strain.mjs.
