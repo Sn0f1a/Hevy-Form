@@ -13,6 +13,7 @@ public=Path(__file__).resolve().parents[2]/'public'
 args=argparse.ArgumentParser()
 args.add_argument('output',type=Path)
 args.add_argument('--update-covers',action='store_true')
+args.add_argument('--covers-only',action='store_true',help='Only refresh the thumbnails for the selected guides')
 args.add_argument('--only',nargs='+')
 opts=args.parse_args()
 opts.output.mkdir(exist_ok=True,parents=True)
@@ -80,17 +81,17 @@ with sync_playwright() as pw:
     selected=opts.only or names
     for name in selected:
         index=names.index(name)
-        for variant,_ in variants.get(name,[['','']]):
+        for variant,_ in ([] if opts.covers_only else variants.get(name,[['','']])):
             strip=page.evaluate('([n,v])=>capture(n,false,v)',[name,variant])
             suffix='-'+variant if variant else ''
             (opts.output/f'{index:02}{suffix}.webp').write_bytes(base64.b64decode(strip.split(',')[1]))
-        if opts.update_covers:
+        if opts.update_covers or opts.covers_only:
             covers[name]=page.evaluate('n=>capture(n,true)',name)
         if errors: raise RuntimeError(errors)
         print(index,name,flush=True)
     (opts.output/'variants.json').write_text(json.dumps(variants))
     (opts.output/'names.json').write_text(json.dumps(names))
-    if opts.update_covers:
+    if opts.update_covers or opts.covers_only:
         source=public/'model4322.js'
         prefix,previous=source.read_text().rsplit('window.hfThumb=',1)
         images=json.loads(previous.strip().rstrip(';'))

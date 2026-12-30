@@ -81,3 +81,7 @@ Originaluppdrag i docs/PHASE_2_1_REQUEST.md. Baslinje 4.3.27 b0e46b7 bekräftad 
 ## 2.1a · Ny anatomi i separat gren
 
 Ny byggkedja i tools/anatomy med registrering, nya tvärsnitt, sammanfogad yta, skulderankare och komprimerade resurser. Ändringar i public/model4322.js, public/assets, tester och tools/motion-audit. Samma 58 etiketter, ny atlas för axelpartiet. Befintliga koordinater för bäckenet behålls. Grepp, tår, armveck, armbåge, biceps, bröst, rygg, material och huvud omarbetade. Gren feature/anatomy-21, bas och reservversion b0e46b7. Ingen produktionsväxling. Pågående validering av samtliga rörelser inklusive extra kameravinklar, cache och volym. Nästa tekniska risk är att gångcykeln blir större än minnesgränsen för interpolerad uppspelning.
+
+## 2.1b · Hela ytan och rörelsecachen
+
+Ändrat public/model4322.js för överarmsrotation, ledveck, tåstöd, grepp, kameragränser och rörelsecache. Uppdaterat versioner i app-shell.js, coach-, motion- och feedbacksidorna och api/feedback.js. Centrerat variantpilar i interaction.css. Uppdaterat tests/surface.test.mjs, tools/motion-audit/{detail.py,folds.mjs,render.py} samt lagt till offline.py och tools/anatomy/memory.mjs. Testresultat i QA_CHECKLIST.md. 4.3.27 b0e46b7 är fortsatt reserv och produktion. Grenen ska stanna i preview tills prestanda, övergångar och slutförda kontroller är klara.

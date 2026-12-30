@@ -1,9 +1,9 @@
 """Fixed orthographic close-ups of the shipped WebGL scene. Synthetic data only."""
-import base64, functools, json, shutil, sys, threading
+import base64, functools, json, os, shutil, sys, threading
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-public=Path(__file__).resolve().parents[2]/'public'
+public=Path(os.environ.get('HF_REFERENCE',Path(__file__).resolve().parents[2]))/'public'
 out=Path(sys.argv[1])
 out.mkdir(exist_ok=True,parents=True)
 class Local(SimpleHTTPRequestHandler):
@@ -13,10 +13,10 @@ curl='Cable biceps curl'
 shots={
  'hang':(pull,0,20,173,-6,53,.15,0),
  'rear':(pull,0,20,173,-6,53,3.55,-.34),
- 'inside':(pull,.22,20,186,-12,56,-.88,-1.18),
- 'under':(pull,.5,20,214,-16,56,-.73,-1.08),
+ 'inside':(pull,.22,23,194,-6,56,1.04,-.61),
+ 'under':(pull,.5,24,213,-16,57,.83,-.71),
  'back':(pull,.5,20,215,-17,56,2.77,-.27),
- 'curl':(curl,0,20,133,0,48,-.22,.04),
+ 'curl':(curl,.5,24,126,12,52,1.72,.13),
  'hangside':(pull,0,20,173,-6,49,1.3,-.24),
  'side':('',0,17,132,0,42,.53,0),
  'rib':('',0,16,125,4,30,.20,-.26),

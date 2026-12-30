@@ -4,7 +4,8 @@ import {MeshBVH,ExtendedTriangle} from 'three-mesh-bvh';
 import * as T from 'three';
 import {createRig} from '../../tests/rig.mjs';
 const {body,inv,names,window}=createRig();
-const args=process.argv.slice(2);
+const args=process.argv.slice(2).filter(arg=>arg!=='--full');
+const full=process.argv.includes('--full');
 const steps=Number(process.env.HF_FOLD_STEPS||4);
 const lower=Number(process.env.HF_FOLD_MIN||94);
 const moves=args.includes('--all')?names:args.length?args:['Pull-up','Chin-up','Parallel bar dip','Push-up','Bench press (barbell)','Lateral raise (dumbbell)','Cable biceps curl'];
@@ -14,7 +15,7 @@ const indices=[],bind=args.includes('--bind');
 if(!Number.isInteger(steps)||steps<1||!Number.isFinite(lower))throw Error('Invalid settings');
 for(let i=0;i<idx.length;i+=3){
  const k=idx[i]*3;
- if(bind||Math.abs(p[k])>6&&p[k+1]>lower&&p[k+1]<155)indices.push(idx[i],idx[i+1],idx[i+2]);
+ if(bind||full||Math.abs(p[k])>6&&p[k+1]>lower&&p[k+1]<155)indices.push(idx[i],idx[i+1],idx[i+2]);
 }
 const geo=new T.BufferGeometry();
 geo.setAttribute('position',mesh.attributes.position);

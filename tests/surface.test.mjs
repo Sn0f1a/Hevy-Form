@@ -90,3 +90,47 @@ test('five distinct toe tips per foot beyond the metatarsal seam',()=>{
     assert.equal(count,5);
   }
 });
+
+test('the 120-frame walking cycle still fits and replays the rigid head in its own frame',()=>{
+  const shell=body.shell;
+  body.pose('Walking lunge',16/120);
+  const a=shell.geometry.attributes;
+  const p=a.artPosition.array.slice(),n=a.artNormal.array.slice();
+  body.pose('Walking lunge',17/120);
+  const between=16.5/120;
+  assert.equal(shell.userData.playTime('Walking lunge','',between),between);
+  body.pose('Walking lunge',16/120);
+  let samples=0;
+  for(let i=0;i<a.position.count;i++){
+    if(a.position.getY(i)<159.1)continue;
+    for(let k=3*i;k<3*i+3;k++){
+      assert.ok(Math.abs(a.artPosition.array[k]-p[k])<.006);
+      assert.ok(Math.abs(a.artNormal.array[k]-n[k])<.004);
+    }
+    samples++;
+  }
+  assert.ok(samples>6000);
+});
+
+test('overhead reach stays below the stretch regressions in the old axilla and elbow',()=>{
+  body.pose('Dead hang',0);
+  const {artPosition,position,segment}=body.shell.geometry.attributes;
+  const idx=rest.index.array;
+  const buckets={lat:[],arm:[],elbow:[],fold:[]};
+  const length=(array,i,j)=>Math.hypot(array.getX(i)-array.getX(j),array.getY(i)-array.getY(j),array.getZ(i)-array.getZ(j));
+  for(let k=0;k<idx.length;k++){
+    const i=idx[k],j=idx[k%3===2?k-2:k+1];
+    if(i>j)continue;
+    const x=Math.abs(position.getX(i)),y=position.getY(i),z=position.getZ(i),arm=segment.getX(i);
+    const group=arm&&y>=108&&y<120?'elbow':arm&&y>=120&&y<136?'arm':
+      !arm&&x>=9&&x<18&&y>109&&y<133&&z< -2?'lat':x>15&&x<25&&y>=125&&y<145?'fold':null;
+    if(!group)continue;
+    const d=length(position,i,j);
+    if(d>=.09)buckets[group].push(length(artPosition,i,j)/d);
+  }
+  // These are software regression limits on edge ratios, not physiology.
+  for(const [key,limit] of Object.entries({lat:2.45,arm:2.6,elbow:1.9,fold:2.55})){
+    const r=buckets[key].sort((a,b)=>a-b);
+    assert.ok(r.length>100&&r[Math.floor(.95*r.length)]<limit,key);
+  }
+});

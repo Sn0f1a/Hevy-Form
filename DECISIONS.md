@@ -68,3 +68,11 @@ Använd den tidigare modellens bäcken, registrering och skelett som kompatibili
 ## Anatomisk bindyta och ledkontakt · 2.1a
 
 Båda vyerna använder en sluten, svetsad yta med separata UV-kopior. Registrering mot 4.3.27 behåller skelett, muskel-ID, övningsprofiler och bäcken. Huvudet och framfötterna har nya tvärsnitt. En lokalt utjämnad bindyta tar bort gamla skärningar i armhålan före beräkning av axelankare. Skulderbladets och överarmens andelar förberäknas i två lokala koordinatsystem. Bicepsformen följer armbågsflexionen. En gemensam begränsning separerar vävnad runt armbågens mittplan under djup böjning. Underarmsrotation och armbågsflexion räknas separat. Ingen extra fysikmotor. Värden för utjämning, krökning, glöd och förkortning är visuella modellparametrar. De beskriver inte en individs fysiologi.
+
+## 2.1b · Rörelse i ytterlägen och minne
+
+Separera rotation längs överarmens axel från armens riktning i bröstkorgens lokala koordinatsystem. Anpassa hur mycket vävnaden roterar nära revbenen vid smala grepp. Ledveckens utjämning växlar mellan två befintliga buffertar och behåller summeringsordningen. I ett A/B-test av 72 lägen var både koordinater och normaler identiska.
+
+Använd ledens två segment för att begränsa vävnaden på insidan av knä och höft vid böjning. Låt bäckenets mitt följa den gemensamma delen av benens rörelser så att främre benet vid ett utfall inte drar med sig motsatt sida. Fördela tåbasens veck lokalt vid stor hälhöjning. Håll tårnas spetsar fria. Beräkna huvudets fasta del från dess ben i varje bild. Lagra enbart de formföränderliga punkterna i rörelsecachen. Gränsen 48 MiB gäller själva cachen. Hela spelaren använder mer minne.
+
+Den fristående HTML-filen för granskning genereras utanför webbappen. Den bäddar in samma övningskomponent, atlas och komprimerade resurser och tillåter enbart lokala data. Filen kräver modern webbläsare med WebGL och stöd för DecompressionStream. Behåll råfilen som reserv i den ordinarie appen.
