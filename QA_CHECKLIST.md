@@ -862,3 +862,7 @@ Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdater
 - [x] Testad programkod 6a7e232 i Vercel Preview hevy-form-dbuqddmv6-me-8f4f.vercel.app. Deployment READY för rätt Git-SHA. /app gav HTTP 200 med model4322.js?v=4.3.28 och skriptet gav HTTP 200 med form-3582eaabce25.bin. Produktion på main var b0e46b7. Tester av uppspelning och syntetisk träningsdata kördes lokalt.
 - [x] Tre följder av sju övningar inklusive varianter och vikter. Samma 26 geometrier, fyra texturer och sex program i Three.js efter varje följd. Verifierade också byte av variant, uppspelning, paus, förklaring och stängning. Återbesök i Body krävde ingen ny hämtning av träningsdata i provet. Tabellen i docs/PHASE_2_1.md redovisar tidskostnad och minnesmätning.
 - [x] Båda HTML-rapporterna kontrollerade i 390 pixlars bredd. Växling mellan sista och första övningen, bildavkodning och förstoring fungerade.
+
+## 2.1c · Start och interaktion
+
+- [x] tools/startup-smoke.py håller kvar en riktig skriptbegäran i enbart testmiljön. Samma SVG verifierad före och efter laddning samt vid återbesök. Kontrollerat mus på 1 280 px och touch vid 390 px med respektive utan reducerad rörelse. Inga förfrågningar efter Three.js eller modellfiler vid Home → Coach → Home med aktiverad databesparing.

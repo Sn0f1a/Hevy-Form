@@ -240,7 +240,6 @@
 // Interaction feedback for native controls, including dynamically mounted models.
 (() => {
   const quiet = matchMedia('(prefers-reduced-motion: reduce)');
-  const pointer = matchMedia('(hover: hover) and (pointer: fine)');
   const running = new WeakMap();
   function respond(target, frames, duration = 240) {
     if (!target?.animate || quiet.matches) return;
@@ -284,37 +283,103 @@
     }
   });
 
-  // One update per frame. There is no render loop while the pointer is at rest.
-  document.addEventListener('DOMContentLoaded', () => {
-    const root = document.querySelector('#root');
-    if (!root) return;
-    let frame = 0;
-    root.addEventListener(
-      'pointermove',
-      (e) => {
-        if (!pointer.matches || quiet.matches || e.pointerType !== 'mouse') return;
-        const hero = e.target.closest('.hero');
-        if (!hero) return;
-        cancelAnimationFrame(frame);
-        frame = requestAnimationFrame(() => {
-          if (!hero.isConnected) return;
-          const rect = hero.getBoundingClientRect();
-          hero.style.setProperty('--flow-x', ((e.clientX - rect.left) / rect.width - 0.5) * 12 + 'px');
-          hero.style.setProperty('--flow-y', ((e.clientY - rect.top) / rect.height - 0.5) * 10 + 'px');
-        });
-      },
-      { passive: true },
-    );
-    root.addEventListener(
-      'pointerout',
-      (e) => {
-        const hero = e.target.closest('.hero');
-        if (!hero || hero.contains(e.relatedTarget)) return;
-        cancelAnimationFrame(frame);
-        hero.style.removeProperty('--flow-x');
-        hero.style.removeProperty('--flow-y');
-      },
-      { passive: true },
-    );
-  });
+  // The boot mark sits outside the React root so the first commit can move
+  // the actual SVG into Home without keeping a second copy of the paths.
+  if (!document.querySelector('.hfSplash')) return;
+  const svg = (tag, attrs, parent) => {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    parent?.append(node);
+    return node;
+  };
+  const wave = svg('svg', {
+    class: 'hfWave hfBootWave', viewBox: '0 0 480 280',
+    preserveAspectRatio: 'none', 'aria-hidden': true,
+  }, document.body);
+  const defs = svg('defs', {}, wave);
+  function ribbon(name, colors, count, curve) {
+    const id = 'hfWave-' + name;
+    const gradient = svg('linearGradient', { id, x1: '.1', y1: 0, x2: '.99', y2: '.1' }, defs);
+    for (const [offset, color, opacity] of [[0,0,0],[.44,0,.56],[.8,1,1],[1,2,1]]) {
+      svg('stop', { offset, 'stop-color': colors[color], 'stop-opacity': opacity }, gradient);
+    }
+    const layer = svg('g', { class: 'ribbon ' + name, stroke: 'url(#' + id + ')', fill: 'none' }, wave);
+    const lines = svg('g', {}, layer);
+    for (let i = 0; i < count; i++) {
+      const t = i / (count - 1);
+      svg('path', { d: curve(t), 'stroke-width': i ? .85 : 1.5, opacity: .95 - .65 * t,
+        'vector-effect': 'non-scaling-stroke' }, lines);
+    }
+    return layer;
+  }
+  ribbon('drift', ['#E8FFAB','#67D5B6','#87D875'], 21, t =>
+    `M-10 ${160+t*54} C120 320 255 ${55+t*115} 361 ${155+t*36} S480 ${180-t*105} 532 80`);
+  ribbon('rise', ['#BBFE7A','#98F997','#D6FF9A'], 36, t =>
+    `M-12 ${224+t*70} C152 ${120+t*126} 226 ${364-t*84} 348 ${162+t*32} S461 ${46+t*309} 530 ${137+t*10}`);
+
+  function attach(host) {
+    const hero = host.parentElement;
+    const events = new AbortController();
+    const listen = (node, type, fn) => node.addEventListener(type, fn, { passive: true, signal: events.signal });
+    let flight;
+    function land() {
+      flight?.cancel();
+      flight = null;
+      wave.setAttribute('class', 'hfWave');
+      wave.removeAttribute('style');
+      if (host.isConnected && wave.parentNode !== host) host.append(wave);
+    }
+    if (wave.isConnected && !quiet.matches && wave.animate && !document.hidden) {
+      const start = wave.getBoundingClientRect(), end = host.getBoundingClientRect();
+      if (end.width && end.height) {
+        Object.assign(wave.style, { left: end.x+'px', top: end.y+'px', width: end.width+'px', height: end.height+'px' });
+        flight = wave.animate([
+          { transform: `translate(${start.x-end.x}px,${start.y-end.y}px) scale(${start.width/end.width},${start.height/end.height})`, opacity: .6 },
+          { transform: 'none', opacity: .92 },
+        ], { duration: 540, easing: 'cubic-bezier(.22,.74,.15,1)' });
+        flight.onfinish = land;
+        for (const type of ['scroll','resize']) listen(window, type, () => { if (flight) land(); });
+      }
+    }
+    if (!flight) land();
+
+    // Two independently eased layers follow the last pointer sample.
+    // No script loop runs once the pointer stops, even while Home is open.
+    let raf = 0;
+    function reset() {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      for (const key of ['x','y','tilt','lift']) hero.style.removeProperty('--flow-' + key);
+    }
+    function follow(event) {
+      if (quiet.matches || !event.isPrimary) return;
+      const {clientX,clientY} = event;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const rect = hero.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const unit = n => Math.max(-1, Math.min(1, 2*n-1));
+        const x = unit((clientX-rect.left)/rect.width), y = unit((clientY-rect.top)/rect.height);
+        hero.style.setProperty('--flow-x', 11*x+'px');
+        hero.style.setProperty('--flow-y', 13*y+'px');
+        hero.style.setProperty('--flow-tilt', (x*2.7-y*1.6)+'deg');
+        hero.style.setProperty('--flow-lift', 1+(.09*y-.04*x));
+      });
+    }
+    listen(hero, 'pointermove', follow);
+    listen(hero, 'pointerdown', follow);
+    listen(hero, 'pointerup', e => { if (e.pointerType !== 'mouse') reset(); });
+    for (const type of ['pointerleave','pointercancel']) listen(hero, type, reset);
+    listen(quiet, 'change', () => { land(); reset(); });
+    listen(document, 'visibilitychange', () => { if (document.hidden) { land(); reset(); } });
+    return () => {
+      events.abort();
+      reset();
+      flight?.cancel();
+      wave.removeAttribute('style');
+      wave.remove();
+    };
+  }
+  window.hfWave = { attach, dismiss: () => wave.remove() };
 })();

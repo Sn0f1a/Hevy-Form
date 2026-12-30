@@ -172,74 +172,10 @@ window.mountHForm = function ({
     return { library, combined, status, refresh: () => reload((v) => v + 1) };
   }
 
-  // The two ribbons are static SVG paths. Only their parent layers move.
   const Flow = React.memo(function Flow() {
-    const ribbon = (id, count, d) =>
-      h(
-        'g',
-        { className: 'ribbon ' + id, stroke: 'url(#' + id + ')', fill: 'none' },
-        Array.from({ length: count }, (_, i) =>
-          h('path', {
-            key: i,
-            d: d(i / (count - 1)),
-            strokeWidth: i === 0 ? 1.5 : 0.85,
-            opacity: 0.95 - (0.65 * i) / (count - 1),
-            vectorEffect: 'non-scaling-stroke',
-          }),
-        ),
-      );
-    return h(
-      'svg',
-      { className: 'flow', viewBox: '0 0 480 280', preserveAspectRatio: 'none', 'aria-hidden': true },
-      h(
-        'defs',
-        null,
-        ...[
-          ['rise', '#BBFE7A', '#98F997', '#D6FF9A'],
-          ['drift', '#E8FFAB', '#67D5B6', '#87D875'],
-        ].map(([id, a, b, c]) =>
-          h(
-            'linearGradient',
-            { key: id, id, x1: '.1', y1: '0', x2: '.99', y2: '.1' },
-            h('stop', { offset: '0', stopColor: a, stopOpacity: 0 }),
-            h('stop', { offset: '.44', stopColor: a, stopOpacity: '.56' }),
-            h('stop', { offset: '.8', stopColor: b }),
-            h('stop', { offset: '1', stopColor: c }),
-          ),
-        ),
-      ),
-      ribbon(
-        'drift',
-        21,
-        (t) =>
-          'M-10 ' +
-          (160 + t * 54) +
-          ' C120 320 255 ' +
-          (55 + t * 115) +
-          ' 361 ' +
-          (155 + t * 36) +
-          ' S480 ' +
-          (180 - t * 105) +
-          ' 532 80',
-      ),
-      ribbon(
-        'rise',
-        36,
-        (t) =>
-          'M-12 ' +
-          (224 + t * 70) +
-          ' C152 ' +
-          (120 + t * 126) +
-          ' 226 ' +
-          (364 - t * 84) +
-          ' 348 ' +
-          (162 + t * 32) +
-          ' S461 ' +
-          (46 + t * 309) +
-          ' 530 ' +
-          (137 + t * 10),
-      ),
-    );
+    const host = useRef(null);
+    useLayoutEffect(() => window.hfWave?.attach(host.current), []);
+    return h('div', { className: 'flow', ref: host, 'aria-hidden': true });
   });
 
   function ExerciseList({ items, favorites, toggle, open, onEmpty, animateKey }) {
@@ -1108,6 +1044,7 @@ window.mountHForm = function ({
       };
     }, []);
     useLayoutEffect(() => {
+      if (active !== 'Home') window.hfWave?.dismiss();
       last.current = active;
       const y = resetScroll.current || active === 'Body' ? 0 : scroll.current[active] || 0;
       window.scrollTo({ top: y, behavior: 'instant' });

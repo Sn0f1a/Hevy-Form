@@ -93,3 +93,7 @@ Kod 6a7e232 i feature/anatomy-21 är verifierad i Vercel Preview. Efter denna co
 1. Börja med profilerad CPU-kostnad i public/model4322.js och startordningen i public/coach-v4322.html. Mät första visning av Body direkt och från Home. Jämför samma prov flera gånger med 4.3.27. Behåll fungerande cache, adaptiv upplösning, äldre reservresurs, hänsyn till databesparing och inaktiv bakgrund. Upprepa geometritester om beräkningsordningen ändras.
 2. Förfina introduktion, markeringar och övergångar i Body, Activity och Recovery med reducerad rörelse och touch. Återanvänd samma SVG för verklig uppstart och Movement Understood. Undersök Flow i public/app-shell.js samt public/interface.js och public/interface.css. Inga artificiella väntetider.
 3. Gör ny full visuell genomgång på slutlig kod, uppdatera samtliga omslag och kör lokala tester samt Vercel Preview. Kontrollera tillgång till verklig mobil och autentiserad integration för återstående steg. Bedöm release först efter detta. När 2.1 är klar gäller nästa checkpoint inför 5.1 med EXTRA HIGH.
+
+## 2.1c · Gemensam våg i laddningsvyn och på Home
+
+Uppdaterade public/interface.js, interface.css och app-shell.js. Test med tools/startup-smoke.py godkänt. Ingen minimitid på startskärmen. Pågående arbete på samma gren med uppskjuten 3D-laddning, rörelsecache och kontroller i Chromium.

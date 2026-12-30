@@ -76,3 +76,7 @@ Separera rotation längs överarmens axel från armens riktning i bröstkorgens 
 Använd ledens två segment för att begränsa vävnaden på insidan av knä och höft vid böjning. Låt bäckenets mitt följa den gemensamma delen av benens rörelser så att främre benet vid ett utfall inte drar med sig motsatt sida. Fördela tåbasens veck lokalt vid stor hälhöjning. Håll tårnas spetsar fria. Beräkna huvudets fasta del från dess ben i varje bild. Lagra enbart de formföränderliga punkterna i rörelsecachen. Gränsen 48 MiB gäller själva cachen. Hela spelaren använder mer minne.
 
 Den fristående HTML-filen för granskning genereras utanför webbappen. Den bäddar in samma övningskomponent, atlas och komprimerade resurser och tillåter enbart lokala data. Filen kräver modern webbläsare med WebGL och stöd för DecompressionStream. Behåll råfilen som reserv i den ordinarie appen.
+
+## 2.1c · Från laddning till Home
+
+Låt en enda SVG med två grupper leva utanför React-roten vid uppstart. Flytta samma nod från den uppmätta startytan till Home när komponenten monteras. Avsluta direkt vid navigering, rullning, ändrad skärmstorlek eller reducerad rörelse. Den nya sidan ska alltid gå att använda medan övergången pågår. Behåll de ursprungliga kurvorna. Flytta grupperna i olika takt med CSS. Händelser för mus, penna och touch behöver högst en positionsuppdatering per bildruta och ska inte hindra naturlig rullning.

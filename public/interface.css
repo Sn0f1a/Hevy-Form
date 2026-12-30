@@ -376,10 +376,14 @@ main>header>a:not(.brand,.logo) {
   }
   .toast22 {animation:hfAnnounce 2.1s var(--float) both}
   .appShell .pill[aria-busy=true] em,.feedbackScreen #send:disabled:after {animation:hfTurn .86s linear infinite}
-  .flow {transition:transform .65s var(--float);transform:translate(var(--flow-x,0),var(--flow-y,0))}
-  .flow .ribbon {transform-box:fill-box;transform-origin:center}
-  .flow .rise {animation:hfFloat 1.65s var(--float) backwards}
-  .flow .drift {animation:hfDrift 2.1s var(--float) backwards}
+  .hfWave .ribbon,.hfWave .ribbon>g {transform-box:fill-box;transform-origin:center}
+  .flow .rise {transition:transform .48s var(--float);transform:translate(var(--flow-x,0px),var(--flow-y,0px)) rotate(var(--flow-tilt,0deg)) scaleY(var(--flow-lift,1))}
+  .flow .drift {transition:transform .82s var(--float);transform:translate(calc(-.76 * var(--flow-x,0px)),calc(-.68 * var(--flow-y,0px))) rotate(calc(-1 * var(--flow-tilt,0deg)))}
+  .flow .rise>g {animation:hfFloat 1.2s var(--float) backwards}
+  .flow .drift>g {animation:hfDrift 1.45s var(--float) backwards}
+  .hfBootWave .ribbon {animation:hfBreathe 1.7s ease-in-out infinite alternate}
+  .hfBootWave .drift {animation-direction:alternate-reverse}
+  @keyframes hfBreathe {to{transform:translateY(-8%) rotate(-3deg)}}
   .appShell .primary,.motionScreen #open,.feedbackScreen #send {position:relative;overflow:hidden}
   .appShell .primary::after,.motionScreen #open::after {
     content:"";position:absolute;inset:0;pointer-events:none;transform:translateX(-105%);
@@ -424,7 +428,9 @@ main>header>a:not(.brand,.logo) {
 .moveTop .toast22 svg {flex-shrink:0}
 
 /* The shell replaces this immediately on mount. No timed splash delay. */
-.hfSplash {min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px}
+.hfWave {display:block;width:100%;height:100%;pointer-events:none}
+.hfBootWave {position:fixed;z-index:2;transform-origin:0 0;left:max(5vw,calc(50vw - 245px));top:54svh;width:min(90vw,490px);height:min(24svh,148px);opacity:.65;mask-image:linear-gradient(90deg,transparent,#000 36%,#000 85%,transparent)}
+.hfSplash {padding-bottom:min(15svh,92px);min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px}
 .hfSplash img {max-width:70vw;height:auto}
 .hfSplash span {font-size:13px;font-weight:470;letter-spacing:.14em;color:#e4ede7}
 @media (prefers-reduced-motion:no-preference) {
@@ -477,4 +483,18 @@ main>header>a:not(.brand,.logo) {
 @media (max-width:365px){
   html body .hfBody select.hfMode {padding-inline:19px!important;background-position:3px center,right 3px center!important}
   html body .hfBody select.hfPeriod {padding-inline:7px 20px!important;background-position:right 4px center!important}
+}
+
+/* Only the temporary cover fades. Keep WebGL and its hit targets stationary. */
+.hfView .hfModelCover {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;background:#1a232a;opacity:.8}
+@media (prefers-reduced-motion:no-preference) {
+  .hfMode,.hfPeriod,.hfSibling button,.hfTags button,.hfVariant button,.hfBar button {
+    transition:background-color .19s ease,border-color .2s ease,box-shadow .22s ease,color .2s ease;
+  }
+  .hfTags button[aria-pressed=true],.hfSibling button[aria-pressed=true] {box-shadow:inset 0 0 0 1px #b5f47a42}
+  .hfActivity[data-view=Recovery] .hfMode {animation:hfModeRest .38s ease-out}
+  .hfActivity[data-view=Activity] .hfMode {animation:hfModeWork .38s ease-out}
+  .hfActivity[data-view=Anatomy] .hfMode {animation:hfReadout .24s ease-out}
+  @keyframes hfModeRest {from{box-shadow:0 0 0 4px #75fcb528}}
+  @keyframes hfModeWork {from{box-shadow:0 0 0 4px #ffae6b30}}
 }
