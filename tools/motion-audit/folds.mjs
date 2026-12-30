@@ -6,6 +6,7 @@ import {createRig} from '../../tests/rig.mjs';
 const {body,inv,names,window}=createRig();
 const args=process.argv.slice(2).filter(arg=>arg!=='--full');
 const full=process.argv.includes('--full');
+const between=process.env.HF_BETWEEN==='1';
 const steps=Number(process.env.HF_FOLD_STEPS||4);
 const lower=Number(process.env.HF_FOLD_MIN||94);
 const moves=args.includes('--all')?names:args.length?args:['Pull-up','Chin-up','Parallel bar dip','Push-up','Bench press (barbell)','Lateral raise (dumbbell)','Cable biceps curl'];
@@ -67,14 +68,24 @@ else for(const name of moves){
  if(!names.includes(name))throw Error('Unknown move '+name);
  for(const [variant] of window.hfMotionVariants[name]||[['']]){
   const end=name==='Walking lunge'?2*steps:steps;
-  if(process.env.HF_WARM==='1'){
+  if(process.env.HF_WARM==='1'||between){
    if(60%steps!==0)throw Error('Use steps that divide 60 to check cached frames');
    for(let f=0;f<=end;f++)body.pose(name,f/(2*steps),variant);
    // Leave the last frame for a different cached sample before replay.
    body.pose(name,1/(2*steps),variant);
   }
   for(let f=0;f<=end;f++){
-   body.pose(name,f/(2*steps),variant);
+   const t=f/(2*steps);
+   if(between){
+    // Exercise the playback interpolation, including the final return
+    // towards the first frame in the walking cycle.
+    const delta=f===end?-1/120:1/120,mid=t+delta/2;
+    body.pose(name,t+delta,variant);
+    if(body.shell.userData.playTime(name,variant,mid)!==mid)throw Error('Missing neighbours for '+name);
+    body.audit.playing=true;
+    body.pose(name,mid,variant);
+    body.audit.playing=false;
+   }else body.pose(name,t,variant);
    geo.setAttribute('position',body.shell.geometry.attributes.artPosition);
    report(name+(variant?' / '+variant:''),f);
   }
