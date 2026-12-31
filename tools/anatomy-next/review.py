@@ -12,15 +12,17 @@ lab = root/'anatomy-lab'
 def offline():
     html = (lab/'index.html').read_text()
     html = html.replace('<link rel="preload" href="body.bin" as="fetch" crossorigin>', '')
+    html = html.replace('<link rel="preload" href="faces.bin" as="fetch" crossorigin>', '')
     logo = b64encode((root/'hform.svg').read_bytes()).decode('ascii')
     html = html.replace('../hform.svg', 'data:image/svg+xml;base64,'+logo)
     body = b64encode((lab/'body.bin').read_bytes()).decode('ascii')
+    keys = b64encode((lab/'faces.bin').read_bytes()).decode('ascii')
     for filename in ['../three43.js', 'viewer.js']:
         script = (lab/filename).read_text()
         if filename=='viewer.js':
-            a = script.index('  const response=')
+            a = script.index('  const [data,variants]=')
             b = script.index('  const header=')
-            script = script[:a]+f"  const data=Uint8Array.from(atob('{body}'),c=>c.charCodeAt(0)).buffer;\n"+script[b:]
+            script = script[:a]+f"  const data=Uint8Array.from(atob('{body}'),c=>c.charCodeAt(0)).buffer,variants=Uint8Array.from(atob('{keys}'),c=>c.charCodeAt(0)).buffer;\n"+script[b:]
         html = html.replace(f'<script src="{filename}"></script>', '<script>'+script+'</script>')
     return html
 
@@ -63,6 +65,11 @@ def capture(browser, url, output, width, height):
             click(page.locator('.angles button').nth(j))
             assert page.locator('.angles button').nth(j).get_attribute('aria-pressed')=='true'
             photo(part+'-'+label)
+            if i==1 and j<3:
+                for k,style in [(1,'minimal'),(2,'realistic'),(0,'sculpted')]:
+                    click(page.locator('.styles button').nth(k))
+                    assert page.locator('.angles button').nth(j).get_attribute('aria-pressed')=='true'
+                    photo(style+'-'+label)
     click(page.locator('#reset'))
     if not mobile:
         page.mouse.move(width//2,height//2)

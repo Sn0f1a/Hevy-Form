@@ -132,3 +132,7 @@ Bygg en egen sammanhängande kropp i mm. Bevara 2025ad2 som funktionsreferens oc
 ### Reviderad 2.1 · Proportioner
 
 Användarens senaste återkoppling låser grundformen nedanför huvudet i nästa jämförelse. Håll samma kamera, ljus och modellposition när ögon och ansiktsdrag jämförs. Mät originalets räckvidd på nytt när redskap får nya ankare.
+
+### Ansiktsval utan byte av grundkropp
+
+Låt en liten separat fil lagra de två alternativa ytorna. Visa Sculpted först och Minimal bredvid. Realistic med iris och pupiller kan väljas igen. Förvalet i labbet är provisoriskt. Den befintliga huvudmodellen i appen ändras inte. Samma vy och ljus vid alla val för att jämförelsen ska gälla ansiktsdragen.

@@ -43,3 +43,7 @@ Nästa utvecklingsmoment är den anatomiska förstudien enligt [revideringen](do
 ### Reviderad 2.1 · Genomförande
 
 [Förstudie och teknisk plan](docs/ANATOMY_REBUILD.md) föregår första ytan på feature/anatomy-rebuild. Fortsätt med A fristående, därefter B–C och fas 6 enligt D–F. Behåll befintlig app under utprovningen.
+
+### Reviderad 2.1 · Jämförelse av ansikten
+
+Jämför de två alternativen i /anatomy-lab/#face. Behåll exakt samma kroppsform som i 5750aab. Efter den visuella granskningen av A följer separat rörelseprov för B. Börja med lokala ledaxlar, räckvidd, pronation och armbågsflexion. De nya ansiktsvarianterna får samma huvudben. Ingen växling i appen innan A–F är godkända.

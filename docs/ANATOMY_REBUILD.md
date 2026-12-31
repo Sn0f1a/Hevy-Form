@@ -47,3 +47,30 @@ Självständigt skulpterade tvärsnitt i tools/anatomy-next. En symmetrisk volym
 Före ändringarna slutade näsans profil vid gränsen för ett för litet beräkningsområde. Marginalerna i field.py är nu utökade. Längden till fingertopparna kortades cirka 94 mm i vertikalled efter bildrespons. Överarm, underarm och hand har varsin justering i posture.py. Detta är ett visuellt val. Kontroller av räckvidd mot handtag och stång krävs för den nya riggen. En första gräns för handvridningen träffade också utsidan av vaderna. Testet av triangelkorsningar fångade det och armregionen har en egen nedre gräns.
 
 Första ytan har 54 509 punkter och 109 014 trianglar. HFA2 består av fyra tecken, antal punkter och trianglar som uint32, positioner som 3 × int16 i sextondels mm, 3 × uint16 per triangel samt beräknad lokal skugga som uint8 per punkt. Little endian. Sammanlagt 1 035 659 byte. En separat Three.js-vy under /anatomy-lab/ med grafitmaterial, engångsladdning och bildritning vid ändring. Ett lokalt ögonmaterial med iris och pupill var det första realistiska alternativet. Det behöver bedömas separat vid helfigur och närbild.
+
+## Två alternativa ansiktsformer på 5750aab
+
+Användaren vill behålla nuvarande kroppsform. Grundfilens SHA-256 är aefa9418f9da364872fa7ae680b8b51304cd10409c72913307f974adc37d130c. Testerna avvisar alla förändringar i den filen. Gör eventuella framtida poser i nya buffertar. Behåll utgångsytan som vilopose även för jämförelsen av deformationer.
+
+- **Sculpted** har mjukare kinder, näsa och läppar, sammanhängande vilande ögonlock och inga synliga pupiller. Förvalt i labbet för att snabbt kunna pröva den senaste önskan.
+- **Minimal** har en mjukare ansiktsvolym med antydda plan för ögonbryn, näsrygg, mun och haka. Separata ögondetaljer utelämnas.
+- **Realistic** visar den föregående formen med iris och pupill som jämförelse.
+
+Alla tre har samma grundkropp, ljus, avstånd, triangelindex och koordinatsystem. HFF1 lägger till 89 316 byte för 7 442 punkter i huvudet. Filen innehåller signatur, punktantal i grundytan och antal poster som uint32. Varje post är ett uint16-index, två par X och Z som int16 och två lokala skuggvärden som uint8. Absoluta positioner gör upprepade växlingar oberoende av ordningen. Kameran stannar vid samma vinkel. Endast punkter över 1 568 mm berörs. Filernas totala storlek är 1 124 975 byte. Den separata visaren hämtar ingen träningsdata.
+
+### Reproduktion
+
+Python 3.12 med NumPy 2.3.5, SciPy 1.17.0, VTK 9.3.1, Playwright och Chromium. Node 24 och befintliga verktygsberoenden i tools/motion-audit. Kör från projektroten. Använd en separat utfil för geometri så att den godkända formen ligger kvar. En annan VTK-version kan ge en annan triangulering.
+
+```sh
+python3 tools/anatomy-next/build.py --out /tmp/independent-body.bin
+cmp public/anatomy-lab/body.bin /tmp/independent-body.bin
+python3 tools/anatomy-next/variants.py --check-dir /tmp/hform-heads
+node tools/motion-audit/study.mjs
+node tools/motion-audit/study.mjs /tmp/hform-heads/sculpt.bin
+node tools/motion-audit/study.mjs /tmp/hform-heads/minimal.bin
+node --test tests/*.test.mjs
+python3 tools/anatomy-next/review.py /tmp/hform-review
+```
+
+Sista kommandot skapar en fristående HTML med inbäddade filer och tar skärmbilder i Chromium. Lägg till den lokala HTTP-adressen till /anatomy-lab/ som andra argument för att prova webbservern på dator och inbäddningen på mobil. Använd /anatomy-lab/#face för att öppna huvudvyn direkt. Filen innehåller hela Three.js med dess licenstext.

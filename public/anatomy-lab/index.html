@@ -8,6 +8,7 @@
 <title>Anatomy Lab · H/FORM</title>
 <link rel="icon" href="data:,">
 <link rel="preload" href="body.bin" as="fetch" crossorigin>
+<link rel="preload" href="faces.bin" as="fetch" crossorigin>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--lime:#b5f47a;--line:#ffffff1a;--muted:#a2adb1;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px}
@@ -19,18 +20,19 @@ header{border-bottom:1px solid var(--line);padding-top:max(18px,env(safe-area-in
 header img{width:107px}
 header strong{padding:3px 0 3px 16px;border-left:1px solid #fff3;letter-spacing:-.4px;font-size:16px;font-weight:550}
 small{font:500 10px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.55px;color:var(--muted)}
-.status{color:var(--lime);display:flex;align-items:center;gap:9px}
-.status:before{content:"";width:6px;height:6px;background:var(--lime);box-shadow:0 0 11px #b5f47a6b;border-radius:50%}
+.styles{display:flex;align-items:center;gap:3px}
+.styles small{margin-right:12px}
+.styles button{font-size:13px;border-radius:12px;min-height:40px}
 .stage{position:relative;min-height:0}
 #frame,canvas{height:100%;width:100%;display:block;touch-action:none;cursor:grab}
 #frame:active,canvas:active{cursor:grabbing}
 #frame{position:absolute;inset:0}
-#frame:before{position:absolute;content:"";height:4%;width:min(55%,47vh);background:radial-gradient(ellipse,#000a,transparent 71%);bottom:2.9%;left:50%;transform:translateX(-50%);pointer-events:none}
+#frame[data-body]:before{position:absolute;content:"";height:4%;width:min(55%,47vh);background:radial-gradient(ellipse,#000a,transparent 71%);bottom:2.9%;left:50%;transform:translateX(-50%);pointer-events:none}
 canvas{position:relative}
 nav,.tools{position:absolute;display:flex;flex-direction:column;gap:6px;top:50%;transform:translateY(-50%)}
 nav{left:clamp(16px,3vw,48px);min-width:142px}
 nav small{padding:0 12px 10px}
-button{color:#bac3c8;border:1px solid transparent;background:transparent;display:flex;align-items:center;justify-content:center;gap:9px;font:inherit;font-weight:550;min-height:44px;min-width:44px;cursor:pointer;border-radius:12px;padding:0 14px;transition:background .16s,color .16s,transform .16s}
+button{-webkit-tap-highlight-color:transparent;color:#bac3c8;border:1px solid transparent;background:transparent;display:flex;align-items:center;justify-content:center;gap:9px;font:inherit;font-weight:550;min-height:44px;min-width:44px;cursor:pointer;border-radius:12px;padding:0 14px;transition:background .16s,color .16s,transform .16s}
 button:hover{background:#ffffff0b;color:white}
 button:active{transform:scale(.96)}
 button:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
@@ -52,7 +54,11 @@ footer small:last-child{text-align:right}
 #notice{position:absolute;inset:45% 20% auto;pointer-events:none;color:#b5f47a;text-align:center;line-height:1.6}
 @media(max-width:850px){footer small{display:none}footer{display:flex;justify-content:center}nav{min-width:0}nav span{display:none}}
 @media(max-width:680px),(max-aspect-ratio:4/5){
- header{gap:4px}.row{gap:10px}header strong{font-size:14px;padding-left:10px}header img{width:85px}
+ header{gap:7px;flex-direction:column;padding:13px 10px 6px;padding-top:max(13px,env(safe-area-inset-top))}
+ .styles{width:100%;max-width:380px;justify-content:center}
+ .styles button{flex:1;padding:0 6px;min-height:40px}
+ .styles small{display:none}
+.row{gap:10px}header strong{font-size:14px;padding-left:10px}header img{width:85px}
  .stage{display:grid;grid-template-rows:minmax(0,1fr) auto}
  #frame{position:relative;grid-row:1}
  nav{position:static;transform:none;flex-direction:row;gap:0;justify-content:center;padding:0 5px}
@@ -65,7 +71,7 @@ footer small:last-child{text-align:right}
  small{font-size:9px;letter-spacing:1px}
 }
 @media(max-height:560px) and (orientation:landscape){
- header{padding:8px 18px}nav button,.tools button,.angles button{min-height:34px}
+ header{padding:6px 18px;flex-direction:row}.styles{width:auto}.styles button{min-height:32px}nav button,.tools button,.angles button{min-height:34px}
  nav{gap:0}nav small{display:none}footer{padding:0 14px 6px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -75,7 +81,10 @@ footer small:last-child{text-align:right}
 <main>
 <header>
  <div class="row"><img alt="H/FORM" src="../hform.svg"><strong>Anatomy Lab</strong></div>
- <small class="status">Surface study</small>
+ <div class="styles" role="group" aria-label="Face style">
+  <small>Face</small>
+  <button aria-pressed="true">Sculpted</button><button aria-pressed="false">Minimal</button><button aria-pressed="false">Realistic</button>
+ </div>
 </header>
 <section class="stage" aria-label="Interactive body study">
  <div id="frame" aria-label="Drag to rotate, pinch or scroll to zoom"></div>

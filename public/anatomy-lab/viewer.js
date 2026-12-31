@@ -2,9 +2,11 @@
 const frame=document.querySelector('#frame'), notice=document.querySelector('#notice');
 
 async function loadSurface(){
-  const response=await fetch('body.bin');
-  if(!response.ok)throw Error('Missing model');
-  const data=await response.arrayBuffer();
+  const [data,variants]=await Promise.all(['body.bin','faces.bin'].map(async path=>{
+    const response=await fetch(path);
+    if(!response.ok)throw Error('Missing model');
+    return response.arrayBuffer();
+  }));
   const header=new DataView(data);
   const vertices=header.getUint32(4,true), faces=header.getUint32(8,true);
   if(header.getUint32(0)!==0x48464132 || data.byteLength!==12+7*vertices+6*faces)throw Error('Invalid model');
@@ -13,12 +15,60 @@ async function loadSurface(){
   mesh.setAttribute('position',new THREE.BufferAttribute(xyz,3));
   mesh.setIndex(new THREE.BufferAttribute(new Uint16Array(data,12+6*vertices,3*faces),1));
   mesh.setAttribute('occlusion',new THREE.BufferAttribute(new Uint8Array(data,12+6*(vertices+faces),vertices),1,true));
-  mesh.computeVertexNormals();
-  return mesh;
+  const keys=new DataView(variants),count=keys.getUint32(8,true);
+  if(keys.getUint32(0)!==0x48464631 || keys.getUint32(4,true)!==vertices || variants.byteLength!==12+12*count)throw Error('Invalid shape keys');
+  const source=new Int16Array(data,12,3*vertices);
+  const baseShade=mesh.attributes.occlusion.array.slice();
+  // Filter sub-millimetre quantisation noise on the densely sampled facial
+  // surface only. Do not blur across UV space or change the vertex positions.
+  const neighbors=new Map();
+  for(let i=12;i<variants.byteLength;i+=12){
+    const id=keys.getUint16(i,true);
+    if(id>=vertices||xyz[3*id+1]<=1568)throw Error('Shape extends outside the head');
+    neighbors.set(id,[]);
+  }
+  const triangles=mesh.index.array;
+  for(let i=0;i<triangles.length;i+=3){
+    for(let k=0;k<3;k++){
+      neighbors.get(triangles[i+k])?.push(triangles[i+(k+1)%3]);
+    }
+  }
+  function softenNormals(passes){
+    const normals=mesh.attributes.normal.array, previous=new Float32Array(normals.length);
+    for(let pass=0;pass<passes;pass++){
+      previous.set(normals);
+      for(const [id,ring] of neighbors){
+        const off=3*id;
+        let x=0,y=0,z=0;
+        for(const v of ring){
+          x+=previous[3*v];y+=previous[3*v+1];z+=previous[3*v+2];
+        }
+        const weight=.78*ring.length;
+        x+=weight*previous[off];y+=weight*previous[off+1];z+=weight*previous[off+2];
+        const length=Math.hypot(x,y,z)||1;
+        normals[off]=x/length;normals[off+1]=y/length;normals[off+2]=z/length;
+      }
+    }
+  }
+  function applyFace(style){
+    // Set absolute positions from the packed keys. Never accumulate deltas.
+    for(let i=12;i<variants.byteLength;i+=12){
+      const id=keys.getUint16(i,true), k=3*id, pos=i+2+style*4;
+      xyz[k]=style===2?source[k]/16:keys.getInt16(pos,true)/16;
+      xyz[k+2]=style===2?source[k+2]/16:keys.getInt16(pos+2,true)/16;
+      mesh.attributes.occlusion.array[id]=style===2?baseShade[id]:keys.getUint8(i+10+style);
+    }
+    mesh.attributes.position.needsUpdate=mesh.attributes.occlusion.needsUpdate=true;
+    mesh.computeVertexNormals();
+    if(style!==2)softenNormals(style===0?1:4);
+    mesh.computeBoundingSphere();
+  }
+  return {mesh,applyFace};
 }
 
 function graphite(){
   return new THREE.ShaderMaterial({
+    uniforms:{faceStyle:{value:0}},
     vertexShader:`
       attribute float occlusion;
       varying vec3 vN, bind; varying float ambient;
@@ -29,6 +79,7 @@ function graphite(){
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
     fragmentShader:`
+      uniform int faceStyle;
       varying vec3 vN, bind; varying float ambient;
       void main(){
         vec3 n=normalize(vN);
@@ -52,7 +103,13 @@ function graphite(){
         vec3 knit=graphite*(.31-.09*band)+vec3(.04,.047,.05)+.065*seam;
         if(abs(y-belt+12.)<1.6 && x<22. && bind.z>0.)knit=vec3(.62,.85,.39);
         float shade=clamp(1.09-1.10*ambient,.35,1.);
-        if(y>1560. && y<1730. && bind.z>79. && x<61.){
+        if(faceStyle==0 && y>1595. && y<1698. && bind.z>84. && x<51.){
+          float lid=y-1674.5-.077*(x-32.)+2.15*exp(-pow(abs((x-32.)/11.),2.));
+          float fold=exp(-pow(abs(lid/1.26),2.))*smoothstep(14.,23.,x)*(1.-smoothstep(42.,50.,x));
+          float lip=y-1610.-.65*exp(-pow(abs((x-6.)/5.),2.))+.5*exp(-pow(abs((x-19.)/6.),2.));
+          graphite*=1.-.24*fold-.21*(1.-smoothstep(12.,27.,x))*exp(-lip*lip);
+        }
+        if(faceStyle==2 && y>1560. && y<1730. && bind.z>79. && x<61.){
           // Reference coordinates are fixed in the undeformed face.
           float u=(x-32.)/15.;
           float arch=max(0.,1.-u*u);
@@ -98,7 +155,7 @@ function graphite(){
   });
 }
 
-function start(geometry){
+function start({mesh:geometry,applyFace}){
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
   const canvas=renderer.domElement;
   const scene=new THREE.Scene(), camera=new THREE.OrthographicCamera(-1,1,1,-1,1,8000);
@@ -141,6 +198,7 @@ function start(geometry){
       tween={start:performance.now(),from,to};
     }else Object.assign(current,to);
     if(!raf)raf=requestAnimationFrame(render);
+    frame.toggleAttribute('data-body',focus===0&&zoom===1);
     for(const [list,active] of [[sections,focus],[views,pinned]]){
       list.forEach((v,i)=>v.setAttribute('aria-pressed',String(i===active)));
     }
@@ -196,6 +254,16 @@ function start(geometry){
     e.preventDefault();scale(Math.exp(-e.deltaY*.001));
   },{passive:false});
   canvas.addEventListener('webglcontextrestored',resize);
+  const styles=[...document.querySelectorAll('.styles button')];
+  function selectFace(style){
+    applyFace(style);
+    material.uniforms.faceStyle.value=style;
+    styles.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===style)));
+    update();
+  }
+  styles.forEach((b,i)=>b.onclick=()=>selectFace(i));
+  selectFace(0);
+  if(location.hash==='#face')focus=1;
   resize();
   notice.hidden=true;
 }
