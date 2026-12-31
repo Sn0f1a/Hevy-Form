@@ -9,7 +9,7 @@ const n=bin.readUInt32LE(4);
 const base=Float32Array.from(new Int16Array(bin.buffer,bin.byteOffset+12,3*n),p=>p/16);
 function build(style){
   const rest=base.slice(),result=rest.slice();
-  if(style<2)for(let i=12;i<keys.length;i+=16){
+  if(style<3)for(let i=12;i<keys.length;i+=24){
     for(let k=0;k<3;k++)rest[3*keys.readUInt16LE(i)+k]=keys.readInt16LE(i+2+6*style+2*k)/16;
   }
   const solver=motion.build(rest);
@@ -36,8 +36,8 @@ test('A complete cycle is reversible with no accumulated pose or head changes',(
   assert.throws(()=>solver.apply(rest,motion.pose('nod',20)));
 });
 
-test('All three crania keep rigid landmark distances in rotation and flexion',()=>{
-  for(const style of [0,1,2]){
+test('All four crania keep rigid landmark distances in rotation and flexion',()=>{
+  for(const style of [0,1,2,3]){
     const {rest,apply}=build(style),landmarks=[];
     for(let i=0;i<rest.length;i+=3)if(rest[i+1]>1568&&i%63===0)landmarks.push(i);
     assert.ok(landmarks.length>100);

@@ -22,17 +22,18 @@ async function loadSurface(){
   mesh.setIndex(new THREE.BufferAttribute(new Uint16Array(data,12+6*vertices,3*faces),1));
   mesh.setAttribute('occlusion',new THREE.BufferAttribute(new Uint8Array(data,12+6*(vertices+faces),vertices),1,true));
   const keys=new DataView(variants),count=keys.getUint32(8,true);
-  if(keys.getUint32(0)!==0x48464632 || keys.getUint32(4,true)!==vertices || variants.byteLength!==12+16*count)throw Error('Invalid shape keys');
+  if(keys.getUint32(0)!==0x48464633 || keys.getUint32(4,true)!==vertices || variants.byteLength!==12+24*count)throw Error('Invalid shape keys');
   const source=new Int16Array(data,12,3*vertices);
   const baseShade=mesh.attributes.occlusion.array.slice();
   // Filter sub-millimetre quantisation noise on the densely sampled facial
   // surface only. Do not blur across UV space or change the vertex positions.
-  const neighbors=new Map();
-  for(let i=12;i<variants.byteLength;i+=16){
+  const neighbors=new Map(),legacy=new Set();
+  for(let i=12;i<variants.byteLength;i+=24){
     const id=keys.getUint16(i,true);
     const [x,y,z]=xyz.subarray(3*id,3*id+3);
     if(id>=vertices||y<=1525||(y<=1568&&(Math.abs(x)>=65||z<=2)))throw Error('Invalid jaw region');
     neighbors.set(id,[]);
+    if(keys.getUint8(i+23))legacy.add(id);
   }
   const triangles=mesh.index.array;
   for(let i=0;i<triangles.length;i+=3){
@@ -40,11 +41,12 @@ async function loadSurface(){
       neighbors.get(triangles[i+k])?.push(triangles[i+(k+1)%3]);
     }
   }
-  function softenNormals(passes){
+  function softenNormals(passes,style){
     const normals=mesh.attributes.normal.array, previous=new Float32Array(normals.length);
     for(let pass=0;pass<passes;pass++){
       previous.set(normals);
       for(const [id,ring] of neighbors){
+        if(style!==0&&!legacy.has(id))continue;
         const off=3*id;
         let x=0,y=0,z=0;
         for(const v of ring){
@@ -59,19 +61,19 @@ async function loadSurface(){
   }
   function applyFace(style){
     // Set absolute positions from the packed keys. Never accumulate deltas.
-    for(let i=12;i<variants.byteLength;i+=16){
+    for(let i=12;i<variants.byteLength;i+=24){
       const id=keys.getUint16(i,true), k=3*id, pos=i+2+style*6;
-      xyz[k]=style===2?source[k]/16:keys.getInt16(pos,true)/16;
-      xyz[k+1]=style===2?source[k+1]/16:keys.getInt16(pos+2,true)/16;
-      xyz[k+2]=style===2?source[k+2]/16:keys.getInt16(pos+4,true)/16;
-      mesh.attributes.occlusion.array[id]=style===2?baseShade[id]:keys.getUint8(i+14+style);
+      xyz[k]=style===3?source[k]/16:keys.getInt16(pos,true)/16;
+      xyz[k+1]=style===3?source[k+1]/16:keys.getInt16(pos+2,true)/16;
+      xyz[k+2]=style===3?source[k+2]/16:keys.getInt16(pos+4,true)/16;
+      mesh.attributes.occlusion.array[id]=(style===3||(style!==0&&!legacy.has(id)))?baseShade[id]:keys.getUint8(i+20+style);
     }
     rig=null;
     posed.set(xyz);
     mesh.attributes.rest.needsUpdate=mesh.attributes.occlusion.needsUpdate=true;
     mesh.attributes.position.needsUpdate=true;
     mesh.computeVertexNormals();
-    if(style!==2)softenNormals(style===0?1:4);
+    if(style!==3)softenNormals([2,1,4][style],style);
     restingNormals.set(mesh.attributes.normal.array);
     mesh.computeBoundingSphere();
   }
@@ -103,6 +105,7 @@ async function loadSurface(){
 
 function graphite(){
   return new THREE.ShaderMaterial({
+    extensions:{derivatives:true},
     uniforms:{faceStyle:{value:0}},
     vertexShader:`
       attribute float occlusion; attribute vec3 rest;
@@ -147,7 +150,51 @@ function graphite(){
           float root=smoothstep(13.,31.,abs(earHeight))*(1.-smoothstep(34.,52.,abs(earHeight)));
           shade=mix(shade,max(shade,.86),base*root*.72);
         }
-        if(faceStyle!=2 && y>1590. && y<1702. && bind.z>79. && x<56.){
+        if(faceStyle==0 && y>1568. && y<1735. && bind.z>46. && x<69.){
+          // Diffuse bounce on the cheeks and around the orbits. Fade out
+          // before the ear, throat and temples, even in a profile view.
+          float face=smoothstep(46.,89.,bind.z)*(1.-smoothstep(54.,69.,x))
+            *smoothstep(1568.,1599.,y)*(1.-smoothstep(1702.,1735.,y));
+          shade=mix(shade,clamp(1.03-.58*ambient,.61,1.),face);
+          graphite=mix(graphite,graphite*.90+vec3(.072,.078,.082),face);
+          // Keep the eye on the lid surface in rest coordinates. The two
+          // arcs match the lid margins in variants.py.
+          float t=(x-32.5)/15.4;
+          float arch=max(0.,1.-t*t);
+          float h=y-1676.8-.106*(x-32.5);
+          float upper=4.65*arch*(1.-.18*t),lower=-4.1*arch*(1.+.18*t);
+          float edge=min(upper-h,h-lower);
+          float feather=clamp(.65*fwidth(edge),.35,1.3);
+          float ends=1.-smoothstep(.87,1.04,abs(t));
+          float openEye=ends*smoothstep(-feather,feather,edge);
+          vec2 irisPos=vec2(x-31.85,h-.70);
+          float r=length(irisPos);
+          float radial=atan(irisPos.y,irisPos.x+.0001);
+          float strand=.5+.5*sin(37.*radial+sin(7.*radial)+r);
+          vec3 iris=mix(vec3(.085,.108,.12),vec3(.32,.38,.395),
+            smoothstep(2.,3.2,r)*(1.-smoothstep(4.5,5.75,r))*(.85+.15*strand));
+          iris=mix(vec3(.045,.054,.062),iris,smoothstep(1.98,2.52,r));
+          vec3 globe=mix(iris,vec3(.60,.633,.665)*(1.-.28*t*t),smoothstep(5.36,5.92,r));
+          globe*=.67+.33*smoothstep(.15,3.8,upper-h);
+          vec2 highlight=irisPos-vec2(-1.5*sign(bind.x),1.28);
+          globe+=.69*exp(-dot(highlight,highlight)*1.5);
+          graphite*=1.-ends*(.47*exp(-pow(abs((upper-h)/.98),2.))+.16*exp(-pow(abs((lower-h)/.74),2.)));
+          graphite=mix(graphite,globe,openEye);
+          shade=mix(shade,.98,openEye);
+          float a=clamp((x-10.)/45.,0.,1.);
+          float brow=y-(1686.65+4.25*sin(2.35*a)-6.*a*a*a*a);
+          float width=3.86-2.55*a*a;
+          float hair=.92+.05*sin(4.5*x-2.1*y+sin(.7*x))+.03*sin(5.*x-1.9*y);
+          float taper=smoothstep(10.,17.,x)*(1.-smoothstep(47.,55.,x));
+          graphite=mix(graphite,vec3(.085,.106,.125),.77*hair*taper*exp(-pow(abs(brow/width),2.)));
+          // Paired alar recesses, closed lip seam and a rounded lower lip.
+          float nostril=exp(-pow(abs((x-9.)/4.1),2.)-pow(abs((y-1637.3-.11*(x-9.))/1.85),2.));
+          graphite*=1.-.44*nostril;
+          float lip=y-1609.2-.67*exp(-pow(abs((x-6.)/5.),2.))+.45*exp(-pow(abs((x-16.)/7.),2.))-1.2*(x/26.)*(x/26.);
+          float corner=1.-smoothstep(20.,27.,x);
+          graphite*=1.-corner*(.36*exp(-lip*lip)+.16*exp(-.031*lip*lip));
+        }
+        if((faceStyle==1 || faceStyle==2) && y>1590. && y<1702. && bind.z>79. && x<56.){
           float orbital=exp(-pow(abs((y-1676.)/21.),2.));
           float mouth=exp(-pow(abs((y-1610.)/14.),2.));
           float v=y-3.6*orbital+3.1*mouth;
@@ -156,9 +203,9 @@ function graphite(){
           float fold=exp(-pow(abs(lid/1.26),2.))*smoothstep(14.,23.,u)*(1.-smoothstep(42.,50.,u));
           float lip=v-1.3*(u/26.)*(u/26.)-1610.-.65*exp(-pow(abs((u-6.)/5.),2.))+.5*exp(-pow(abs((u-19.)/6.),2.));
           shade=mix(shade,clamp(1.05-.82*ambient,.55,1.),smoothstep(80.,101.,bind.z)*smoothstep(1590.,1604.,y)*(1.-smoothstep(1688.,1702.,y)));
-          graphite*=1.-(faceStyle==0?.23:.17)*fold-.20*(1.-smoothstep(12.,27.,u))*exp(-lip*lip);
+          graphite*=1.-(faceStyle==1?.23:.17)*fold-.20*(1.-smoothstep(12.,27.,u))*exp(-lip*lip);
         }
-        if(faceStyle==2 && y>1560. && y<1730. && bind.z>79. && x<61.){
+        if(faceStyle==3 && y>1560. && y<1730. && bind.z>79. && x<61.){
           // Reference coordinates are fixed in the undeformed face.
           float u=(x-32.)/15.;
           float arch=max(0.,1.-u*u);

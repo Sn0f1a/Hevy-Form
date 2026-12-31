@@ -154,3 +154,7 @@ Behåll ett oföränderligt viloläge för varje ansikte. Räkna om från det l�
 Utgå från Hevys rörliga referenser för hur armbåge, hand och skuldra samverkar. Behåll egen geometri och egna rörelseberäkningar. Dokumentera jämförelsen i docs/ANATOMY_REBUILD.md. Lägg till kontroller av hudens rörelse vid trapezius, tvärsnitt längs underarmen och att rörelser inte drar i lår eller bål. Armarnas utgångsläge får vara närmare kroppen i rörelseprovet. Viloposens proportioner är låsta.
 
 För att få plats med verkliga veck i örat tillåts lokalt fler trianglar. Forma näsa och öron gemensamt för Sculpted, Soft och Realistic före de separata ansiktsvalen. Kontrollera oförändrade punkter i resten av modellen mot 5750aab och den nya filen som helhet mot egen kontrollsumma. Git sparar tidigare former. Behåll 5fa7e87 som jämförelse för film, armbåge och hals.
+
+### Reviderad 2.1 · Öppna ögon och ytteröra
+
+Natural visas först i labbet. Behåll de tre tidigare ansiktsvalen för jämförelse. HFF3 ger den nya formen egna koordinater och skuggor utan att byta ut den godkända kroppen eller ändra rörelserna. Håll ögats synliga välvning och örats baksida i samma sammanhängande yta. Mät luftspalt och välvning på båda sidor i den färdiga filen. Dokumentera visuell bedömning separat från mätgränserna.

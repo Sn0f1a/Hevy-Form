@@ -29,7 +29,7 @@ const base=Float32Array.from(new Int16Array(file.buffer,file.byteOffset+12,3*n),
 const faces=new Uint16Array(file.buffer,file.byteOffset+12+6*n,3*f);
 function shape(style){
   const pos=base.slice();
-  if(style<2)for(let i=12;i<keys.length;i+=16){
+  if(style<3)for(let i=12;i<keys.length;i+=24){
     const id=keys.readUInt16LE(i);
     for(let k=0;k<3;k++)pos[3*id+k]=keys.readInt16LE(i+2+6*style+2*k)/16;
   }
@@ -105,14 +105,14 @@ function check(rest,head){
   };
 }
 
-const steps=Number(process.env.LAB_STEPS||24),labels=['Sculpted','Soft','Realistic'];
+const steps=Number(process.env.LAB_STEPS||24),labels=['Natural','Sculpted','Soft','Realistic'];
 assert(Number.isInteger(steps)&&steps>0&&steps%2===0);
 const names=process.argv.slice(2);
 for(const name of names)assert(Object.hasOwn(motion.modes,name),'Unknown motion '+name);
 for(const name of Object.keys(motion.modes)){
   if(names.length&&!names.includes(name))continue;
   const head=name==='turn'||name==='nod';
-  for(let i=0;i<(head?3:1);i++){
+  for(let i=0;i<(head?labels.length:1);i++){
     const run=check(shape(i),head);
     const results=[];
     for(let k=0;k<=steps;k++){

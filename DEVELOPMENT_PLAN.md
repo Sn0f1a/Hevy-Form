@@ -59,3 +59,7 @@ Efter provet för hals, armbåge och underarm i /anatomy-lab/#motion följer sku
 ### Filmåterkoppling under B
 
 Proven för hals, armbåge och underarm har reviderats efter 5fa7e87 med Hevys filmer som visuell referens. Bevara mätningarna av skuldrans förflyttning vid ren huvudrörelse och underarmens tvärsnitt. Vid nästa steg med armlyft ska skulderbladet få egen rörelse. Kontrollera då även kombinerad nackrörelse och axellyft. För första hängprovet behövs båda händerna synliga, mätning av grepp mot stång och kontroll från sidan, framifrån och bakifrån. Stegen för handled, fingrar, ben och hela övningar kvarstår.
+
+### Reviderad 2.1 · Efter Natural
+
+Jämför ansiktet med Realistic i samma vy. Bevara alla fyra versionerna under granskningen. Nästa separata moment är en första avgränsad muskelmarkering i labbet. Använd befintliga ID:n i tools/anatomy-next/muscles.json och kontrollera att markeringen följer huden i vila och rörelse samt kan väljas från rätt sida. Börja med överarmen som redan har ett rörelseprov. Fortsätt med resterande markeringar och skuldergördeln enligt B. Behåll den aktiva appen tills hela valideringen är klar.

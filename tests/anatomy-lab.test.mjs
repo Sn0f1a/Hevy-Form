@@ -90,30 +90,30 @@ test('Lab is isolated from shipping routes and uses the local renderer',()=>{
   assert.doesNotMatch(viewer,/model4322|hfSkin439|\/api\/|\/assets\/|https?:/);
 });
 
-test('Sculpted and Soft are independent head-only keys on the approved body',async()=>{
+test('Natural, Sculpted and Soft are independent head-only keys on the approved body',async()=>{
   const {createHash}=await import('node:crypto');
   assert.equal(createHash('sha256').update(file).digest('hex'),
     '28ac98f75c5411d9884f0fa1bfd16cb40029499ab545a5d7f2962cf70f052179');
   const keys=read('public/anatomy-lab/faces.bin');
-  assert.equal(keys.subarray(0,4).toString(),'HFF2');
+  assert.equal(keys.subarray(0,4).toString(),'HFF3');
   assert.equal(keys.readUInt32LE(4),n);
-  assert.equal(keys.length,12+16*keys.readUInt32LE(8));
+  assert.equal(keys.length,12+24*keys.readUInt32LE(8));
   assert.ok(keys.length+file.length<1400000);
-  const seen=new Set(), different=[0,0,0];
-  for(let i=12;i<keys.length;i+=16){
+  const seen=new Set(), different=[0,0,0,0];
+  for(let i=12;i<keys.length;i+=24){
     const id=keys.readUInt16LE(i);
     assert.ok(!seen.has(id));
     seen.add(id);
     const [x,y,z]=xyz[id];
     assert.ok(y>1525 && y<1742 && Math.abs(x)<100);
     if(y<=1568)assert.ok(Math.abs(x)<65 && z>2,'below chin, only the front of the upper neck can move');
-    for(const offset of [2,8]){
+    for(const offset of [2,8,14]){
       const dy=keys.readInt16LE(i+offset+2)/16-y;
       if(dy)assert.ok(y<1591 && Math.abs(x)<64 && z>8 && z<104 && dy>0 && dy<15);
     }
-    const projected=[keys.readInt16LE(i+6)/16,keys.readInt16LE(i+12)/16,z];
-    for(const j of [0,1,2]){
-      if(Math.abs(projected[j]-projected[(j+1)%3])>1)different[j]++;
+    const projected=[keys.readInt16LE(i+6)/16,keys.readInt16LE(i+12)/16,keys.readInt16LE(i+18)/16,z];
+    for(const j of [0,1,2,3]){
+      if(Math.abs(projected[j]-projected[(j+1)%4])>1)different[j]++;
     }
   }
   assert.ok(different.every(count=>count>500));
@@ -140,4 +140,58 @@ test('Nose and ear refinement preserves the approved surface outside those two r
     const outer=ear.map(([x])=>sign*x);
     assert.ok(Math.max(...outer)>86 && Math.max(...outer)<91);
   }
+});
+
+const natural=xyz.slice();
+const packed=read('public/anatomy-lab/faces.bin');
+for(let i=12;i<packed.length;i+=24){
+  natural[packed.readUInt16LE(i)]=[2,4,6].map(k=>packed.readInt16LE(i+k)/16);
+}
+
+// Intersect the actual packed triangles with a line parallel to one axis.
+// This catches a filled rear ear or flat eye even if the shader hides it.
+function section(axis,origin){
+  const a=(axis+1)%3,b=(axis+2)%3,hits=[];
+  for(let i=0;i<index.length;i+=3){
+    const p=natural[index[i]],q=natural[index[i+1]],r=natural[index[i+2]];
+    const dx=origin[a]-p[a],dy=origin[b]-p[b];
+    const ax=q[a]-p[a],ay=q[b]-p[b],bx=r[a]-p[a],by=r[b]-p[b];
+    const det=ax*by-ay*bx;
+    if(!det)continue;
+    const u=(dx*by-dy*bx)/det,v=(ax*dy-ay*dx)/det;
+    if(u>=0&&v>=0&&u+v<=1)hits.push(p[axis]+u*(q[axis]-p[axis])+v*(r[axis]-p[axis]));
+  }
+  return hits.sort((x,y)=>x-y).filter((x,i,all)=>!i||x-all[i-1]>.001);
+}
+
+test('Natural has convex eyes inside the brow and an open space behind each helix',()=>{
+  const front=(x,y)=>section(2,[x,y,0]).at(-1);
+  const ears=section(0,[0,1664.2,-5]);
+  for(const sign of [-1,1]){
+    const x=sign*32.5,y=1677.2;
+    const apex=front(x,y);
+    assert.ok(apex>Math.max(front(x-8,y),front(x+8,y))+.9);
+    assert.ok(apex>Math.max(front(x,y-3.4),front(x,y+3.4))+.2);
+    assert.ok(apex<front(x,1691));
+    const hits=ears.map(v=>sign*v).filter(v=>v>0).sort((a,b)=>a-b);
+    assert.equal(hits.length,3,'skull, back of ear, outer rim');
+    const [skull,back,rim]=hits;
+    assert.ok(back-skull>5&&back-skull<11);
+    assert.ok(rim-back>4&&rim<95);
+  }
+  const chin=front(0,1582),lip=front(0,1605),tip=front(0,1646);
+  assert.ok(tip>lip+12 && lip>chin && lip-chin<10);
+});
+
+test('Original Sculpted and Soft coordinates and occlusion still match fd387b8',async()=>{
+  const {createHash}=await import('node:crypto');
+  const records=[];
+  for(let i=12;i<packed.length;i+=24){
+    if(packed[i+23])records.push(packed.subarray(i,i+2),packed.subarray(i+8,i+20),packed.subarray(i+21,i+23));
+  }
+  const header=Buffer.from(packed.subarray(0,12));
+  header.write('HFF2');
+  header.writeUInt32LE(records.length/3,8);
+  assert.equal(createHash('sha256').update(Buffer.concat([header,...records])).digest('hex'),
+    'ed05fd8630cc2ab59ddebd72fa1fb1c821e2126798e72abd7cc2ccd2039f43f4');
 });

@@ -45,7 +45,7 @@ def exercise(browser, url, output, mobile):
             page.locator('#scrub').fill('750')
             capture(mode+'-return')
         if mode=='turn':
-            for j in [2,3,1]:
+            for j in [2,3,4,1]:
                 click('.styles button:nth-of-type('+str(j)+')')
                 settle()
                 assert page.locator('#scrub').input_value()==('0' if mobile else '750')
