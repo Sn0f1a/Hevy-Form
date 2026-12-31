@@ -53,10 +53,12 @@ Första ytan har 54 509 punkter och 109 014 trianglar. HFA2 består av fyra teck
 Användaren vill behålla nuvarande kroppsform. Grundfilens SHA-256 är aefa9418f9da364872fa7ae680b8b51304cd10409c72913307f974adc37d130c. Testerna avvisar alla förändringar i den filen. Gör eventuella framtida poser i nya buffertar. Behåll utgångsytan som vilopose även för jämförelsen av deformationer.
 
 - **Sculpted** har mjukare kinder, näsa och läppar, sammanhängande vilande ögonlock och inga synliga pupiller. Förvalt i labbet för att snabbt kunna pröva den senaste önskan.
-- **Minimal** har en mjukare ansiktsvolym med antydda plan för ögonbryn, näsrygg, mun och haka. Separata ögondetaljer utelämnas.
+- **Soft** har något mjukare kindparti, vilande ögonlock, näsa och läppar. Efter granskning av b9909a9 ersätter detta den ansiktslösa Minimal i väljaren. Minimal ligger kvar i Git.
 - **Realistic** visar den föregående formen med iris och pupill som jämförelse.
 
-Alla tre har samma grundkropp, ljus, avstånd, triangelindex och koordinatsystem. HFF1 lägger till 89 316 byte för 7 442 punkter i huvudet. Filen innehåller signatur, punktantal i grundytan och antal poster som uint32. Varje post är ett uint16-index, två par X och Z som int16 och två lokala skuggvärden som uint8. Absoluta positioner gör upprepade växlingar oberoende av ordningen. Kameran stannar vid samma vinkel. Endast punkter över 1 568 mm berörs. Filernas totala storlek är 1 124 975 byte. Den separata visaren hämtar ingen träningsdata.
+Alla tre har samma grundkropp, ljus, avstånd, triangelindex och koordinatsystem. HFF1 lägger till 92 244 byte för 7 686 punkter i huvudet. Filen innehåller signatur, punktantal i grundytan och antal poster som uint32. Varje post är ett uint16-index, två par X och Z som int16 och två lokala skuggvärden som uint8. Absoluta positioner gör upprepade växlingar oberoende av ordningen. Kameran stannar vid samma vinkel. Endast punkter över 1 568 mm berörs. Filernas totala storlek är 1 127 903 byte. Den separata visaren hämtar ingen träningsdata.
+
+Båda nya varianterna markerar underkäkens vinkel och linjen fram till hakan. En mjuk övergång under käken behåller anslutningen mot halsen. Ögonen placerades ungefär 3,6 mm högre och mungipan ungefär 3 mm lägre i ansiktsprofilen. Horisontellt ges mer utrymme kring näsryggen. Det är visuella justeringar enligt återkopplingen. Skillnaden i position är exakt noll nedanför 1 568 mm när respektive provyta jämförs med 5750aab.
 
 ### Reproduktion
 
@@ -68,7 +70,7 @@ cmp public/anatomy-lab/body.bin /tmp/independent-body.bin
 python3 tools/anatomy-next/variants.py --check-dir /tmp/hform-heads
 node tools/motion-audit/study.mjs
 node tools/motion-audit/study.mjs /tmp/hform-heads/sculpt.bin
-node tools/motion-audit/study.mjs /tmp/hform-heads/minimal.bin
+node tools/motion-audit/study.mjs /tmp/hform-heads/soft.bin
 node --test tests/*.test.mjs
 python3 tools/anatomy-next/review.py /tmp/hform-review
 ```

@@ -66,7 +66,7 @@ def capture(browser, url, output, width, height):
             assert page.locator('.angles button').nth(j).get_attribute('aria-pressed')=='true'
             photo(part+'-'+label)
             if i==1 and j<3:
-                for k,style in [(1,'minimal'),(2,'realistic'),(0,'sculpted')]:
+                for k,style in [(1,'soft'),(2,'realistic'),(0,'sculpted')]:
                     click(page.locator('.styles button').nth(k))
                     assert page.locator('.angles button').nth(j).get_attribute('aria-pressed')=='true'
                     photo(style+'-'+label)

@@ -136,3 +136,7 @@ Användarens senaste återkoppling låser grundformen nedanför huvudet i nästa
 ### Ansiktsval utan byte av grundkropp
 
 Låt en liten separat fil lagra de två alternativa ytorna. Visa Sculpted först och Minimal bredvid. Realistic med iris och pupiller kan väljas igen. Förvalet i labbet är provisoriskt. Den befintliga huvudmodellen i appen ändras inte. Samma vy och ljus vid alla val för att jämförelsen ska gälla ansiktsdragen.
+
+### Efter jämförelsen av b9909a9
+
+Ersätt Minimal i väljaren med Soft utifrån användarens återkoppling om den ansiktslösa varianten. Ge både Sculpted och Soft en tydligare käkvinkel, mer avstånd mellan ansiktsdragen och synliga vilande ögonlock. Bevara Realistic som tidigare granskat jämförelsealternativ. Ändra ingen annan del av 5750aab.

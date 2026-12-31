@@ -103,11 +103,16 @@ function graphite(){
         vec3 knit=graphite*(.31-.09*band)+vec3(.04,.047,.05)+.065*seam;
         if(abs(y-belt+12.)<1.6 && x<22. && bind.z>0.)knit=vec3(.62,.85,.39);
         float shade=clamp(1.09-1.10*ambient,.35,1.);
-        if(faceStyle==0 && y>1595. && y<1698. && bind.z>84. && x<51.){
-          float lid=y-1674.5-.077*(x-32.)+2.15*exp(-pow(abs((x-32.)/11.),2.));
-          float fold=exp(-pow(abs(lid/1.26),2.))*smoothstep(14.,23.,x)*(1.-smoothstep(42.,50.,x));
-          float lip=y-1610.-.65*exp(-pow(abs((x-6.)/5.),2.))+.5*exp(-pow(abs((x-19.)/6.),2.));
-          graphite*=1.-.24*fold-.21*(1.-smoothstep(12.,27.,x))*exp(-lip*lip);
+        if(faceStyle!=2 && y>1590. && y<1702. && bind.z>79. && x<56.){
+          float orbital=exp(-pow(abs((y-1676.)/21.),2.));
+          float mouth=exp(-pow(abs((y-1610.)/14.),2.));
+          float v=y-3.6*orbital+3.1*mouth;
+          float u=x*(1.-(.072*orbital+.069*mouth)*(1.-smoothstep(40.,58.,x)));
+          float lid=v-1674.5-.077*(u-32.)+1.9*exp(-pow(abs((u-32.)/11.),2.));
+          float fold=exp(-pow(abs(lid/1.26),2.))*smoothstep(14.,23.,u)*(1.-smoothstep(42.,50.,u));
+          float lip=v-1.3*(u/26.)*(u/26.)-1610.-.65*exp(-pow(abs((u-6.)/5.),2.))+.5*exp(-pow(abs((u-19.)/6.),2.));
+          shade=mix(shade,clamp(1.05-.82*ambient,.55,1.),smoothstep(80.,101.,bind.z)*smoothstep(1590.,1604.,y)*(1.-smoothstep(1688.,1702.,y)));
+          graphite*=1.-(faceStyle==0?.23:.17)*fold-.20*(1.-smoothstep(12.,27.,u))*exp(-lip*lip);
         }
         if(faceStyle==2 && y>1560. && y<1730. && bind.z>79. && x<61.){
           // Reference coordinates are fixed in the undeformed face.

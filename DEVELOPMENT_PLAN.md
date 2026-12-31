@@ -47,3 +47,5 @@ Nästa utvecklingsmoment är den anatomiska förstudien enligt [revideringen](do
 ### Reviderad 2.1 · Jämförelse av ansikten
 
 Jämför de två alternativen i /anatomy-lab/#face. Behåll exakt samma kroppsform som i 5750aab. Efter den visuella granskningen av A följer separat rörelseprov för B. Börja med lokala ledaxlar, räckvidd, pronation och armbågsflexion. De nya ansiktsvarianterna får samma huvudben. Ingen växling i appen innan A–F är godkända.
+
+Senaste alternativ i A är Sculpted och Soft med tydligare käklinje. Den ansiktslösa varianten finns i b9909a9. Använd fortsättningsvis Soft som den mjukare varianten.

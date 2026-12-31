@@ -90,7 +90,7 @@ test('Lab is isolated from shipping routes and uses the local renderer',()=>{
   assert.doesNotMatch(viewer,/model4322|hfSkin439|\/api\/|\/assets\/|https?:/);
 });
 
-test('Sculpted and Minimal are independent head-only keys on the approved body',async()=>{
+test('Sculpted and Soft are independent head-only keys on the approved body',async()=>{
   const {createHash}=await import('node:crypto');
   assert.equal(createHash('sha256').update(file).digest('hex'),
     'aefa9418f9da364872fa7ae680b8b51304cd10409c72913307f974adc37d130c');

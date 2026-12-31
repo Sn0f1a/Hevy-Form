@@ -931,3 +931,7 @@ Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdater
 - [x] 124 av 124 Node-tester. Grundytans hash matchar 5750aab. 7 442 unika nycklar ovanför 1 568 mm. Samma punktantal och trianglar för alla tre val. Noll träffar bland 17 104 kandidatpar i Sculpted och 17 568 i Minimal. Triangeltestet utesluter par med gemensamt hörn.
 - [x] Chromium med SwiftShader på Linux. Mobil emulerad 390 × 844 med touch och den inbäddade HTML-koden via set_content, noll HTTP-anrop. Direkt file-navigering blockerades i testmiljön. Dator 1366 × 1000 mot lokal HTTP, sex anrop. 54 skärmbilder. För varje alternativ kontrollerades växling med bibehållen vinkel, närbilder framifrån och snett samt profil på dator. Zoom, återställning, trådnät och manuell rotation prövades. Inga JS- eller renderingsfel i körningen.
 - [ ] Visuellt slutval för A. Rörelse, vävnad, alla muskelmarkeringar, redskap, produktionsintegration, prestanda på fysisk enhet, kontosynk och individuell animationsgranskning ingick inte i dessa tester.
+
+### Reviderad käklinje och ansiktsproportioner
+
+- [x] Ett nytt prov per huvud. Manus tools/motion-audit/study.mjs rapporterar 0 korsningar i 17 364 kandidatpar för Sculpted och 0 i 17 564 för Soft. Varken kontrollpunkter eller materialdata under huvudet ingår i de 7 686 nyckelposterna. Minsta berörda höjd 1 569,25 mm. Kroppens SHA-256 är oförändrad från 5750aab.

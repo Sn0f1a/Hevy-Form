@@ -173,3 +173,7 @@ Byggkedja tools/anatomy-next, separat public/anatomy-lab, tests/anatomy-lab.test
 feature/anatomy-rebuild. 9712b71 förstudie, 5750aab låst kroppsform. I public/anatomy-lab/ visas nu Sculpted, Minimal och tidigare Realistic i samma vy. Ny fil faces.bin från tools/anatomy-next/variants.py. Uppdaterade viewer.js, index.html, review.py, tests/anatomy-lab.test.mjs och styrdokument. Se docs/ANATOMY_REBUILD.md för reproduktion och QA_CHECKLIST.md för vad som kontrollerades. 124 tester gröna. Kroppsformen nedanför huvudet är oförändrad mellan valen, inklusive armarnas kortare räckvidd. Inga produktionsrutter har ändrats.
 
 Fortsätt på EXTRA HIGH med det visuella valet för A och därefter B i labbet. Bevara samtliga tre ansikten för jämförelse. Mät armarnas räckvidd, pröva lokal axel och armbåge, fördela underarmsvridning och kontrollera fingrar mot redskap innan posearbete kopplas till appen. Kör om A–F inför byte. Kontrollera Git och Vercel vid återstart.
+
+### Reviderad 2.1 · A, justerad käke och större avstånd mellan ansiktsdragen
+
+Efter b9909a9 ersattes Minimal i labbet av Soft med synliga ansiktsdrag. Ny profil i tools/anatomy-next/variants.py, synkroniserad skuggning i public/anatomy-lab/viewer.js, ny faces.bin och uppdaterad väljare, review.py och tests/anatomy-lab.test.mjs. Se docs/ANATOMY_REBUILD.md. Grundkroppen och Realistic oförändrade. Sculpted visas först. Nästa moment på EXTRA HIGH följer ovanstående plan för A och B.
