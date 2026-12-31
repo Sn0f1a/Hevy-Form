@@ -63,3 +63,7 @@ Proven för hals, armbåge och underarm har reviderats efter 5fa7e87 med Hevys f
 ### Reviderad 2.1 · Efter Natural
 
 Jämför ansiktet med Realistic i samma vy. Bevara alla fyra versionerna under granskningen. Nästa separata moment är en första avgränsad muskelmarkering i labbet. Använd befintliga ID:n i tools/anatomy-next/muscles.json och kontrollera att markeringen följer huden i vila och rörelse samt kan väljas från rätt sida. Börja med överarmen som redan har ett rörelseprov. Fortsätt med resterande markeringar och skuldergördeln enligt B. Behåll den aktiva appen tills hela valideringen är klar.
+
+### Efter Studio
+
+Behåll Studio och de tidigare fyra alternativen till den visuella granskningen. Kontrollera att muskelval följer hudytan i båda geometrierna genom armbågsböjningen. Skuldergördel, fler muskler och fullständiga övningar kvarstår i labbet.

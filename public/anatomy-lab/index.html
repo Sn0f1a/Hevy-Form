@@ -8,6 +8,7 @@
 <title>Anatomy Lab · H/FORM</title>
 <link rel="icon" href="data:,">
 <link rel="preload" href="body.bin" as="fetch" crossorigin>
+<link rel="preload" href="studio.bin" as="fetch" crossorigin>
 <link rel="preload" href="faces.bin" as="fetch" crossorigin>
 <style>
 *{box-sizing:border-box}
@@ -22,7 +23,7 @@ header strong{padding:3px 0 3px 16px;border-left:1px solid #fff3;letter-spacing:
 small{font:500 10px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.55px;color:var(--muted)}
 .styles{display:flex;align-items:center;gap:3px}
 .styles small{margin-right:12px}
-.styles button{font-size:13px;border-radius:12px;min-height:40px}
+.styles button{padding-inline:10px;font-size:13px;border-radius:12px;min-height:40px}
 .stage{position:relative;min-height:0}
 #frame,canvas{height:100%;width:100%;display:block;touch-action:none;cursor:grab}
 #frame:active,canvas:active{cursor:grabbing}
@@ -56,7 +57,7 @@ footer small:last-child{text-align:right}
 @media(max-width:680px),(max-aspect-ratio:4/5){
  header{gap:7px;flex-direction:column;padding:13px 10px 6px;padding-top:max(13px,env(safe-area-inset-top))}
  .styles{width:100%;max-width:380px;justify-content:center}
- .styles button{flex:1;padding:0 3px;min-height:40px}
+ .styles button{flex:1;padding:0 1px;min-height:40px;font-size:clamp(11px,3.25vw,13px)}
  .styles small{display:none}
 .row{gap:10px}header strong{font-size:14px;padding-left:10px}header img{width:85px}
  .stage{display:grid;grid-template-rows:minmax(0,1fr) auto}
@@ -124,7 +125,7 @@ footer{grid-row:4}
  <div class="row"><img alt="H/FORM" src="../hform.svg"><strong>Anatomy Lab</strong></div>
  <div class="styles" role="group" aria-label="Face style">
   <small>Face</small>
-  <button aria-pressed="true">Natural</button><button aria-pressed="false">Sculpted</button><button aria-pressed="false">Soft</button><button aria-pressed="false">Realistic</button>
+  <button data-style="4" aria-pressed="true">Studio</button><button data-style="0" aria-pressed="false">Natural</button><button data-style="1" aria-pressed="false">Sculpted</button><button data-style="2" aria-pressed="false">Soft</button><button data-style="3" aria-pressed="false">Realistic</button>
  </div>
 </header>
 <section class="stage" aria-label="Interactive body study">
@@ -165,6 +166,7 @@ footer{grid-row:4}
 </footer>
 </main>
 <script src="../three43.js"></script>
+<script src="studio.js"></script>
 <script src="motion.js"></script>
 <script src="viewer.js"></script>
 </body>

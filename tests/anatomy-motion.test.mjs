@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import studio from '../public/anatomy-lab/studio.js';
 import motion from '../public/anatomy-lab/motion.js';
 
 const file=name=>readFileSync(new URL('../public/anatomy-lab/'+name,import.meta.url));
@@ -8,7 +9,9 @@ const bin=file('body.bin'),keys=file('faces.bin');
 const n=bin.readUInt32LE(4);
 const base=Float32Array.from(new Int16Array(bin.buffer,bin.byteOffset+12,3*n),p=>p/16);
 function build(style){
-  const rest=base.slice(),result=rest.slice();
+  const rest=style===4?studio.join(Uint8Array.from(bin).buffer,
+    Uint8Array.from(file('studio.bin')).buffer).rest:base.slice();
+  const result=rest.slice();
   if(style<3)for(let i=12;i<keys.length;i+=24){
     for(let k=0;k<3;k++)rest[3*keys.readUInt16LE(i)+k]=keys.readInt16LE(i+2+6*style+2*k)/16;
   }
@@ -36,8 +39,8 @@ test('A complete cycle is reversible with no accumulated pose or head changes',(
   assert.throws(()=>solver.apply(rest,motion.pose('nod',20)));
 });
 
-test('All four crania keep rigid landmark distances in rotation and flexion',()=>{
-  for(const style of [0,1,2,3]){
+test('All five crania keep rigid landmark distances in rotation and flexion',()=>{
+  for(const style of [0,1,2,3,4]){
     const {rest,apply}=build(style),landmarks=[];
     for(let i=0;i<rest.length;i+=3)if(rest[i+1]>1568&&i%63===0)landmarks.push(i);
     assert.ok(landmarks.length>100);

@@ -153,3 +153,21 @@ Den nya HFA2-filen har 58 612 punkter och 117 220 trianglar. 4 103 punkter tillk
 **Mätning.** tests/anatomy-lab.test.mjs skär trianglarna efter kvantisering. Vid y = 1664,2 och z = −5 mm passerar en linje på varje sida tre ytor i följd genom skalle, örats baksida och örats utsida. Luftspalten i just det snittet är 7,3 respektive 7,7 mm. Vid y = 1677,2 mm ligger ögats mitt vid |x| = 32,5 mm ungefär 1,1 och 2,1 mm längre fram än provpunkterna 8 mm åt vardera sidan. Ögonbrynsbenet ligger fortfarande framför ögats mitt. Testet kontrollerar även välvningen i höjdled och ordningen mellan nästipp, underläpp och haka.
 
 **Data.** Kör python3 tools/anatomy-next/variants.py efter ändringar i basmodellen. HFF3 ersätter HFF2 i labbet. Tolv rubrikbyte följs av 10 715 poster à 24 byte med punktindex, tre absoluta positioner i sextondels millimeter, tre skuggvärden och en markering för tidigare formers urval. Endast Natural använder hela det utökade urvalet. Ett test återskapar HFF2 och jämför kontrollsumman med fd387b8. HFA2 och motion.js är oförändrade. Total storlek för båda geometrierna är 1 370 788 byte.
+
+## Studio · nytt huvud efter Natural
+
+Öppna /anatomy-lab/#face. Studio är förvalt. Natural är kvar i läge två med samma kameravinkel som Studio. De tre äldre valen använder samma data som tidigare.
+
+### Underlag och reproduktion
+
+Som visuell referens användes fyra vinklar ur [en och samma skanning i Three.js](https://threejs.org/examples/webgl_materials_normalmap.html) samt öppet öga och profiler från föregående avsnitt. Skanningen har slutna ögon. Jämförelsen gäller framför allt hur öron, kindben, näsa och tinningar ser ut i förhållande till varandra. Varken skanningen eller dess texturer ingår i leveransen.
+
+Studio bygger på två tillgångar från MakeHuman som uttryckligen har släppts under CC0 i respektive filhuvud. [Basnät hm08](https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj) och [vuxen form](https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/targets/macrodetails/caucasian-male-young.target). MakeHuman anger Data Collection AB, Joel Palmius och Jonas Hauquier, samt ursprungligen Manuel Bastioni för formfilen. Endast geometrin används. Vi har anpassat den till H/FORM och gjort egna ögonytor, läppslutning, öron, käke, halsövergång och material. Resultatet är en egen symmetrisk studie utan ansiktstextur.
+
+Kör `python3 tools/anatomy-next/studio.py` från projektroten. Den använder studio-source.npz som innehåller den bearbetade CC0-ytan och tre kantöglor. För valfri omimport från de två källfilerna körs först `python3 tools/anatomy-next/studio_source.py base.obj caucasian-male-young.target`. Importen kontrollerar båda filernas SHA-256, delar fyrhörningarna med Catmull–Clark och tar bort kroppen och de dolda hålrummen bakom ögon och läppar.
+
+### Geometri och mätningar
+
+Studios ytteröron har fått 1 614 extra punkter längs längre kanter. Yttersta läget har gått från 93,25 till 81,25 mm från mittlinjen. Snittet vid y = 1667,2 och z = 3 mm ger ett fritt mellanrum om cirka 4,2 mm bakom vardera örat. Vid |x| = 31,9 mm ligger ögats yta i mitten 7,5 mm bakom brynet (y = 1676,5 respektive 1693), mot 1,1 mm för Natural. Värdena gäller modellens koordinater. De uttrycker designbeslut och utgör inga anatomiska normer.
+
+HFS1 i studio.bin använder 304 688 byte utöver labbets äldre filer. Filen innehåller endast den nya ytan och dess anslutning. studio.js behåller gemensamma punkter i ursprunglig ordning, fogar samman trianglar och läser två byte per ny punkt för skugga och detaljmask. Ögonlock och läppkanter delar punkter med respektive yta. Ursprungliga body.bin, faces.bin och rörelselösaren är oförändrade. Kontrollera alltid punktmängden upp till 1518 mm mot basmodellen. Numren på punkterna kan skilja sig mellan Studio och de andra formerna.

@@ -13,16 +13,18 @@ def offline():
     html = (lab/'index.html').read_text()
     html = html.replace('<link rel="preload" href="body.bin" as="fetch" crossorigin>', '')
     html = html.replace('<link rel="preload" href="faces.bin" as="fetch" crossorigin>', '')
+    html = html.replace('<link rel="preload" href="studio.bin" as="fetch" crossorigin>', '')
+    patch = b64encode((lab/'studio.bin').read_bytes()).decode('ascii')
     logo = b64encode((root/'hform.svg').read_bytes()).decode('ascii')
     html = html.replace('../hform.svg', 'data:image/svg+xml;base64,'+logo)
     body = b64encode((lab/'body.bin').read_bytes()).decode('ascii')
     keys = b64encode((lab/'faces.bin').read_bytes()).decode('ascii')
-    for filename in ['../three43.js', 'motion.js', 'viewer.js']:
+    for filename in ['../three43.js', 'studio.js', 'motion.js', 'viewer.js']:
         script = (lab/filename).read_text()
         if filename=='viewer.js':
-            a = script.index('  const [data,variants]=')
+            a = script.index('  const [data,variants,patch]=')
             b = script.index('  const header=')
-            script = script[:a]+f"  const data=Uint8Array.from(atob('{body}'),c=>c.charCodeAt(0)).buffer,variants=Uint8Array.from(atob('{keys}'),c=>c.charCodeAt(0)).buffer;\n"+script[b:]
+            script = script[:a]+f"  const data=Uint8Array.from(atob('{body}'),c=>c.charCodeAt(0)).buffer,variants=Uint8Array.from(atob('{keys}'),c=>c.charCodeAt(0)).buffer,patch=Uint8Array.from(atob('{patch}'),c=>c.charCodeAt(0)).buffer;\n"+script[b:]
         html = html.replace(f'<script src="{filename}"></script>', '<script>'+script+'</script>')
     return html
 
@@ -66,7 +68,7 @@ def capture(browser, url, output, width, height):
             assert page.locator('.angles button').nth(j).get_attribute('aria-pressed')=='true'
             photo(part+'-'+label)
             if i==1 and j<3:
-                for k,style in [(1,'sculpted'),(2,'soft'),(3,'realistic'),(0,'natural')]:
+                for k,style in [(1,'natural'),(2,'sculpted'),(3,'soft'),(4,'realistic'),(0,'studio')]:
                     click(page.locator('.styles button').nth(k))
                     assert page.locator('.angles button').nth(j).get_attribute('aria-pressed')=='true'
                     photo(style+'-'+label)

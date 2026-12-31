@@ -961,3 +961,10 @@ Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdater
 - [x] Natural i vila utan påvisad genomskärning i 19 321 kandidatpar. LAB_STEPS=32 gav 330 rörelseprov, varav 264 för de fyra huvudena och 66 för de två oförändrade armrörelserna på Natural. Av 1 828 337 kandidatpar hade 14 utslag från biblioteket positivt avstånd i separat axeltest. Inga bekräftade skärningar i provserien. Samma intervall för kantförhållandena som i föregående granskning.
 - [ ] Fysisk telefon, användarens slutliga visuella bedömning, autentiserad Hevy, muskelmarkeringar och fullständiga övningar ingår inte i ansiktsprovet.
 - [x] Chromium med SwiftShader, 31 skärmbilder. Inbäddad HTML i emulerad touchvy 390 × 844 samt 844 × 390 utan HTTP-anrop. Lokal HTTP på 1 240 × 880 med sju anrop. Ansiktsbyte i paus, start, stopp, tidsreglage, följkamera, återställning och minskad rörelse fungerade utan rapporterade JavaScript- eller konsolfel. Separat åtta sekunders film från labbets WebGL-yta med roterande kamera.
+
+### Studio
+
+- [x] Återskapat studio.bin byte för byte från de två verifierade CC0-filerna via studio_source.py och studio.py. 59 457 punkter och 118 910 trianglar. Sluten yta och samma punkter upp till 1518 mm. Ingen genomskärning i 28 685 kandidatpar i vila.
+- [x] LAB_STEPS=32 gav 462 rörelseprov. Fem ansiktsval för huvudvridning och nickning samt båda triangelnäten för armbåge och underarm. 3 373 505 kandidatpar. Separat axeltest friade 33 utslag från biblioteket. Inga bekräftade skärningar i provserien. Inga kanter under 0,25 eller över 2,5 gånger ursprungslängden.
+- [x] Granskat i Chromium framifrån, i profil, snett framifrån, bakifrån, under huvudvridning och vid nickning. Separata närbilder av öron, näsa, läppar och ögon.
+- [ ] Fysisk telefon och slutligt visuellt godkännande.

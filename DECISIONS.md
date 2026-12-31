@@ -158,3 +158,7 @@ För att få plats med verkliga veck i örat tillåts lokalt fler trianglar. For
 ### Reviderad 2.1 · Öppna ögon och ytteröra
 
 Natural visas först i labbet. Behåll de tre tidigare ansiktsvalen för jämförelse. HFF3 ger den nya formen egna koordinater och skuggor utan att byta ut den godkända kroppen eller ändra rörelserna. Håll ögats synliga välvning och örats baksida i samma sammanhängande yta. Mät luftspalt och välvning på båda sidor i den färdiga filen. Dokumentera visuell bedömning separat från mätgränserna.
+
+### Studio
+
+Örats baksida och ögonlockens konturer behöver egen geometri. Studio får därför ett alternativt triangelnät i labbet. Behåll de fyra tidigare alternativen och de ursprungliga kroppsfilerna för exakt återgång. Använd anatomiska koordinater för kommande muskelmarkeringar eftersom index för samma kroppsdel kan variera mellan huvudval.

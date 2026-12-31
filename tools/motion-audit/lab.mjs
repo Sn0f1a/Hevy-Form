@@ -4,6 +4,7 @@
 import {readFileSync} from 'node:fs';
 import {BufferAttribute,BufferGeometry,Matrix4} from 'three';
 import {MeshBVH,ExtendedTriangle} from 'three-mesh-bvh';
+import studio from '../../public/anatomy-lab/studio.js';
 import motion from '../../public/anatomy-lab/motion.js';
 import {overlap} from './lab-overlap.mjs';
 import assert from 'node:assert/strict';
@@ -36,10 +37,11 @@ function shape(style){
   return pos;
 }
 
-function check(rest,head){
+function check(rest,head,elements=faces){
+  const f=elements.length/3;
   const p=rest.slice(),solver=motion.build(rest),geo=new BufferGeometry();
   geo.setAttribute('position',new BufferAttribute(p,3));
-  geo.setIndex(Array.from(faces));
+  geo.setIndex(Array.from(elements));
   const tree=new MeshBVH(geo,{maxLeafTris:6});
   const index=geo.index.array;
   const a=new ExtendedTriangle(),b=new ExtendedTriangle(),identity=new Matrix4();
@@ -105,15 +107,16 @@ function check(rest,head){
   };
 }
 
-const steps=Number(process.env.LAB_STEPS||24),labels=['Natural','Sculpted','Soft','Realistic'];
+const steps=Number(process.env.LAB_STEPS||24),labels=['Natural','Sculpted','Soft','Realistic','Studio'];
+const fitted=studio.join(Uint8Array.from(file).buffer,Uint8Array.from(read('studio.bin')).buffer);
 assert(Number.isInteger(steps)&&steps>0&&steps%2===0);
 const names=process.argv.slice(2);
 for(const name of names)assert(Object.hasOwn(motion.modes,name),'Unknown motion '+name);
 for(const name of Object.keys(motion.modes)){
   if(names.length&&!names.includes(name))continue;
   const head=name==='turn'||name==='nod';
-  for(let i=0;i<(head?labels.length:1);i++){
-    const run=check(shape(i),head);
+  for(const i of head?[0,1,2,3,4]:[0,4]){
+    const run=i===4?check(fitted.rest,head,fitted.index):check(shape(i),head);
     const results=[];
     for(let k=0;k<=steps;k++){
       const report=run(motion.sample(name,k/(2*steps)));

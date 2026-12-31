@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import studio from '../public/anatomy-lab/studio.js';
 import {createRig} from './rig.mjs';
 
 const read=file=>readFileSync(new URL('../'+file,import.meta.url));
@@ -150,10 +151,10 @@ for(let i=12;i<packed.length;i+=24){
 
 // Intersect the actual packed triangles with a line parallel to one axis.
 // This catches a filled rear ear or flat eye even if the shader hides it.
-function section(axis,origin){
+function section(axis,origin,points=natural,triangles=index){
   const a=(axis+1)%3,b=(axis+2)%3,hits=[];
-  for(let i=0;i<index.length;i+=3){
-    const p=natural[index[i]],q=natural[index[i+1]],r=natural[index[i+2]];
+  for(let i=0;i<triangles.length;i+=3){
+    const p=points[triangles[i]],q=points[triangles[i+1]],r=points[triangles[i+2]];
     const dx=origin[a]-p[a],dy=origin[b]-p[b];
     const ax=q[a]-p[a],ay=q[b]-p[b],bx=r[a]-p[a],by=r[b]-p[b];
     const det=ax*by-ay*bx;
@@ -194,4 +195,47 @@ test('Original Sculpted and Soft coordinates and occlusion still match fd387b8',
   header.writeUInt32LE(records.length/3,8);
   assert.equal(createHash('sha256').update(Buffer.concat([header,...records])).digest('hex'),
     'ed05fd8630cc2ab59ddebd72fa1fb1c821e2126798e72abd7cc2ccd2039f43f4');
+});
+
+const patch=Uint8Array.from(read('public/anatomy-lab/studio.bin')).buffer;
+const body=Uint8Array.from(file).buffer;
+const fitted=studio.join(body,patch);
+const points=Array.from({length:fitted.rest.length/3},(_,i)=>Array.from(fitted.rest.subarray(i*3,i*3+3)));
+
+test('Studio joins one closed oriented surface to the unmodified torso and arms',()=>{
+  const tri=fitted.index,size=points.length;
+  assert.ok(size<65536&&tri.length/3<=120000);
+  assert.equal(2*size-4,tri.length/3);
+  assert.equal(new Set(tri).size,size);
+  const edges=new Set();
+  for(let i=0;i<tri.length;i+=3){
+    const [a,b,c]=[points[tri[i]],points[tri[i+1]],points[tri[i+2]]];
+    const [x,y,z]=b.map((v,k)=>v-a[k]),[r,s,t]=c.map((v,k)=>v-a[k]);
+    assert.ok(Math.hypot(y*t-z*s,z*r-x*t,x*s-y*r)>0);
+    for(let k=0;k<3;k++){
+      const u=tri[i+k],v=tri[i+(k+1)%3];
+      assert.ok(!edges.has(u*size+v));
+      edges.add(u*size+v);
+    }
+  }
+  for(const key of edges)assert.ok(edges.has((key%size)*size+Math.floor(key/size)));
+  const lower=arr=>arr.filter(p=>p[1]<=1518).map(p=>p.join('/')).sort();
+  assert.deepEqual(lower(points),lower(xyz));
+  assert.throws(()=>studio.join(body,patch.slice(0,-1)),/Invalid Studio/);
+});
+
+test('Studio tucks the outer ear and the eyes in without filling the posterior gap',()=>{
+  const slice=(axis,origin)=>section(axis,origin,points,fitted.index);
+  for(const sign of [-1,1]){
+    const rim=arr=>Math.max(...arr.filter(([,y])=>y>1620&&y<1705).map(([x])=>sign*x));
+    assert.ok(rim(points)>79 && rim(points)<83 && rim(natural)-rim(points)>10);
+    const hits=slice(0,[0,1667.2,3]).map(x=>x*sign).filter(x=>x>0).sort((a,b)=>a-b);
+    assert.equal(hits.length,3);
+    assert.ok(hits[1]-hits[0]>2 && hits[1]-hits[0]<6 && hits[2]-hits[1]>2);
+    const front=(x,y)=>slice(2,[x*sign,y,0]).at(-1);
+    const apex=front(31.9,1676.5),brow=front(31.9,1693);
+    assert.ok(apex>front(24,1676.5)&&apex>front(40,1676.5));
+    assert.ok(brow-apex>6&&brow-apex<9);
+  }
+  assert.equal(points.filter(([,y],i)=>y>1665&&fitted.detail[i]===255).length,562);
 });

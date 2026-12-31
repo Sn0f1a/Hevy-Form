@@ -199,3 +199,7 @@ Ordinarie /app, Hevy, Coach, databasen och övningsbiblioteket är orörda. Näs
 Återställningspunkt fd387b8 på feature/anatomy-rebuild. Verktyget tools/anatomy-next/variants.py genererar Natural i faces.bin. I public/anatomy-lab/ visas nu den nya formen först, med tre bevarade jämförelser. Byt ansikte i /anatomy-lab/#face och kontrollera underkäken i /anatomy-lab/#nod. Öppna välvda ögon, anpassad kind och käke samt en fri ytterkant bakom örat. Se docs/ANATOMY_REBUILD.md för källor och mätningar. Förhandsvisning, tester och rörelsegranskning läser HFF3. Kontrollera alltid formatet vid en framtida ändring av basnätet.
 
 Ingen ändring av body.bin, motion.js, produktionsappen eller användardata. Nästa moment på EXTRA HIGH är att börja med en befintlig muskelidentitet på överarmen och följa den genom rörelsen i labbet. Undvik att ändra användarens godkända kroppsform och armrörelser. Slutligt ansiktsval, muskelmarkeringar, skuldror och återstående steg före produktion kvarstår.
+
+### Reviderad 2.1 · Studio
+
+Nytt val i /anatomy-lab/#face. Föregående återställningspunkt f993359. Huvudet byggdes om med nya kantöglor för ögon och öron. Kroppens grundfil och motion.js bevarade. Se docs/ANATOMY_REBUILD.md om källor, format och mått samt QA_CHECKLIST.md för provserien. Nästa moment på EXTRA HIGH är en separat kontroll av biceps båda huvuden vid armbågsböjning. Ordinarie app och Hevy förblir orörda.

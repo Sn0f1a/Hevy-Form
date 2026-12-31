@@ -2,7 +2,7 @@
 const frame=document.querySelector('#frame'), notice=document.querySelector('#notice');
 
 async function loadSurface(){
-  const [data,variants]=await Promise.all(['body.bin','faces.bin'].map(async path=>{
+  const [data,variants,patch]=await Promise.all(['body.bin','faces.bin','studio.bin'].map(async path=>{
     const response=await fetch(path);
     if(!response.ok)throw Error('Missing model');
     return response.arrayBuffer();
@@ -17,6 +17,7 @@ async function loadSurface(){
   const posed=xyz.slice();
   mesh.setAttribute('rest',new THREE.BufferAttribute(xyz,3));
   mesh.setAttribute('position',new THREE.BufferAttribute(posed,3).setUsage(THREE.DynamicDrawUsage));
+  mesh.setAttribute('detailMask',new THREE.BufferAttribute(new Uint8Array(vertices),1,true));
   let rig;
   const restingNormals=new Float32Array(xyz.length);
   mesh.setIndex(new THREE.BufferAttribute(new Uint16Array(data,12+6*vertices,3*faces),1));
@@ -100,7 +101,32 @@ async function loadSurface(){
       normal.array[k+2]=sf*y+cf*depth;
     }
   }
-  return {mesh,applyFace,deform};
+  const studio=AnatomyStudio.join(data,patch);
+  const study=new THREE.BufferGeometry(),live=studio.rest.slice();
+  study.setIndex(new THREE.BufferAttribute(studio.index,1));
+  study.setAttribute('rest',new THREE.BufferAttribute(studio.rest,3));
+  study.setAttribute('position',new THREE.BufferAttribute(live,3).setUsage(THREE.DynamicDrawUsage));
+  study.setAttribute('occlusion',new THREE.BufferAttribute(studio.occlusion,1,true));
+  study.setAttribute('detailMask',new THREE.BufferAttribute(studio.detail,1,true));
+  let active=false,solver;
+  function poseStudio(pose){
+    if(pose){
+      solver??=AnatomyMotion.build(studio.rest);
+      solver.apply(live,pose);
+    }else live.set(studio.rest);
+    study.attributes.position.needsUpdate=true;
+    study.computeVertexNormals();
+  }
+  return {
+    mesh:study,
+    applyFace(style){
+      active=style===4;
+      if(active)poseStudio(null);
+      else applyFace(style);
+      return active?study:mesh;
+    },
+    deform(pose){if(active)poseStudio(pose);else deform(pose)}
+  };
 }
 
 function graphite(){
@@ -108,17 +134,17 @@ function graphite(){
     extensions:{derivatives:true},
     uniforms:{faceStyle:{value:0}},
     vertexShader:`
-      attribute float occlusion; attribute vec3 rest;
-      varying vec3 vN, bind; varying float ambient;
+      attribute float detailMask; attribute float occlusion; attribute vec3 rest;
+      varying vec3 vN, bind; varying float ambient, detail;
       void main(){
         vN=normalMatrix*normal;
         bind=rest;
-        ambient=occlusion;
+        ambient=occlusion;detail=detailMask;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
     fragmentShader:`
       uniform int faceStyle;
-      varying vec3 vN, bind; varying float ambient;
+      varying vec3 vN, bind; varying float ambient, detail;
       void main(){
         vec3 n=normalize(vN);
         vec3 l=normalize(vec3(-.6,.89,.73));
@@ -149,6 +175,40 @@ function graphite(){
           float base=smoothstep(60.,74.,x)*(1.-smoothstep(15.,28.,edge));
           float root=smoothstep(13.,31.,abs(earHeight))*(1.-smoothstep(34.,52.,abs(earHeight)));
           shade=mix(shade,max(shade,.86),base*root*.72);
+        }
+        if(faceStyle==4 && y>1540.){
+          // The lid edge is an actual closed ring. Its interpolated coverage
+          // only blends the iris at the seam, regardless of camera angle.
+          float face=smoothstep(1540.,1620.,y)*smoothstep(8.,95.,bind.z);
+          graphite=mix(graphite,graphite*.86+vec3(.091,.10,.107),face);
+          shade=mix(shade,clamp(1.05-.70*ambient,.55,1.),face);
+          if(bind.z>85. && x<62. && y<1716.){
+            float dx=x-31.9;
+            float dy=y-1676.35;
+            float r=length(vec2(dx,dy-.65));
+            float theta=atan(dy-.8,dx+.0001);
+            vec3 iris=mix(vec3(.09,.112,.13),vec3(.285,.34,.36),
+              smoothstep(1.7,3.8,r)*(1.-smoothstep(4.5,5.75,r))*(.91+.09*sin(45.*theta+sin(7.*theta)+r)));
+            iris=mix(vec3(.038,.046,.054),iris,smoothstep(1.86,2.4,r));
+            vec3 globe=mix(iris,vec3(.55,.586,.615)*(1.-.0017*dx*dx)*(.82+.18*max(n.z,0.)),smoothstep(5.2,5.95,r));
+            globe*=.51+.49*smoothstep(-4.8,-1.3,-dy+.095*dx-.013*dx*dx);
+            vec2 glint=vec2(dx+1.65*sign(bind.x),dy-1.70);
+            globe+=.83*exp(-dot(glint,glint)*1.6);
+            float aa=clamp(.65*fwidth(detail),.08,.44);
+            float eye=smoothstep(.5-aa,.5+aa,detail)*step(1650.,y);
+            graphite*=1.-smoothstep(.0,.45,detail)*step(1650.,y)*(.25+.58*smoothstep(0.,2.8,dy));
+            graphite=mix(graphite,globe,eye);
+            shade=mix(shade,.98,eye);
+            float t=clamp((x-10.)/46.,0.,1.);
+            float arch=y-1689.2-4.1*sin(2.8*t)+5.*pow(t,4.);
+            float width=4.0-2.55*t*t;
+            float hair=.94+.04*sin(4.8*x-1.6*y+sin(x))+.02*sin(8.*x-2.*y);
+            float brow=smoothstep(11.,17.,x)*(1.-smoothstep(48.,57.,x))*exp(-pow(abs(arch/width),2.));
+            graphite=mix(graphite,vec3(.056,.076,.085),.84*hair*brow);
+            if(y<1620.)graphite=mix(graphite,vec3(.21,.236,.26),smoothstep(.18,.95,detail));
+            float seam=y-1605.2-.55*exp(-pow(abs((x-13.)/6.),2.));
+            graphite*=1.-(1.-smoothstep(19.,27.,x))*(.15*exp(-seam*seam*.85)+.09*exp(-seam*seam*.019));
+          }
         }
         if(faceStyle==0 && y>1568. && y<1735. && bind.z>46. && x<69.){
           // Diffuse bounce on the cheeks and around the orbits. Fade out
@@ -433,11 +493,12 @@ function start({mesh:geometry,applyFace,deform}){
   },{passive:false});
   canvas.addEventListener('webglcontextrestored',resize);
   const styles=[...document.querySelectorAll('.styles button')];
-  function selectFace(style){
-    applyFace(style);
+  function selectFace(index){
+    const style=Number(styles[index].dataset.style);
+    model.geometry=applyFace(style);
     poseDirty=!panel.hidden;
     material.uniforms.faceStyle.value=style;
-    styles.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===style)));
+    styles.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
     update();
   }
   styles.forEach((b,i)=>b.onclick=()=>selectFace(i));

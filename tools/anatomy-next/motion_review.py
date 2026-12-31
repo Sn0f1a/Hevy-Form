@@ -29,6 +29,7 @@ def exercise(browser, url, output, mobile):
         settle()
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth && document.documentElement.scrollHeight<=innerHeight')
         page.screenshot(path=output/f'{w}-{label}.png')
+    assert page.locator('.styles [aria-pressed=true]').inner_text()=='Studio'
     if mobile:
         assert page.locator('#controls').is_hidden()
         click('#motion')
@@ -45,12 +46,11 @@ def exercise(browser, url, output, mobile):
             page.locator('#scrub').fill('750')
             capture(mode+'-return')
         if mode=='turn':
-            for j in [2,3,4,1]:
+            for j in [2,3,4,5,1]:
                 click('.styles button:nth-of-type('+str(j)+')')
                 settle()
                 assert page.locator('#scrub').input_value()==('0' if mobile else '750')
-                if j!=1:
-                    capture('turn-style-'+str(j))
+                capture('turn-style-'+str(j))
     # Hand focus tracks the posed wrist. Reset must restore both the camera
     # and the mesh and stop the frame loop.
     click('nav button:nth-of-type(4)')
