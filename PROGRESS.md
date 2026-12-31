@@ -153,3 +153,9 @@ Vid ett aktivt tryck på Open coach skickar app-shell.js en kortlivad engångsma
 ## Fas 5.4 · Övningsregistret
 
 En gemensam källa i public/coach-profiles.js för katalogen och analysvyn. 68 lokala profiler i 24 familjer, 15 statiska positioner. Sju experimentella profiler, 61 grundläggande. Länkar utan matchning kräver ett aktivt övningsval. Ingen ny analysnivå för Hevy-mallar eller 3D-visningar utan stöd. Rådata för 3D, Hevy-synk och Recovery är orörda under detta moment. Se docs/PHASE_5.md för granskning, metoder, villkor och begränsningar.
+
+### Nästa moment · Reviderad 2.1, anatomisk förstudie · EXTRA HIGH
+
+Kodpunkter 375be95 för uppspelning, 55db4af för kamera och 532b96c för övningsregister. Läs senaste QA_CHECKLIST.md och docs/PHASE_5.md. 119 Node-tester och aktuella lokala webbläsarprov är gröna. Fysiska enheter, verklig träning på film och skarp inloggning återstår. Gren feature/coach-replay, utgångspunkt 33d4853. Jämför Git och Vercel vid återstart. Produktion låg kvar på b0e46b7. Inga ändringar av användarens träningsdata.
+
+Nästa kodfas gäller den oberoende modellen. Börja med referensstudie och teknisk plan enligt docs/REVISED_PHASE_2_1.md avsnitt 2.1 och villkoren A–F. Dokumentera källor, rättigheter och risker före meshbygge. Bevara tidigare modell som körbar funktionsreferens. Ingen ny geometri eller omarbetning av animationer i detta Coach-steg. Gör slutlig kontroll av animationsbanor och kollisioner i fas 6 på den nya riggen.
