@@ -248,7 +248,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  <div id="tracking" role="status"></div>
 </div></div>
 <p role="status" id="status"></p><button hidden id="retryVision">Retry tracking</button><progress id="progress" hidden></progress>
-<div id="cam" hidden><div id="lenses"><div><button id="uw">UW</button><button id="main">M</button><button id="tp">TP</button><button id="flash" aria-label="Torch">ϟ</button></div><div><button id="front">Front</button></div></div><small>Crossed out = not exposed or unidentified by your browser. M / Front can use the default rear / front camera. All detected cameras are listed below.</small><select id="cameraList" aria-label="Camera"></select><div class="row"><button id="flip">Flip camera</button><button id="lamp">Torch</button></div>
+<div id="cam" hidden><div class="row"><button id="options">Setup &amp; voice</button><button id="chooseClip">Choose video</button></div><div id="lenses"><div><button id="uw">UW</button><button id="main">M</button><button id="tp">TP</button><button id="flash" aria-label="Torch">ϟ</button></div><div><button id="front">Front</button></div></div><small>Crossed out = not exposed or unidentified by your browser. M / Front can use the default rear / front camera. All detected cameras are listed below.</small><select id="cameraList" aria-label="Camera"></select><div class="row"><button id="flip">Flip camera</button><button id="lamp">Torch</button></div>
 <label id="zl">Zoom</label><input id="zoom" type="range" aria-label="Zoom">
 <button class="primary" id="record" style="width:100%">Record & analyse</button></div>
 <div id="playback" hidden><div id="scrubber"><div id="segments" aria-hidden="true"><b id="cursor"></b></div><input type="range" min="0" step=".01" id="seek" aria-label="Timeline"></div><div class="bar"><button id="play">Play</button><span id="time"></span><button id="loop" aria-pressed="false">Loop</button><select id="speed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select></div>
@@ -266,6 +266,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <details><summary>How to read the feedback</summary><p>MediaPipe estimates body points locally. A rule engine compares 2D joint angles, alignment and timing. Choose the correct movement and film from the side. Variations share movement rules. Grip, assistance, equipment, force, pain and exact depth cannot be verified. Orange cues are moments to review, not diagnoses.</p><p>Counting gates and hold tolerances are experimental. A missed rep may reflect tracking or range. Hold time is time inside the selected shape. Body bend measures deviation from a straight shoulder–hip–ankle line. Landmarks may drift, especially if limbs overlap. No form score or injury prediction.</p><p>MediaPipe loads from jsDelivr and Google. No video or report is sent to Hevy. Close clears the current review. Saved reports stay in browser storage until deleted or cleared.</p><p>For squats, short knee bends with a visible hip drop can count as attempts. Torso tilt is compared with up to three early reps at similar knee bends. They are a personal reference, not a standard of correct form. Heel movement is estimated from foot angle. <a target="_blank" rel="noopener noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10987311/">Squat biomechanics review</a>. References describe the movement. Detection thresholds and timing rules are experimental estimates by H Form. A repetition count does not certify technique. Auto selects a model based on device capabilities and recording mode. A smaller model may load if needed.</p><a id="ref" target="_blank" rel="noopener noreferrer"></a></details>
 </main>
 <script type="module">
+import {consumeLaunch,rememberLens,preferredLens,cameraAccess} from '/coach-camera.mjs?v=1';
 import {intervalsFor,reviewWindow,phasesFor,currentEvent} from '/coach-playback.mjs?v=1';
 import {createTracker,timeCoverage,holdMetrics} from '/coach-counter.mjs?v=1';
 import {coachFeedback,comparablePaths} from '/coach-feedback.mjs?v=1';
@@ -785,10 +786,22 @@ function meter(t,f){
  write('tracking',!tracked?(t<.5?'Finding you…':'Tracking paused'):f.cropped?'Partial view':'Tracking');
  el('tracking').toggleAttribute('data-limited',!tracked||!!f.cropped);
 }
-function stopStream(){liveUI(false);el('stage').removeAttribute('data-front');stream?.getTracks().forEach(x=>x.stop());stream=track=null;v.srcObject=null}
+let resumePreview=false;
+const permissionHelp='Camera access is off. Allow it in your browser and system settings, or choose a saved video.';
+const access=cameraAccess({
+ active:()=>!mode||mode==='preview'||mode==='live',
+ open:()=>camera('user',null,true),
+ denied:()=>say(permissionHelp),
+ revoked:()=>{
+  if(mode==='live')el('end').click();
+  else if(mode==='preview')fail(job,permissionHelp)
+ }
+});
+function stopStream(){access.stop();liveUI(false);el('stage').removeAttribute('data-front');stream?.getTracks().forEach(x=>x.stop());stream=track=null;v.srcObject=null}
 function clear(){
+ resumePreview=false;
  playRequest++;playing=false;selection=null;intervals=[];eventButtons=[];eventTimes=[];
- screenRoot.classList.remove('reviewing');
+ screenRoot.classList.remove('reviewing','previewing');
  for(const id of ['skeleton','readout','reviewTitle'])show(id,false);
  show('retryVision',false);loader++;fresh41();frameW422=frameH422=orientationChanges422=0;
  silence();smooth=null;stable=badSince=null;lastMessage="";lastSpoken=-10000;
@@ -806,7 +819,7 @@ function visionFailed(id){
 }
 async function startVision(id){
  show('retryVision',false);fresh41()
- try{await init();if(id===job&&mode==='preview'&&model){el('record').disabled=false;preview(id)}}
+ try{await init();if(id===job&&mode==='preview'&&model){el('record').disabled=false;say('Camera ready · Audio off');preview(id)}}
  catch{visionFailed(id)}
 }
 el('retryVision').onclick=()=>startVision(job);
@@ -814,9 +827,10 @@ async function camera(choice,expected,initial=false){
  const known=cameraInventory422.find(c=>c.deviceId===choice);
  const kind=classify422(known?.label);
  expected??=['user','environment'].includes(choice)?choice:kind?kind==='front'?'user':'environment':null;
- const id=start('preview');say('Opening camera…');
+ if(document.hidden)return;
+ const id=start('preview');screenRoot.classList.add('previewing');el('record').disabled=true;say('Opening camera…');
  try{
- const constraint=initial?{facingMode:{ideal:'user'}}:['user','environment'].includes(choice)?{facingMode:{exact:choice}}:{deviceId:{exact:choice}};
+ const constraint=initial?preferredLens():['user','environment'].includes(choice)?{facingMode:{exact:choice}}:{deviceId:{exact:choice}};
  const s=await navigator.mediaDevices.getUserMedia({video:{...constraint,width:{ideal:960},height:{ideal:540}},audio:false});
  if(id!==job||document.hidden){s.getTracks().forEach(x=>x.stop());if(id===job)clear();return}
  const selected=s.getVideoTracks()[0],actual=selected.getSettings(),actualLabel=classify422(selected.label);
@@ -832,6 +846,9 @@ async function camera(choice,expected,initial=false){
   else if(mode==='preview')fail(id,'Camera disconnected. Reconnect it and try again.')
  };
  show('stage');await v.play();if(id!==job)return;size();
+ access.check(false);
+ rememberLens(cameraFacing422,actual.deviceId);
+ window.scrollTo({top:0,behavior:'instant'});
  const devices=await (navigator.mediaDevices.enumerateDevices?.()||Promise.resolve([])).catch(()=>[]);if(id!==job)return;
  const list=el('cameraList');list.replaceChildren();let n=0;
  for(const d of devices.filter(d=>d.kind==='videoinput'&&d.deviceId))list.add(new Option(d.label||'Camera '+(++n),d.deviceId));
@@ -847,13 +864,28 @@ async function camera(choice,expected,initial=false){
  el('record').disabled=true;
  if(!window.MediaRecorder){say('Recording unavailable in this browser. Close and choose an existing clip.');return}
  await startVision(id);
- }catch(e){const errors={NotAllowedError:'Allow camera access in your browser and system settings, then retry.',NotReadableError:'Camera busy. Close other camera apps and retry.',NotFoundError:'No camera detected. Connect one and retry.',OverconstrainedError:'This lens is unavailable. Try the default camera.'};fail(id,errors[e.name]||'Camera unavailable. Check HTTPS and permissions, or choose a video.')}
+ }catch(e){const errors={NotAllowedError:permissionHelp,NotReadableError:'Camera busy. Close other camera apps and retry.',NotFoundError:'No camera detected. Connect one and retry.',OverconstrainedError:'This lens is unavailable. Try the default camera.'};fail(id,errors[e.name]||'Camera unavailable. Check HTTPS and permissions, or choose a video.')}
 }
+el('options').onclick=()=>{clear();el('quality').focus()};
+el('chooseClip').onclick=()=>{clear();el('file').click()};
 el('open').onclick=()=>camera('user',null,true);el('cameraList').onchange=e=>camera(e.target.value);
 el('flip').onclick=()=>camera(cameraFacing422==='environment'?'user':'environment');
-el('zoom').oninput=async e=>{const z=+e.target.value;if(!hardware)return setZoom(z);
- try{await track.applyConstraints({advanced:[{zoom:z,...(torch?{torch:true}:{})}]});el('zl').textContent='Camera zoom · '+(track.getSettings().zoom??z)+'×'}catch{say('Camera zoom unavailable. Try another lens.')}};
-el('lamp').onclick=async()=>{try{await track.applyConstraints({advanced:[{torch:!torch,...(hardware?{zoom:+el('zoom').value}:{})}]});torch=track.getSettings().torch??!torch;el('lamp').textContent=torch?'Torch on':'Torch off';el('lamp').setAttribute('aria-pressed',String(torch))}catch{say('Torch unavailable for this lens.')}};
+el('zoom').oninput=async e=>{
+ const z=+e.target.value,current=track;if(!hardware)return setZoom(z);
+ try{
+  await current.applyConstraints({advanced:[{zoom:z,...(torch?{torch:true}:{})}]});
+  if(current===track)el('zl').textContent='Camera zoom · '+(current.getSettings().zoom??z)+'×'
+ }catch{if(current===track)say('Camera zoom unavailable. Try another lens.')}
+};
+el('lamp').onclick=async()=>{
+ const current=track;
+ try{
+  await current.applyConstraints({advanced:[{torch:!torch,...(hardware?{zoom:+el('zoom').value}:{})}]});
+  if(current!==track)return;
+  torch=current.getSettings().torch??!torch;
+  el('lamp').textContent=torch?'Torch on':'Torch off';el('lamp').setAttribute('aria-pressed',String(torch))
+ }catch{if(current===track)say('Torch unavailable for this lens.')}
+};
 el('record').onclick=()=>{
  cancelAnimationFrame(raf);silence();fresh41();ready=false;readyTime=null;reset();frames=[];rows=[];smooth=null;badSince=null;lastSpoken=-10000;const id=job,chunks=[];try{
  const type=['video/mp4','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
@@ -861,7 +893,7 @@ el('record').onclick=()=>{
  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
  recorder.onerror=()=>fail(id,'Recording failed. Try an existing video.');
  recorder.onstop=()=>{if(id!==job)return;if(mode==='live')end();stopStream();blob=new Blob(chunks,{type:recorder.mimeType||chunks[0]?.type});if(!blob.size)return fail(id,'Empty recording. Please retry.');url=URL.createObjectURL(blob);v.src=url;v.load();review()};
- orientationChanges422=0;recorder.start();mode='live';show('cam',false);liveUI(true);
+ orientationChanges422=0;recorder.start();mode='live';screenRoot.classList.remove('previewing');show('cam',false);liveUI(true);
  const begin=performance.now();let then=-1,decoded=-1,seenAt=0;
  function tick(now){
  if(mode!=='live'||job!==id)return;const t=(now-begin)/1000;
@@ -1144,8 +1176,20 @@ el('demo').textContent='Push-up demo';el('demo').onclick=()=>{
  }
  review()
 };
-el('clear').onclick=()=>{pause();clear()};el('exercise').onchange=select;
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode==='live')el('end').click();else if(mode==='preview')clear();else if(mode==='review')pause()}});
+el('clear').onclick=()=>{pause();clear()};el('exercise').onchange=()=>{access.stop();resumePreview=false;select()};
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){
+  access.stop();
+  if(mode==='live')el('end').click();
+  else if(mode==='preview'){
+   const hadPicture=track?.readyState==='live';
+   clear();resumePreview=hadPicture;
+   say('Camera paused. Tap Open camera if the preview does not resume.')
+  }else if(mode==='review')pause()
+ }else if(resumePreview&&!mode){
+  resumePreview=false;access.check(true)
+ }
+});
 let smooth,stable,badSince,lastMessage='',lastSpoken=-10000
 const synth=window.speechSynthesis
 if(!synth||!window.SpeechSynthesisUtterance){el('voice').value=0;el('voice').disabled=true}
@@ -1191,7 +1235,7 @@ function preview(id){
  const f=frames.pop();draw(f)
  if(el('quality').value==='auto'&&variant!=='lite'&&pace.length>=6&&median41(pace.slice(-6))>115){
  el('record').disabled=true
- init('lite').then(()=>{if(id===job&&mode==='preview'){fresh41();el('record').disabled=false;preview(id)}}).catch(()=>visionFailed(id))
+ init('lite').then(()=>{if(id===job&&mode==='preview'){fresh41();el('record').disabled=false;say('Camera ready · Audio off');preview(id)}}).catch(()=>visionFailed(id))
  return
  }
  const message=placement42(f)
@@ -1294,6 +1338,9 @@ function summary(coverage,notes,times){
 window.addEventListener('pagehide',()=>{pause();clear()});select()
 const params=new URLSearchParams(location.search);
 if([...el('exercise').options].some(o=>o.value===params.get('exercise'))){el('exercise').value=params.get('exercise');select()}
+if(consumeLaunch(params.get('exercise'))&&name===params.get('exercise')&&!params.has('demo')&&window.top===window.self){
+ access.check(true)
+}
 const squatDemo=(exercise,kind)=>{
  el('exercise').value=exercise;select();start('demo');demo=true;v.style.aspectRatio='640/600';show('stage');canvas.width=640;canvas.height=600;duration=20
  for(let i=0;i<241;i++){

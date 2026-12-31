@@ -1005,11 +1005,14 @@ window.mountHForm = function ({
                     {
                       className: 'primary',
                       href: '/app/motion?exercise=' + encodeURIComponent(item.profile),
-                      onClick: () =>
-                        save(
-                          'hf-recent',
-                          [item.profile, ...recents.filter((name) => name !== item.profile)].slice(0, 10),
-                        ),
+                      onClick: (event) => {
+                        if (event.isTrusted && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                          try {
+                            sessionStorage.setItem('hf-camera-launch', JSON.stringify({ exercise: item.profile, at: Date.now() }));
+                          } catch { /* The manual camera control is always available. */ }
+                        }
+                        save('hf-recent', [item.profile, ...recents.filter((name) => name !== item.profile)].slice(0, 10));
+                      },
                     },
                     'Open coach ',
                     icon('arrow'),

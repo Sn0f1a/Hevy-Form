@@ -28,6 +28,7 @@ def embed(m):
     return 'const {'+m[1]+'}=(()=>{\n'+source+'\n return {'+m[1]+'};\n})();'
 page=re.sub(r"import \{([^}]+)\} from '/(coach-[a-z]+\.mjs)\?[^']+';",embed,page)
 assert 'export function ' not in page and 'function coachFeedback(' in page and 'function createTracker(' in page
+page=page[:page.index("if(consumeLaunch(")]+page[page.index("const squatDemo="):]
 page=page[:page.index("if(params.get('demo')==='squat')")]+"""
 function holdDemo(){
  el('exercise').value='Forearm plank';select();start('demo');demo=true;

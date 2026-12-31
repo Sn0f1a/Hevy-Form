@@ -145,3 +145,7 @@ Läs revideringens avsnitt 8–9 och kameratillägget. Börja i review, sync, ju
 ## Fas 5 · Interaktiv granskning
 
 Utgångspunkt 33d4853 på feature/coach-replay. Gemensam spelare i public/motion-v4322.html, public/coach-playback.mjs och public/coach-review.css. Översikt och tidslinje pausar på en observation. Advanced spelar upp en fas, vändning, repetition eller ett håll. Loop upprepar valt tidsintervall. Full set återstartar hela klippet. 31 riktade Node-tester och lokal Chromium med båda simuleringarna, videofil med simulerade landmärken samt tre fristående exempel gick igenom. Nästa moment på samma nivå gäller kameran.
+
+## Fas 5 · Kamerans livscykel
+
+Vid ett aktivt tryck på Open coach skickar app-shell.js en kortlivad engångsmarkering till den valda övningen i samma flik. Endast redan beviljad kamerabehörighet tillåter automatisk förhandsvisning. Kamera, ljud och inspelning har separata kontroller. Bakgrund stoppar spåret. En aktiv förhandsvisning kan återupptas om behörigheten består. Inspelning avslutas i stället. Direktlänkar och demo öppnar ingen kamera på egen hand. Kameratestet tools/mobile-coach.py gick igenom i Chromium med simulerad behörighet och kamerakälla. Fysisk mobil och PWA återstår.

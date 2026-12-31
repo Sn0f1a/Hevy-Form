@@ -86,3 +86,23 @@
 @media(max-height:480px) and (max-width:679px){
  .reviewing #player{position:relative}
 }
+/* A visible preview is never a recording. Keep Record and Close in reach. */
+.motionScreen.previewing :is(header,h1,#kind,#guide){display:none}
+.motionScreen.previewing{padding-top:max(4px,env(safe-area-inset-top))}
+.motionScreen.previewing #exercise{font-size:17px;opacity:1;margin:4px 0;min-height:44px}
+.previewing #stage{margin-top:4px}
+.previewing #view video{max-height:34dvh}
+.previewing #status{min-height:36px;font-size:13px;margin:6px 0}
+.previewing #cam .row{margin:6px 0}
+.previewing #lenses{margin:6px}
+.previewing #cam small{display:block;font-size:11px}
+.previewing #cam #zoom{height:30px;margin:0}
+.previewing #cameraList{margin-top:6px}
+.previewing .setActions{margin:6px 0}
+@media(min-width:700px) and (orientation:landscape){
+ .motionScreen.previewing{max-width:1060px}
+ .previewing #studio #player{display:grid;grid-template-columns:1.45fr 1fr;gap:6px 18px;align-items:start}
+ .previewing #player .liveArea{grid-area:1/1}
+ .previewing #cam{grid-area:1/2/5/3}
+ .previewing #player #view video{max-height:54dvh}
+}

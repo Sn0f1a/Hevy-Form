@@ -7,7 +7,7 @@ globals().update({k:v for k,v in runpy.run_path(str(Path(__file__).with_name('ui
 if out:out.mkdir(exist_ok=True,parents=True)
 with ThreadingHTTPServer(('127.0.0.1',0),partial(Local,directory=repo/'public')) as server,sync_playwright() as pw:
  Thread(target=server.serve_forever,daemon=True).start()
- b=pw.chromium.launch(executable_path=shutil.which("chromium"))
+ b=pw.chromium.launch(executable_path=shutil.which("chromium"),args=["--enable-unsafe-swiftshader"])
  page=b.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True)
  errors=[]
  page.set_default_timeout(10000)
@@ -35,18 +35,27 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Local,directory=repo/'public'))
     ctx.fillStyle='#192e38';ctx.fillRect(0,0,640,360);
     ctx.fillStyle='#97e3bd';ctx.fillRect(60,40,12,270);
   },45);
-  track.getSettings=()=>({facingMode:video.facingMode.exact||'user'});
+  track.getSettings=()=>({facingMode:video.facingMode.exact||video.facingMode.ideal||'user'});
   window.tracks.push(track);
   return s
  };
 }""")
+ page.add_init_script("""{
+  window.permission=new EventTarget();
+  permission.state=sessionStorage.testState||'granted';
+  navigator.permissions.query=async descriptor=>{
+    if(descriptor.name!=='camera'||permission.state==='unsupported')throw Error('unsupported')
+    if(permission.state==='delayed'&&!window.resolveCameraPermission)await new Promise(r=>window.resolveCameraPermission=r);
+    return permission
+  };
+ }""")
  page.goto(f'http://127.0.0.1:{server.server_port}/app/motion')
  loc=page.locator
  for action in ['hidden','disconnect','late','denied','pagehide']:
     page.evaluate("action=>{window.delay=action==='late';window.deny=action==='denied'}",action)
     loc('#open').click()
     expect(loc('#record')).to_be_enabled()
-    assert loc('#view').evaluate("e=>getComputedStyle(e).scale")=='-1 1'
+    assert loc('#view').evaluate("e=>getComputedStyle(e).scale")==('-1 1' if action=='hidden' else 'none')
     if action=='hidden':
         loc('#flip').click()
         expect(loc('#record')).to_be_enabled()
@@ -71,9 +80,57 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Local,directory=repo/'public'))
     if action!='pagehide':
         expect(loc('#review')).to_be_visible()
         assert loc('#view').evaluate("e=>getComputedStyle(e).scale")=='none'
-        loc('#clear').click()
+        loc('#closeReview').click()
     assert page.evaluate("locks===0&&tracks.every(t=>t.readyState==='ended')")
     assert not errors,errors
     print(action,'OK',flush=True)
+ page.set_viewport_size({'width':390,'height':844})
+ page.set_default_timeout(20000)
+ page.route('**/api/**',lambda r:r.fulfill(json={'items':[],'pages':1}))
+ base=f'http://127.0.0.1:{server.server_port}'
+ page.goto(base+'/app#coach')
+ loc('.entry').first.click()
+ launch=loc('.moveDialog a[href*="/app/motion?exercise="]')
+ expect(launch).to_be_visible(timeout=20000)
+ launch.click()
+ page.wait_for_url('**/app/motion?exercise=*')
+ expect(loc('#record')).to_be_visible()
+ expect(loc('#record')).to_be_enabled()
+ assert page.evaluate("tracks.length===1 && !sessionStorage.getItem('hf-camera-launch')")
+ assert not loc('#liveMeter').is_visible()
+ assert not loc('#setup').is_visible()
+ print('Granted Open coach previews once without recording OK',flush=True)
+ if out:page.screenshot(path=str(out/'390-preview.png'))
+ page.evaluate("""Object.defineProperty(document,'hidden',{value:true,configurable:true});
+ document.dispatchEvent(new Event('visibilitychange'))""")
+ assert page.evaluate("tracks.every(t=>t.readyState==='ended')")
+ page.evaluate("delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))")
+ expect(loc('#record')).to_be_visible()
+ expect(loc('#record')).to_be_enabled()
+ assert page.evaluate("tracks.length===2")
+ page.evaluate("permission.state='denied';permission.dispatchEvent(new Event('change'))")
+ expect(loc('#setup')).to_be_visible()
+ assert page.evaluate("tracks.every(t=>t.readyState==='ended')")
+ print('Restored preview and revoked permission OK',flush=True)
+ page.reload()
+ expect(loc('#open')).to_be_visible()
+ assert page.evaluate("!tracks.length")
+ for state in ['denied','prompt','unsupported','delayed']:
+    page.evaluate("""state=>{
+     sessionStorage.testState=state;
+     sessionStorage.setItem('hf-camera-launch',JSON.stringify({exercise:document.querySelector('#exercise').value,at:Date.now()}))
+    }""",state)
+    page.reload()
+    expect(loc('#open')).to_be_visible()
+    if state=='denied':expect(loc('#status')).to_contain_text('Camera access is off')
+    assert page.evaluate("!tracks.length")
+    if state=='delayed':
+        loc('#open').click()
+        expect(loc('#record')).to_be_enabled()
+        loc('#clear').click()
+        page.evaluate("permission.state='granted';resolveCameraPermission()")
+        assert page.evaluate("tracks.length===1&&tracks[0].readyState==='ended'")
+    print('Permission',state,'OK',flush=True)
+ assert not errors,errors
  b.close()
  server.shutdown()

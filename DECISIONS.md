@@ -114,3 +114,7 @@ Referens för denna ändring är 3edc482. public/coach-feedback.mjs väljer en p
 Låt en tydligt avvikande synlig armbågsvinkel hindra tidtagning av fel plankvariant. Vid saknad handled kan kroppslinjen fortfarande följas med en tydlig begränsning i resultatet. Blanda inte vinkelstatistik där mätpunkten växlat mellan knä och fotled. Kalla resultatet tid i observerad position. Underlagskontakt, kraft, anatomisk symmetri och säkerhet kan inte fastställas med dessa regler.
 
 Behåll nivåerna Motion och Basic. En lyckad syntetisk körning berättigar inte till uppflyttning av en övning. Appen behåller 4.3.28 och rapportformatet för denna förhandsversion använder Motion 4.3.0. Inga ändringar av inloggning, synk eller data hos Hevy.
+
+## Fas 5 · Kameraval och behörighet
+
+Använd Permissions API endast som kontroll och lyssna på ändringar när plattformen tillåter. Nekad eller okänd behörighet ska aldrig utlösa en automatisk behörighetsfråga från H/FORM. Låt det manuella valet använda webbläsarens vanliga flöde. Spara kamerasida lokalt och specifikt enhets-ID endast i flikens session. Öppning använder önskemål om lins så att webbläsaren kan falla tillbaka vid ändrad hårdvara. Ett aktivt linsbyte begär den valda linsen specifikt. En försenad behörighetskontroll får inte öppna kameran efter stängning eller byte till annan uppgift.
