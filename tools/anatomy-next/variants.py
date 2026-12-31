@@ -66,6 +66,24 @@ def head(p,soft):
     result[:,0]+=np.sign(x)*angle*((3.45 if soft else 4.45)*ridge-2.25*beneath)
     chin=ease((y-1569)/10)*np.exp(-((y-1581)/10)**2-(side/27)**2)*ease((z-77)/22)
     result[:,2]+=2.5*chin
+    # Carry the zygomatic arch from the lateral orbital rim towards the
+    # temporal bone. Retain the masseter volume near the mandibular angle.
+    strength=.78 if soft else 1.
+    lateral=ease((side-26)/25)*ease((82-side)/12)*ease((z-10)/40)
+    arch=np.exp(-((y-1654+.11*(z-61))/16)**2)
+    hollow=np.exp(-((y-1626-.13*(z-60))/19)**2)
+    result[:,0]+=np.sign(x)*strength*lateral*(2.65*arch-1.85*hollow)
+    malar=np.exp(-((side-49)/18)**2)*ease((z-44)/39)
+    result[:,2]+=strength*malar*(3.0*arch-1.2*hollow)
+    # Lift the soft submental plane and recess its junction with the neck.
+    # Preserve the front and tip of the chin, larynx and posterior cervical line.
+    upper=ease((y-1525)/23)*ease((1591-y)/24)
+    floor=upper*ease((z-8)/34)*ease((104-z)/35)*ease((64-side)/30)
+    lift=np.exp(-((y-1560)/23)**2-((z-61)/41)**2)
+    recess=np.exp(-((y-1554)/26)**2-((z-52)/30)**2)
+    result[:,1]+=floor*lift*(11.8 if soft else 13.8)
+    result[:,2]-=floor*recess*(10.5 if soft else 12.5)
+    result[:,0]-=np.sign(x)*upper*ease((z-2)/24)*ease((82-z)/32)*ease((side-14)/27)*ease((64-side)/8)*4.5
     return np.rint(result*16).astype('<i2')
 
 
@@ -78,20 +96,22 @@ def generate(base,destination,folder=None):
     point=original.astype('f')/16
     shapes=[head(point,soft) for soft in (False,True)]
     ids=np.flatnonzero(np.any((shapes[0]!=original)|(shapes[1]!=original),axis=1))
-    assert np.all(point[ids,1]>1568)
-    record=np.zeros((len(ids),6),'<u2')
+    assert np.all(point[ids,1]>1525)
+    under=point[ids][point[ids,1]<=1568]
+    assert np.all((abs(under[:,0])<65)&(under[:,2]>2))
+    record=np.zeros((len(ids),8),'<u2')
     record[:,0]=ids
     for j,key in enumerate(('sculpt','soft')):
         mesh=shapes[j]
         shade=occlusion(mesh.astype('f')/16,faces)
-        record[:,1+2*j:3+2*j]=mesh[ids][:,[0,2]]
-        record[:,5]|=shade[ids].astype('<u2')<<(8*j)
+        record[:,1+3*j:4+3*j]=mesh[ids]
+        record[:,7]|=shade[ids].astype('<u2')<<(8*j)
         if folder:
             folder.mkdir(parents=True,exist_ok=True)
             data=bytearray(raw)
             data[12:12+6*n]=mesh.tobytes()
             (folder/(key+'.bin')).write_bytes(data)
-    destination.write_bytes(struct.pack('<4sII',b'HFF1',n,len(ids))+record.tobytes())
+    destination.write_bytes(struct.pack('<4sII',b'HFF2',n,len(ids))+record.tobytes())
     print(destination,len(ids),'head vertices',destination.stat().st_size,'bytes')
 
 

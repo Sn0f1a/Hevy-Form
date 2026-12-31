@@ -177,3 +177,7 @@ Fortsätt på EXTRA HIGH med det visuella valet för A och därefter B i labbet.
 ### Reviderad 2.1 · A, justerad käke och större avstånd mellan ansiktsdragen
 
 Efter b9909a9 ersattes Minimal i labbet av Soft med synliga ansiktsdrag. Ny profil i tools/anatomy-next/variants.py, synkroniserad skuggning i public/anatomy-lab/viewer.js, ny faces.bin och uppdaterad väljare, review.py och tests/anatomy-lab.test.mjs. Se docs/ANATOMY_REBUILD.md. Grundkroppen och Realistic oförändrade. Sculpted visas först. Nästa moment på EXTRA HIGH följer ovanstående plan för A och B.
+
+### Reviderad 2.1 · A, kindben och undersida av hakan
+
+Efter 5f90137 granskades OpenStax 7.2 och 11.3 för okbåge, underkäke och munbotten. Justerat ytan i tools/anatomy-next/variants.py, public/anatomy-lab/faces.bin, viewer.js och tests/anatomy-lab.test.mjs. Endast ansikte och främre övergången vid översta halsen ändras. Se docs/ANATOMY_REBUILD.md för HFF2 och kontrollmått. Bibehåll den sparade kroppsformen 5750aab. A avser statisk form. Rörelse i hals och axlar ska provas i B. Fortsätt enligt plan på EXTRA HIGH.

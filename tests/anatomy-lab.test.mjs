@@ -95,18 +95,23 @@ test('Sculpted and Soft are independent head-only keys on the approved body',asy
   assert.equal(createHash('sha256').update(file).digest('hex'),
     'aefa9418f9da364872fa7ae680b8b51304cd10409c72913307f974adc37d130c');
   const keys=read('public/anatomy-lab/faces.bin');
-  assert.equal(keys.subarray(0,4).toString(),'HFF1');
+  assert.equal(keys.subarray(0,4).toString(),'HFF2');
   assert.equal(keys.readUInt32LE(4),n);
-  assert.equal(keys.length,12+12*keys.readUInt32LE(8));
+  assert.equal(keys.length,12+16*keys.readUInt32LE(8));
   assert.ok(keys.length+file.length<1400000);
   const seen=new Set(), different=[0,0,0];
-  for(let i=12;i<keys.length;i+=12){
+  for(let i=12;i<keys.length;i+=16){
     const id=keys.readUInt16LE(i);
     assert.ok(!seen.has(id));
     seen.add(id);
     const [x,y,z]=xyz[id];
-    assert.ok(y>1568 && y<1742 && Math.abs(x)<100);
-    const projected=[keys.readInt16LE(i+4)/16,keys.readInt16LE(i+8)/16,z];
+    assert.ok(y>1525 && y<1742 && Math.abs(x)<100);
+    if(y<=1568)assert.ok(Math.abs(x)<65 && z>2,'below chin, only the front of the upper neck can move');
+    for(const offset of [2,8]){
+      const dy=keys.readInt16LE(i+offset+2)/16-y;
+      if(dy)assert.ok(y<1591 && Math.abs(x)<64 && z>8 && z<104 && dy>0 && dy<15);
+    }
+    const projected=[keys.readInt16LE(i+6)/16,keys.readInt16LE(i+12)/16,z];
     for(const j of [0,1,2]){
       if(Math.abs(projected[j]-projected[(j+1)%3])>1)different[j]++;
     }

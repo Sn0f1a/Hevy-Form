@@ -140,3 +140,7 @@ Låt en liten separat fil lagra de två alternativa ytorna. Visa Sculpted först
 ### Efter jämförelsen av b9909a9
 
 Ersätt Minimal i väljaren med Soft utifrån användarens återkoppling om den ansiktslösa varianten. Ge både Sculpted och Soft en tydligare käkvinkel, mer avstånd mellan ansiktsdragen och synliga vilande ögonlock. Bevara Realistic som tidigare granskat jämförelsealternativ. Ändra ingen annan del av 5750aab.
+
+### Undersidan av käken
+
+Efter 5f90137 bad användaren uttryckligen om mindre volym under hakan och tydligare kindben. Tillåt en avgränsad förflyttning i höjd och djup överst på halsens framsida. HFF2 lagrar tre koordinater. Grundfil, armar, bål, axlar och ben är fortsatt låsta. Bevara äldre form via Git.

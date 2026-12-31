@@ -16,15 +16,16 @@ async function loadSurface(){
   mesh.setIndex(new THREE.BufferAttribute(new Uint16Array(data,12+6*vertices,3*faces),1));
   mesh.setAttribute('occlusion',new THREE.BufferAttribute(new Uint8Array(data,12+6*(vertices+faces),vertices),1,true));
   const keys=new DataView(variants),count=keys.getUint32(8,true);
-  if(keys.getUint32(0)!==0x48464631 || keys.getUint32(4,true)!==vertices || variants.byteLength!==12+12*count)throw Error('Invalid shape keys');
+  if(keys.getUint32(0)!==0x48464632 || keys.getUint32(4,true)!==vertices || variants.byteLength!==12+16*count)throw Error('Invalid shape keys');
   const source=new Int16Array(data,12,3*vertices);
   const baseShade=mesh.attributes.occlusion.array.slice();
   // Filter sub-millimetre quantisation noise on the densely sampled facial
   // surface only. Do not blur across UV space or change the vertex positions.
   const neighbors=new Map();
-  for(let i=12;i<variants.byteLength;i+=12){
+  for(let i=12;i<variants.byteLength;i+=16){
     const id=keys.getUint16(i,true);
-    if(id>=vertices||xyz[3*id+1]<=1568)throw Error('Shape extends outside the head');
+    const [x,y,z]=xyz.subarray(3*id,3*id+3);
+    if(id>=vertices||y<=1525||(y<=1568&&(Math.abs(x)>=65||z<=2)))throw Error('Invalid jaw region');
     neighbors.set(id,[]);
   }
   const triangles=mesh.index.array;
@@ -52,11 +53,12 @@ async function loadSurface(){
   }
   function applyFace(style){
     // Set absolute positions from the packed keys. Never accumulate deltas.
-    for(let i=12;i<variants.byteLength;i+=12){
-      const id=keys.getUint16(i,true), k=3*id, pos=i+2+style*4;
+    for(let i=12;i<variants.byteLength;i+=16){
+      const id=keys.getUint16(i,true), k=3*id, pos=i+2+style*6;
       xyz[k]=style===2?source[k]/16:keys.getInt16(pos,true)/16;
-      xyz[k+2]=style===2?source[k+2]/16:keys.getInt16(pos+2,true)/16;
-      mesh.attributes.occlusion.array[id]=style===2?baseShade[id]:keys.getUint8(i+10+style);
+      xyz[k+1]=style===2?source[k+1]/16:keys.getInt16(pos+2,true)/16;
+      xyz[k+2]=style===2?source[k+2]/16:keys.getInt16(pos+4,true)/16;
+      mesh.attributes.occlusion.array[id]=style===2?baseShade[id]:keys.getUint8(i+14+style);
     }
     mesh.attributes.position.needsUpdate=mesh.attributes.occlusion.needsUpdate=true;
     mesh.computeVertexNormals();

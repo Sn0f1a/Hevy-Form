@@ -56,9 +56,15 @@ Användaren vill behålla nuvarande kroppsform. Grundfilens SHA-256 är aefa9418
 - **Soft** har något mjukare kindparti, vilande ögonlock, näsa och läppar. Efter granskning av b9909a9 ersätter detta den ansiktslösa Minimal i väljaren. Minimal ligger kvar i Git.
 - **Realistic** visar den föregående formen med iris och pupill som jämförelse.
 
-Alla tre har samma grundkropp, ljus, avstånd, triangelindex och koordinatsystem. HFF1 lägger till 92 244 byte för 7 686 punkter i huvudet. Filen innehåller signatur, punktantal i grundytan och antal poster som uint32. Varje post är ett uint16-index, två par X och Z som int16 och två lokala skuggvärden som uint8. Absoluta positioner gör upprepade växlingar oberoende av ordningen. Kameran stannar vid samma vinkel. Endast punkter över 1 568 mm berörs. Filernas totala storlek är 1 127 903 byte. Den separata visaren hämtar ingen träningsdata.
+Alla tre har samma grundkropp, ljus, avstånd, triangelindex och koordinatsystem. HFF2 lägger till 129 756 byte för 8 109 punkter i huvudet och övergången till halsen. Filen innehåller signatur, punktantal i grundytan och antal poster som uint32. Varje post är ett uint16-index, två uppsättningar X, Y och Z som int16 och två lokala skuggvärden som uint8. Absoluta positioner gör upprepade växlingar oberoende av ordningen. Kameran stannar vid samma vinkel. Endast punkter över 1 525 mm berörs. Under 1 568 mm ingår enbart främre delen vid käkens undersida. Filernas totala storlek är 1 165 415 byte. Den separata visaren hämtar ingen träningsdata.
 
-Båda nya varianterna markerar underkäkens vinkel och linjen fram till hakan. En mjuk övergång under käken behåller anslutningen mot halsen. Ögonen placerades ungefär 3,6 mm högre och mungipan ungefär 3 mm lägre i ansiktsprofilen. Horisontellt ges mer utrymme kring näsryggen. Det är visuella justeringar enligt återkopplingen. Skillnaden i position är exakt noll nedanför 1 568 mm när respektive provyta jämförs med 5750aab.
+Båda nya varianterna markerar underkäkens vinkel och linjen fram till hakan. En mjuk övergång under käken behåller anslutningen mot halsen. Ögonen placerades ungefär 3,6 mm högre och mungipan ungefär 3 mm lägre i ansiktsprofilen. Horisontellt ges mer utrymme kring näsryggen. Det är visuella justeringar enligt återkopplingen. I 5f90137 var skillnaden i position exakt noll nedanför 1 568 mm. Den efterföljande begäran om mindre fyllighet under hakan omfattar också den närmaste delen av halsen.
+
+### Kindben och övergång mellan haka och hals
+
+Ny granskning av illustrationerna i OpenStax [7.2](https://openstax.org/books/anatomy-and-physiology-2e/pages/7-2-the-skull) med kraniet från sidan, underkäken samt tungbenet. [11.3](https://openstax.org/books/anatomy-and-physiology-2e/pages/11-3-axial-muscles-of-the-head-neck-and-back) visar ansiktets ytliga muskler, tuggmusklerna och strukturerna ovanför tungbenet. Följ okbågen från ögonhålans yttre kant mot tinningbenet och låt massetern fylla ut över käkvinkeln. Lägg en mjuk övergång under okbenet. Mellan hakan och halsen finns munbotten, bland annat mylohyoideus och digastricus. Bevara den kontinuerliga ytan och flytta den lokalt uppåt och bakåt. Dessa källor motiverar läget och riktningen. Förskjutningarna är val för modellens silhuett, inga medicinska normvärden.
+
+Vid jämförelse mot 5750aab lyfts den främre ytan under hakan maximalt 13,81 mm i Sculpted och 11,81 mm i Soft. Som mest dras den bakåt 12,44 respektive 10,44 mm. Förskjutning under 1 525 mm är exakt noll. Realistic visar fortfarande den äldre jämförelseformen.
 
 ### Reproduktion
 

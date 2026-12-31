@@ -935,3 +935,7 @@ Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdater
 ### Reviderad käklinje och ansiktsproportioner
 
 - [x] Ett nytt prov per huvud. Manus tools/motion-audit/study.mjs rapporterar 0 korsningar i 17 364 kandidatpar för Sculpted och 0 i 17 564 för Soft. Varken kontrollpunkter eller materialdata under huvudet ingår i de 7 686 nyckelposterna. Minsta berörda höjd 1 569,25 mm. Kroppens SHA-256 är oförändrad från 5750aab.
+
+### Kindben och hakprofil efter 5f90137
+
+- [x] Inga träffar i 17 372 respektive 17 545 kandidatpar för Sculpted och Soft i vila. HFF2 avgränsar samtliga 8 109 poster till huvudet och översta delen av halsen. Kontroll av nyckelfil, basfil och nedre gräns finns i tests/anatomy-lab.test.mjs. Lägsta berörda höjd är 1 526,3125 mm. Basfilens hash är orörd.
