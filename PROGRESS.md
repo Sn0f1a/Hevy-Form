@@ -181,3 +181,9 @@ Efter b9909a9 ersattes Minimal i labbet av Soft med synliga ansiktsdrag. Ny prof
 ### Reviderad 2.1 · A, kindben och undersida av hakan
 
 Efter 5f90137 granskades OpenStax 7.2 och 11.3 för okbåge, underkäke och munbotten. Justerat ytan i tools/anatomy-next/variants.py, public/anatomy-lab/faces.bin, viewer.js och tests/anatomy-lab.test.mjs. Endast ansikte och främre övergången vid översta halsen ändras. Se docs/ANATOMY_REBUILD.md för HFF2 och kontrollmått. Bibehåll den sparade kroppsformen 5750aab. A avser statisk form. Rörelse i hals och axlar ska provas i B. Fortsätt enligt plan på EXTRA HIGH.
+
+### Reviderad 2.1 · B, första rörelseprovet efter 92881df
+
+På feature/anatomy-rebuild har public/anatomy-lab/index.html, viewer.js och nya motion.js en fristående spelare för huvudrotation, nackböjning, armbågsböjning och underarmsrotation. Sparat tekniskt underlag i docs/ANATOMY_REBUILD.md. Nya tester i tests/anatomy-motion.test.mjs och tools/motion-audit/lab.mjs med lab-overlap.mjs. Uppdaterat tools/anatomy-next/review.py och lagt till motion_review.py för att kontrollera både inbäddade filer och HTTP. Verifierat 128 kodtester och 264 rörelseprov enligt QA_CHECKLIST.md. Kroppsfilen är oförändrad från 5750aab och ansiktena från 92881df. Den ordinarie appen är orörd.
+
+Vid återstart, kontrollera Git och Vercel och fortsätt B i labbet på EXTRA HIGH. Börja med nyckelben, skulderblad och lokal överarmsrotation vid armlyft. Behåll mätningarna för armarna och lägg till tester för armhålor och räckvidd mot en stång. Visuellt slutval för A och resten av B–F kvarstår.

@@ -939,3 +939,10 @@ Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdater
 ### Kindben och hakprofil efter 5f90137
 
 - [x] Inga träffar i 17 372 respektive 17 545 kandidatpar för Sculpted och Soft i vila. HFF2 avgränsar samtliga 8 109 poster till huvudet och översta delen av halsen. Kontroll av nyckelfil, basfil och nedre gräns finns i tests/anatomy-lab.test.mjs. Lägsta berörda höjd är 1 526,3125 mm. Basfilens hash är orörd.
+
+### Reviderad 2.1 · B, hals och armar i Anatomy Lab
+
+- [x] 128 av 128 Node-tester. Nya kontroller för återgång utan drift, återställning, fasta avstånd över kraniet, konstanta benlängder i mätmodellen samt vänster och höger hands yta och tumriktning.
+- [x] 264 prov i tools/motion-audit/lab.mjs med LAB_STEPS=32. Totalt 1 299 133 kandidatpar, 11 biblioteksutslag med positiv separationslucka, 0 bekräftade genomskärningar. Kantomfång relativt vila 0,489–2,051 vid vridning av huvudet, 0,682–1,487 vid nickning, 0,308–1,716 vid armbågsböjning och 0,501–1,591 vid vridning av underarmen. Granska fortsatt veck och lokal töjning i kombinerade rörelser.
+- [x] Chromium med SwiftShader. 29 skärmbilder i emulerad touchvy 390 × 844 samt 844 × 390 och skrivbordsvy 1 240 × 880. HTML inbäddad via set_content på mobil med noll HTTP-anrop. Lokal HTTP på dator med sju anrop. Kontrollerat ansiktsbyte under paus, reglage, start, stopp, följkamera, återställning, minskad rörelse och att sidan ryms i vyn. Inga JS- eller konsolfel. Fyra hela rörelsecykler sparade från WebGL-vyn i 320 bildrutor.
+- [ ] Kvar för denna yta är bland annat fysisk mobil, skulderblad, överarmsrotation, handled, grepp, underkropp, belastade positioner, muskelmarkeringar och alla övningar med redskap. Inga autentiserade integrationer eller användardata ingick i provet.

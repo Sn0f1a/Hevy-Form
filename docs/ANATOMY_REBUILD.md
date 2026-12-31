@@ -82,3 +82,31 @@ python3 tools/anatomy-next/review.py /tmp/hform-review
 ```
 
 Sista kommandot skapar en fristående HTML med inbäddade filer och tar skärmbilder i Chromium. Lägg till den lokala HTTP-adressen till /anatomy-lab/ som andra argument för att prova webbservern på dator och inbäddningen på mobil. Använd /anatomy-lab/#face för att öppna huvudvyn direkt. Filen innehåller hela Three.js med dess licenstext.
+
+## B · Första rörelseprovet för hals och armar
+
+Öppna `/anatomy-lab/#motion`, `#nod`, `#bend` eller `#roll` i labbet. Motion öppnar en separat spelare med paus, tidsreglage och vinkel. Välj Hand för att följa handflatan. Ansiktsbyte behåller tiden i rörelsen. Återställ tar tillbaka hela kroppen i vila. Minskad rörelse stoppar automatisk start. Ett dolt fönster pausar spelaren.
+
+### Anatomiska utgångspunkter
+
+- OpenStax [9.6](https://openstax.org/books/anatomy-and-physiology-2e/pages/9-6-anatomy-of-selected-synovial-joints) beskriver skillnaden mellan nickning mot atlas och rotation mellan atlas och axis, armbågens gångjärn samt strålbenets ringband. [9.5](https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements) visar hur strålbenet korsar armbågsbenet vid pronation.
+- [CDC, Joint Range of Motion Study](https://archive.cdc.gov/www_cdc_gov/ncbddd/jointrom/index.html) redovisar för åldrarna 20–44 år medelvärden för armbågsflexion 150,0° respektive 144,6°, pronation 82,0° respektive 76,9° och supination 90,6° respektive 85,0° för kvinnor respektive män. Referensvärdena gäller gruppmedel. De används enbart för att bedöma storleksordning. Labbet mäter varken en individs rörlighet eller risken för skada.
+- Vinklar, axellägen och vävnadens fördelning är justerbara val för HFA2. I synnerhet räknas armbågens vinkel från den lätt böjda viloposen. Den kan inte direkt jämföras med studiens kliniska mätning från anatomiskt nolläge.
+
+### Beräkning och begränsningar
+
+`motion.js` räknar från oförändrad viloyta i millimeter vid varje bildruta. Positiv Z pekar framåt. Materialet avläses i vilokoordinater så att detaljer i ansiktet följer huden. Huvudet vrids upp till 55° åt varje håll. Vid nickning fördelas 25° bakåt till 30° framåt över två rotationscentrum på halsen. Inverkan avtar mot axlarna. Det är en förenkling av halsryggen.
+
+Lokal armbågsaxel för båda sidor, 0–122° från vila. På insidan begränsas rotationen vid vecket med olika avstånd längs överarm och underarm. Det tog bort de genomskärningar som syntes nära maximal böjning i det första provet. Underarmsprovet lägger till 80° armbågsböjning och vrider ±75° från ett neutralt grepp. Tummens utgångsläge kräver 31° kompensation i denna modell. Vridningen ökar mot handen längs en axel från strålbenets övre del till armbågsbenets nedre del. Handen följer med som en enhet. Benens mätpunkter är geometriska hjälpmedel. Fingerleder, grepp, skuldror och kombinerade rörelser med belastning återstår.
+
+### Kontroll
+
+Kör `npm ci --prefix tools/motion-audit` om verktygens beroenden saknas. Kör följande från projektroten med lokal HTTP-server för public på port 8091.
+
+```sh
+node --test tests/*.test.mjs
+LAB_STEPS=32 node tools/motion-audit/lab.mjs > /tmp/hform-motion.jsonl
+python3 tools/anatomy-next/motion_review.py /tmp/hform-motion http://127.0.0.1:8091/anatomy-lab/
+```
+
+Varje rörelse går tillbaka samma väg. Verktyget tar 33 prov från ena ytterläget till det andra när LAB_STEPS är 32. För halsen ingår alla tre ansikten, för armarna den gemensamma kroppen med Sculpted. Verktyget söker överlappande omslutande lådor för triangelpar utan gemensamt hörn där minst en triangel är i den rörliga regionen. Kandidaterna prövas både med three-mesh-bvh och med separerande axlar i lab-overlap.mjs. En positiv lucka större än 10⁻⁸ mm längs en enda axel räcker för att skilja ytorna. Inbyggda kontrollfall omfattar bland annat överlapp, punktkontakt och separerade koplanära trianglar. Kanter under 0,25 eller över 2,5 gånger vilolängden flaggas för granskning. Det är tekniska varningsgränser. En godkänd körning utesluter varken fel mellan stickprov eller orealistisk deformation.

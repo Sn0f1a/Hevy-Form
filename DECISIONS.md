@@ -144,3 +144,7 @@ Ersätt Minimal i väljaren med Soft utifrån användarens återkoppling om den 
 ### Undersidan av käken
 
 Efter 5f90137 bad användaren uttryckligen om mindre volym under hakan och tydligare kindben. Tillåt en avgränsad förflyttning i höjd och djup överst på halsens framsida. HFF2 lagrar tre koordinater. Grundfil, armar, bål, axlar och ben är fortsatt låsta. Bevara äldre form via Git.
+
+### Separat spelare för de första lederna
+
+Behåll ett oföränderligt viloläge för varje ansikte. Räkna om från det läget vid vinkelförändring för att undvika att fel byggs på när användaren drar reglaget eller byter ansikte. Låt materialet följa viloytans koordinater. Mät strålben och armbågsben var för sig. Granska misstänkta triangelskärningar med separerande axlar eftersom bibliotekets test gav träffar på ytor med positiv lucka. Begränsa de första rörelseproven till labbet tills grepp, skuldror, belastning och hela kedjor har verifierats.

@@ -12,7 +12,13 @@ async function loadSurface(){
   if(header.getUint32(0)!==0x48464132 || data.byteLength!==12+7*vertices+6*faces)throw Error('Invalid model');
   const xyz=Float32Array.from(new Int16Array(data,12,3*vertices),v=>v/16);
   const mesh=new THREE.BufferGeometry();
-  mesh.setAttribute('position',new THREE.BufferAttribute(xyz,3));
+  // Shader landmarks stay in bind space. Never write a pose into the
+  // source coordinates used for the next frame, head swap or reset.
+  const posed=xyz.slice();
+  mesh.setAttribute('rest',new THREE.BufferAttribute(xyz,3));
+  mesh.setAttribute('position',new THREE.BufferAttribute(posed,3).setUsage(THREE.DynamicDrawUsage));
+  let rig;
+  const restingNormals=new Float32Array(xyz.length);
   mesh.setIndex(new THREE.BufferAttribute(new Uint16Array(data,12+6*vertices,3*faces),1));
   mesh.setAttribute('occlusion',new THREE.BufferAttribute(new Uint8Array(data,12+6*(vertices+faces),vertices),1,true));
   const keys=new DataView(variants),count=keys.getUint32(8,true);
@@ -60,23 +66,50 @@ async function loadSurface(){
       xyz[k+2]=style===2?source[k+2]/16:keys.getInt16(pos+4,true)/16;
       mesh.attributes.occlusion.array[id]=style===2?baseShade[id]:keys.getUint8(i+14+style);
     }
-    mesh.attributes.position.needsUpdate=mesh.attributes.occlusion.needsUpdate=true;
+    rig=null;
+    posed.set(xyz);
+    mesh.attributes.rest.needsUpdate=mesh.attributes.occlusion.needsUpdate=true;
+    mesh.attributes.position.needsUpdate=true;
     mesh.computeVertexNormals();
     if(style!==2)softenNormals(style===0?1:4);
+    restingNormals.set(mesh.attributes.normal.array);
     mesh.computeBoundingSphere();
   }
-  return {mesh,applyFace};
+  function deform(pose){
+    if(pose){
+      rig??=AnatomyMotion.build(xyz);
+      rig.apply(posed,pose);
+    }else posed.set(xyz);
+    mesh.attributes.position.needsUpdate=true;
+    const normal=mesh.attributes.normal;
+    if(!pose){normal.array.set(restingNormals);normal.needsUpdate=true;return}
+    mesh.computeVertexNormals();
+    // Rotate the already filtered normals on the rigid cranium. Keep the
+    // freshly calculated geometry normals where the neck actually deforms.
+    const nod=pose.nod*Math.PI/180,turn=pose.turn*Math.PI/180;
+    const c=Math.cos(turn),s=Math.sin(turn),cf=Math.cos(nod),sf=Math.sin(nod);
+    for(const id of neighbors.keys()){
+      const k=id*3;
+      if(xyz[k+1]<1568)continue;
+      const x=restingNormals[k],y=restingNormals[k+1],z=restingNormals[k+2];
+      const depth=z*c-x*s;
+      normal.array[k]=x*c+z*s;
+      normal.array[k+1]=cf*y-sf*depth;
+      normal.array[k+2]=sf*y+cf*depth;
+    }
+  }
+  return {mesh,applyFace,deform};
 }
 
 function graphite(){
   return new THREE.ShaderMaterial({
     uniforms:{faceStyle:{value:0}},
     vertexShader:`
-      attribute float occlusion;
+      attribute float occlusion; attribute vec3 rest;
       varying vec3 vN, bind; varying float ambient;
       void main(){
         vN=normalMatrix*normal;
-        bind=position;
+        bind=rest;
         ambient=occlusion;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
@@ -162,16 +195,19 @@ function graphite(){
   });
 }
 
-function start({mesh:geometry,applyFace}){
+function start({mesh:geometry,applyFace,deform}){
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
   const canvas=renderer.domElement;
   const scene=new THREE.Scene(), camera=new THREE.OrthographicCamera(-1,1,1,-1,1,8000);
   const material=graphite();
-  scene.add(new THREE.Mesh(geometry,material));
+  const model=new THREE.Mesh(geometry,material);
+  model.frustumCulled=false;
+  scene.add(model);
   frame.append(canvas);
   const presets=[
     [0,900,0,2000,1180],[0,1666,24,338,274],[0,1255,0,700,765],
-    [393,875,38,307,250],[0,506,0,1115,520],[143,71,40,360,346]
+    [393,875,38,307,250],[0,506,0,1115,520],[143,71,40,360,346],
+    [295,1155,140,920,730],[303,1160,210,505,595]
   ];
   const angles=[0,Math.PI/4,Math.PI/2,Math.PI];
   const sections=[...document.querySelectorAll('nav button')], views=[...document.querySelectorAll('.angles button')];
@@ -187,7 +223,11 @@ function start({mesh:geometry,applyFace}){
       if(t<1)raf=requestAnimationFrame(render);
       else tween=null;
     }
-    const {x,y,z,height,width,angle:a,pitch:b}=current;
+    drawPose(now);
+    let {x,y,z,height,width,angle:a,pitch:b}=current;
+    if(focus===3&&!panel.hidden){
+      [x,y,z]=AnatomyMotion.landmarks(sample(select.value,phase)).palm;
+    }
     const aspect=frame.clientWidth/Math.max(frame.clientHeight,1);
     const h=Math.max(height,width/aspect)*.5;
     Object.assign(camera,{top:h,bottom:-h,left:-h*aspect,right:h*aspect});
@@ -197,7 +237,8 @@ function start({mesh:geometry,applyFace}){
     renderer.render(scene,camera);
   }
   function update(animate=false){
-    const [x,y,z,h,w]=presets[focus], to={x,y,z,height:h/zoom,width:w/zoom,angle,pitch};
+    const movingHead=focus===1&&!panel.hidden;
+    const [x,y,z,h,w]=movingHead?[0,1638,20,431,382]:presets[focus], to={x,y,z,height:h/zoom,width:w/zoom,angle,pitch};
     tween=null;
     if(animate&&!motion.matches){
       const from={...current};
@@ -217,6 +258,11 @@ function start({mesh:geometry,applyFace}){
   }
   new ResizeObserver(resize).observe(frame);
   function choose(i){
+    if(!panel.hidden&&i>0){
+      const neck=['turn','nod'].includes(select.value);
+      if((i===1&&!neck)||(i===3&&neck))setMovement(i===1?'turn':'roll',playing);
+      else if(i!==1&&i!==3)closePanel();
+    }
     focus=i;zoom=1;
     pitch=i===5?.55:0;
     update(true);
@@ -226,7 +272,76 @@ function start({mesh:geometry,applyFace}){
     pinned=i;angle=angles[i];pitch=0;update(true);
   });
   const button=id=>document.getElementById(id);
-  button('reset').onclick=()=>{angle=pinned=0;choose(0)};
+  const panel=button('controls'),toggle=button('motion'),play=button('play');
+  const select=button('movement'),scrub=button('scrub'),readout=button('readout');
+  const {modes,sample}=AnatomyMotion;
+  for(const [id,mode] of Object.entries(modes))select.add(new Option(mode.label,id));
+  let phase=.25,playing=false,previousTime=null,poseDirty=false;
+  function setPlayback(active){
+    playing=active;
+    previousTime=null;
+    play.setAttribute('aria-pressed',String(active));
+    play.setAttribute('aria-label',active?'Pause motion':'Play motion');
+    if(playing&&!raf)raf=requestAnimationFrame(render);
+  }
+  function drawPose(now){
+    if(playing){
+      if(previousTime!==null){
+        const dt=Math.max(0,now-previousTime)/1000;
+        phase=(phase+Math.min(dt,.1)/modes[select.value].seconds)%1;
+      }
+      previousTime=now;
+      poseDirty=true;
+      if(!raf)raf=requestAnimationFrame(render);
+    }
+    if(!poseDirty)return;
+    poseDirty=false;
+    const pose=panel.hidden?null:sample(select.value,phase);
+    deform(pose);
+    if(!pose)return;
+    const amount=Math.round(Math.abs(pose.angle)),negative=pose.angle<0;
+    const labels={turn:negative?'Right':'Left',nod:negative?'Extend':'Flex',
+      roll:negative?'Supinate':'Pronate',bend:'From rest'};
+    readout.textContent=(amount?labels[pose.name]:'Neutral')+' '+amount+'°';
+    scrub.value=Math.round(phase*1000);
+    scrub.setAttribute('aria-valuetext',readout.textContent);
+  }
+  function setMovement(name,autoplay){
+    panel.hidden=false;
+    toggle.setAttribute('aria-expanded','true');
+    select.value=name;
+    phase=name==='bend'?0:.25;
+    poseDirty=true;
+    focus=({turn:1,nod:1,bend:6,roll:7})[name];
+    pinned=({turn:0,nod:2,bend:2,roll:1})[name];
+    pitch=0;angle=angles[pinned];zoom=1;
+    setPlayback(autoplay&&!motion.matches);
+    update();
+  }
+  function closePanel(){
+    setPlayback(false);panel.hidden=true;
+    toggle.setAttribute('aria-expanded','false');
+    poseDirty=true;
+    if(focus>=6)focus=0;
+    update();
+  }
+  select.onchange=()=>setMovement(select.value,playing);
+  toggle.onclick=()=>{
+    if(panel.hidden)setMovement(focus===3?'roll':select.value,true);
+    else closePanel();
+  };
+  play.onclick=()=>setPlayback(!playing);
+  scrub.oninput=()=>{
+    setPlayback(false);phase=Number(scrub.value)/1000;
+    poseDirty=true;
+    if(!raf)raf=requestAnimationFrame(render);
+  };
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)setPlayback(false)});
+  motion.addEventListener('change',()=>{if(motion.matches)setPlayback(false)});
+  button('reset').onclick=()=>{
+    closePanel();
+    angle=pinned=0;choose(0);
+  };
   button('wire').onclick=()=>{
     material.wireframe=!material.wireframe;
     button('wire').setAttribute('aria-pressed',String(material.wireframe));
@@ -264,6 +379,7 @@ function start({mesh:geometry,applyFace}){
   const styles=[...document.querySelectorAll('.styles button')];
   function selectFace(style){
     applyFace(style);
+    poseDirty=!panel.hidden;
     material.uniforms.faceStyle.value=style;
     styles.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===style)));
     update();
@@ -271,6 +387,8 @@ function start({mesh:geometry,applyFace}){
   styles.forEach((b,i)=>b.onclick=()=>selectFace(i));
   selectFace(0);
   if(location.hash==='#face')focus=1;
+  const route=location.hash.slice(1);
+  if(route==='motion'||Object.hasOwn(modes,route))setMovement(route==='motion'?'turn':route,true);
   resize();
   notice.hidden=true;
 }

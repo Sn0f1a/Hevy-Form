@@ -51,3 +51,7 @@ Jämför de två alternativen i /anatomy-lab/#face. Behåll exakt samma kroppsfo
 Senaste alternativ i A är Sculpted och Soft med tydligare käklinje. Den ansiktslösa varianten finns i b9909a9. Använd fortsättningsvis Soft som den mjukare varianten.
 
 Kontrollera fortsättningsvis haka, övre hals och okbåge även i profil med huvudrotation och nackflexion. De nya formvarianterna använder HFF2 och en separat övergång till halsen.
+
+### Reviderad 2.1 · Fortsättning av B
+
+Efter provet för hals, armbåge och underarm i /anatomy-lab/#motion följer skuldergördeln. Kalibrera först nyckelben, skulderbladets bana och överarmsrotation vid ensidigt och dubbelsidigt armlyft. Mät armhålans deformation och avstånd mellan hand och stång vid övergång till häng. Följ upp med handled och grepp, bäcken, ryggrad och ben samt sammansatta ytterlägen enligt docs/ANATOMY_REBUILD.md. Låt befintlig app ligga kvar under granskningen.

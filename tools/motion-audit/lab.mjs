@@ -1,0 +1,125 @@
+// Test the motion solver on the packed surfaces used by the viewer.
+// A complete playback returns over the same poses. Sweep each distinct
+// half-cycle including both ends and the midpoint.
+import {readFileSync} from 'node:fs';
+import {BufferAttribute,BufferGeometry,Matrix4} from 'three';
+import {MeshBVH,ExtendedTriangle} from 'three-mesh-bvh';
+import motion from '../../public/anatomy-lab/motion.js';
+import {overlap} from './lab-overlap.mjs';
+import assert from 'node:assert/strict';
+
+// Controls for the narrow phase. Both flat triangles in the first
+// test have overlapping bounding boxes but a visible diagonal gap.
+function triangle(a,b,c){
+  const tri=new ExtendedTriangle();
+  tri.a.set(...a);tri.b.set(...b);tri.c.set(...c);
+  return tri;
+}
+const floor=triangle([0,0,0],[2,0,0],[0,2,0]);
+assert.equal(overlap(floor,triangle([2,2,0],[2,1,0],[1,2,0])),false);
+assert.equal(overlap(floor,triangle([1,0,0],[2,1,0],[0,1,0])),true);
+assert.equal(overlap(floor,triangle([1,1,0],[2,1,0],[1,2,0])),true);
+assert.equal(overlap(floor,triangle([0,0,1],[2,0,1],[0,2,1])),false);
+assert.equal(overlap(floor,triangle([.5,.5,-1],[1,.5,1],[.5,1,1])),true);
+
+const read=file=>readFileSync(new URL('../../public/anatomy-lab/'+file,import.meta.url));
+const file=read('body.bin'),keys=read('faces.bin');
+const n=file.readUInt32LE(4),f=file.readUInt32LE(8);
+const base=Float32Array.from(new Int16Array(file.buffer,file.byteOffset+12,3*n),p=>p/16);
+const faces=new Uint16Array(file.buffer,file.byteOffset+12+6*n,3*f);
+function shape(style){
+  const pos=base.slice();
+  if(style<2)for(let i=12;i<keys.length;i+=16){
+    const id=keys.readUInt16LE(i);
+    for(let k=0;k<3;k++)pos[3*id+k]=keys.readInt16LE(i+2+6*style+2*k)/16;
+  }
+  return pos;
+}
+
+function check(rest,head){
+  const p=rest.slice(),solver=motion.build(rest),geo=new BufferGeometry();
+  geo.setAttribute('position',new BufferAttribute(p,3));
+  geo.setIndex(Array.from(faces));
+  const tree=new MeshBVH(geo,{maxLeafTris:6});
+  const index=geo.index.array;
+  const a=new ExtendedTriangle(),b=new ExtendedTriangle(),identity=new Matrix4();
+  const active=new Uint8Array(f),boxes=new Float32Array(f*6);
+  const lens=new Float32Array(f*3),stretch=[];
+  const point=(v,k)=>v.set(p[k],p[k+1],p[k+2]);
+  const position=(tri,i)=>{
+    point(tri.a,index[i]*3);point(tri.b,index[i+1]*3);point(tri.c,index[i+2]*3);
+    tri.needsUpdate=true;
+  };
+  const edge=(u,v)=>Math.sqrt((p[u]-p[v])**2+(p[u+1]-p[v+1])**2+(p[u+2]-p[v+2])**2);
+  function refresh(initial){
+    stretch.length=0;
+    for(let k=0;k<f;k++){
+      if(!initial&&!active[k])continue;
+      const i=k*3,u=index[i]*3,v=index[i+1]*3,w=index[i+2]*3;
+      if(initial){
+        const moves=j=>head?p[j+1]>1430:Math.abs(p[j])>210&&p[j+1]>668&&p[j+1]<1286;
+        active[k]=Number(moves(u)||moves(v)||moves(w));
+        lens[i]=edge(u,v);lens[i+1]=edge(v,w);lens[i+2]=edge(w,u);
+      }else{
+        stretch.push(edge(u,v)/lens[i],edge(v,w)/lens[i+1],edge(w,u)/lens[i+2]);
+      }
+      for(let d=0;d<3;d++){
+        boxes[2*i+d]=Math.min(p[u+d],p[v+d],p[w+d]);
+        boxes[2*i+3+d]=Math.max(p[u+d],p[v+d],p[w+d]);
+      }
+    }
+  }
+  refresh(true);
+  return function report(pose){
+    solver.apply(p,pose);
+    assert.ok(p.every(Number.isFinite));
+    tree.refit();refresh(false);
+    let count=0,candidates=0,location,libraryOnly=0,extra=0;
+    tree.bvhcast(tree,identity,{intersectsRanges(l,n,r,m){
+      if(l>r)return false;
+      for(let i=3*l;i<3*(l+n);i+=3){
+        next:for(let j=Math.max(i+3,3*r);j<3*(r+m);j+=3){
+          if(!active[i/3]&&!active[j/3])continue;
+          for(let d=0;d<3;d++)if(boxes[2*i+d]>boxes[2*j+d+3]||boxes[2*j+d]>boxes[2*i+d+3])continue next;
+          for(let u=i;u<i+3;u++)for(let v=j;v<j+3;v++)if(index[u]===index[v])continue next;
+          position(a,i);position(b,j);candidates++;
+          const library=a.intersectsTriangle(b),contact=overlap(a,b);
+          if(library&&!contact)libraryOnly++;
+          if(!library&&contact)extra++;
+          if(contact){
+            if(!count && process.env.LAB_DEBUG)console.error(JSON.stringify({name:pose.name,angle:pose.angle,a:a.points,b:b.points,indices:[...index.slice(i,i+3),...index.slice(j,j+3)]}));
+            if(!count)location=[...rest.slice(index[i]*3,index[i]*3+3)].map(Math.round);
+            count++;
+          }
+        }
+      }
+      return false;
+    }});
+    let min=1,max=1,collapsed=0,expanded=0;
+    for(const ratio of stretch){
+      min=Math.min(min,ratio);max=Math.max(max,ratio);
+      if(ratio<.25)collapsed++;
+      if(ratio>2.5)expanded++;
+    }
+    return {angle:+pose.angle.toFixed(2),candidates,count,libraryOnly,extra,location,min:+min.toFixed(3),max:+max.toFixed(3),collapsed,expanded};
+  };
+}
+
+const steps=Number(process.env.LAB_STEPS||24),labels=['Sculpted','Soft','Realistic'];
+assert(Number.isInteger(steps)&&steps>0&&steps%2===0);
+const names=process.argv.slice(2);
+for(const name of names)assert(Object.hasOwn(motion.modes,name),'Unknown motion '+name);
+for(const name of Object.keys(motion.modes)){
+  if(names.length&&!names.includes(name))continue;
+  const head=name==='turn'||name==='nod';
+  for(let i=0;i<(head?3:1);i++){
+    const run=check(shape(i),head);
+    const results=[];
+    for(let k=0;k<=steps;k++){
+      const report=run(motion.sample(name,k/(2*steps)));
+      if(report.count||report.collapsed||report.expanded)process.exitCode=1;
+      results.push(report);
+    }
+    console.log(JSON.stringify({name,style:labels[i],results}));
+  }
+}

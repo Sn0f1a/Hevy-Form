@@ -13,7 +13,7 @@
 *{box-sizing:border-box}
 :root{color-scheme:dark;--lime:#b5f47a;--line:#ffffff1a;--muted:#a2adb1;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px}
 body{margin:0;background:#090d0f;color:#f5f8f6;overflow:hidden}
-main{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;position:relative;background:radial-gradient(ellipse 52% 66% at 50% 40%,#20292e 0%,#12191d 54%,transparent 100%)}
+main{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;position:relative;background:radial-gradient(ellipse 52% 66% at 50% 40%,#20292e 0%,#12191d 54%,transparent 100%)}
 header,footer,.row{display:flex;align-items:center;gap:14px}
 header,footer{justify-content:space-between;padding:18px clamp(16px,3vw,48px)}
 header{border-bottom:1px solid var(--line);padding-top:max(18px,env(safe-area-inset-top))}
@@ -74,6 +74,47 @@ footer small:last-child{text-align:right}
  header{padding:6px 18px;flex-direction:row}.styles{width:auto}.styles button{min-height:32px}nav button,.tools button,.angles button{min-height:34px}
  nav{gap:0}nav small{display:none}footer{padding:0 14px 6px}
 }
+#motion{border:1px solid #ffffff24;background:#141b1f;justify-self:start;min-height:48px;color:#dae4e6}
+#motion[aria-expanded=true]{border-color:#b5f47a66;color:var(--lime);background:#b5f47a10}
+#motion svg{color:var(--lime)}
+#controls{width:min(580px,94%);margin:0 auto 10px;padding:4px 9px;border-radius:20px;background:#101719f7;border:1px solid #ffffff18}
+#controls[hidden]{display:none}
+#controls .row{justify-content:space-between;gap:12px}
+#controls select{flex:1;background:transparent;border:none;font:inherit;font-weight:600;color:#f4f8f6;cursor:pointer;height:42px}
+#controls select option{background:#151c21}
+#play{padding:0;background:#b5f47a17;color:var(--lime);border-radius:50%;min-height:38px;min-width:38px}
+#play svg{stroke:none;fill:currentColor;width:18px;height:18px}
+#play[aria-pressed=false] .pause,#play[aria-pressed=true] .start{display:none}
+#scrub{flex:1;min-width:0;accent-color:var(--lime);height:34px;margin:0;cursor:ew-resize}
+#readout{color:var(--lime);font:500 12px ui-monospace,monospace;text-align:right;white-space:nowrap;min-width:110px}
+.player{display:flex;align-items:center;gap:12px;width:100%}
+.transport{flex:1;display:flex;align-items:center;gap:10px}
+#controls .measure{display:flex;gap:6px;align-items:center}
+#play:focus-visible,#scrub:focus-visible,select:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+footer{grid-row:4}
+@media(min-width:761px){#controls{padding:7px 16px 7px 9px}#controls .measure{width:181px}}
+@media(max-width:850px){footer{gap:10px}}
+@media(max-width:760px){
+ .player{display:grid;grid-template-columns:1fr auto;gap:0 6px}
+ .transport{grid-column:1/3;grid-row:2}
+ #controls .measure{padding:0 4px;grid-column:1;grid-row:1}
+ #controls{margin-bottom:0;padding:2px 12px 8px}
+ #readout{grid-row:1;grid-column:2;font-size:11px}
+ #controls select{font-size:13px;height:34px}
+ #motion{min-height:44px;padding:0 10px;gap:5px;font-size:13px}
+ #motion svg{width:16px}
+ .angles{flex:1;max-width:340px}
+ .angles button{min-width:0;padding:0 3px;flex:1;font-size:12px}
+}
+@media(max-width:374px){#motion{padding:0 7px}#motion svg{display:none}footer{gap:5px}nav button{padding:0 2vw}}
+@media(max-height:550px) and (orientation:landscape){
+ .player{display:flex;gap:12px}#motion{min-height:36px}
+ #controls{padding:1px 9px;margin-bottom:3px}
+ .stage nav{position:absolute;flex-direction:column;top:50%;transform:translateY(-50%)}
+ .stage nav button{min-height:26px;padding:0 4px}
+ .tools{top:50%;transform:translateY(-50%);bottom:auto;gap:3px}
+ .tools button{min-height:30px}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -105,15 +146,26 @@ footer small:last-child{text-align:right}
   <button id="wire" aria-label="Wireframe" aria-pressed="false" title="Wireframe"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M12 2 3 17h18z"/></svg></button>
  </div>
 </section>
+<section id="controls" aria-label="Joint motion" hidden>
+ <div class="player">
+  <div class="measure"><select id="movement" aria-label="Movement"></select></div>
+  <div class="transport">
+   <button id="play" aria-pressed="false" aria-label="Play motion"><svg viewBox="0 0 20 20"><path class="start" d="M5 2 18 10 5 18Z"/><path class="pause" d="M4 3H8V17H4ZM12 3H16V17H12Z"/></svg></button>
+   <input id="scrub" aria-label="Motion cycle" type="range" min="0" max="1000" value="250">
+  </div>
+  <span id="readout"></span>
+ </div>
+</section>
 <footer>
- <small>Drag to rotate</small>
+ <button id="motion" aria-controls="controls" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M2 12h5l4-9 4 18 3-9h4"/></svg>Motion</button>
  <div class="angles" role="group" aria-label="View angle">
   <button aria-pressed="true">Front</button><button>¾ view</button><button>Side</button><button>Back</button>
  </div>
- <small>Scroll to zoom</small>
+ <small>Drag to rotate</small>
 </footer>
 </main>
 <script src="../three43.js"></script>
+<script src="motion.js"></script>
 <script src="viewer.js"></script>
 </body>
 </html>
