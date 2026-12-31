@@ -1,0 +1,431 @@
+{
+  "groups": [
+    "Chest",
+    "Shoulders",
+    "Biceps",
+    "Triceps",
+    "Forearms",
+    "Abs",
+    "Obliques",
+    "Upper back",
+    "Lats",
+    "Lower back",
+    "Glutes",
+    "Quads",
+    "Hamstrings",
+    "Calves",
+    "Adductors",
+    "Shins",
+    "Hip flexors",
+    "Chest wall",
+    "Hip abductors"
+  ],
+  "muscles": [
+    {
+      "id": 0,
+      "group": 0,
+      "label": "Upper chest",
+      "latin": "Clavicular pectoralis major",
+      "deep": false
+    },
+    {
+      "id": 1,
+      "group": 0,
+      "label": "Mid / lower chest",
+      "latin": "Sternocostal pectoralis major",
+      "deep": false
+    },
+    {
+      "id": 2,
+      "group": 1,
+      "label": "Front delt",
+      "latin": "Anterior deltoid",
+      "deep": false
+    },
+    {
+      "id": 3,
+      "group": 1,
+      "label": "Side delt",
+      "latin": "Lateral deltoid",
+      "deep": false
+    },
+    {
+      "id": 4,
+      "group": 1,
+      "label": "Rear delt",
+      "latin": "Posterior deltoid",
+      "deep": false
+    },
+    {
+      "id": 5,
+      "group": 2,
+      "label": "Biceps long head",
+      "latin": "Biceps brachii · long head",
+      "deep": false
+    },
+    {
+      "id": 6,
+      "group": 2,
+      "label": "Biceps short head",
+      "latin": "Biceps brachii · short head",
+      "deep": false
+    },
+    {
+      "id": 7,
+      "group": 2,
+      "label": "Brachialis",
+      "latin": "Brachialis",
+      "deep": true
+    },
+    {
+      "id": 8,
+      "group": 3,
+      "label": "Triceps long head",
+      "latin": "Triceps brachii · long head",
+      "deep": false
+    },
+    {
+      "id": 9,
+      "group": 3,
+      "label": "Triceps lateral head",
+      "latin": "Triceps brachii · lateral head",
+      "deep": false
+    },
+    {
+      "id": 10,
+      "group": 3,
+      "label": "Triceps medial head",
+      "latin": "Triceps brachii · medial head",
+      "deep": true
+    },
+    {
+      "id": 11,
+      "group": 4,
+      "label": "Forearm flexors",
+      "latin": "Wrist and finger flexors",
+      "deep": false
+    },
+    {
+      "id": 12,
+      "group": 4,
+      "label": "Forearm extensors",
+      "latin": "Wrist and finger extensors",
+      "deep": false
+    },
+    {
+      "id": 13,
+      "group": 4,
+      "label": "Brachioradialis",
+      "latin": "Brachioradialis",
+      "deep": false
+    },
+    {
+      "id": 14,
+      "group": 5,
+      "label": "Rectus abdominis",
+      "latin": "Rectus abdominis",
+      "deep": false
+    },
+    {
+      "id": 15,
+      "group": 6,
+      "label": "External oblique",
+      "latin": "External oblique",
+      "deep": false
+    },
+    {
+      "id": 16,
+      "group": 6,
+      "label": "Internal oblique",
+      "latin": "Internal oblique",
+      "deep": true
+    },
+    {
+      "id": 17,
+      "group": 6,
+      "label": "Transversus abdominis",
+      "latin": "Transversus abdominis",
+      "deep": true
+    },
+    {
+      "id": 18,
+      "group": 7,
+      "label": "Upper traps",
+      "latin": "Upper trapezius",
+      "deep": false
+    },
+    {
+      "id": 19,
+      "group": 7,
+      "label": "Mid traps",
+      "latin": "Middle trapezius",
+      "deep": false
+    },
+    {
+      "id": 20,
+      "group": 7,
+      "label": "Lower traps",
+      "latin": "Lower trapezius",
+      "deep": false
+    },
+    {
+      "id": 21,
+      "group": 7,
+      "label": "Rhomboid major",
+      "latin": "Rhomboid major",
+      "deep": true
+    },
+    {
+      "id": 22,
+      "group": 7,
+      "label": "Infraspinatus",
+      "latin": "Infraspinatus",
+      "deep": false
+    },
+    {
+      "id": 23,
+      "group": 7,
+      "label": "Teres major",
+      "latin": "Teres major",
+      "deep": false
+    },
+    {
+      "id": 24,
+      "group": 8,
+      "label": "Lats",
+      "latin": "Latissimus dorsi",
+      "deep": false
+    },
+    {
+      "id": 25,
+      "group": 9,
+      "label": "Spinal erectors",
+      "latin": "Erector spinae",
+      "deep": false
+    },
+    {
+      "id": 26,
+      "group": 10,
+      "label": "Gluteus maximus",
+      "latin": "Gluteus maximus",
+      "deep": false
+    },
+    {
+      "id": 27,
+      "group": 10,
+      "label": "Gluteus medius",
+      "latin": "Gluteus medius",
+      "deep": false
+    },
+    {
+      "id": 28,
+      "group": 10,
+      "label": "Gluteus minimus",
+      "latin": "Gluteus minimus",
+      "deep": true
+    },
+    {
+      "id": 29,
+      "group": 11,
+      "label": "Rectus femoris",
+      "latin": "Rectus femoris",
+      "deep": false
+    },
+    {
+      "id": 30,
+      "group": 11,
+      "label": "Vastus lateralis",
+      "latin": "Vastus lateralis",
+      "deep": false
+    },
+    {
+      "id": 31,
+      "group": 11,
+      "label": "Vastus medialis",
+      "latin": "Vastus medialis",
+      "deep": false
+    },
+    {
+      "id": 32,
+      "group": 11,
+      "label": "Vastus intermedius",
+      "latin": "Vastus intermedius",
+      "deep": true
+    },
+    {
+      "id": 33,
+      "group": 12,
+      "label": "Biceps femoris long head",
+      "latin": "Biceps femoris · long head",
+      "deep": false
+    },
+    {
+      "id": 34,
+      "group": 12,
+      "label": "Biceps femoris short head",
+      "latin": "Biceps femoris · short head",
+      "deep": true
+    },
+    {
+      "id": 35,
+      "group": 12,
+      "label": "Semitendinosus",
+      "latin": "Semitendinosus",
+      "deep": false
+    },
+    {
+      "id": 36,
+      "group": 12,
+      "label": "Semimembranosus",
+      "latin": "Semimembranosus",
+      "deep": true
+    },
+    {
+      "id": 37,
+      "group": 13,
+      "label": "Gastrocnemius medial head",
+      "latin": "Gastrocnemius · medial head",
+      "deep": false
+    },
+    {
+      "id": 38,
+      "group": 13,
+      "label": "Gastrocnemius lateral head",
+      "latin": "Gastrocnemius · lateral head",
+      "deep": false
+    },
+    {
+      "id": 39,
+      "group": 13,
+      "label": "Soleus",
+      "latin": "Soleus",
+      "deep": false
+    },
+    {
+      "id": 40,
+      "group": 14,
+      "label": "Adductors",
+      "latin": "Medial thigh · adductor group",
+      "deep": false
+    },
+    {
+      "id": 41,
+      "group": 14,
+      "label": "Gracilis",
+      "latin": "Gracilis",
+      "deep": false
+    },
+    {
+      "id": 42,
+      "group": 15,
+      "label": "Tibialis anterior",
+      "latin": "Tibialis anterior",
+      "deep": false
+    },
+    {
+      "id": 43,
+      "group": 15,
+      "label": "Fibularis group",
+      "latin": "Fibularis muscles",
+      "deep": false
+    },
+    {
+      "id": 44,
+      "group": 17,
+      "label": "Serratus anterior",
+      "latin": "Serratus anterior",
+      "deep": false
+    },
+    {
+      "id": 45,
+      "group": 1,
+      "label": "Supraspinatus",
+      "latin": "Supraspinatus",
+      "deep": true
+    },
+    {
+      "id": 46,
+      "group": 1,
+      "label": "Subscapularis",
+      "latin": "Subscapularis",
+      "deep": true
+    },
+    {
+      "id": 47,
+      "group": 7,
+      "label": "Teres minor",
+      "latin": "Teres minor",
+      "deep": false
+    },
+    {
+      "id": 48,
+      "group": 7,
+      "label": "Rhomboid minor",
+      "latin": "Rhomboid minor",
+      "deep": true
+    },
+    {
+      "id": 49,
+      "group": 0,
+      "label": "Pectoralis minor",
+      "latin": "Pectoralis minor",
+      "deep": true
+    },
+    {
+      "id": 50,
+      "group": 4,
+      "label": "Pronator teres",
+      "latin": "Pronator teres",
+      "deep": false
+    },
+    {
+      "id": 51,
+      "group": 4,
+      "label": "Flexor carpi radialis",
+      "latin": "Flexor carpi radialis",
+      "deep": false
+    },
+    {
+      "id": 52,
+      "group": 4,
+      "label": "Flexor carpi ulnaris",
+      "latin": "Flexor carpi ulnaris",
+      "deep": false
+    },
+    {
+      "id": 53,
+      "group": 4,
+      "label": "Extensor carpi radialis",
+      "latin": "Extensor carpi radialis group",
+      "deep": false
+    },
+    {
+      "id": 54,
+      "group": 4,
+      "label": "Extensor carpi ulnaris",
+      "latin": "Extensor carpi ulnaris",
+      "deep": false
+    },
+    {
+      "id": 55,
+      "group": 16,
+      "label": "Sartorius",
+      "latin": "Sartorius",
+      "deep": false
+    },
+    {
+      "id": 56,
+      "group": 16,
+      "label": "Iliopsoas",
+      "latin": "Iliacus and psoas major",
+      "deep": true
+    },
+    {
+      "id": 57,
+      "group": 18,
+      "label": "Tensor fasciae latae",
+      "latin": "Tensor fasciae latae",
+      "deep": false
+    }
+  ]
+}

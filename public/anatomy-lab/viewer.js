@@ -1,0 +1,206 @@
+'use strict';
+const frame=document.querySelector('#frame'), notice=document.querySelector('#notice');
+
+async function loadSurface(){
+  const response=await fetch('body.bin');
+  if(!response.ok)throw Error('Missing model');
+  const data=await response.arrayBuffer();
+  const header=new DataView(data);
+  const vertices=header.getUint32(4,true), faces=header.getUint32(8,true);
+  if(header.getUint32(0)!==0x48464132 || data.byteLength!==12+7*vertices+6*faces)throw Error('Invalid model');
+  const xyz=Float32Array.from(new Int16Array(data,12,3*vertices),v=>v/16);
+  const mesh=new THREE.BufferGeometry();
+  mesh.setAttribute('position',new THREE.BufferAttribute(xyz,3));
+  mesh.setIndex(new THREE.BufferAttribute(new Uint16Array(data,12+6*vertices,3*faces),1));
+  mesh.setAttribute('occlusion',new THREE.BufferAttribute(new Uint8Array(data,12+6*(vertices+faces),vertices),1,true));
+  mesh.computeVertexNormals();
+  return mesh;
+}
+
+function graphite(){
+  return new THREE.ShaderMaterial({
+    vertexShader:`
+      attribute float occlusion;
+      varying vec3 vN, bind; varying float ambient;
+      void main(){
+        vN=normalMatrix*normal;
+        bind=position;
+        ambient=occlusion;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`
+      varying vec3 vN, bind; varying float ambient;
+      void main(){
+        vec3 n=normalize(vN);
+        vec3 l=normalize(vec3(-.6,.89,.73));
+        vec3 view=vec3(0,0,1);
+        float diffuse=max(0.,dot(n,l));
+        float fill=max(0.,dot(n,normalize(vec3(.86,.3,.28))));
+        float rim=pow(1.-clamp(n.z,0.,1.),2.6);
+        float shine=pow(max(0.,dot(n,normalize(l+view))),23.);
+        vec3 graphite=vec3(.185,.21,.23)+vec3(.51,.514,.518)*diffuse+vec3(.21,.225,.24)*fill;
+        graphite+=vec3(.09)*shine+vec3(.12,.15,.18)*rim;
+        graphite+=vec3(.25,.32,.19)*pow(max(0.,dot(n,normalize(vec3(.8,.35,-.3)))),3.);
+        // Optical transmission of the neutral base through the training fabric.
+        float x=abs(bind.x),y=bind.y;
+        float belt=1015.+.00064*x*x;
+        float hem=806.+.001*x*x;
+        float cloth=smoothstep(hem-1.,hem+1.,y)*(1.-smoothstep(belt-1.,belt+1.,y));
+        cloth*=1.-smoothstep(220.,235.,x);
+        float seam=1.-smoothstep(.6,1.9,abs(y-hem-6.));
+        float band=smoothstep(belt-24.,belt-22.,y);
+        vec3 knit=graphite*(.31-.09*band)+vec3(.04,.047,.05)+.065*seam;
+        if(abs(y-belt+12.)<1.6 && x<22. && bind.z>0.)knit=vec3(.62,.85,.39);
+        float shade=clamp(1.09-1.10*ambient,.35,1.);
+        if(y>1560. && y<1730. && bind.z>79. && x<61.){
+          // Reference coordinates are fixed in the undeformed face.
+          float u=(x-32.)/15.;
+          float arch=max(0.,1.-u*u);
+          float h=y-1675.-.085*(x-32.);
+          float upper=4.05*arch*(1.-.24*u),lower=-3.65*arch*(1.+.26*u);
+          float canthus=1.-smoothstep(.88,1.025,abs(u));
+          float edge=min(upper-h,h-lower);
+          float opening=smoothstep(-.4,.4,edge)*canthus;
+          vec2 pupilCoord=vec2(x-31.6,h-1.55);
+          float radius=length(pupilCoord);
+          // Muted grey-green iris with darker outer ring and occlusion
+          // from the upper lid. Keep the two corneal highlights on one side.
+          float radial=atan(pupilCoord.y,pupilCoord.x+.001);
+          float spoke=sin(radial*42.+sin(13.*radial)*1.8+radius*.4);
+          vec3 iris=mix(vec3(.16,.19,.205),vec3(.39,.45,.43),smoothstep(1.7,4.7,radius));
+          iris+=.026*spoke;
+          iris*=1.-.47*smoothstep(4.5,5.75,radius);
+          iris=mix(vec3(.065,.074,.08),iris,smoothstep(2.35,2.85,radius));
+          vec3 sclera=vec3(.61,.645,.656)*(.97-.34*u*u);
+          vec3 globe=mix(iris,sclera,smoothstep(5.48,6.1,radius));
+          globe*=.58+.42*smoothstep(0.,3.8,upper-h);
+          vec2 glint=pupilCoord-vec2(-1.75*sign(bind.x),1.38);
+          globe+=.44*exp(-dot(glint,glint)*1.35);
+          float lash=exp(-pow(abs((upper-h)/.87),2.))*canthus;
+          graphite*=1.-.42*lash;
+          graphite*=1.-.14*exp(-pow(abs((lower-h)/.68),2.))*canthus;
+          graphite=mix(graphite,globe,opening*.87);
+          // Faded brow with an asymmetric arch and a narrow outer tail.
+          float t=clamp((x-11.)/44.,0.,1.);
+          float brow=y-(1689.+3.7*sin(t*3.48)-4.2*t*t);
+          float width=4.2-2.8*t*t;
+          float strand=.89+.11*sin(4.*x-2.3*brow+sin(7.*x));
+          float archShade=exp(-pow(abs(brow/width),2.))*strand;
+          graphite=mix(graphite,vec3(.11,.137,.15),.53*archShade*smoothstep(9.,17.,x)*(1.-smoothstep(49.,57.,x)));
+          float lip=y-1610.-.88*exp(-pow(abs((x-7.)/5.),2.))+.82*exp(-pow(abs((x-18.)/6.),2.));
+          graphite*=1.-.43*(1.-smoothstep(14.,27.,x))*(1.-smoothstep(.15,1.1,abs(lip)));
+          graphite*=1.-.12*(1.-smoothstep(11.,26.,x))*(1.-smoothstep(1.5,6.5,abs(lip)));
+          shade=mix(shade,clamp(1.04-.62*ambient,.64,1.),smoothstep(79.,103.,bind.z));
+          shade=mix(shade,.95,opening*.6);
+        }
+        gl_FragColor=vec4(mix(graphite,knit,cloth)*shade,1.);
+      }`
+  });
+}
+
+function start(geometry){
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  const canvas=renderer.domElement;
+  const scene=new THREE.Scene(), camera=new THREE.OrthographicCamera(-1,1,1,-1,1,8000);
+  const material=graphite();
+  scene.add(new THREE.Mesh(geometry,material));
+  frame.append(canvas);
+  const presets=[
+    [0,900,0,2000,1180],[0,1666,24,338,274],[0,1255,0,700,765],
+    [393,875,38,307,250],[0,506,0,1115,520],[143,71,40,360,346]
+  ];
+  const angles=[0,Math.PI/4,Math.PI/2,Math.PI];
+  const sections=[...document.querySelectorAll('nav button')], views=[...document.querySelectorAll('.angles button')];
+  let focus=0, angle=0, pitch=0, zoom=1, pinned=0;
+  let raf=0, tween;
+  const current={x:0,y:900,z:0,height:2000,width:1180,angle:0,pitch:0};
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  function render(now){
+    raf=0;
+    if(tween){
+      const t=Math.min(1,Math.max(0,(now-tween.start)/280)), mix=t*t*(3-2*t);
+      for(const key in current)current[key]=tween.from[key]+mix*(tween.to[key]-tween.from[key]);
+      if(t<1)raf=requestAnimationFrame(render);
+      else tween=null;
+    }
+    const {x,y,z,height,width,angle:a,pitch:b}=current;
+    const aspect=frame.clientWidth/Math.max(frame.clientHeight,1);
+    const h=Math.max(height,width/aspect)*.5;
+    Object.assign(camera,{top:h,bottom:-h,left:-h*aspect,right:h*aspect});
+    camera.position.set(x+3600*Math.sin(a)*Math.cos(b),y+3600*Math.sin(b),z+3600*Math.cos(a)*Math.cos(b));
+    camera.lookAt(x,y,z);
+    camera.updateProjectionMatrix();
+    renderer.render(scene,camera);
+  }
+  function update(animate=false){
+    const [x,y,z,h,w]=presets[focus], to={x,y,z,height:h/zoom,width:w/zoom,angle,pitch};
+    tween=null;
+    if(animate&&!motion.matches){
+      const from={...current};
+      from.angle+=2*Math.PI*Math.round((angle-from.angle)/(2*Math.PI));
+      tween={start:performance.now(),from,to};
+    }else Object.assign(current,to);
+    if(!raf)raf=requestAnimationFrame(render);
+    for(const [list,active] of [[sections,focus],[views,pinned]]){
+      list.forEach((v,i)=>v.setAttribute('aria-pressed',String(i===active)));
+    }
+  }
+  function resize(){
+    renderer.setPixelRatio(Math.min(2,window.devicePixelRatio));
+    renderer.setSize(frame.clientWidth,frame.clientHeight,false);
+    update();
+  }
+  new ResizeObserver(resize).observe(frame);
+  function choose(i){
+    focus=i;zoom=1;
+    pitch=i===5?.55:0;
+    update(true);
+  }
+  sections.forEach((b,i)=>b.onclick=()=>choose(i));
+  views.forEach((b,i)=>b.onclick=()=>{
+    pinned=i;angle=angles[i];pitch=0;update(true);
+  });
+  const button=id=>document.getElementById(id);
+  button('reset').onclick=()=>{angle=pinned=0;choose(0)};
+  button('wire').onclick=()=>{
+    material.wireframe=!material.wireframe;
+    button('wire').setAttribute('aria-pressed',String(material.wireframe));
+    update();
+  };
+  function scale(ratio,animate=false){
+    zoom=Math.max(.56,Math.min(5,zoom*ratio));update(animate);
+  }
+  button('plus').onclick=()=>scale(1.25,true);
+  button('minus').onclick=()=>scale(.8,true);
+  const pointers=new Map();
+  function distance(){
+    const [a,b]=pointers.values();
+    return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+  }
+  canvas.onpointerdown=e=>{
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId,e);
+  };
+  canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>pointers.delete(e.pointerId);
+  canvas.onpointermove=e=>{
+    const prev=pointers.get(e.pointerId);
+    if(!prev)return;
+    const d=pointers.size===2?distance():0;
+    pointers.set(e.pointerId,e);
+    if(d>0)return scale(distance()/d);
+    angle-=(e.clientX-prev.clientX)*.009;
+    pitch=Math.max(-1.54,Math.min(1.54,pitch+(e.clientY-prev.clientY)*.008));
+    pinned=-1;update();
+  };
+  canvas.addEventListener('wheel',e=>{
+    e.preventDefault();scale(Math.exp(-e.deltaY*.001));
+  },{passive:false});
+  canvas.addEventListener('webglcontextrestored',resize);
+  resize();
+  notice.hidden=true;
+}
+
+loadSurface().then(start).catch(error=>{
+  console.error(error);
+  notice.textContent='The model could not open. Check WebGL and reload the page.';
+});

@@ -39,3 +39,11 @@ Utgångspunkt är 2025ad2. Detta dokument föregår första bygget. Behåll 4.3.
 ### Diagnos av den gamla glöden
 
 I atlas.a06c2e1ba8ef.png vid 2025ad2, röd kanal = ID, grön ≥31 som i atlasPick, åtta grannar. ID 47 har nio komponenter med 1, 2, 4, 25, 27, 158, 374, 7750 och 8001 pixlar. ID 15 har 25 och ID 44 har 87 komponenter. UV-sömmar kan dela en korrekt markering. Shadern läser också svagare kanter och blandar grannprov. Resultatet motiverar kontroll i 3D per sammanhängande yta och per sida, inklusive glödens utkant, före beslut om orsak. Ändra inte gamla kartan eller använd den i ny modell.
+
+## Första provytan och ändringar efter bildgranskning
+
+Självständigt skulpterade tvärsnitt i tools/anatomy-next. En symmetrisk volym beräknas vid 2 mm, trianguleras med Flying Edges, mjukas upp och reduceras med kvadratisk felmetrik. Korta kanter vid läppar, näsa och ögonlock delas lokalt med gemensamma kantindex och projiceras på en kontinuerlig egen ansiktsprofil. [MediaPipes ansiktsreferens](https://github.com/google-ai-edge/mediapipe/tree/master/mediapipe/modules/face_geometry) användes för att studera relativa avstånd kring ögon, näsa och käke. Ingen modellfil, topologi, ansiktsbild eller UV-karta därifrån ingår. Ingen åtkomst till användarens kamera.
+
+Före ändringarna slutade näsans profil vid gränsen för ett för litet beräkningsområde. Marginalerna i field.py är nu utökade. Längden till fingertopparna kortades cirka 94 mm i vertikalled efter bildrespons. Överarm, underarm och hand har varsin justering i posture.py. Detta är ett visuellt val. Kontroller av räckvidd mot handtag och stång krävs för den nya riggen. En första gräns för handvridningen träffade också utsidan av vaderna. Testet av triangelkorsningar fångade det och armregionen har en egen nedre gräns.
+
+Första ytan har 54 509 punkter och 109 014 trianglar. HFA2 består av fyra tecken, antal punkter och trianglar som uint32, positioner som 3 × int16 i sextondels mm, 3 × uint16 per triangel samt beräknad lokal skugga som uint8 per punkt. Little endian. Sammanlagt 1 035 659 byte. En separat Three.js-vy under /anatomy-lab/ med grafitmaterial, engångsladdning och bildritning vid ändring. Ett lokalt ögonmaterial med iris och pupill var det första realistiska alternativet. Det behöver bedömas separat vid helfigur och närbild.

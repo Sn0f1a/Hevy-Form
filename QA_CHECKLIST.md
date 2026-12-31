@@ -920,3 +920,8 @@ Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdater
 
 - [x] Förstudie före konstruktion. Kontrollerat 58 ID i 19 grupper, tre atlasområden och aggregerade proportioner i två ANSUR II-tabeller. Granskat illustrationer, studiefigurer och officiella butiksbilder. Hevys interaktiva originalmodell ej tillgänglig för inspektion.
 - [ ] A–F kvarstår tills prov per område redovisats.
+
+### Reviderad 2.1 · Provytan
+
+- [x] 123 Node-tester godkända. Alla 163 521 kanter har två motsatt riktade sidor. En sammanhängande yta och fem separata distala delar per hand och fot i kontrollsnitt. Noll träffar i 17 175 kandidatpar utan gemensam hörnpunkt i vila.
+- [ ] A fortsatt öppen för ansiktsalternativ. B–F kvarstår. Resultaten gäller enbart den nya statiska visningsytan och befintliga regressionstester.

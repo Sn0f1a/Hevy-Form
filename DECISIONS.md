@@ -128,3 +128,7 @@ Behåll paus vid val av ett råd eller en tidsstämpel. Starta uppspelning från
 ## Reviderad 2.1 · Separat byggkedja
 
 Bygg en egen sammanhängande kropp i mm. Bevara 2025ad2 som funktionsreferens och använd endast muskelregistrets semantik från den. Ny rigg och nya maskgränser får egna tester. Underlag, begränsningar och teknisk ordning finns i docs/ANATOMY_REBUILD.md.
+
+### Reviderad 2.1 · Proportioner
+
+Användarens senaste återkoppling låser grundformen nedanför huvudet i nästa jämförelse. Håll samma kamera, ljus och modellposition när ögon och ansiktsdrag jämförs. Mät originalets räckvidd på nytt när redskap får nya ankare.

@@ -163,3 +163,7 @@ Nästa kodfas gäller den oberoende modellen. Börja med referensstudie och tekn
 ## Reviderad 2.1 · Förstudie före modellering
 
 feature/anatomy-rebuild från 2025ad2. Förstudie i docs/ANATOMY_REBUILD.md med referenser, antropometri, analys av gamla glödkartan, topologi, rigg, material och provordning. Uppdaterade beslut, plan och QA. Ingen modell byggd vid denna punkt. Fortsätt med A i isolerad scen.
+
+### Reviderad 2.1 · A, första ytan
+
+Byggkedja tools/anatomy-next, separat public/anatomy-lab, tests/anatomy-lab.test.mjs och tools/motion-audit/study.mjs. Grundformen är sparad med kortare armar, ny ansiktsprofil och valda ögondetaljer. Bevara kroppsformen efter användarens bildgranskning. Nästa steg är de två mjukare ansiktsalternativen i samma vy. Se docs/ANATOMY_REBUILD.md. Ingen omkoppling i befintliga vyer.
