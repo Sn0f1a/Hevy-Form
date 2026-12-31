@@ -17,6 +17,8 @@ def download(page):
         page.locator('#export').click()
     report=json.loads(grab.value.path().read_text())
     assert report['version']=='4.3.0'
+    assert report['profileId']=='local:'+report['exercise']
+    assert report['support']=='experimental'
     assert all(x not in report for x in ('frames','points','landmarks','video','blob'))
     assert all(set(r).isdisjoint({'trace','samples','p','landmarks'}) for r in report['rows'])
     stamps=[m['time'] for m in report['moments']]
@@ -129,13 +131,18 @@ def check_upload(page,base):
     save(page,'390-plank-metrics')
     assert page.locator('#chart button').count()==2
     assert not page.locator('#rangeblock').is_visible()
+    page.locator('#loop').click()
     page.locator('#chart button').last.click()
     expect(page.locator('#play')).to_have_text('Pause')
+    page.wait_for_function("document.querySelector('video').currentTime>3")
+    page.wait_for_function("document.querySelector('video').currentTime<2.95")
+    expect(page.locator('#play')).to_have_text('Pause')
+    page.locator('#loop').click()
     expect(page.locator('#play')).to_have_text('Play')
     check_seek(page,47/12)
     page.locator('#save').click()
     assert page.evaluate("JSON.parse(localStorage['form-local-42'])[0].timing.valid")==h['valid']
-    print('Local WebM, simulated poses, pause, report, saved metrics OK',h)
+    print('Local WebM, simulated poses, pause, loop, report, saved metrics OK',h)
 
 with ThreadingHTTPServer(('127.0.0.1',0),partial(Local,directory=repo/'public')) as server,sync_playwright() as pw:
     Thread(target=server.serve_forever,daemon=True).start()
@@ -150,7 +157,27 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Local,directory=repo/'public'))
         for case in ['1','squat']:
             check_demo(page,base,case,width)
         if width==390:
+            for w,h in [(320,568),(844,390)]:
+                page.set_viewport_size({'width':w,'height':h})
+                page.locator('#tabs button').last.click()
+                page.locator('#phases button').first.click()
+                player=page.locator('#stage').bounding_box()
+                assert player['y']>=-1 and player['y']+player['height']<=h
+                save(page,str(w)+'-small-review')
+                expect(page.locator('#play')).to_have_text('Play')
+                print(w,'small screen phase playback OK')
+            page.set_viewport_size({'width':390,'height':844})
             check_upload(page,base)
+            page.goto(base+'?exercise=Unknown%20exercise')
+            expect(page.locator('#open')).to_be_disabled()
+            expect(page.locator('#file')).to_be_disabled()
+            expect(page.locator('#kind')).to_have_text('NO TRACKING PROFILE')
+            expect(page.locator('#history')).to_be_hidden()
+            page.locator('#exercise').select_option('Side plank')
+            expect(page.locator('#kind')).to_have_text('BASIC ANALYSIS · FRONT VIEW')
+            expect(page.locator('#open')).to_be_enabled()
+            expect(page.locator('#file')).to_be_enabled()
+            print('Unknown profile blocked and supported selection restored OK')
         assert not errors,errors
         page.close()
     browser.close()

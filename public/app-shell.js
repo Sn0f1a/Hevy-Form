@@ -194,7 +194,7 @@ window.mountHForm = function ({
         const thumb = window.hfThumb?.[modelOf(item)];
         const kind = item.profile
           ? tracked.includes(item.profile)
-            ? 'Motion coach'
+            ? 'Motion coach · Experimental'
             : 'Basic analysis'
           : item.preview
             ? '3D preview'
@@ -928,7 +928,7 @@ window.mountHForm = function ({
       ? 'H/FORM · 3D'
       : item?.profile
         ? tracked.includes(name)
-          ? 'MOTION 4.3.0 · BETA'
+          ? 'MOTION 4.3.0 · EXPERIMENTAL'
           : 'BASIC ANALYSIS'
         : item?.preview
           ? '3D PREVIEW'
@@ -990,7 +990,9 @@ window.mountHForm = function ({
                   h(
                     'p',
                     null,
-                    'Film from the side. Close-ups can track movement, while a wider frame enables more technique checks.',
+                    window.hfCoachProfiles.get(item.profile)?.camera === 'front'
+                      ? 'Face your chest toward the camera. Include shoulders, hips and feet.'
+                      : 'Film from the side. Close-ups can track movement, while a wider frame enables more technique checks.',
                   ),
                   h(
                     'p',

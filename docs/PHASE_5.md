@@ -54,3 +54,38 @@ Jämförelsen mot 3edc482 kräver Git-historiken. Den fristående källkodsfilen
 Matrisen med två cykler användes under utvecklingen. De extra 70 serierna kördes med en fast frösekvens och konstruerade koordinater. Ingetdera provet mäter modellens träffsäkerhet på träningsfilmer.
 
 I webbläsaren avkodades ett lokalt fyrasekunders WebM-klipp med simulerade positioner och åtta saknade observationer av 48. Det gav 3,9 s från första till sista observation, 3,2 s i position och längsta intervall 1,8 s avrundat. Kontrollera mot manuellt annoterade videor, flera kroppsproportioner, kameravinklar och fysiska enheter innan nivåer eller utbud ändras.
+
+## Granska ett set
+
+Spelaren använder klippets egen tidsaxel. Videon, skelettet och vinkeln följer samma uppspelning. Vid förlorad spårning saknas ett aktuellt vinkelvärde. Mätpunkter kan ligga mellan två bildrutor. En markerad tid är tiden för observationen, inte en utfästelse om bildruteexakt avkodning på alla telefoner.
+
+| Val | Vad händer |
+| --- | --- |
+| Review this moment | Pausar vid observationen som ligger bakom rådet. |
+| Timeline | Välj en tidsstämpel för att pausa på den platsen. På telefon sveper du mellan korten under videon. |
+| Advanced → Movement phases | Startar vald fas och stannar vid nästa fasgräns. |
+| Advanced → Duration | Spelar hela det valda intervallet. |
+| Advanced → Turnaround angle | Startar vid vändningen och visar återgången. |
+| Loop | Upprepar valt avsnitt. Utan markering upprepas hela setet. |
+| Full set | Tar bort avsnittsvalet, stänger av loopen och spelar från början. |
+| Tidsreglaget | Flyttar uppspelningen. Om du drar utanför valt avsnitt tas avgränsningen bort. |
+
+Det gröna fältet visar uppmätta intervall. Randigt anger möjlig delrepetition. En liten orange markering anger tiden som översikten hänvisar till. Du kan ändra hastighet och dölja skelettet. På bred skärm ligger observationer bredvid videon. På telefon ligger videon kvar ovanför analysen vid skrollning. I mycket låg och smal vy får hela spelaren rulla med sidan för att lämna plats åt innehållet.
+
+## Kamera
+
+Öppna en övning i H/FORM och välj **Open coach**. Om webbläsaren kan bekräfta befintlig åtkomst öppnas en förhandsvisning med avstängd mikrofon. **Record & analyse** startar inspelning. **Setup & voice** återgår till inställningarna och **Choose video** frigör kameran innan en lokal fil väljs. Vid nekad åtkomst eller när behörighetskontroll saknas går det att välja en film eller använda den vanliga kameraknappen.
+
+Markeringen från ett aktivt val gäller samma flik och övning i högst 30 sekunder. Den används en gång. Vid återgång från bakgrunden prövas behörigheten igen för en tidigare aktiv förhandsvisning. En inspelning återstartas aldrig automatiskt. Både linsval och faktisk zoom beror på vad webbläsaren exponerar. Zoom i förhandsvisningen ändrar inte den sparade bilden när hårdvaruzoom saknas. Läs även [MediaDevices](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia), [Permissions API](https://developer.mozilla.org/en-US/docs/Web/API/Permissions/query) och [MediaStreamTrack.stop](https://developer.mozilla.org/en-US/docs/Web/API/MediaStreamTrack/stop).
+
+## Gemensamma övningsprofiler
+
+`public/coach-profiles.js` ger katalogen och analysvyn samma lokala ID, övningsfamilj, rörelsetyp, utrustning, ledpunkter, kameravinkel, spårningsgräns och supportnivå. Övningsfamiljen väljer räknarens och återkopplingens regler. Statiska profiler anger positionsvillkor. Hevys mall-ID och det lokala profil-ID:t har olika betydelse. En träningsmall kan finnas utan vare sig 3D-visning eller analys. Egna Hevy-övningar kopplas inte automatiskt till en standardprofil.
+
+De 68 profilerna är fördelade på 24 familjer, varav 15 övningar gäller statiska positioner. Sju profiler har experimentell Motion Coach och 61 har Basic Analysis. Ingen profil är verifierad på ett representativt videomaterial. Registret ändrar inte vilka övningar som har stöd. En okänd direktlänk visar ett val av övning innan kameran eller filanalysen kan användas.
+
+## Att återprova före produktionsbeslut
+
+1. Kontrollera direktlänkar och inloggning. Kör flödet från en riktig Hevy-övning och en egen mall med liknande namn.
+2. Jämför inspelat ljudläge, linsbyte, behörighetsåterkallelse, zoom, lampa och återgång på fysiska enheter. Prova webbläsare och installerat läge separat.
+3. Märk tidsgränser på riktiga set innan regler eller klassificering ändras. Kontrollera särskilt orienteringsbyte, klockavvikelse, avbrott, växling mellan sidor och långsam uppspelning på telefon.

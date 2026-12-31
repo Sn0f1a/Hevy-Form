@@ -33,3 +33,9 @@ Prioritera en demonstrerbar kedja från Hevy-pass via Body till begriplig teknik
 Mätning och återkoppling för 5.1–5.3 finns som testbar grund i [fasrapporten](docs/PHASE_5.md). Behåll de experimentella beteckningarna. Nästa moment på HIGH är spelarens samordning med tidslinje och avancerad analys på dator och telefon enligt revideringens avsnitt 9. Behåll fungerande filimport och manuell kamera. Hantera behörigheter, återgång och frigöring tillsammans med spelarens livscykel.
 
 Samla därefter profilmetadata och valideringsstatus enligt 5.4 utan att utöka Motion-märkning på syntetiskt underlag. Pröva räknare och råd på manuellt märkta filmer när de finns. Återgå till EXTRA HIGH för ändringar i analysregler eller biomekanik. Prioritera den reviderade anatomiska förstudien efter Coach. Den breda biblioteksutökningen ligger kvar sent före slutkontrollen.
+
+## Övergång från Coach till reviderad 2.1
+
+Resultatvy, tidslinje, övningsregister och behörighetsflöde är implementerade i förhandsversionen. Se [fas 5](docs/PHASE_5.md). Behåll separat verifiering av verkliga filmer och fysisk hårdvara öppen. Kontrollera återgång i installerat läge i fas 7. Ge inga fler övningar Motion-status före den senare individuella valideringen.
+
+Nästa utvecklingsmoment är den anatomiska förstudien enligt [revideringen](docs/REVISED_PHASE_2_1.md) avsnitt 2–5, på EXTRA HIGH. Inventera källor och användningsrätt, kroppsproportioner, ledaxlar, rörlighet och muskelinfästningar. Beskriv topologi, ledplacering, hudvikter, rotation, kollisionskontroll, material, mobilbudget och verifiering A–F innan första prototypen. Behåll existerande 3D som funktionell referens under arbetet.

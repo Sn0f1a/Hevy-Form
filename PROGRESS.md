@@ -149,3 +149,7 @@ Utgångspunkt 33d4853 på feature/coach-replay. Gemensam spelare i public/motion
 ## Fas 5 · Kamerans livscykel
 
 Vid ett aktivt tryck på Open coach skickar app-shell.js en kortlivad engångsmarkering till den valda övningen i samma flik. Endast redan beviljad kamerabehörighet tillåter automatisk förhandsvisning. Kamera, ljud och inspelning har separata kontroller. Bakgrund stoppar spåret. En aktiv förhandsvisning kan återupptas om behörigheten består. Inspelning avslutas i stället. Direktlänkar och demo öppnar ingen kamera på egen hand. Kameratestet tools/mobile-coach.py gick igenom i Chromium med simulerad behörighet och kamerakälla. Fysisk mobil och PWA återstår.
+
+## Fas 5.4 · Övningsregistret
+
+En gemensam källa i public/coach-profiles.js för katalogen och analysvyn. 68 lokala profiler i 24 familjer, 15 statiska positioner. Sju experimentella profiler, 61 grundläggande. Länkar utan matchning kräver ett aktivt övningsval. Ingen ny analysnivå för Hevy-mallar eller 3D-visningar utan stöd. Rådata för 3D, Hevy-synk och Recovery är orörda under detta moment. Se docs/PHASE_5.md för granskning, metoder, villkor och begränsningar.

@@ -202,7 +202,7 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
-*/</style><link rel="stylesheet" href="/interface.css?v=4.3.28"><script src="/interface.js?v=4.3.28"></script><script src="/exercise-names.js?v=4.3.28"></script>
+*/</style><link rel="stylesheet" href="/interface.css?v=4.3.28"><script src="/interface.js?v=4.3.28"></script><script src="/coach-profiles.js?v=1"></script><script src="/exercise-names.js?v=4.3.28"></script>
 <style>
 /* Mirror the live preview and overlay together, leaving video samples unchanged. */
 #stage[data-front] #view {scale:-1 1}
@@ -236,7 +236,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <select id="exercise" aria-label="Exercise"></select>
 <p id="guide"></p>
 <div id="setup"><label>Tracking <select id="quality"><option value="auto">Auto</option><option value="lite">Lite · fast</option><option value="full">Full · balanced</option><option value="heavy">Heavy · slower</option></select></label> <label>Voice guidance <select id="voice"><option value="0">Off</option><option value="1">Setup only</option><option value="2" selected>Balanced</option><option value="3">Detailed</option></select></label><div class="row"><button id="open" class="primary">Open camera</button><label class="file">Choose video<input type="file" id="file" accept="video/*"></label><button id="demo" hidden>Simulation</button></div>
-<small>One person, side view. A wider view unlocks more technique checks. Clips up to 3 minutes. Video stays on this device. Switching apps ends recording and opens your set review when possible.</small></div>
+<small>Film one person from the suggested angle. A wider view unlocks more technique checks. Clips up to 3 minutes. Video stays on this device. Switching apps ends recording and opens your set review when possible.</small></div>
 <div id="studio"><div id="player">
 <div id="reviewTitle" hidden><div><small id="reviewMode"></small><strong id="reviewExercise"></strong></div><button id="closeReview">Close</button></div>
 <div class="liveArea"><div id="stage" hidden><div id="view"><video playsinline muted preload="auto"></video><canvas></canvas></div>
@@ -272,26 +272,20 @@ import {createTracker,timeCoverage,holdMetrics} from '/coach-counter.mjs?v=1';
 import {coachFeedback,comparablePaths} from '/coach-feedback.mjs?v=1';
 const $=s=>document.querySelector(s),el=id=>$('#'+id),v=$('video'),canvas=$('canvas'),ctx=canvas.getContext('2d');
 const show=(id,on=true)=>el(id).hidden=!on, say=t=>el('status').textContent=t;
-const groups=[
-['Strength','bench','Bench press (barbell)'],['Legs','back','Squat (barbell)'],['Pull','muscle','Bar muscle-up (strict)'],
-['Push','push','Push-up|Diamond push-up|Wide push-up|Incline push-up|Decline push-up|Close-grip push-up|Pseudo planche push-up|Archer push-up (one side)'],
-['Push','knees','Knee push-up'],['Push','pike','Pike push-up|Elevated pike push-up'],['Push','inverted','Wall handstand push-up|Handstand push-up'],['Push','dip','Parallel bar dip|Bench dip|Ring dip|Straight bar dip|Weighted dip|Chest dip (weighted)'],
-['Pull','pull','Pull-up|Chin-up|Neutral grip pull-up|Assisted pull-up|Weighted pull-up|Commando pull-up|Weighted chin-up'],['Pull','row','Australian pull-up|Ring row|Feet-elevated row'],
-['Legs','squat','Bodyweight squat|Sumo squat|Box squat|Pause squat'],['Legs','single','Pistol squat|Assisted pistol squat|Shrimp squat'],['Legs','lunge','Split squat|Bulgarian split squat|Forward lunge|Reverse lunge'],
-['Core','raise','Hanging leg raise|Toes to bar|Lying leg raise'],['Core','tuck','Hanging knee raise|Seated knee tuck|Reverse crunch'],['Core','sit','Sit-up|V-up'],['Legs','bridge','Glute bridge|Hip thrust'],
-['Holds','plank','Forearm plank|High plank|Side plank|Reverse plank'],['Holds','lever','Front lever|Back lever|Full planche'],['Holds','hand','Handstand|Wall handstand'],['Holds','lsit','L-sit|Hanging L-sit'],['Holds','wall','Wall sit'],['Holds','hang','Dead hang|Active hang'],['Holds','hollow','Hollow body hold']];
-const config={bench:['elbow',150,105,''],back:['knee',155,110,''],muscle:['elbow',150,100,''],
-push:['elbow',155,105,'Keep the torso steady while lowering and pressing.'],knees:['elbow',150,108,'Keep shoulders, hips and knees in line.'],pike:['elbow',150,110,'Keep hips high through the press.'],inverted:['elbow',150,110,'Include hands and feet in frame.'],dip:['elbow',150,110,'Film your arms and torso, from support to support.'],
-pull:['elbow',150,88,'Show the full hang and return. Minimise leg swing.'],row:['elbow',150,100,'Pull and return with the torso steady.'],
-squat:['knee',155,110,'Keep both feet in frame.'],single:['knee',150,110,'Face your supporting leg toward the lens.'],lunge:['knee',150,115,'Keep the working leg nearest the lens. Use one side per set.'],
-raise:['hip',153,112,'Show the full leg path and keep knees extended.'],tuck:['hip',125,85,'Draw the knees in and return.'],sit:['hip',145,103,'Show your whole torso and legs.'],bridge:['hip',135,160,'Start with hips lowered. Lift and return.'],
-plank:['line',0,0,'Hold a straight line. For side plank, face your chest toward the camera.'],lever:['line',0,0,'Hold the body horizontal with arms extended.'],hand:['line',0,0,'Film hands through feet, including the floor.'],lsit:['hip',0,0,'Keep legs extended and near horizontal.'],wall:['knee',0,0,'Show hips, knees and ankles from the side.'],hang:['elbow',0,0,'Keep hands and feet visible.'],hollow:['hip',0,0,'Keep legs and shoulders visible in profile.']};
+const {groups,config}=hfCoachProfiles;
 let group;
 for(const [category,key,names] of groups){if(group?.label!==category){group=document.createElement('optgroup');group.label=category;el('exercise').append(group)}for(const name of names.split('|')){let option=new Option(hfNames.display(name),name);option.dataset.key=key;group.append(option)}}
 let key,name,metric,base,peak,hold;
 const deg=(a,b,c)=>{let x=a[0]-b[0],y=a[1]-b[1],u=c[0]-b[0],w=c[1]-b[1];return Math.hypot(x,y)<5||Math.hypot(u,w)<5?NaN:Math.abs(Math.atan2(x*w-y*u,x*u+y*w))*180/Math.PI};
 const fmt=t=>Math.floor(Math.round(t*10)/600)+':'+(Math.round(t*10)%600/10).toFixed(1).padStart(4,'0'),avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
-function select(){name=el('exercise').value;key=el('exercise').selectedOptions[0].dataset.key;[metric,base,peak]=config[key];hold=!base;el('guide').textContent=config[key][3]+' '+(hold?'Hold timer':'Rep counter')+' · '+metric+' tracking.';setup41();historyList()}
+function select(){
+ el('open').disabled=el('file').disabled=false;show('history');
+ name=el('exercise').value;
+ const entry=hfCoachProfiles.get(name);
+ key=entry.family;metric=entry.metric;base=entry.base;peak=entry.peak;hold=entry.movement==='hold';
+ el('guide').textContent=entry.guide+' '+(hold?'Hold timer':'Rep counter')+' · '+metric+' tracking.';
+ setup41();historyList()
+}
 function features(p){
  const [s,e,w,h,k,a]=p,elbow=deg(s,e,w),hip=deg(s,h,k),knee=deg(h,k,a),line=180-deg(s,h,key==='knees'?k:a);
  const tilt=(u,z)=>Math.atan2(Math.abs(u[1]-z[1]),Math.abs(u[0]-z[0]))*180/Math.PI;
@@ -306,15 +300,7 @@ function plankArmMatches(m,margin=0){
  return true
 }
 function shape(m,margin=0){
- switch(key){
- case 'plank':return m.line<18+margin&&m.tilt<35+margin&&plankArmMatches(m,margin);
- case 'lever':return m.tilt<23+margin&&m.line<18+margin&&m.elbow>145-margin;
- case 'hand':return m.up&&m.tilt>65-margin&&m.elbow>145-margin&&m.line<22+margin;
- case 'lsit':return m.leg<25+margin&&m.knee>145-margin&&Math.abs(m.hip-90)<30+margin;
- case 'wall':return Math.abs(m.knee-90)<25+margin&&m.trunk>60-margin;
- case 'hang':return m.over&&m.elbow>150-margin&&m.trunk>55-margin;
- case 'hollow':return m.hip>105-margin&&m.hip<168+margin&&m.tilt<28+margin&&m.knee>145-margin;
- }
+ return hfCoachProfiles.get(name).holdTest?.(m,margin,plankArmMatches(m,margin))??false;
 }
 function feedback(m){
  let label=Math.round(m[metric])+'° '+(metric==='line'?'body bend':metric);
@@ -494,33 +480,26 @@ function draw(f){
  for(const pt of p){if(!pt.every(Number.isFinite))continue;ctx.fillStyle='white';ctx.beginPath();ctx.arc(...pt,(f.fw422||canvas.width)/120,0,7);ctx.fill()}
  ctx.restore();
 }
-function cue(f,t){
+function cue(f,t,reviewPhase){
  if(f?.dispute){draw(f);show('cue');el('cue').className='';el('cue').textContent='Camera views disagree. Technique judgement paused.';return}show('cue');el('cue').dataset.level=f?.bad?'deviation':'';el('cue').className=f?.bad?'warn':'';
  const r=rows.findIndex(x=>x.start<=t&&t<=x.end);
  const partial=tracker?.partials.some(x=>x.start<=t&&t<=x.end);
- el('cue').textContent=f?.m?((partial?'Possible partial · ':r>=0&&!hold?'Rep '+(r+1)+' · ':'')+f.text+(f.cropped?' · Partial view':'')):'Movement tracking paused. Visible joints are still shown.';
+ const message=reviewPhase&&f?.phase===f?.text?reviewPhase:f?.text;
+ el('cue').textContent=f?.m?((partial?'Possible partial · ':r>=0&&!hold?'Rep '+(r+1)+' · ':'')+message+(f.cropped?' · Partial view':'')):'Movement tracking paused. Visible joints are still shown.';
  draw(f)
 }
 const sdk='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304';
-const profiles={
- 'Push-up':['push','Show shoulders, elbows and wrists for rep counting. Include hips and legs for alignment feedback.','push-up','Lower','Press'],
- 'Bench press (barbell)':['bench','Film from bench height. Shoulders, elbows and wrists are needed. Include the hips and bar for more useful playback.','bench-press','Lower','Press'],
- 'Bodyweight squat':['squat','Show hips, knees and ankles from the side. Include your shoulders for more posture context. Start standing. Keep the camera level.','https://www.acefitness.org/resources/everyone/exercise-library/135/bodyweight-squat/','Descend','Stand'],
- 'Squat (barbell)':['back','Show hips, knees and ankles from the side. Include your shoulders for more posture context. Start standing. The bar is not tracked.','back-squat','Descend','Stand'],
- 'Pull-up':['pull','Show shoulders, elbows and wrists. Include hips and legs to review swing and body position. Bar clearance cannot be verified.','strict-pull-up','Pull','Return'],
- 'Bar muscle-up (strict)':['muscle','Start hanging. Allow space above the bar for the press. This estimates transitions, not strictness or bar contact.','strict-bar-muscle-up','Pull','Support'],
- 'Forearm plank':['plank','Film from the side. Include your shoulder, elbow, hip and knee. Show your wrist to check arm position and your feet for full-body alignment.','https://www.acefitness.org/resources/everyone/exercise-library/32/front-plank/','Hold','Release']
-}
 let profile,variant,loader=0,stamp,pace=[]
 function setup41(){
- profile=profiles[name]
- el('guide').textContent=profile?profile[1]:el('guide').textContent
- el('kind').textContent=profile?'MOTION 4.3.0 · EXPERIMENTAL':'BASIC ANALYSIS'
- if(isSquat())el('guide').textContent='Film from the side with a level, fixed camera. Show shoulders through feet. Start standing still. Green tracks the movement, amber marks a change and grey means no comparison.'
+ const entry=hfCoachProfiles.get(name);
+ profile=entry.motion
+ el('guide').textContent=profile?entry.guide:el('guide').textContent
+ el('kind').textContent=(profile?'MOTION 4.3.0 · '+entry.validation.toUpperCase():'BASIC ANALYSIS')+' · '+entry.camera.toUpperCase()+' VIEW'
+ if(isSquat())el('guide').textContent='Film from the side with a level, fixed camera. Show shoulders through feet. Start standing still. Green tracks the movement, amber marks a change and blue means no comparison.'
  show('ref',!!profile)
  if(profile){
- el('ref').href=profile[2].startsWith('https')?profile[2]:'https://www.crossfit.com/essentials/the-'+profile[2]
- el('ref').textContent='Movement reference · '+(profile[2].startsWith('https')?'ACE':'CrossFit')
+ el('ref').href=entry.reference.startsWith('https')?entry.reference:'https://www.crossfit.com/essentials/the-'+entry.reference
+ el('ref').textContent='Movement reference · '+(entry.reference.startsWith('https')?'ACE':'CrossFit')
  }
 }
 function fresh41(){
@@ -549,16 +528,8 @@ const dist42=(a,b)=>a&&b?Math.hypot(a[0]-b[0],a[1]-b[1]):NaN
 const all42=(p,indices)=>indices.every(i=>pointOK(p,i))
 const labels42=['shoulders','elbows','wrists','hips','knees','ankles']
 function required42(p){
- const arm=[0,1,2],leg=[3,4,5],hip=[0,3,4],line=[0,3,5]
- if(['push','knees','pike','dip','pull','row','bench','muscle','inverted'].includes(key))return arm
- if(['squat','back','single','lunge'].includes(key))return leg
- if(['raise','tuck','sit','bridge'].includes(key))return hip
- if(key==='plank'&&profile)return pointOK(p,5)?[0,1,3,5]:[0,1,3,4]
- if(key==='wall')return [0,3,4,5]
- if(key==='hang')return [0,1,2,3]
- if(key==='lever'||key==='hand')return [0,1,2,3,5]
- if(key==='lsit'||key==='hollow')return [0,3,4,5]
- return line
+ const entry=hfCoachProfiles.get(name);
+ return entry.kneeFallback&&!pointOK(p,5)?[0,1,3,4]:entry.required
 }
 function frameFeatures42(p){
  const m=features(p)
@@ -622,6 +593,7 @@ function detect(t){
  const pts=model.detectForVideo(inference422,clock).landmarks[0]
  const frameIndex422=frames.length
  pace.push(performance.now()-start)
+ const minimum=hfCoachProfiles.get(name).confidence;
  const both=[0,1].map(n=>{
  const ps=[11,13,15,23,25,27].map(i=>pts?.[i+n])
  const conf=ps.map(q=>{
@@ -629,14 +601,14 @@ function detect(t){
   const score=Math.min(q.visibility??0,q.presence??1)
   return Number.isFinite(score)?score:0
  })
- const p=ps.map((q,j)=>conf[j]>=.52?[q.x*canvas.width,q.y*canvas.height]:[NaN,NaN])
+ const p=ps.map((q,j)=>conf[j]>=minimum?[q.x*canvas.width,q.y*canvas.height]:[NaN,NaN])
  const need=required42(p),score=Math.min(...need.map(j=>conf[j]))
- return {score,p,seen:conf.filter(x=>x>=.52).length}
+ return {score,p,seen:conf.filter(x=>x>=minimum).length}
  })
  let i=both[1].score>both[0].score?1:0
- if(side!=null&&both[side].score>=.52&&both[i].score-both[side].score<.18)i=side
+ if(side!=null&&both[side].score>=minimum&&both[i].score-both[side].score<.18)i=side
  const a=both[i],b=both[1-i]
- if(a.score<.52){
+ if(a.score<minimum){
  smooth=null
  const p=a.seen>=b.seen?a.p:b.p
  motion41(t,null,null,p)
@@ -990,11 +962,11 @@ function sync(t){
  const f=frames[lower(t)],visible=f&&Math.abs(f.t-t)<.23?f:null;
  el('seek').value=t;el('time').textContent=fmt(t)+' / '+fmt(duration);el('seek').setAttribute('aria-valuetext',el('time').textContent);
  el('cursor').style.width=t/duration*100+'%';
- cue(visible,t);
  const angle=visible&&!visible.dispute?visible.m?.[metric]:NaN;
  updateActive(t);
- const turn=!hold&&activeRange&&Math.abs(t-activeRange.at)<.04;
+ const turn=!hold&&key!=='muscle'&&activeRange&&Math.abs(t-activeRange.at)<.04;
  const phase=turn?'Turn':activePhase?.dataset.label||visible?.phase||'';
+ cue(visible,t,phase);
  el('readout').textContent=Number.isFinite(angle)?[phase,Math.round(angle)+'° '+(metric==='line'?'body bend':metric)].filter(Boolean).join(' · '):'Tracking paused';
 }
 function lower(t){let l=0,r=frames.length;while(l<r){const i=(l+r)>>1;if(frames[i].t<=t+.001)l=i+1;else r=i}return l-1}
@@ -1094,7 +1066,7 @@ function review(){
  const times=rows.map(r=>r.end-r.start),partials=tracker.partials;
  const timing=hold?holdMetrics(rows,frames,metric):undefined;
  const score=hold?timing.longest:rows.length;
- report={version:'4.3.0',timing,partials,model:demo?'simulation':variant,exercise:name,date:new Date().toISOString(),demo,coverage,score,unit:hold?'s longest hold':'reps',meanSeconds:times.length?avg(times):null,rows:rows.map(r=>({start:r.start,end:r.end,at:r.at,phases:r.steps,breakReason:r.reason,travel:r.travel,interrupted:r.uncertain||false,angle:hold?undefined:r.extreme}))};
+ report={version:'4.3.0',profileId:hfCoachProfiles.get(name).id,support:hfCoachProfiles.support(name),timing,partials,model:demo?'simulation':variant,exercise:name,date:new Date().toISOString(),demo,coverage,score,unit:hold?'s longest hold':'reps',meanSeconds:times.length?avg(times):null,rows:rows.map(r=>({start:r.start,end:r.end,at:r.at,phases:r.steps,breakReason:r.reason,travel:r.travel,interrupted:r.uncertain||false,angle:hold?undefined:r.extreme}))};
  say('');
  el('stats').textContent=(demo?'Simulation · ':'')+(hold?score.toFixed(1)+' s longest observed hold':rows.length+' tracked '+(key==='muscle'?'sequence'+(rows.length===1?'':'s'):'rep'+(rows.length===1?'':'s')));
  if(partials.length)el('stats').textContent+=' · '+partials.length+' possible partial'+(partials.length===1?'':'s');
@@ -1108,6 +1080,7 @@ function review(){
   b.append(stamp,text);
   b.onclick=()=>{
    inspect(t);
+   if(getComputedStyle(studio).display==='block')studio.scrollIntoView({block:'start'});
    if(activeButton!==b){
     activeButton?.removeAttribute('aria-current');activeButton=b;b.setAttribute('aria-current','true')
    }
@@ -1338,6 +1311,13 @@ function summary(coverage,notes,times){
 window.addEventListener('pagehide',()=>{pause();clear()});select()
 const params=new URLSearchParams(location.search);
 if([...el('exercise').options].some(o=>o.value===params.get('exercise'))){el('exercise').value=params.get('exercise');select()}
+else if(params.has('exercise')&&!params.has('demo')){
+ const unknown=new Option('Choose a supported exercise','',true,true);
+ unknown.disabled=true;el('exercise').prepend(unknown);el('exercise').value='';
+ el('kind').textContent='NO TRACKING PROFILE';show('ref',false);show('history',false);
+ el('guide').textContent='This exercise has no tracking profile. Choose a supported exercise to start.';
+ el('open').disabled=el('file').disabled=true;
+}
 if(consumeLaunch(params.get('exercise'))&&name===params.get('exercise')&&!params.has('demo')&&window.top===window.self){
  access.check(true)
 }

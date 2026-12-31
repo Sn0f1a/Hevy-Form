@@ -118,3 +118,9 @@ Behåll nivåerna Motion och Basic. En lyckad syntetisk körning berättigar int
 ## Fas 5 · Kameraval och behörighet
 
 Använd Permissions API endast som kontroll och lyssna på ändringar när plattformen tillåter. Nekad eller okänd behörighet ska aldrig utlösa en automatisk behörighetsfråga från H/FORM. Låt det manuella valet använda webbläsarens vanliga flöde. Spara kamerasida lokalt och specifikt enhets-ID endast i flikens session. Öppning använder önskemål om lins så att webbläsaren kan falla tillbaka vid ändrad hårdvara. Ett aktivt linsbyte begär den valda linsen specifikt. En försenad behörighetskontroll får inte öppna kameran efter stängning eller byte till annan uppgift.
+
+## Fas 5.4 · En profilkälla
+
+Låt public/coach-profiles.js förse både katalogen och analysvyn med samma lokala övningar. Behåll kopplingen till Hevy-mallar i exercise-names.js och håll 3D-visningen oberoende av analysen. Okänt övningsnamn i en direktlänk måste leda till ett nytt val, eftersom den första övningen i menyn annars riskerar att analyseras av misstag. Inga uppflyttningar av analysstöd på basis av syntetiska tester.
+
+Behåll paus vid val av ett råd eller en tidsstämpel. Starta uppspelning från den valda fasen eller vändningen i Advanced. Ett tryck på en längdstapel spelar hela intervallet. Automatisk upprepning är av från början och kan växlas utan att tappa aktuell tid. Filmens originaltid är gemensam för alla vyer.

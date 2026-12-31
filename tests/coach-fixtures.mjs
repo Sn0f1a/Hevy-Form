@@ -1,5 +1,6 @@
 // Replay the same side-view points through the app's actual pose processing.
 // Detector, camera, media clock and canvas are the only simulated inputs.
+import '../public/coach-profiles.js';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 const path='public/motion-v4322.html';
@@ -13,19 +14,20 @@ export async function makeRunner(revision){
     return source.slice(i,j);
   };
   const engine=source.includes('coach-counter.mjs')?await import('../public/coach-counter.mjs'):null;
+  const shared=source.includes('hfCoachProfiles');
   const run=new Function('name','samples','engine',`
     const {createTracker}=engine||{};
     const canvas={width:640,height:480},sample422=()=>true;
     const inference422={},frameW422=640,frameH422=480,middle42=xs=>xs[Math.floor(xs.length/2)];
     let smooth=null,current;
-    ${section('const groups=[','let group;')}
+    ${section(shared?'const {groups,config}=':'const groups=[','let group;')}
     ${section('let key,name,metric,base,peak,hold;','function select()').replace('key,name,','key,')}
     ${section('function features(p)','function squatReview(')}
-    ${section('const profiles={','function setup41(')}
+    ${section(shared?'let profile,variant':'const profiles={','function setup41(')}
     ${section('function fresh41()', 'async function init(')}
     ${section('const pointOK=','const inference422=')}
     key=groups.find(g=>g[2].split('|').includes(name))[1];
-    [metric,base,peak]=config[key];hold=!base;profile=profiles[name];mode='upload';
+    [metric,base,peak]=config[key];hold=!base;profile=${shared?"hfCoachProfiles.get(name).motion":"profiles[name]"};mode='upload';
     model={detectForVideo:()=>({landmarks:[current]})};
     reset();fresh41();
     for(const {t,points,p,other} of samples){

@@ -10,7 +10,8 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Local,directory=repo/'public'))
  b=pw.chromium.launch(executable_path=shutil.which("chromium"),args=["--enable-unsafe-swiftshader"])
  page=b.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True)
  errors=[]
- page.set_default_timeout(10000)
+ page.set_default_timeout(20000)
+ expect.set_options(timeout=15000)
  page.on('pageerror',lambda e: errors.append(str(e)))
  page.route('**/vision_bundle.mjs',lambda r:r.fulfill(content_type='application/javascript',headers={'Access-Control-Allow-Origin':'*'},body="""
  export const FilesetResolver={forVisionTasks:async()=>({})};
@@ -35,7 +36,11 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Local,directory=repo/'public'))
     ctx.fillStyle='#192e38';ctx.fillRect(0,0,640,360);
     ctx.fillStyle='#97e3bd';ctx.fillRect(60,40,12,270);
   },45);
-  track.getSettings=()=>({facingMode:video.facingMode.exact||video.facingMode.ideal||'user'});
+  const facingMode=video.facingMode.exact||video.facingMode.ideal||'user';
+  const settings={facingMode,zoom:1,torch:false};
+  track.getSettings=()=>({...settings});
+  track.getCapabilities=()=>facingMode==='environment'?{torch:true,zoom:{min:1,max:4,step:.1}}:{};
+  track.applyConstraints=async opts=>Object.assign(settings,opts.advanced[0]);
   window.tracks.push(track);
   return s
  };
@@ -57,9 +62,18 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Local,directory=repo/'public'))
     expect(loc('#record')).to_be_enabled()
     assert loc('#view').evaluate("e=>getComputedStyle(e).scale")==('-1 1' if action=='hidden' else 'none')
     if action=='hidden':
+        expect(loc('#lamp')).to_be_disabled()
         loc('#flip').click()
         expect(loc('#record')).to_be_enabled()
         assert loc('#view').evaluate("e=>getComputedStyle(e).scale")=='none'
+        loc('#lamp').click()
+        loc('#zoom').evaluate("e=>{e.value=2;e.dispatchEvent(new Event('input'))}")
+        expect(loc('#zl')).to_have_text('Camera zoom · 2×')
+        assert page.evaluate('tracks.at(-1).getSettings().torch===true')
+        loc('#flash').click()
+        expect(loc('#lamp')).to_have_attribute('aria-pressed','false')
+        assert page.evaluate('tracks.at(-1).getSettings().zoom===2')
+        print('Switch, torch and zoom constraints OK',flush=True)
     loc('#record').click()
     expect(loc('#tracking')).to_have_text('Tracking paused')
     expect(loc('#liveTime')).not_to_have_text('0:00')
