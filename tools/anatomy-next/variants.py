@@ -15,9 +15,6 @@ lab=Path(__file__).resolve().parents[2]/'public/anatomy-lab'
 def head(p,soft):
     x,y,z=p.T
     result=p.copy()
-    # Relax the auricle contour and narrow the outward flare of the helix.
-    ear=ease((abs(x)-72)/16)*ease((y-1622)/20)*ease((1709-y)/25)*ease((63-abs(z))/22)
-    result[:,0]-=np.sign(x)*(5.2 if soft else 3.8)*ear
     # Only the anterior face, feathered before reaching the jaw and temples.
     mask=(y>1568)&(y<1742)&(z>59)&(abs(x)<65)
     lateral,height,w=np.abs(x[mask]),y[mask],z[mask]

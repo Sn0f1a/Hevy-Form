@@ -55,3 +55,7 @@ Kontrollera fortsättningsvis haka, övre hals och okbåge även i profil med hu
 ### Reviderad 2.1 · Fortsättning av B
 
 Efter provet för hals, armbåge och underarm i /anatomy-lab/#motion följer skuldergördeln. Kalibrera först nyckelben, skulderbladets bana och överarmsrotation vid ensidigt och dubbelsidigt armlyft. Mät armhålans deformation och avstånd mellan hand och stång vid övergång till häng. Följ upp med handled och grepp, bäcken, ryggrad och ben samt sammansatta ytterlägen enligt docs/ANATOMY_REBUILD.md. Låt befintlig app ligga kvar under granskningen.
+
+### Filmåterkoppling under B
+
+Proven för hals, armbåge och underarm har reviderats efter 5fa7e87 med Hevys filmer som visuell referens. Bevara mätningarna av skuldrans förflyttning vid ren huvudrörelse och underarmens tvärsnitt. Vid nästa steg med armlyft ska skulderbladet få egen rörelse. Kontrollera då även kombinerad nackrörelse och axellyft. För första hängprovet behövs båda händerna synliga, mätning av grepp mot stång och kontroll från sidan, framifrån och bakifrån. Stegen för handled, fingrar, ben och hela övningar kvarstår.

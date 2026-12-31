@@ -104,3 +104,72 @@ test('Actual left and right hand surfaces follow their wrist without bowing or a
     assert.ok(meanX(-75)-meanX(75)>100);
   }
 });
+
+test('Head motion leaves the shoulder attachments of trapezius in place',()=>{
+  const {rest,apply}=build(0);
+  const base=[],outer=[];
+  for(let i=0;i<rest.length;i+=3){
+    const x=Math.abs(rest[i]),y=rest[i+1],z=rest[i+2];
+    if(y>1420&&y<1520&&z<-28){
+      if(y<1480)base.push(i);
+      if(x>100)outer.push(i);
+    }
+  }
+  assert.ok(base.length>100&&outer.length>100);
+  for(const mode of ['turn','nod']){
+    for(const t of [0,.125,.25,.375,.5,.75,1]){
+      const posed=apply(motion.sample(mode,t));
+      for(const i of base)assert.equal(distance(at(posed,i),at(rest,i)),0);
+      for(const i of outer)assert.ok(distance(at(posed,i),at(rest,i))<(mode==='turn'?2:.4));
+    }
+  }
+});
+
+test('Elbow motion is confined to the arm and keeps a stable shoulder and elbow frame',()=>{
+  const {rest,apply}=build(0);
+  const start=motion.landmarks(motion.pose('bend',0));
+  const {palm}=motion.landmarks(motion.pose('bend',122));
+  assert.ok(start.elbow[0]>250 && start.elbow[0]<280);
+  assert.ok(palm[1]>start.elbow[1] && palm[2]>start.elbow[2]);
+  for(const mode of ['bend','roll']){
+    for(const t of [0,.125,.25,.375,.5,.75,1]){
+      const pose=motion.sample(mode,t),posed=apply(pose);
+      assert.deepEqual(motion.landmarks(pose).elbow,start.elbow);
+      for(let i=0;i<rest.length;i+=3){
+        const x=Math.abs(rest[i]),y=rest[i+1];
+        if(y<750||y>=1480||x<190||(y<1180&&x<=235)){
+          if(rest[i]!==posed[i]||rest[i+1]!==posed[i+1]||rest[i+2]!==posed[i+2])assert.fail('moved torso, leg or head');
+        }
+      }
+    }
+  }
+});
+
+test('Forearm cross sections stay centred during pronation and supination',()=>{
+  const {rest,apply}=build(0);
+  // Measure the actual envelope perpendicular to the posed elbow-wrist
+  // line. Rigid landmark distances alone cannot detect an orbiting bulge.
+  for(const angle of [-75,-45,0,45,75]){
+    const pose=motion.pose('roll',angle),posed=apply(pose);
+    const {wrist,elbow}=motion.landmarks(pose);
+    const axis=wrist.map((x,k)=>(x-elbow[k])/distance(wrist,elbow));
+    for(const side of [-1,1]){
+      const samples=[];
+      for(let i=0;i<rest.length;i+=3){
+        if(side*rest[i]<240||rest[i+1]>1170||rest[i+1]<930)continue;
+        const d=[side*posed[i]-elbow[0],posed[i+1]-elbow[1],posed[i+2]-elbow[2]];
+        const along=d.reduce((s,x,k)=>s+x*axis[k],0);
+        samples.push({along,radial:d.map((x,k)=>x-along*axis[k])});
+      }
+      for(const t of [70,90,110,130,150,170,190]){
+        const ring=samples.filter(p=>Math.abs(p.along-t)<8);
+        assert.ok(ring.length>10);
+        const mid=axis.map((_,k)=>{
+          const values=ring.map(p=>p.radial[k]);
+          return (Math.min(...values)+Math.max(...values))/2;
+        });
+        assert.ok(Math.hypot(...mid)<5.5,'offset at '+t+' mm, '+angle+'°');
+      }
+    }
+  }
+});

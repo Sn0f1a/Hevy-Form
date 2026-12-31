@@ -110,3 +110,34 @@ python3 tools/anatomy-next/motion_review.py /tmp/hform-motion http://127.0.0.1:8
 ```
 
 Varje rörelse går tillbaka samma väg. Verktyget tar 33 prov från ena ytterläget till det andra när LAB_STEPS är 32. För halsen ingår alla tre ansikten, för armarna den gemensamma kroppen med Sculpted. Verktyget söker överlappande omslutande lådor för triangelpar utan gemensamt hörn där minst en triangel är i den rörliga regionen. Kandidaterna prövas både med three-mesh-bvh och med separerande axlar i lab-overlap.mjs. En positiv lucka större än 10⁻⁸ mm längs en enda axel räcker för att skilja ytorna. Inbyggda kontrollfall omfattar bland annat överlapp, punktkontakt och separerade koplanära trianglar. Kanter under 0,25 eller över 2,5 gånger vilolängden flaggas för granskning. Det är tekniska varningsgränser. En godkänd körning utesluter varken fel mellan stickprov eller orealistisk deformation.
+
+## Revidering efter filmgranskningen av 5fa7e87
+
+Användaren uppmärksammade en onaturlig böj i överarmen, vridning av underarmens volym och att övre trapezius följde huvudet. Tidigare kontroller av benlängd och genomskärningar missade detta. Förändringen avser de fyra rörelserna i Anatomy Lab.
+
+### Rörelsereferenser
+
+Följande animationer från Hevys övningsbibliotek granskades i bildserier. Referenserna används för visuell jämförelse. H/FORM beräknar sin egen yta och sina egna rörelser. Inga filmer eller bildrutor från Hevy ingår i leveransen.
+
+| Referens | Observation och tillämpning |
+| --- | --- |
+| [Bicep Curl (Dumbbell)](https://www.hevyapp.com/exercises/how-to-bicep-curl-dumbbell/) och [Hammer Curl (Dumbbell)](https://www.hevyapp.com/exercises/how-to-hammer-curl-dumbbell/) | Överarmen hålls nära bålen. Underarmen rör sig i en båge kring armbågen. Håll överarmen i ett stabilt lokalt koordinatsystem och låt biceps dra ihop sig ovanför vecket. |
+| [Zottman Curl](https://pump-app.s3.eu-west-2.amazonaws.com/exercise-assets/04391201-Dumbbell-Zottman-Curl_Upper-Arms-FIX.mp4) och [Reverse Curl](https://pump-app.s3.eu-west-2.amazonaws.com/exercise-assets/03821201-Dumbbell-Revers-grip-Biceps-Curl_Forearms.mp4) | Jämförde handens riktning och hur handled och underarm följs åt vid greppbyte. Underarmsprovet isolerar rotationen vid fast armbåge. I böjprovet går handen gradvis från neutralt grepp mot handflatan uppåt. |
+| [Lying Neck Flexion (Weighted)](https://pump-app.s3.eu-west-2.amazonaws.com/exercise-assets/10431201-Weighted-Lying-Neck-Flexion_neck.mp4) | Skuldergördeln ligger kvar medan huvudet böjs. Här används bara relationen mellan huvud och skuldror. Labbet visar stående obelastad nackrörelse. |
+
+Referenserna visar övningar med annan utrustning och belastning än labbet. De ger inga kliniska normalvärden för ledvinklar, modellmått eller vävnadsrörelser. Huvudvridningen använder de anatomiska källorna i föregående avsnitt.
+
+### Mekanik och mätning
+
+- Utgå från modellens A-ställning och för överarmen 8° närmare sidan i båda armproven. Samma omvandling styr armens mätpunkter, handled, hand och kamerans följpunkt. Skuldran har en mjuk övergång till bröstkorgen. Märk ut höft och lår separat vid val av punkter så att de aldrig påverkas av armen.
+- Flytta biceps muskelbuk uppåt vid böjning. Fördela huden runt armbågsspetsen på utsidan. Begränsa insidans rotation med en kontinuerlig funktion av avståndet till kontaktplanet. Den tidigare abrupta övergången på överarmen gav en synlig spets.
+- Följ tvärsnittens mitt och radie längs underarmen under pronation. Kompensera för att modellens muskelbuk ligger utanför rotationsaxeln i vila.
+- Låt halsens rotation avta mot bröstkorg och skuldror med både höjd och avstånd från ryggraden. Separera halsens främre och bakre ytor vid nickning. Den övre rotationspunkten ligger vid höjd 1 607 mm och får 56,5 procent av nickningen. Den lägre ligger vid 1 501 mm. Fördelningen är ett val för ytan.
+- Följ den yttre delen av trapezius i vilokoordinater, 1 420 < y < 1 520 mm, |x| > 100 mm och z < −28 mm. Största förflyttning i denna region vid 55° huvudrotation gick från 39,60 till 1,81 mm, vid 30° nackböjning från 22,19 till 0,26 mm. Värdena jämför riggarna på samma kroppsform. De beskriver de utvalda punkterna i modellen.
+- Underarmsprovet använder sju band från 70 till 190 mm längs armbåge–handled. Mät tvärsnittets mittpunkt med min och max per koordinat efter projektion vinkelrätt mot axeln. Vid neutralt grepp i högra bildhalvan sjönk största avståndet från 11,6 till 4,1 mm. Testet kräver under 5,5 mm på båda sidor vid fem vinklar. Detta är en gräns för att upptäcka återfall i den här modellen.
+
+### Ansiktet
+
+[NIH/NHGRI om ytterörat](https://elementsofmorphology.nih.gov/anatomy-ear.shtml) med figur 1 och [näsan](https://elementsofmorphology.nih.gov/anatomy-nose.shtml) med figur 2–3 låg till grund för formen. En lokal förtätning runt örat följs av en egen profil för ytterkanten, den förgrenade inre åsen, öronmusslans grop, tragus och örsnibb. För näsan justerades brygga, spets, näsvingar, näsborrarnas fördjupningar och skiljeväggen mellan dem. Alla tre ansikten får samma nya grunddetaljer. Realistic visar fortfarande den tidigare utformningen av ögon och käke.
+
+Den nya HFA2-filen har 58 612 punkter och 117 220 trianglar. 4 103 punkter tillkom kring öronen. Formen utanför öron och näsa kontrolleras mot en separat kontrollsumma för 51 006 ursprungliga punkter från 5750aab. Kroppens, armarnas och käkens proportioner bevaras. För reproduktion gäller kommandona ovan. Kör alltid om variants.py efter byte av basfilen så att HFF2 får rätt antal punkter.

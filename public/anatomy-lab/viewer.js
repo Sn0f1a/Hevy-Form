@@ -138,6 +138,15 @@ function graphite(){
         vec3 knit=graphite*(.31-.09*band)+vec3(.04,.047,.05)+.065*seam;
         if(abs(y-belt+12.)<1.6 && x<22. && bind.z>0.)knit=vec3(.62,.85,.39);
         float shade=clamp(1.09-1.10*ambient,.35,1.);
+        // Diffuse the baked contact shadow along the root of the pinna.
+        // Fine folds and the canal retain their own geometric shading.
+        if (x>60. && y>1614. && y<1718.){
+          float earHeight=y-1664.;
+          float edge=abs(bind.z-16.+.21*earHeight);
+          float base=smoothstep(60.,74.,x)*(1.-smoothstep(15.,28.,edge));
+          float root=smoothstep(13.,31.,abs(earHeight))*(1.-smoothstep(34.,52.,abs(earHeight)));
+          shade=mix(shade,max(shade,.86),base*root*.72);
+        }
         if(faceStyle!=2 && y>1590. && y<1702. && bind.z>79. && x<56.){
           float orbital=exp(-pow(abs((y-1676.)/21.),2.));
           float mouth=exp(-pow(abs((y-1610.)/14.),2.));
@@ -207,7 +216,7 @@ function start({mesh:geometry,applyFace,deform}){
   const presets=[
     [0,900,0,2000,1180],[0,1666,24,338,274],[0,1255,0,700,765],
     [393,875,38,307,250],[0,506,0,1115,520],[143,71,40,360,346],
-    [295,1155,140,920,730],[303,1160,210,505,595]
+    [255,1155,150,920,730],[228,1170,190,618,660]
   ];
   const angles=[0,Math.PI/4,Math.PI/2,Math.PI];
   const sections=[...document.querySelectorAll('nav button')], views=[...document.querySelectorAll('.angles button')];

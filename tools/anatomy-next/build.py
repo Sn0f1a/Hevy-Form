@@ -9,6 +9,7 @@ from vtk.util.numpy_support import numpy_to_vtk, vtk_to_numpy
 from field import Field
 from posture import align, relax
 from face import refine
+from detail import refine_head
 from light import occlusion
 from sculpt import head, trunk, arms, hands, legs, feet
 
@@ -67,13 +68,14 @@ def write(points,faces,path):
     if len(points)>65535 or abs(points).max()>=2048:
         raise ValueError('exceeded packed format')
     packed=np.rint(points*16).astype('<i2')
+    packed,faces=refine_head(packed,faces)
     shadow=occlusion(packed.astype('f')/16,faces)
     with path.open('wb') as out:
-        out.write(struct.pack('<4sII',b'HFA2',len(points),len(faces)))
+        out.write(struct.pack('<4sII',b'HFA2',len(packed),len(faces)))
         out.write(packed.tobytes())
         out.write(faces.astype('<u2').tobytes())
         out.write(shadow.tobytes())
-    print(path,len(points),len(faces),path.stat().st_size)
+    print(path,len(packed),len(faces),path.stat().st_size)
 
 
 if __name__=='__main__':

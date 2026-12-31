@@ -57,7 +57,7 @@ function check(rest,head){
       if(!initial&&!active[k])continue;
       const i=k*3,u=index[i]*3,v=index[i+1]*3,w=index[i+2]*3;
       if(initial){
-        const moves=j=>head?p[j+1]>1430:Math.abs(p[j])>210&&p[j+1]>668&&p[j+1]<1286;
+        const moves=j=>head?p[j+1]>1430:Math.abs(p[j])>190&&p[j+1]>668&&p[j+1]<1480;
         active[k]=Number(moves(u)||moves(v)||moves(w));
         lens[i]=edge(u,v);lens[i+1]=edge(v,w);lens[i+2]=edge(w,u);
       }else{

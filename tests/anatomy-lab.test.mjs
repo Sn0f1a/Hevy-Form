@@ -93,7 +93,7 @@ test('Lab is isolated from shipping routes and uses the local renderer',()=>{
 test('Sculpted and Soft are independent head-only keys on the approved body',async()=>{
   const {createHash}=await import('node:crypto');
   assert.equal(createHash('sha256').update(file).digest('hex'),
-    'aefa9418f9da364872fa7ae680b8b51304cd10409c72913307f974adc37d130c');
+    '28ac98f75c5411d9884f0fa1bfd16cb40029499ab545a5d7f2962cf70f052179');
   const keys=read('public/anatomy-lab/faces.bin');
   assert.equal(keys.subarray(0,4).toString(),'HFF2');
   assert.equal(keys.readUInt32LE(4),n);
@@ -117,4 +117,27 @@ test('Sculpted and Soft are independent head-only keys on the approved body',asy
     }
   }
   assert.ok(different.every(count=>count>500));
+});
+
+test('Nose and ear refinement preserves the approved surface outside those two regions',async()=>{
+  const {createHash}=await import('node:crypto');
+  const unchanged=createHash('sha256');
+  let count=0;
+  for(let i=0;i<n;++i){
+    const [x,y,z]=xyz[i];
+    const ear=Math.abs(x)>62 && Math.abs(z-16+.21*(y-1664))<27;
+    const nose=Math.abs(x)<27 && z>98;
+    if(y>1614 && y<1714 && (ear||nose))continue;
+    unchanged.update(file.subarray(12+6*i,18+6*i));
+    ++count;
+  }
+  // Digest of the same region of the original packed 5750aab model.
+  assert.equal(count,51006);
+  assert.equal(unchanged.digest('hex'),'c5b3b5b6e79bafa7e29323a92bfed3e467696d2d65ceb831c1c1643179e1bf23');
+  for(const sign of [-1,1]){
+    const ear=xyz.filter(([x,y,z])=>sign*x>76 && Math.abs(y-1664)<33 && Math.abs(z-16)<23);
+    assert.ok(ear.length>650);
+    const outer=ear.map(([x])=>sign*x);
+    assert.ok(Math.max(...outer)>86 && Math.max(...outer)<91);
+  }
 });

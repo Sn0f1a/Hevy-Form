@@ -148,3 +148,9 @@ Efter 5f90137 bad användaren uttryckligen om mindre volym under hakan och tydli
 ### Separat spelare för de första lederna
 
 Behåll ett oföränderligt viloläge för varje ansikte. Räkna om från det läget vid vinkelförändring för att undvika att fel byggs på när användaren drar reglaget eller byter ansikte. Låt materialet följa viloytans koordinater. Mät strålben och armbågsben var för sig. Granska misstänkta triangelskärningar med separerande axlar eftersom bibliotekets test gav träffar på ytor med positiv lucka. Begränsa de första rörelseproven till labbet tills grepp, skuldror, belastning och hela kedjor har verifierats.
+
+### Efter användarens filmgranskning av 5fa7e87
+
+Utgå från Hevys rörliga referenser för hur armbåge, hand och skuldra samverkar. Behåll egen geometri och egna rörelseberäkningar. Dokumentera jämförelsen i docs/ANATOMY_REBUILD.md. Lägg till kontroller av hudens rörelse vid trapezius, tvärsnitt längs underarmen och att rörelser inte drar i lår eller bål. Armarnas utgångsläge får vara närmare kroppen i rörelseprovet. Viloposens proportioner är låsta.
+
+För att få plats med verkliga veck i örat tillåts lokalt fler trianglar. Forma näsa och öron gemensamt för Sculpted, Soft och Realistic före de separata ansiktsvalen. Kontrollera oförändrade punkter i resten av modellen mot 5750aab och den nya filen som helhet mot egen kontrollsumma. Git sparar tidigare former. Behåll 5fa7e87 som jämförelse för film, armbåge och hals.
