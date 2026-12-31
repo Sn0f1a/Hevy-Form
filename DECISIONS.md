@@ -124,3 +124,7 @@ Använd Permissions API endast som kontroll och lyssna på ändringar när platt
 Låt public/coach-profiles.js förse både katalogen och analysvyn med samma lokala övningar. Behåll kopplingen till Hevy-mallar i exercise-names.js och håll 3D-visningen oberoende av analysen. Okänt övningsnamn i en direktlänk måste leda till ett nytt val, eftersom den första övningen i menyn annars riskerar att analyseras av misstag. Inga uppflyttningar av analysstöd på basis av syntetiska tester.
 
 Behåll paus vid val av ett råd eller en tidsstämpel. Starta uppspelning från den valda fasen eller vändningen i Advanced. Ett tryck på en längdstapel spelar hela intervallet. Automatisk upprepning är av från början och kan växlas utan att tappa aktuell tid. Filmens originaltid är gemensam för alla vyer.
+
+## Reviderad 2.1 · Separat byggkedja
+
+Bygg en egen sammanhängande kropp i mm. Bevara 2025ad2 som funktionsreferens och använd endast muskelregistrets semantik från den. Ny rigg och nya maskgränser får egna tester. Underlag, begränsningar och teknisk ordning finns i docs/ANATOMY_REBUILD.md.

@@ -159,3 +159,7 @@ En gemensam källa i public/coach-profiles.js för katalogen och analysvyn. 68 l
 Kodpunkter 375be95 för uppspelning, 55db4af för kamera och 532b96c för övningsregister. Läs senaste QA_CHECKLIST.md och docs/PHASE_5.md. 119 Node-tester och aktuella lokala webbläsarprov är gröna. Fysiska enheter, verklig träning på film och skarp inloggning återstår. Gren feature/coach-replay, utgångspunkt 33d4853. Jämför Git och Vercel vid återstart. Produktion låg kvar på b0e46b7. Inga ändringar av användarens träningsdata.
 
 Nästa kodfas gäller den oberoende modellen. Börja med referensstudie och teknisk plan enligt docs/REVISED_PHASE_2_1.md avsnitt 2.1 och villkoren A–F. Dokumentera källor, rättigheter och risker före meshbygge. Bevara tidigare modell som körbar funktionsreferens. Ingen ny geometri eller omarbetning av animationer i detta Coach-steg. Gör slutlig kontroll av animationsbanor och kollisioner i fas 6 på den nya riggen.
+
+## Reviderad 2.1 · Förstudie före modellering
+
+feature/anatomy-rebuild från 2025ad2. Förstudie i docs/ANATOMY_REBUILD.md med referenser, antropometri, analys av gamla glödkartan, topologi, rigg, material och provordning. Uppdaterade beslut, plan och QA. Ingen modell byggd vid denna punkt. Fortsätt med A i isolerad scen.

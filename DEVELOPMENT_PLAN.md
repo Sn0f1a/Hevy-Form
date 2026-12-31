@@ -39,3 +39,7 @@ Samla därefter profilmetadata och valideringsstatus enligt 5.4 utan att utöka 
 Resultatvy, tidslinje, övningsregister och behörighetsflöde är implementerade i förhandsversionen. Se [fas 5](docs/PHASE_5.md). Behåll separat verifiering av verkliga filmer och fysisk hårdvara öppen. Kontrollera återgång i installerat läge i fas 7. Ge inga fler övningar Motion-status före den senare individuella valideringen.
 
 Nästa utvecklingsmoment är den anatomiska förstudien enligt [revideringen](docs/REVISED_PHASE_2_1.md) avsnitt 2–5, på EXTRA HIGH. Inventera källor och användningsrätt, kroppsproportioner, ledaxlar, rörlighet och muskelinfästningar. Beskriv topologi, ledplacering, hudvikter, rotation, kollisionskontroll, material, mobilbudget och verifiering A–F innan första prototypen. Behåll existerande 3D som funktionell referens under arbetet.
+
+### Reviderad 2.1 · Genomförande
+
+[Förstudie och teknisk plan](docs/ANATOMY_REBUILD.md) föregår första ytan på feature/anatomy-rebuild. Fortsätt med A fristående, därefter B–C och fas 6 enligt D–F. Behåll befintlig app under utprovningen.

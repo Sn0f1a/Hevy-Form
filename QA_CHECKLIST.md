@@ -915,3 +915,8 @@ Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdater
 - [x] tools/mobile-coach.py med webbläsarens MediaRecorder och simulerad kamera, behörighet, skärmlås och detektor. Öppning från appens övningsdialog, engångskontroll, byte, zoom, lampa, bakgrund, återgång till förhandsvisning, avbrott, återkallad åtkomst, okänd, nekad, fördröjd och ej stödd behörighet. En körning samtidigt med flera tunga tester fick timeout i klick på Open coach. Hela omkörningen gick igenom utan ändring av koden.
 - [x] tools/ui-smoke.py i Chromium med syntetiska pass vid 390 och 1 366 px. Home, övningslista, 3D-visning, muskelval, Recovery, Activity, Body, profil, simulerad feedback och Coach. Offlineinnehåll från tools/coach-offline.py provat med set_content i frånkopplad Chromium, alla tre exempel med tidsval och uppspelning utan HTTP-anrop eller skriptfel.
 - [ ] Kvar före produktionsbeslut är verkliga filmer med manuella tidsmarkeringar och MediaPipe, riktig inloggad Hevy-session, fysisk kamera och mobil PWA. Lokala tester bevisar inte träffsäkerhet på träningsfilm eller faktisk linsåtkomst.
+
+## Reviderad 2.1 · Underlag
+
+- [x] Förstudie före konstruktion. Kontrollerat 58 ID i 19 grupper, tre atlasområden och aggregerade proportioner i två ANSUR II-tabeller. Granskat illustrationer, studiefigurer och officiella butiksbilder. Hevys interaktiva originalmodell ej tillgänglig för inspektion.
+- [ ] A–F kvarstår tills prov per område redovisats.
