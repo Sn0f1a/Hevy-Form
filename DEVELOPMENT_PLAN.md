@@ -83,3 +83,7 @@ Nästa moment på EXTRA HIGH är att pröva underarmens individuella delar i kat
 ### Efter underarmens detaljval
 
 Pröva bröstets två synliga delar och pectoralis minor som separat djup projektion. Låt bröstkonturen följa den befintliga geometrin. Kontrollera bröstbenets mittlinje och kanten mot främre deltoideus. Granska från flera vinklar och behåll det tidigare valet på armen.
+
+### Efter bröstet
+
+Fortsätt på EXTRA HIGH med övergången från bröstkorg till bål. Utgå från nuvarande bröstgräns vid kartläggning av rectus abdominis (14), yttre sneda bukmuskeln (15) och serratus anterior (44). Visa inre sneda bukmuskeln (16) och transversus abdominis (17) som aktiva djupval. Använd samma kontroller av överlappning, silhuett, val och rörelse från flera vinklar. Skulderbladets samordnade rörelse och prov i fullständiga övningar är fortsatt separata uppgifter.

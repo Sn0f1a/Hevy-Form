@@ -158,7 +158,9 @@ footer{grid-row:4}
  .stage nav span{display:none}
  .tools button:nth-child(3){margin-bottom:0}
 }
+#controls[data-chest] .player,#controls[data-chest] #arm-study .groups,
 #arm-study [hidden]{display:none}
+#controls[data-chest] #arm-study{border:0;padding:4px 0;margin:0}
 #arm-study #forearm-layer{
  flex:0 0 94px;min-width:0;height:auto;color:var(--lime);font-size:13px;
  border-radius:10px;padding-left:4px;background:#b5f47a10;border:1px solid #b5f47a40
@@ -205,7 +207,7 @@ footer{grid-row:4}
   <button id="wire" aria-label="Wireframe" aria-pressed="false" title="Wireframe"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M12 2 3 17h18z"/></svg></button>
  </div>
 </section>
-<section id="controls" aria-label="Joint motion" hidden>
+<section id="controls" aria-label="Anatomy and motion" hidden>
  <div id="arm-study" hidden>
   <div class="groups" role="group" aria-label="Muscle group">
    <button data-region="biceps" aria-pressed="true">Biceps</button>

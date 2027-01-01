@@ -6,7 +6,7 @@ import anterior from '../../public/anatomy-lab/biceps.js';
 import arm from '../../public/anatomy-lab/upper-arm.js';
 import studio from '../../public/anatomy-lab/studio.js';
 
-const {groups}=arm;
+const groups=Object.fromEntries(Object.entries(arm.groups).filter(([,g])=>!g.procedural));
 const file=name=>new URL('../../public/anatomy-lab/'+name,import.meta.url);
 const read=name=>Uint8Array.from(readFileSync(file(name))).buffer;
 

@@ -72,7 +72,8 @@ function regions(shape,threshold=.05){
       for(let i=0;i<rest.length;i+=3){
         if(field[i+j]<=threshold)continue;
         const x=rest[i],y=rest[i+1];
-        if(key==='forearms'||parent)assert.ok(y>953&&y<1230&&Math.abs(x)>240&&Math.abs(x)<408);
+        if(key==='chest')assert.ok(y>1285&&y<1450&&Math.abs(x)>5&&Math.abs(x)<192&&rest[i+2]>60);
+        else if(key==='forearms'||parent)assert.ok(y>953&&y<1230&&Math.abs(x)>240&&Math.abs(x)<408);
         else assert.ok(y>1140&&y<1500&&Math.abs(x)>125&&Math.abs(x)<350);
         if(id!==deep&&threshold>=0){
           assert.ok(!visible.has(i),'Multiple superficial regions at vertex '+i/3);
@@ -138,6 +139,7 @@ test('Each superficial region covers physical relief and no toggle moves the ski
   const {rest}=current,bind=rest.slice(),buffer=new Float32Array(rest.length);
   const displaced=i=>Math.hypot(rest[i]-fitted.rest[i],rest[i+1]-fitted.rest[i+1],rest[i+2]-fitted.rest[i+2]);
   for(const [name,{ids,deep}] of Object.entries(arm.groups)){
+    if(name==='chest')continue; // Chest relief is already part of the base mesh.
     current.weights(name,buffer);
     assert.deepEqual(buffer,current.weights(name));
     for(const [j,id] of ids.entries()){
@@ -229,7 +231,7 @@ test('The new arm contours leave both hands and their motion unchanged',()=>{
 test('The five detail IDs stay inside their catalogue compartments on both surfaces',()=>{
   const {muscles}=JSON.parse(readFileSync(new URL('../tools/anatomy-next/muscles.json',import.meta.url)));
   assert.deepEqual([...arm.groups.flexors.ids,...arm.groups.extensors.ids],[50,51,52,53,54]);
-  assert.deepEqual(arm.columns,[...new Set(Object.values(arm.groups).flatMap(g=>g.ids))].sort((a,b)=>a-b));
+  assert.deepEqual(arm.columns,[...new Set(Object.values(arm.groups).filter(g=>!g.procedural).flatMap(g=>g.ids))].sort((a,b)=>a-b));
   for(const sample of [legacy,current]){
     const parent=sample.weights('forearms');
     for(const name of ['flexors','extensors']){
@@ -274,5 +276,26 @@ test('The forearm overview clears the inner elbow and wrist details follow the c
       assert.ok(means[1]>means[0]+22,'oblique path of pronator teres');
       assert.ok(means[2]>means[3]+24&&means[4]>means[5]+24,'thumb and little-finger sides');
     }
+  }
+});
+
+test('Pectoral regions respect the sternum, shoulders and optional deep layer',()=>{
+  const {muscles}=JSON.parse(readFileSync(new URL('../tools/anatomy-next/muscles.json',import.meta.url)));
+  const entries=muscles.filter(m=>m.group===0);
+  assert.deepEqual(arm.groups.chest.ids,entries.map(m=>m.id));
+  assert.equal(arm.groups.chest.deep,entries.find(m=>m.deep).id);
+  for(const sample of [legacy,current]){
+    const {reference,weights}=sample;
+    const field=weights('chest'),before=sample.rest.slice();
+    const seen=new Set();
+    for(let i=0;i<field.length;i+=3){
+      if(Math.abs(reference[i])<=5)assert.ok(Math.max(...field.subarray(i,i+3))<0);
+      if(field[i+2]<=.05)continue;
+      const face={a:i/3,b:i/3,c:i/3},bary={x:1,y:0,z:0};
+      assert.equal(arm.pick('chest',field,face,bary,true),49);
+      seen.add(arm.pick('chest',field,face,bary,false));
+    }
+    assert.ok(seen.has(0)&&seen.has(1)&&!seen.has(49));
+    assert.deepEqual(before,sample.rest);
   }
 });

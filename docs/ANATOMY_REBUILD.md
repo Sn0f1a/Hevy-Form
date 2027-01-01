@@ -237,3 +237,23 @@ Böjarna och sträckarna är samlade områden. Katalogens individuella underarms
 Underlaget är samma två anatomiska referenser som för översikten. ID 11 och 12 är visuella avgränsningar för respektive lager. En detalj kan aldrig ge en högre maskvikt än sitt område. Pronator teres deltar i pronation och ligger bland underarmens främre muskler. Indelningen tilldelar den ingen träningsvolym för handledsflexion. De individuella markeringarna följer samma hudpunkter och ersätter översikten när de visas. Inga extra set eller volymer beräknas.
 
 Brachioradialis går nu längre ut på överarmens yttre kant. Färg och volym avtar innan det centrala armvecket. Vid böjning flyttas en begränsad del av huden på framsidan längs vinkelns mittlinje efter ledrotationen. Förskjutningen avtar på väg mot maximal böjning för att undvika att ytan trycks ihop. Rörelseomfång, skelettmått, huvud och händer är bevarade. Det här är en visuell modell av mjukvävnad, inte uppmätt vävnadsrörelse.
+
+## Bröst och främre axel
+
+Välj **Torso** eller öppna `/anatomy-lab/#chest`. Prova de två färgfälten från framsidan och i **¾ view**. Tryck på ett fält eller motsvarande knapp för att slå av eller på det. Båda sidor följer samma val. Labbet pausar rörelsen vid byte till bröststudien.
+
+| ID | Knapp | Vad som visas |
+| --- | --- | --- |
+| 0 | Upper chest | Pectoralis majors klavikulära del från nyckelbenet |
+| 1 | Mid / lower | Den sternokostala delen från bröstben och revbensbrosk |
+| 49 | Pec minor · Deep | Valfri streckad projektion under pectoralis major, från revben 3–5 mot skulderbladets korpnäbbsutskott |
+
+Referens för form, placering och djup är [TeachMeAnatomy om bröstregionen](https://teachmeanatomy.info/upper-limb/muscles/pectoral-region/), särskilt illustrationerna av de två huvudena och av pectoralis minor. Fälten visar uppskattade områden på H/FORM-kroppen. De motsvarar inte individuellt avbildade fästen.
+
+Bröstets befintliga form ligger i grundnätet från `tools/anatomy-next/sculpt.py`. `upper-arm.js` beräknar bröstets gränser på den ursprungliga ytan när vyn väljs. Samma deltoideusfält som används i axelvyn begränsar ytterkanten. Mittlinjen lämnas fri. Bröstets val är oberoende av armvalen och behöver inte en egen modellfil.
+
+### Återskapa och kontrollera
+
+- `node tools/anatomy-next/pack-arms.mjs` bygger armarnas HFA5-fil. Efter huvudet på åtta byte följer 9 580 poster med två modellindex, tre förskjutningsvärden och 17 signerade fält i ordningen 2–13 och 50–54. Totalt 258 668 byte. Bröstets tre ID:n beräknas vid behov.
+- `node --test tests/anatomy-motion.test.mjs tests/anatomy-upper-arm.test.mjs` kontrollerar bland annat katalog, båda triangelnäten och respektive synligt lager. En djup del har företräde vid träffprov enbart medan projektionen visas.
+- `LAB_STEPS=32 node tools/motion-audit/lab.mjs` sveper igenom lederna. Med en lokal webbserver som serverar `public` kan `python3 tools/anatomy-next/motion_review.py /tmp/hform-review http://127.0.0.1:8091/anatomy-lab/` användas för mus, simulerad touch och skärmbilder.

@@ -233,3 +233,11 @@ Tolv av 58 muskel-ID:n på den nya kroppen är valbara. Nästa moment på EXTRA 
 ### Reviderad 2.1 · Armveck och detaljval
 
 Utgångspunkt `6873bcf`. Justerat armvecket i labbets `motion.js`, dragit brachioradialis mot utsidan i `pack-arms.mjs` och lagt till ID 50–54 i `arms.bin`, `upper-arm.js`, `viewer.js` och `index.html`. Utökat `tests/anatomy-upper-arm.test.mjs` och `tools/anatomy-next/motion_review.py`. Nu 17 av 58 ID:n. Inga ändringar i produktionsappen. Fortsätt med den befintliga bröstformen.
+
+### Reviderad 2.1 · Bröst och främre axel
+
+Återställningspunkt `a5b7498` efter armvecket och fem underarmsdetaljer. Öppna **Torso** eller `/anatomy-lab/#chest` för bröstet. De ytliga delarna av pectoralis major har ID 0 och 1. Pectoralis minor (49) är märkt **Deep** och avstängd från start. Återgång till **Arms** återställer den senaste armgruppen och valen. Kroppens grundfil, ansiktsfiler och armfilen från `a5b7498` är oförändrade.
+
+Ändrat labbets `upper-arm.js`, `index.html`, `viewer.js`, byggverktyget `pack-arms.mjs`, `motion_review.py` samt `tests/anatomy-upper-arm.test.mjs`. Kameran ger extra plats åt underarmarna i breda, låga vyer. Dokumentation i `docs/ANATOMY_REBUILD.md` samt plan, beslut och QA i projektroten.
+
+Totalt 20 av 58 muskel-ID:n är nu valbara i labbet. Se DEVELOPMENT_PLAN.md för nästa steg med bukmusklerna och serratus anterior på EXTRA HIGH. Återstående 38 ID:n, skulderbladets rörelse, hela övningsbiblioteket, fysisk mobil och överföring till Body återstår. Inga ändringar i produktionsappen eller användardata.

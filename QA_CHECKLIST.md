@@ -1000,3 +1000,12 @@ Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdater
 - [x] `LAB_STEPS=32 node tools/motion-audit/lab.mjs bend roll` gav 132 lägen och 1 340 786 kandidatpar utan självskärningar eller utslag för komprimerade eller utsträckta kanter. Kantlängder 0,288–2,123 gånger viloläget.
 - [x] Visually verified · Granskat armvecket från sidan och snett framifrån i olika böjlägen. Chromium med SwiftShader i emulerad mobilvy 390 × 844. Träffprov direkt på alla fem detaljer utan nätverksanrop.
 - [ ] Fysisk telefon och Safari, autentiserad integration, överföring till Body och kontroll i övningsbiblioteket återstår.
+
+### Bröst och underarmar · 2027-01-01 · Anatomy Lab
+
+- [x] Implemented och Tested · Linux, 149 av 149 godkända med `node --test tests/*.test.mjs`. ID 0, 1 och 49 överensstämmer med katalogen. Två sammanhängande sidor per region på båda triangelnäten. Bröstbenets mittlinje hålls fri, gränsen mot främre axeln testad och träffprioriteten för den djupa projektionen kontrollerad med valet på och av.
+- [x] `LAB_STEPS=32 node tools/motion-audit/lab.mjs` provade 462 lägen i fyra rörelser. 3 520 999 kandidatpar. Separat axeltest friade samtliga 33 utslag från biblioteket. Inga bekräftade självskärningar eller utslag för kollapsade eller översträckta kanter i provet. Kantlängder 0,288–2,284 gånger viloläget.
+- [x] Inga omvända trianglar i vila. Mot `6873bcf` ändrades 1 538 punkter i armarnas vilonät med högst 3,421 mm. Bröstets kartläggning ändrar inga punkter. Jämförelse av armvecket med och utan färg från flera vinklar.
+- [x] Chromium med SwiftShader på Linux, inbäddad HTML i 390 × 844 med simulerad touch och noll HTTP-anrop. Direktval av alla 20 ID:n på den renderade modellen, återgång till armvalet efter Torso, uppspelning, paus, återställning och liggande vyer.
+- [ ] Fysisk telefon och Safari, autentiserad Hevy, skuldergördelns rörelser, fullständig övningsvalidering och koppling till den ordinarie appen återstår.
+- [x] Efter sista kamerajusteringen testades den inbäddade HTML-filen utan nätverk i 320 × 620, 568 × 320 och 844 × 390. Båda underarmarna ryms i liggande detaljvy. Kontrollerat knappträffar, byte mellan båda detaljlagren, bröstets djupval och återgång via Motion.

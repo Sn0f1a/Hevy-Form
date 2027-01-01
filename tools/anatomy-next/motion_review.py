@@ -79,9 +79,9 @@ def exercise(browser, url, output, mobile):
                 red,green,blue=im.transpose(2,0,1)
                 # Read hue differences, since the neutral highlights and contact
                 # shadows vary with pose, camera and the curvature of the arm.
-                if muscle in (4,7,10,13,52):
+                if muscle in (4,7,10,13,49,52):
                     pixels=(blue-red>45)&(green-red>55)
-                elif muscle in (3,6,9,12,51,54):
+                elif muscle in (1,3,6,9,12,51,54):
                     pixels=(green-blue>36)&(red-green>7)
                 else:
                     pixels=(red-green>36)&(red-blue>45)&(green-blue<.4*(red-green))
@@ -173,6 +173,19 @@ def exercise(browser, url, output, mobile):
                 settle()
                 assert page.locator('#scrub').input_value()==('0' if mobile else '750')
                 capture('turn-style-'+str(j))
+    click('nav button:nth-of-type(3)')
+    assert page.locator('#play').is_hidden()
+    capture('chest')
+    tap_colour(0)
+    tap_colour(1)
+    click('[data-muscle="49"]')
+    capture('pec-minor')
+    assert page.locator('#projection').is_visible()
+    tap_colour(49)
+    assert page.locator('#projection').is_hidden()
+    click('#arms')
+    assert page.locator('#forearm-layer').input_value()=='forearms'
+    assert page.locator('[data-muscle="12"]').get_attribute('aria-pressed')=='false'
     # Hand focus tracks the posed wrist. Reset must restore both the camera
     # and the mesh and stop the frame loop.
     click('nav button:nth-of-type(4)')

@@ -178,3 +178,7 @@ Behåll den godkända kroppens proportioner, ansikte och rörelseomfång. ID 11 
 ### Underarmens detaljval och armveck
 
 Förlägg de fem individuella ID:na till underarmens meny. Visa ett lager åt gången och spara användarens val separat. Samma färger får återanvändas mellan vyerna. Bredda fördelningen av böjningen vid armbågens utsida och lämna mer utrymme för den främre hudytan vid måttlig böjning. En tidig korrigering före rotation klämde ihop kanterna vid hög böjning och förkastades.
+
+### Bröstets två ytliga delar och den djupa projektionen
+
+Koppla ID 0, 1 och 49 till Torso i labbet. Bevara den godkända bröstgeometrin och använd befintligt fält för främre deltoideus som begränsning i sidled. Bröstets fält beräknas när den vyn väljs. Visa pectoralis minor endast när användaren aktiverar den märkta projektionen. Inga ändringar i ordinarie Body, övningsroller eller Hevy.
