@@ -241,3 +241,7 @@ Utgångspunkt `6873bcf`. Justerat armvecket i labbets `motion.js`, dragit brachi
 Ändrat labbets `upper-arm.js`, `index.html`, `viewer.js`, byggverktyget `pack-arms.mjs`, `motion_review.py` samt `tests/anatomy-upper-arm.test.mjs`. Kameran ger extra plats åt underarmarna i breda, låga vyer. Dokumentation i `docs/ANATOMY_REBUILD.md` samt plan, beslut och QA i projektroten.
 
 Totalt 20 av 58 muskel-ID:n är nu valbara i labbet. Se DEVELOPMENT_PLAN.md för nästa steg med bukmusklerna och serratus anterior på EXTRA HIGH. Återstående 38 ID:n, skulderbladets rörelse, hela övningsbiblioteket, fysisk mobil och överföring till Body återstår. Inga ändringar i produktionsappen eller användardata.
+
+### Reviderad 2.1 · Alla regionala val
+
+Utgångspunkt `3c8e0cc`. De 38 återstående ID:na i katalogen har nu egna val i `public/anatomy-lab/atlas.js`. Torso och Legs har regionmenyer i labbets index.html. Viewer och träfftest delar kanalordning, gränser och djupval. Ändrat `upper-arm.js`, `viewer.js`, `tools/anatomy-next/review.py` samt tillagt `tests/anatomy-atlas.test.mjs` och `tools/anatomy-next/atlas_review.py`. Alla grundnät, kroppens mått, huvudfiler, armarnas form och rörelselösaren är oförändrade. Nästa moment är att knyta samman områdena i en valbar helkroppsvy.

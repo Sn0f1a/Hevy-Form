@@ -182,3 +182,7 @@ Förlägg de fem individuella ID:na till underarmens meny. Visa ett lager åt g�
 ### Bröstets två ytliga delar och den djupa projektionen
 
 Koppla ID 0, 1 och 49 till Torso i labbet. Bevara den godkända bröstgeometrin och använd befintligt fält för främre deltoideus som begränsning i sidled. Bröstets fält beräknas när den vyn väljs. Visa pectoralis minor endast när användaren aktiverar den märkta projektionen. Inga ändringar i ordinarie Body, övningsroller eller Hevy.
+
+### Kroppens återstående muskelområden
+
+Visa Torso och Legs i mindre grupper med upp till tre markeringar. En markerad djup projektion får företräde framför ytan vid träffprov. För grupper med endast djupa delar visas en åt gången. Beräkna ytorna mot vilonätet vid första användningen. Jämna ut längs triangelkanter före färggränsen. De befintliga mätvärdena för volym och återhämtning påverkas inte.

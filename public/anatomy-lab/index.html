@@ -158,9 +158,9 @@ footer{grid-row:4}
  .stage nav span{display:none}
  .tools button:nth-child(3){margin-bottom:0}
 }
-#controls[data-chest] .player,#controls[data-chest] #arm-study .groups,
+#controls[data-atlas] .player,#controls[data-atlas] #arm-study .groups,
 #arm-study [hidden]{display:none}
-#controls[data-chest] #arm-study{border:0;padding:4px 0;margin:0}
+#controls[data-atlas] #arm-study{border:0;padding:4px 0;margin:0}
 #arm-study #forearm-layer{
  flex:0 0 94px;min-width:0;height:auto;color:var(--lime);font-size:13px;
  border-radius:10px;padding-left:4px;background:#b5f47a10;border:1px solid #b5f47a40
@@ -173,6 +173,18 @@ footer{grid-row:4}
 @media(max-height:550px) and (orientation:landscape){
  #arm-study #forearm-layer{flex-basis:77px;font-size:11px}
  #arm-study[data-detail] .parts button{min-height:33px;padding-inline:1px;gap:2px}
+}
+.regions{display:none}
+#controls[data-atlas] .regions{display:flex;align-items:center;gap:4px;padding:2px;background:#ffffff06;border:1px solid var(--line);border-radius:14px}
+#controls[data-atlas] .regions button{color:var(--lime);font-size:23px}
+#controls[data-atlas] #region{color:var(--lime);text-align:center;min-width:0;height:36px;font-size:14px;cursor:pointer}
+#controls[data-atlas] .parts button{min-width:0;overflow-wrap:anywhere}
+#controls[data-atlas] .parts button[data-deep]{grid-template-columns:8px minmax(0,auto)}
+@media(max-height:550px) and (orientation:landscape){
+ #controls[data-atlas] .regions{width:37%;gap:0}
+ #controls[data-atlas] .regions button{min-width:25px;min-height:31px}
+ #controls[data-atlas] #region{font-size:11px;height:30px}
+ #controls[data-atlas] .parts button{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -209,6 +221,11 @@ footer{grid-row:4}
 </section>
 <section id="controls" aria-label="Anatomy and motion" hidden>
  <div id="arm-study" hidden>
+  <div class="regions">
+   <button id="previous-region" aria-label="Previous region">‹</button>
+   <select id="region" aria-label="Anatomy region"></select>
+   <button id="next-region" aria-label="Next region">›</button>
+  </div>
   <div class="groups" role="group" aria-label="Muscle group">
    <button data-region="biceps" aria-pressed="true">Biceps</button>
    <button data-region="triceps" aria-pressed="false">Triceps</button>
@@ -245,6 +262,7 @@ footer{grid-row:4}
 <script src="upper-arm.js"></script>
 <script src="studio.js"></script>
 <script src="motion.js"></script>
+<script src="atlas.js"></script>
 <script src="viewer.js"></script>
 </body>
 </html>

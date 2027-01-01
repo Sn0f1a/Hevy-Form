@@ -87,3 +87,7 @@ Pröva bröstets två synliga delar och pectoralis minor som separat djup projek
 ### Efter bröstet
 
 Fortsätt på EXTRA HIGH med övergången från bröstkorg till bål. Utgå från nuvarande bröstgräns vid kartläggning av rectus abdominis (14), yttre sneda bukmuskeln (15) och serratus anterior (44). Visa inre sneda bukmuskeln (16) och transversus abdominis (17) som aktiva djupval. Använd samma kontroller av överlappning, silhuett, val och rörelse från flera vinklar. Skulderbladets samordnade rörelse och prov i fullständiga övningar är fortsatt separata uppgifter.
+
+### Efter regionerna
+
+Visa ytornas placering tillsammans i en separat helkroppsvy med länk till varje detaljval. Behåll Body som neutral ingång. Undvik att rita översikt och detaljer på samma yta. Behåll de individuella musklerna och djupvalen åtkomliga via tangentbord.

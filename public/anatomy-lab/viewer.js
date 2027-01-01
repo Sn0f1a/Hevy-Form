@@ -1,4 +1,7 @@
 'use strict';
+const studies={...AnatomyArm.groups,...AnatomyAtlas.groups};
+const staticStudy=name=>name==='chest'||Object.hasOwn(AnatomyAtlas.groups,name);
+const deepIds=name=>studies[name].deepIds??(studies[name].deep==null?[]:[studies[name].deep]);
 const frame=document.querySelector('#frame'), notice=document.querySelector('#notice');
 
 async function loadSurface(){
@@ -115,11 +118,13 @@ async function loadSurface(){
   function bindArm(geo,group){
     if(geo.userData.armGroup===group)return;
     const arm=geo===study?studioArm:baseArm;
+    const weights=target=>Object.hasOwn(AnatomyAtlas.groups,group)
+      ?AnatomyAtlas.weights(arm,group,geo.index.array,target):arm.weights(group,target);
     const field=geo.attributes.armField;
     if(field){
-      arm.weights(group,field.array);
+      weights(field.array);
       field.needsUpdate=true;
-    }else geo.setAttribute('armField',new THREE.BufferAttribute(arm.weights(group),3));
+    }else geo.setAttribute('armField',new THREE.BufferAttribute(weights(),3));
     geo.userData.armGroup=group;
   }
   bindArm(study,'biceps');
@@ -147,7 +152,7 @@ async function loadSurface(){
 function graphite(){
   return new THREE.ShaderMaterial({
     extensions:{derivatives:true},
-    uniforms:{faceStyle:{value:0},armGroup:{value:0},highlight:{value:new THREE.Vector3()},hoverTarget:{value:new THREE.Vector3()}},
+    uniforms:{deepSlot:{value:new THREE.Vector3()},faceStyle:{value:0},armGroup:{value:0},highlight:{value:new THREE.Vector3()},hoverTarget:{value:new THREE.Vector3()}},
     vertexShader:`
       attribute vec3 armField; attribute float detailMask; attribute float occlusion; attribute vec3 rest;
       varying vec3 vN, bind; varying float ambient, detail; varying vec3 muscle;
@@ -158,7 +163,7 @@ function graphite(){
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
     fragmentShader:`
-      uniform int faceStyle; uniform int armGroup; uniform vec3 highlight,hoverTarget;
+      uniform int faceStyle; uniform int armGroup; uniform vec3 highlight,hoverTarget,deepSlot;
       varying vec3 vN, bind; varying float ambient, detail; varying vec3 muscle;
       void main(){
         vec3 n=normalize(vN);
@@ -326,9 +331,8 @@ function graphite(){
           // Signed coordinates share the triangle's interpolation with picking.
           vec3 mask=smoothstep(vec3(-.02),vec3(.12),muscle);
           vec3 visible=highlight*mask;
-          bool hasDeep=armGroup<3||armGroup==7;
-          float deep=hasDeep?visible.z:0.;
-          if(hasDeep)visible.z=0.;
+          float deep=dot(deepSlot,visible);
+          visible*=1.-deepSlot;
           float cover=max(max(visible.x,visible.y),visible.z);
           float t=clamp((bind.y-1170.)/181.,0.,1.);
           float lateral=abs(bind.x)-304.+72.*t;
@@ -354,6 +358,11 @@ function graphite(){
             fibre=(armGroup==4&&visible.z>max(visible.x,visible.y)?palm-.19*radius:radius)/(.82+.43*sin(3.14159*d));
             if(armGroup==5&&visible.x>max(visible.y,visible.z))fibre-=.39*(1110.-bind.y);
           }
+          if(armGroup==8){
+            // Short sections wrap around the limb, keeping grain in rest space.
+            fibre=.59*abs(bind.x)+.43*bind.z+.085*bind.y;
+            if(bind.y>1000.)fibre+=.18*bind.y*sign(bind.z);
+          }
           float detailFade=1.-smoothstep(.85,2.1,fwidth(fibre));
           float stripe=sin(.59*(bind.y+abs(bind.x)-.36*bind.z));
           float hatch=(1.-smoothstep(1.1,3.3,fwidth(stripe)))*smoothstep(.15,.55,stripe);
@@ -361,14 +370,14 @@ function graphite(){
             vec3 pigment=visible.x>=visible.y?vec3(.99,.33,.29):vec3(1.,.64,.27);
             if(visible.z>max(visible.x,visible.y))pigment=vec3(.25,.87,.80);
             float strength=max(visible.x*muscle.x,max(visible.y*muscle.y,visible.z*muscle.z));
-            float surface=.22+.98*colour.g+.085*strength;
+            float surface=.22+.98*mix(colour.g,graphite.g*shade,cloth)+.085*strength;
             float strands=sin(3.1*fibre+.4*sin(fibre))*sin(.73*fibre+.8*t);
             surface+=detailFade*(.042*strands+.022*sin(1.25*fibre));
             colour=mix(colour,pigment*surface+.085*shine,cover*.94);
           }
           // Hatching distinguishes an optional deep projection from the skin.
           if(deep>0.){
-            float contour=1.-smoothstep(.08,.26,muscle.z);
+            float contour=1.-smoothstep(.08,.26,dot(muscle,deepSlot*highlight));
             vec3 ink=mix(vec3(.055,.34,.36),vec3(.44,.99,.92),max(contour,.84*hatch));
             colour=mix(colour,ink,deep*(.64+.29*contour));
           }
@@ -439,6 +448,9 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
     let [x,y,z,h,w]=movingHead?[0,1638,20,431,382]:presets[focus];
     // On wide screens frame both arms between the controls. Otherwise the
     // far arm can end up underneath an invisible portion of a nav hitbox.
+    if(staticStudy(group)&&studies[group].view&&!fullLegs){
+      [x,y,z,h,w]=studies[group].view;
+    }
     const width=frame.clientWidth;
     if(focus===9&&wideDetail()){
       x=0;
@@ -469,8 +481,8 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
   }
   new ResizeObserver(resize).observe(frame);
   function choose(i){
-    if(i===2)return openChest(true);
-    if(group==='chest')closePanel();
+    if(i===2||i===4)return openRegion(lastRegion[i],true,i===4);
+    if(staticStudy(group))closePanel();
     if(i===6)return openArm(group,true);
     if(!panel.hidden&&i>0){
       const neck=['turn','nod'].includes(select.value);
@@ -511,7 +523,7 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
     }
     if(!poseDirty)return;
     poseDirty=false;
-    const pose=panel.hidden||group==='chest'?null:sample(select.value,phase);
+    const pose=panel.hidden||staticStudy(group)?null:sample(select.value,phase);
     deform(pose);
     if(!pose)return;
     const amount=Math.round(Math.abs(pose.angle)),negative=pose.angle<0;
@@ -525,12 +537,12 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
   const controls=musclePanel.querySelector('.parts');
   const switches=[...musclePanel.querySelectorAll('[data-region]')];
   const layer=button('forearm-layer');
-  const isForearm=name=>name==='forearms'||!!AnatomyArm.groups[name].parent;
+  const isForearm=name=>name==='forearms'||!!studies[name].parent;
   let group='biceps',lastArm='biceps',hovered=null;
   const selected=new Set(),visited=new Set();
   const uniforms=material.uniforms;
   function channels(on){
-    const {ids}=AnatomyArm.groups[group];
+    const {ids}=studies[group];
     return [0,1,2].map(j=>Number(j<ids.length&&on(ids[j])));
   }
   function hover(id){
@@ -544,21 +556,24 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
   function showMuscles(active){
     musclePanel.hidden=!active;
     hover(null);
-    const {ids,deep,labels}=AnatomyArm.groups[group];
-    uniforms.armGroup.value=active?AnatomyArm.groups[group].shader:0;
+    const {ids,labels}=studies[group];
+    const deep=deepIds(group).find(id=>selected.has(id));
+    uniforms.deepSlot.value.set(...channels(id=>deepIds(group).includes(id)));
+    uniforms.armGroup.value=active?studies[group].shader:0;
     uniforms.highlight.value.set(...channels(id=>active&&selected.has(id)));
     for(const el of controls.children)el.setAttribute('aria-pressed',String(selected.has(Number(el.dataset.muscle))));
-    projection.hidden=!active||!selected.has(deep);
-    projection.textContent=projection.hidden?'':labels[2]+' · Deep projection';
+    projection.hidden=!active||deep===undefined;
+    projection.textContent=projection.hidden?'':labels[ids.indexOf(deep)]+' · Deep projection';
     if(!raf)raf=requestAnimationFrame(render);
   }
   function setGroup(name,enable){
     group=name;
-    if(name!=='chest')lastArm=name;
-    panel.toggleAttribute('data-chest',name==='chest');
-    const {ids,labels,deep}=AnatomyArm.groups[group];
+    if(!staticStudy(name))lastArm=name;
+    panel.toggleAttribute('data-atlas',staticStudy(name));
+    const {ids,labels}=studies[group],deep=deepIds(group);
     if(enable&&!visited.has(group)){
-      for(const id of ids)if(id!==deep)selected.add(id);
+      for(const id of ids)if(!deep.includes(id))selected.add(id);
+      if(deep.length===ids.length)selected.add(ids[0]);
       visited.add(group);
     }
     const lower=isForearm(group);
@@ -569,13 +584,13 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
     }
     layer.hidden=!lower;
     if(lower)layer.value=group;
-    musclePanel.toggleAttribute('data-detail',!!AnatomyArm.groups[group].parent);
+    musclePanel.toggleAttribute('data-detail',!!studies[group].parent||staticStudy(group));
     controls.replaceChildren(...ids.map((id,i)=>{
       const el=document.createElement('button');
       el.dataset.muscle=id;
       el.textContent=labels[i];
       if(name==='chest')el.setAttribute('aria-label',['Upper chest','Mid and lower chest','Pectoralis minor'][i]);
-      if(id===deep){
+      if(deep.includes(id)){
         el.dataset.deep='';
         const badge=document.createElement('em');
         badge.textContent='Deep';
@@ -584,7 +599,16 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
       }
       el.onclick=()=>{
         visited.add(group);
-        if(selected.has(id))selected.delete(id);else selected.add(id);
+        if(selected.has(id))selected.delete(id);
+        else{
+          if(deep.includes(id))for(const other of deep)selected.delete(other);
+          selected.add(id);
+        }
+        if(group==='thigh'&&selected.has(id)){
+          angle=id===36?Math.PI:0;
+          pinned=id===36?3:0;
+          update(true);
+        }
         showMuscles(true);
       };
       return el;
@@ -592,21 +616,43 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
     bindArm(model.geometry,group);
     showMuscles(true);
   }
-  function openChest(animate){
+  const lastRegion={2:'chest',4:'quads'};
+  let fullLegs=false;
+  const region=button('region');
+  const sectionsByName={chest:2,...Object.fromEntries(Object.entries(AnatomyAtlas.groups).map(([k,v])=>[k,v.section]))};
+  for(const [name,section] of Object.entries(sectionsByName)){
+    const opt=new Option(studies[name].title||'Chest',name);
+    opt.dataset.section=section;
+    region.add(opt);
+  }
+  region.onchange=()=>openRegion(region.value,true);
+  function stepRegion(step){
+    const choices=Object.keys(sectionsByName).filter(name=>sectionsByName[name]===focus);
+    openRegion(choices[(choices.indexOf(group)+step+choices.length)%choices.length],true);
+  }
+  button('previous-region').onclick=()=>stepRegion(-1);
+  button('next-region').onclick=()=>stepRegion(1);
+  function openRegion(name,animate,overview=false){
     setPlayback(false);
     panel.hidden=false;
     toggle.setAttribute('aria-expanded','false');
-    setGroup('chest',true);
+    setGroup(name,true);
     poseDirty=true;
-    focus=2;
+    focus=sectionsByName[name];
+    fullLegs=overview;
+    lastRegion[focus]=name;
+    region.value=name;
+    for(const opt of region.options)opt.hidden=Number(opt.dataset.section)!==focus;
     zoom=1;
-    angle=pitch=pinned=0;
+    angle=name==='thigh'&&selected.has(36)?Math.PI:studies[name].angle;
+    pitch=0;
+    pinned=angles.indexOf(angle);
     update(animate);
   }
   function frameArm(animate){
     focus=isForearm(group)?9:8;
-    pitch=AnatomyArm.groups[group].pitch??(isForearm(group)?.43:.035);
-    angle=AnatomyArm.groups[group].angle;
+    pitch=studies[group].pitch??(isForearm(group)?.43:.035);
+    angle=studies[group].angle;
     pinned=group==='delts'?2:-1;
     zoom=1;
     update(animate);
@@ -657,7 +703,7 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
     update();
   }
   function closePanel(){
-    if(group==='chest')setGroup(lastArm,false);
+    if(staticStudy(group))setGroup(lastArm,false);
     showMuscles(false);
     setPlayback(false);panel.hidden=true;
     toggle.setAttribute('aria-expanded','false');
@@ -667,7 +713,7 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
   }
   select.onchange=()=>setMovement(select.value,playing);
   toggle.onclick=()=>{
-    if(group==='chest')closePanel();
+    if(staticStudy(group))closePanel();
     if(panel.hidden)setMovement(focus===3?'roll':select.value,true);
     else closePanel();
   };
@@ -706,7 +752,7 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
     const {a,b,c}=hit.face,{position,armField}=model.geometry.attributes;
     triangle.setFromAttributeAndIndices(position,a,b,c);
     triangle.getBarycoord(hit.point,bary);
-    return AnatomyArm.pick(group,armField.array,hit.face,bary,selected.has(AnatomyArm.groups[group].deep));
+    return AnatomyArm.pickRegion(studies[group].ids,deepIds(group),armField.array,hit.face,bary,selected);
   }
   function pickMuscle(e){
     const id=targetAt(e);
@@ -765,8 +811,8 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
   if(location.hash==='#face')focus=1;
   const route=location.hash.slice(1);
   if(route==='motion'||Object.hasOwn(modes,route))setMovement(route==='motion'?'turn':route,true);
-  if(route==='chest')openChest(false);
-  else if(Object.hasOwn(AnatomyArm.groups,route))openArm(route,false);
+  if(Object.hasOwn(sectionsByName,route))openRegion(route,false);
+  else if(Object.hasOwn(studies,route))openArm(route,false);
   resize();
   notice.hidden=true;
 }

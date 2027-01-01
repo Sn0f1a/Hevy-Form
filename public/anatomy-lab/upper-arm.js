@@ -75,17 +75,20 @@ const AnatomyArm=(()=>{
   // The caller supplies only the nearest visible triangle. Interpolate the
   // same vertex field as the shader, respecting the optional deep overlay.
   function pick(name,field,face,bary,deep){
+    const {ids,deep:layer}=groups[name];
+    return pickRegion(ids,layer===null?[]:[layer],field,face,bary,new Set(deep?[layer]:[]));
+  }
+  function pickRegion(ids,layers,field,face,bary,selected){
     if(!face)return null;
-    const {ids,deep:deepId}=groups[name];
-    const sample=j=>field[face.a*3+j]*bary.x+field[face.b*3+j]*bary.y+field[face.c*3+j]*bary.z;
-    if(deepId!==null&&deep&&sample(2)>.05)return deepId;
     let best=.05,id=null;
-    for(let i=0;i<(deepId===null?ids.length:2);i++){
-      const score=sample(i);
-      if(score>best){best=score;id=ids[i]}
+    for(const [i,key] of ids.entries()){
+      const score=field[face.a*3+i]*bary.x+field[face.b*3+i]*bary.y+field[face.c*3+i]*bary.z;
+      if(layers.includes(key)){
+        if(selected.has(key)&&score>.05)return key;
+      }else if(score>best){best=score;id=key}
     }
     return id;
   }
-  return {groups,columns,stride,load,pick};
+  return {groups,columns,stride,load,pick,pickRegion};
 })();
 if(typeof module!=='undefined')module.exports=AnatomyArm;

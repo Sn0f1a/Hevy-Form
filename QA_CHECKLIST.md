@@ -1009,3 +1009,8 @@ Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdater
 - [x] Chromium med SwiftShader på Linux, inbäddad HTML i 390 × 844 med simulerad touch och noll HTTP-anrop. Direktval av alla 20 ID:n på den renderade modellen, återgång till armvalet efter Torso, uppspelning, paus, återställning och liggande vyer.
 - [ ] Fysisk telefon och Safari, autentiserad Hevy, skuldergördelns rörelser, fullständig övningsvalidering och koppling till den ordinarie appen återstår.
 - [x] Efter sista kamerajusteringen testades den inbäddade HTML-filen utan nätverk i 320 × 620, 568 × 320 och 844 × 390. Båda underarmarna ryms i liggande detaljvy. Kontrollerat knappträffar, byte mellan båda detaljlagren, bröstets djupval och återgång via Motion.
+
+### Regional anatomi · 2027-01-01 · 58 muskel-ID:n
+
+- [x] Tested · Linux. 152 av 152 Node-tester godkända. Alla 58 katalog-ID:n förekommer exakt en gång. Djupklassning stämmer mot katalogen. De 38 nya fälten har en sammanhängande region per sida på båda näten vid färgkant och träffgräns. Inga delade aktiva ytpunkter på samma nivå. Fältberäkningen lämnar vilogeometrin intakt.
+- [x] Tested · Chromium med SwiftShader. Simulerad touch i 390 × 844 i fristående HTML. Alla 38 nytillkomna och tre tidigare bröst-ID:n träffades via synlig färg. Inga HTTP-anrop. Menybyte med pilar och återgång till Arms och återställning kontrollerade.
