@@ -108,6 +108,11 @@ async function loadSurface(){
   study.setAttribute('position',new THREE.BufferAttribute(live,3).setUsage(THREE.DynamicDrawUsage));
   study.setAttribute('occlusion',new THREE.BufferAttribute(studio.occlusion,1,true));
   study.setAttribute('detailMask',new THREE.BufferAttribute(studio.detail,1,true));
+  // UV interpolates on the same posed triangle in the shader and raycaster.
+  for(const geo of [mesh,study]){
+    const map=AnatomyBiceps.weights(geo.attributes.rest.array);
+    geo.setAttribute('uv',new THREE.BufferAttribute(map,2));
+  }
   let active=false,solver;
   function poseStudio(pose){
     if(pose){
@@ -132,19 +137,19 @@ async function loadSurface(){
 function graphite(){
   return new THREE.ShaderMaterial({
     extensions:{derivatives:true},
-    uniforms:{faceStyle:{value:0}},
+    uniforms:{faceStyle:{value:0},highlight:{value:new THREE.Vector2()}},
     vertexShader:`
       attribute float detailMask; attribute float occlusion; attribute vec3 rest;
-      varying vec3 vN, bind; varying float ambient, detail;
+      varying vec3 vN, bind; varying float ambient, detail; varying vec2 muscle;
       void main(){
         vN=normalMatrix*normal;
         bind=rest;
-        ambient=occlusion;detail=detailMask;
+        ambient=occlusion;detail=detailMask;muscle=uv;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
     fragmentShader:`
-      uniform int faceStyle;
-      varying vec3 vN, bind; varying float ambient, detail;
+      uniform int faceStyle; uniform vec2 highlight;
+      varying vec3 vN, bind; varying float ambient, detail; varying vec2 muscle;
       void main(){
         vec3 n=normalize(vN);
         vec3 l=normalize(vec3(-.6,.89,.73));
@@ -306,7 +311,23 @@ function graphite(){
           shade=mix(shade,clamp(1.04-.62*ambient,.64,1.),smoothstep(79.,103.,bind.z));
           shade=mix(shade,.95,opening*.6);
         }
-        gl_FragColor=vec4(mix(graphite,knit,cloth)*shade,1.);
+        vec3 colour=mix(graphite,knit,cloth)*shade;
+        vec2 visible=highlight*smoothstep(vec2(-.065),vec2(.22),muscle);
+        float coverage=max(visible.x,visible.y);
+        // Fibre direction follows the anterior arm in rest coordinates.
+        // Fade fine detail before it aliases at a distance.
+        float along=clamp((bind.y-1170.)/172.,0.,1.);
+        float lateral=abs(bind.x)-304.+69.*along;
+        float fibre=(abs(lateral)-9.-14.*along)/(1.+.64*sin(3.14159*along));
+        float strength=1.-smoothstep(.85,2.1,fwidth(fibre));
+        if(coverage>0.){
+          vec3 pigment=visible.x>visible.y?vec3(.99,.33,.29):vec3(1.,.64,.27);
+          float surface=.36+.74*colour.g+.11*max(muscle.x,muscle.y);
+          float strands=sin(3.1*fibre+.4*sin(fibre))*sin(.73*fibre+.8*along);
+          surface+=strength*.067*strands+.036*sin(1.25*fibre)*strength;
+          colour=mix(colour,pigment*surface+.085*shine,coverage*.94);
+        }
+        gl_FragColor=vec4(colour,1.);
       }`
   });
 }
@@ -422,7 +443,20 @@ function start({mesh:geometry,applyFace,deform}){
     scrub.value=Math.round(phase*1000);
     scrub.setAttribute('aria-valuetext',readout.textContent);
   }
+  const musclePanel=button('biceps');
+  const controls=[...musclePanel.querySelectorAll('button')];
+  function showMuscles(active){
+    musclePanel.hidden=!active;
+    const selected=id=>active&&controls.some(el=>Number(el.dataset.muscle)===id&&el.getAttribute('aria-pressed')==='true');
+    material.uniforms.highlight.value.set(...AnatomyBiceps.ids.map(id=>Number(selected(id))));
+    if(!raf)raf=requestAnimationFrame(render);
+  }
+  for(const el of controls)el.onclick=()=>{
+    el.setAttribute('aria-pressed',String(el.getAttribute('aria-pressed')!=='true'));
+    showMuscles(true);
+  };
   function setMovement(name,autoplay){
+    showMuscles(name==='bend');
     panel.hidden=false;
     toggle.setAttribute('aria-expanded','true');
     select.value=name;
@@ -435,6 +469,7 @@ function start({mesh:geometry,applyFace,deform}){
     update();
   }
   function closePanel(){
+    showMuscles(false);
     setPlayback(false);panel.hidden=true;
     toggle.setAttribute('aria-expanded','false');
     poseDirty=true;
@@ -469,18 +504,37 @@ function start({mesh:geometry,applyFace,deform}){
   button('plus').onclick=()=>scale(1.25,true);
   button('minus').onclick=()=>scale(.8,true);
   const pointers=new Map();
+  let tap;
+  function pickMuscle(e){
+    const bounds=canvas.getBoundingClientRect();
+    const ray=new THREE.Raycaster();
+    ray.setFromCamera({x:(e.clientX-bounds.left)/bounds.width*2-1,
+      y:1-2*(e.clientY-bounds.top)/bounds.height},camera);
+    const id=AnatomyBiceps.pick(ray.intersectObject(model,false)[0]?.uv);
+    if(id!==null)controls.find(el=>Number(el.dataset.muscle)===id).click();
+  }
   function distance(){
     const [a,b]=pointers.values();
     return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
   }
   canvas.onpointerdown=e=>{
+    tap=(!musclePanel.hidden&&!panel.hidden&&pointers.size===0)?e:null;
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId,e);
   };
-  canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>pointers.delete(e.pointerId);
+  canvas.onpointerup=e=>{
+    if(tap?.pointerId===e.pointerId&&Math.hypot(e.clientX-tap.clientX,e.clientY-tap.clientY)<5)pickMuscle(e);
+    pointers.delete(e.pointerId);
+    tap=null;
+  };
+  canvas.onlostpointercapture=canvas.onpointercancel=e=>{pointers.delete(e.pointerId);tap=null};
   canvas.onpointermove=e=>{
     const prev=pointers.get(e.pointerId);
     if(!prev)return;
+    if(tap){
+      if(Math.hypot(e.clientX-tap.clientX,e.clientY-tap.clientY)<5)return;
+      tap=null;
+    }
     const d=pointers.size===2?distance():0;
     pointers.set(e.pointerId,e);
     if(d>0)return scale(distance()/d);
@@ -506,6 +560,11 @@ function start({mesh:geometry,applyFace,deform}){
   if(location.hash==='#face')focus=1;
   const route=location.hash.slice(1);
   if(route==='motion'||Object.hasOwn(modes,route))setMovement(route==='motion'?'turn':route,true);
+  if(route==='biceps'){
+    for(const el of controls)el.setAttribute('aria-pressed','true');
+    setMovement('bend',false);
+    phase=.18;pinned=1;angle=angles[1];zoom=1.32;
+  }
   resize();
   notice.hidden=true;
 }

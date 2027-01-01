@@ -203,3 +203,9 @@ Ingen ändring av body.bin, motion.js, produktionsappen eller användardata. Nä
 ### Reviderad 2.1 · Studio
 
 Nytt val i /anatomy-lab/#face. Föregående återställningspunkt f993359. Huvudet byggdes om med nya kantöglor för ögon och öron. Kroppens grundfil och motion.js bevarade. Se docs/ANATOMY_REBUILD.md om källor, format och mått samt QA_CHECKLIST.md för provserien. Nästa moment på EXTRA HIGH är en separat kontroll av biceps båda huvuden vid armbågsböjning. Ordinarie app och Hevy förblir orörda.
+
+### Reviderad 2.1 · Första bicepsprovet
+
+Efter Studio i 3e1c4a8 har public/anatomy-lab/ fått valbara markeringar för ID 5 och 6 på båda armarna. Öppna /anatomy-lab/#biceps eller välj Motion och Elbow flexion. Använd knapparna eller tryck på armen. För ansiktsgranskning används /anatomy-lab/#face. Se docs/ANATOMY_REBUILD.md för källor och metod samt QA_CHECKLIST.md för de 137 kodtesterna, 462 rörelseproven och webbläsarkontrollerna. Ingen produktionsändring. Behåll tidigare versioner under granskningen.
+
+Nästa separata moment på EXTRA HIGH är att pröva triceps och gränsen mot deltoideus i samma labb. Ta hänsyn till eventuell ny återkoppling på Studio först. Markeringar för övriga muskelidentiteter, samordnad skulderrörelse, fullständiga övningar och fysisk enhet återstår.

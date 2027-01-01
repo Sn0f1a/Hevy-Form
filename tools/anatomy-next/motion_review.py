@@ -45,6 +45,44 @@ def exercise(browser, url, output, mobile):
         if not mobile:
             page.locator('#scrub').fill('750')
             capture(mode+'-return')
+        if mode=='bend':
+            # Hit the colour on a rendered limb. The first ray hit, not the
+            # screen half or nearest projected landmark, must decide the ID.
+            from io import BytesIO
+            from PIL import Image
+            import numpy as np
+            click('.angles button:first-child')
+            for muscle in (5,6):
+                click(f'[data-muscle="{muscle}"]')
+            def tap_colour(muscle):
+                el=page.locator(f'[data-muscle="{muscle}"]')
+                assert el.get_attribute('aria-pressed')=='true'
+                settle()
+                canvas=page.locator('canvas')
+                box=canvas.bounding_box()
+                im=np.asarray(Image.open(BytesIO(canvas.screenshot())).convert('RGB')).astype(float)
+                red,green,blue=im.transpose(2,0,1)
+                pixels=(red-blue>85)&(red>135)&((green/red.clip(1)>.48) if muscle==6 else (green/red.clip(1)<.43))
+                yy,xx=np.nonzero(pixels)
+                assert len(xx)>35
+                k=np.argmin((xx-np.median(xx))**2+(yy-np.median(yy))**2)
+                x=box['x']+(xx[k]+.5)*box['width']/im.shape[1]
+                y=box['y']+(yy[k]+.5)*box['height']/im.shape[0]
+                (page.touchscreen.tap if mobile else page.mouse.click)(x,y)
+                assert el.get_attribute('aria-pressed')=='false'
+            capture('biceps')
+            tap_colour(5)
+            page.locator('#scrub').fill('140')
+            click('.angles button:nth-child(2)')
+            capture('biceps-short')
+            tap_colour(6)
+            click('[data-muscle="5"]')
+            click('.styles button:nth-of-type(2)')
+            capture('biceps-natural')
+            tap_colour(5)
+            click('.styles button:nth-of-type(1)')
+        if mode=='roll':
+            assert page.locator('#biceps').is_hidden()
         if mode=='turn':
             for j in [2,3,4,5,1]:
                 click('.styles button:nth-of-type('+str(j)+')')

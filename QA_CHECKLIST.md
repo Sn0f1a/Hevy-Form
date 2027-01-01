@@ -968,3 +968,10 @@ Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdater
 - [x] LAB_STEPS=32 gav 462 rörelseprov. Fem ansiktsval för huvudvridning och nickning samt båda triangelnäten för armbåge och underarm. 3 373 505 kandidatpar. Separat axeltest friade 33 utslag från biblioteket. Inga bekräftade skärningar i provserien. Inga kanter under 0,25 eller över 2,5 gånger ursprungslängden.
 - [x] Granskat i Chromium framifrån, i profil, snett framifrån, bakifrån, under huvudvridning och vid nickning. Separata närbilder av öron, näsa, läppar och ögon.
 - [ ] Fysisk telefon och slutligt visuellt godkännande.
+
+### Studio och bicepsprovet
+
+- [x] 137 av 137 Node-tester godkända. Alla fem ansikten behåller avstånd mellan huvudets mätpunkter vid vridning och nickning. Samma ID:n och ytor för biceps i båda geometrierna.
+- [x] Chromium med SwiftShader, 41 skärmbilder. Inbäddad HTML i emulerad touchvy 390 × 844 samt 844 × 390 utan HTTP-anrop. Lokal HTTP på 1 240 × 880 med tio anrop. Inga rapporterade konsol- eller JavaScript-fel.
+- [x] Val i knappraden och direkt på de renderade färgerna med mus och simulerad touch. Växling mellan huvudval under paus, armbågsböjning, byte till underarmsrotation, uppspelning, återställning och minskad rörelse.
+- [ ] Fysisk telefon, användarens visuella bedömning, övriga muskelmarkeringar och validering i hela övningsbiblioteket återstår. Inga autentiserade integrationer användes i labbet.

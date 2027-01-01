@@ -239,3 +239,24 @@ test('Studio tucks the outer ear and the eyes in without filling the posterior g
   }
   assert.equal(points.filter(([,y],i)=>y>1665&&fitted.detail[i]===255).length,562);
 });
+
+test('Biceps IDs and the four anterior surface regions agree across both topologies',async()=>{
+  const {default:biceps}=await import('../public/anatomy-lab/biceps.js');
+  const {muscles}=JSON.parse(read('tools/anatomy-next/muscles.json'));
+  assert.deepEqual(biceps.ids.map(id=>muscles.find(m=>m.id===id).label),['Biceps long head','Biceps short head']);
+  assert.equal(biceps.pick({x:-1,y:-1}),null);
+  function regions(rest){
+    const map=biceps.weights(rest),groups=[[],[],[],[]];
+    for(let i=0,k=0;i<rest.length;i+=3,k+=2){
+      const id=biceps.pick({x:map[k],y:map[k+1]});
+      if(id===null)continue;
+      const [x,y,z]=rest.subarray(i,i+3);
+      assert.ok(y>1170&&y<1355&&z>14&&Math.abs(x)>200);
+      assert.equal(id,Math.abs(x)>304-69*(y-1170)/172?5:6);
+      groups[(x<0?2:0)+id-5].push([x,y,z].join('/'));
+    }
+    for(const group of groups)assert.ok(group.length>150);
+    return groups.map(group=>group.sort());
+  }
+  assert.deepEqual(regions(fitted.rest),regions(Float32Array.from(vertices,v=>v/16)));
+});

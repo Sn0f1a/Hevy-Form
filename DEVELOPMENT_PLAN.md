@@ -67,3 +67,7 @@ Jämför ansiktet med Realistic i samma vy. Bevara alla fyra versionerna under g
 ### Efter Studio
 
 Behåll Studio och de tidigare fyra alternativen till den visuella granskningen. Kontrollera att muskelval följer hudytan i båda geometrierna genom armbågsböjningen. Skuldergördel, fler muskler och fullständiga övningar kvarstår i labbet.
+
+### Efter första muskelprovet
+
+Fortsätt i labbet med triceps och gränsen mot deltoideus. Pröva synligheten från baksidan och verifiera att en skymd muskel inte går att välja genom armen. Hantera brachialis som en djup struktur. Jämför först med användarens visuella återkoppling på Studio. Återstående 56 muskelidentiteter, skulderrörelser och överföringen till produktion kvarstår.

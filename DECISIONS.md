@@ -162,3 +162,7 @@ Natural visas först i labbet. Behåll de tre tidigare ansiktsvalen för jämfö
 ### Studio
 
 Örats baksida och ögonlockens konturer behöver egen geometri. Studio får därför ett alternativt triangelnät i labbet. Behåll de fyra tidigare alternativen och de ursprungliga kroppsfilerna för exakt återgång. Använd anatomiska koordinater för kommande muskelmarkeringar eftersom index för samma kroppsdel kan variera mellan huvudval.
+
+### Första muskelprovet
+
+Bevara ID 5 och 6 från den befintliga katalogen för långa och korta bicepshuvudet. Använd samma interpolerade mask för rendering och träfftest. Behåll knapparna som tangentbordsalternativ och för vinklar där armen skyms. Begränsa provet till Elbow flexion i Anatomy Lab.

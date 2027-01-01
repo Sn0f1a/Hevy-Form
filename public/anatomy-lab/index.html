@@ -80,6 +80,18 @@ footer small:last-child{text-align:right}
 #motion svg{color:var(--lime)}
 #controls{width:min(580px,94%);margin:0 auto 10px;padding:4px 9px;border-radius:20px;background:#101719f7;border:1px solid #ffffff18}
 #controls[hidden]{display:none}
+#biceps:not([hidden]){display:flex;align-items:center;justify-content:center;gap:4px;padding:2px 0 6px;border-bottom:1px solid var(--line);margin-bottom:3px}
+#biceps span{font-size:13px;font-weight:600;margin-right:8px}
+#biceps button{font-size:12px;min-height:36px;padding:0 10px}
+#biceps button:before{content:"";width:7px;height:7px;border-radius:50%;background:#ff756d}
+#biceps button:last-child:before{background:#ffb762}
+#biceps button[aria-pressed=true]{color:white;background:#ffffff0e;border-color:#ffffff30}
+#biceps button[aria-pressed=false]:before{opacity:.42}
+@media(max-height:550px) and (orientation:landscape){
+ #biceps:not([hidden]){position:absolute;top:69px;left:50%;transform:translateX(-50%);border:0;background:#131c20de;border-radius:13px;padding:0;white-space:nowrap}
+ #biceps span{display:none}
+ #biceps button{min-height:30px}
+}
 #controls .row{justify-content:space-between;gap:12px}
 #controls select{flex:1;background:transparent;border:none;font:inherit;font-weight:600;color:#f4f8f6;cursor:pointer;height:42px}
 #controls select option{background:#151c21}
@@ -148,6 +160,11 @@ footer{grid-row:4}
  </div>
 </section>
 <section id="controls" aria-label="Joint motion" hidden>
+ <div id="biceps" role="group" aria-label="Biceps surface study" hidden>
+  <span>Biceps</span>
+  <button data-muscle="5" aria-pressed="false">Long head</button>
+  <button data-muscle="6" aria-pressed="false">Short head</button>
+ </div>
  <div class="player">
   <div class="measure"><select id="movement" aria-label="Movement"></select></div>
   <div class="transport">
@@ -166,6 +183,7 @@ footer{grid-row:4}
 </footer>
 </main>
 <script src="../three43.js"></script>
+<script src="biceps.js"></script>
 <script src="studio.js"></script>
 <script src="motion.js"></script>
 <script src="viewer.js"></script>

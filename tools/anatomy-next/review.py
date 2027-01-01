@@ -19,7 +19,7 @@ def offline():
     html = html.replace('../hform.svg', 'data:image/svg+xml;base64,'+logo)
     body = b64encode((lab/'body.bin').read_bytes()).decode('ascii')
     keys = b64encode((lab/'faces.bin').read_bytes()).decode('ascii')
-    for filename in ['../three43.js', 'studio.js', 'motion.js', 'viewer.js']:
+    for filename in ['../three43.js', 'biceps.js', 'studio.js', 'motion.js', 'viewer.js']:
         script = (lab/filename).read_text()
         if filename=='viewer.js':
             a = script.index('  const [data,variants,patch]=')
