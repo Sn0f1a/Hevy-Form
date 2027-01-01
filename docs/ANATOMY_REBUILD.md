@@ -257,3 +257,32 @@ Bröstets befintliga form ligger i grundnätet från `tools/anatomy-next/sculpt.
 - `node tools/anatomy-next/pack-arms.mjs` bygger armarnas HFA5-fil. Efter huvudet på åtta byte följer 9 580 poster med två modellindex, tre förskjutningsvärden och 17 signerade fält i ordningen 2–13 och 50–54. Totalt 258 668 byte. Bröstets tre ID:n beräknas vid behov.
 - `node --test tests/anatomy-motion.test.mjs tests/anatomy-upper-arm.test.mjs` kontrollerar bland annat katalog, båda triangelnäten och respektive synligt lager. En djup del har företräde vid träffprov enbart medan projektionen visas.
 - `LAB_STEPS=32 node tools/motion-audit/lab.mjs` sveper igenom lederna. Med en lokal webbserver som serverar `public` kan `python3 tools/anatomy-next/motion_review.py /tmp/hform-review http://127.0.0.1:8091/anatomy-lab/` användas för mus, simulerad touch och skärmbilder.
+
+## Helkroppskarta och regioner
+
+Öppna `/anatomy-lab/#map` eller välj Map. Tryck på ett färgat område för att öppna den lokala vyn med bara den valda delen markerad. På dator visar menyn namnet under pekaren. Alla 58 val är åtkomliga via den grupperade menyn, även från tangentbord. Body visar grundmodellen.
+
+- 39 ytliga områden visas samtidigt. Översikten använder underarmarnas övergripande fält. Fem mindre underarmsdelar visas vid fördjupning.
+- 14 djupa områden visas enbart som märkta projektioner på huden. En projektion kan dölja en del av en ytlig markering i samma detaljvy. På djupa låret följer kameran valt område mellan fram- och baksidan.
+- Färgerna särskiljer lokala områden. En färg kan återkomma på flera ställen och anger varken belastning, träningseffekt eller skada.
+- Torso har bröst, buk, djup bukvägg, trapezius, rygg, skulderblad, rombmuskler och djup rotatorkuff. Legs har säte, framsida lår, utsida höft och lår, insida lår, baksida lår, djupt lår, vader och underben.
+
+`atlas.js` använder kroppens vilokoordinater, lokala konturer och utjämning längs sammanhängande trianglar. Översikten återanvänder fälten med en separat tabell över vilket ID som äger respektive färgkanal vid varje hörn. Ett träffprov interpolerar vikterna i den synliga triangeln. Fält och ägare sparas separat för respektive nät efter första användningen. Geometri, armarnas rörelser och katalogens ID:n är oförändrade.
+
+### Anatomiskt underlag
+
+Placering och lager utgår från TeachMeAnatomys beskrivningar och illustrationer. Konturerna är uppskattningar på den stiliserade kroppen. De är inte uppmätta individuella muskelgränser. Vissa katalogval, exempelvis adduktorer, omfattar flera muskler.
+
+- [Bukvägg](https://teachmeanatomy.info/abdomen/muscles/abdominal-wall/), [ytlig rygg](https://teachmeanatomy.info/back/muscles/superficial/), [djup rygg](https://teachmeanatomy.info/back/muscles/intrinsic/) och [axel](https://teachmeanatomy.info/upper-limb/muscles/shoulder/).
+- [Säte](https://teachmeanatomy.info/lower-limb/muscles/gluteal-region/) samt lårets [framsida](https://teachmeanatomy.info/lower-limb/muscles/thigh/anterior-compartment/), [insida](https://teachmeanatomy.info/lower-limb/muscles/thigh/medial-compartment/) och [baksida](https://teachmeanatomy.info/lower-limb/muscles/thigh/hamstrings/).
+- Underbenets [främre](https://teachmeanatomy.info/lower-limb/muscles/leg/anterior-compartment/), [laterala](https://teachmeanatomy.info/lower-limb/muscles/leg/lateral-compartment/) och [bakre](https://teachmeanatomy.info/lower-limb/muscles/leg/posterior-compartment/) muskler.
+
+### Reproducera kontroller
+
+Kör från projektroten. Den andra kontrollen skapar även den fristående HTML-filen. Den sista behöver en lokal server med `public` som rot.
+
+```sh
+node --test tests/anatomy-atlas.test.mjs
+python3 tools/anatomy-next/map_review.py /tmp/hform-map
+python3 tools/anatomy-next/atlas_review.py /tmp/hform-regions http://127.0.0.1:8091/anatomy-lab/
+```

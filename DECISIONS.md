@@ -186,3 +186,7 @@ Koppla ID 0, 1 och 49 till Torso i labbet. Bevara den godkända bröstgeometrin 
 ### Kroppens återstående muskelområden
 
 Visa Torso och Legs i mindre grupper med upp till tre markeringar. En markerad djup projektion får företräde framför ytan vid träffprov. För grupper med endast djupa delar visas en åt gången. Beräkna ytorna mot vilonätet vid första användningen. Jämna ut längs triangelkanter före färggränsen. De befintliga mätvärdena för volym och återhämtning påverkas inte.
+
+### Helkroppskarta
+
+Behåll Body neutral. Lägg översikten under Map i Anatomy Lab. Använd 39 ytliga fält för direktval. Visa underarmens fem underområden och de 14 djupa projektionerna genom den grupperade menyn eller respektive detaljvy. Använd samma interpolerade fält för färg och träff. Välj muskel före kameravinkel så att ett byte från semimembranosus till vastus intermedius visar framsidan igen.

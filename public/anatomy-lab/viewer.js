@@ -118,13 +118,19 @@ async function loadSurface(){
   function bindArm(geo,group){
     if(geo.userData.armGroup===group)return;
     const arm=geo===study?studioArm:baseArm;
-    const weights=target=>Object.hasOwn(AnatomyAtlas.groups,group)
-      ?AnatomyAtlas.weights(arm,group,geo.index.array,target):arm.weights(group,target);
-    const field=geo.attributes.armField;
-    if(field){
-      weights(field.array);
-      field.needsUpdate=true;
-    }else geo.setAttribute('armField',new THREE.BufferAttribute(weights(),3));
+    let field=geo.attributes.armField;
+    if(!field){
+      field=new THREE.BufferAttribute(new Float32Array(arm.rest.length),3);
+      geo.setAttribute('armField',field);
+    }
+    if(group==='map'){
+      const map=AnatomyAtlas.overview(arm,geo.index.array,AnatomyArm.groups);
+      field.array.set(map.field);
+      geo.userData.overview=map;
+    }else if(Object.hasOwn(AnatomyAtlas.groups,group)){
+      AnatomyAtlas.weights(arm,group,geo.index.array,field.array);
+    }else arm.weights(group,field.array);
+    field.needsUpdate=true;
     geo.userData.armGroup=group;
   }
   bindArm(study,'biceps');
@@ -448,6 +454,7 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
     let [x,y,z,h,w]=movingHead?[0,1638,20,431,382]:presets[focus];
     // On wide screens frame both arms between the controls. Otherwise the
     // far arm can end up underneath an invisible portion of a nav hitbox.
+    if(mapping)[x,y,z,h,w]=presets[0];
     if(staticStudy(group)&&studies[group].view&&!fullLegs){
       [x,y,z,h,w]=studies[group].view;
     }
@@ -481,6 +488,8 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
   }
   new ResizeObserver(resize).observe(frame);
   function choose(i){
+    if(i===7)return openMap(true);
+    if(mapping)leaveMap();
     if(i===2||i===4)return openRegion(lastRegion[i],true,i===4);
     if(staticStudy(group))closePanel();
     if(i===6)return openArm(group,true);
@@ -540,6 +549,58 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
   const isForearm=name=>name==='forearms'||!!studies[name].parent;
   let group='biceps',lastArm='biceps',hovered=null;
   const selected=new Set(),visited=new Set();
+  const mapControls=button('map-controls'),menu=button('muscle-map');
+  let mapping=false;
+  const routes=new Map();
+  for(const [name,study] of Object.entries(studies)){
+    const opt=document.createElement('optgroup');
+    opt.label=study.title||({delts:'Deltoid',flexors:'Forearm · flexors',extensors:'Forearm · extensors'})[name]||
+      name[0].toUpperCase()+name.slice(1);
+    study.ids.forEach((id,j)=>{
+      routes.set(id,name);
+      const full=({1:'Mid / lower chest',2:'Anterior deltoid',3:'Lateral deltoid',4:'Posterior deltoid',
+        5:'Biceps · long head',6:'Biceps · short head',8:'Triceps · long head',9:'Triceps · lateral head',
+        10:'Triceps · medial head',11:'Forearm flexors',12:'Forearm extensors',
+        49:'Pectoralis minor',33:'Biceps femoris · long head',
+        34:'Biceps femoris · short head',37:'Gastrocnemius · medial',38:'Gastrocnemius · lateral'})[id]||study.labels[j];
+      opt.append(new Option(full+(deepIds(name).includes(id)?' · Deep':''),id));
+    });
+    menu.append(opt);
+  }
+  function openMap(animate){
+    if(!panel.hidden)closePanel();
+    mapping=true;
+    mapControls.hidden=false;
+    menu.value='';
+    bindArm(model.geometry,'map');
+    uniforms.highlight.value.set(1,1,1);
+    uniforms.deepSlot.value.set(0,0,0);
+    uniforms.armGroup.value=8;
+    focus=7;
+    angle=pitch=pinned=0;
+    zoom=1;
+    update(animate);
+  }
+  function leaveMap(){
+    hover(null);
+    mapping=false;
+    mapControls.hidden=true;
+    bindArm(model.geometry,group);
+    showMuscles(false);
+    focus=0;
+  }
+  function reveal(id){
+    const name=routes.get(id);
+    if(!name)return;
+    leaveMap();
+    // Establish the requested layer before choosing its camera (front/back thigh).
+    visited.add(name);
+    for(const key of studies[name].ids)selected.delete(key);
+    selected.add(id);
+    if(staticStudy(name))openRegion(name,true);
+    else openArm(name,true);
+  }
+  menu.onchange=()=>reveal(Number(menu.value));
   const uniforms=material.uniforms;
   function channels(on){
     const {ids}=studies[group];
@@ -549,6 +610,10 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
     if(hovered===id)return;
     hovered=id;
     frame.toggleAttribute('data-target',id!==null);
+    if(mapping){
+      menu.value=id===null?'':String(id);
+      return;
+    }
     for(const el of controls.children)el.toggleAttribute('data-hover',Number(el.dataset.muscle)===id);
     uniforms.hoverTarget.value.set(...channels(k=>k===id));
     if(!raf)raf=requestAnimationFrame(render);
@@ -713,6 +778,7 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
   }
   select.onchange=()=>setMovement(select.value,playing);
   toggle.onclick=()=>{
+    if(mapping)leaveMap();
     if(staticStudy(group))closePanel();
     if(panel.hidden)setMovement(focus===3?'roll':select.value,true);
     else closePanel();
@@ -726,6 +792,7 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
   document.addEventListener('visibilitychange',()=>{if(document.hidden)setPlayback(false)});
   motion.addEventListener('change',()=>{if(motion.matches)setPlayback(false)});
   button('reset').onclick=()=>{
+    if(mapping)leaveMap();
     closePanel();
     angle=pinned=0;choose(0);
   };
@@ -752,10 +819,12 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
     const {a,b,c}=hit.face,{position,armField}=model.geometry.attributes;
     triangle.setFromAttributeAndIndices(position,a,b,c);
     triangle.getBarycoord(hit.point,bary);
+    if(mapping)return AnatomyAtlas.pickOverview(model.geometry.userData.overview,hit.face,bary);
     return AnatomyArm.pickRegion(studies[group].ids,deepIds(group),armField.array,hit.face,bary,selected);
   }
   function pickMuscle(e){
     const id=targetAt(e);
+    if(mapping)return reveal(id);
     if(id!==null)controls.querySelector('[data-muscle="'+id+'"]').click();
   }
   function distance(){
@@ -764,7 +833,7 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
   }
   canvas.onpointerdown=e=>{
     hover(null);
-    tap=(!musclePanel.hidden&&!panel.hidden&&pointers.size===0)?e:null;
+    tap=((mapping||!musclePanel.hidden&&!panel.hidden)&&pointers.size===0)?e:null;
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId,e);
   };
@@ -777,7 +846,7 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
   canvas.onpointermove=e=>{
     const prev=pointers.get(e.pointerId);
     if(!prev){
-      if(!musclePanel.hidden&&e.pointerType==='mouse'&&!playing&&!tween)hover(targetAt(e));
+      if((mapping||!musclePanel.hidden)&&e.pointerType==='mouse'&&!playing&&!tween)hover(targetAt(e));
       return;
     }
     if(tap){
@@ -800,7 +869,7 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
   function selectFace(index){
     const style=Number(styles[index].dataset.style);
     model.geometry=applyFace(style);
-    bindArm(model.geometry,group);
+    bindArm(model.geometry,mapping?'map':group);
     poseDirty=!panel.hidden;
     material.uniforms.faceStyle.value=style;
     styles.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
@@ -811,7 +880,8 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
   if(location.hash==='#face')focus=1;
   const route=location.hash.slice(1);
   if(route==='motion'||Object.hasOwn(modes,route))setMovement(route==='motion'?'turn':route,true);
-  if(Object.hasOwn(sectionsByName,route))openRegion(route,false);
+  if(route==='map')openMap(false);
+  else if(Object.hasOwn(sectionsByName,route))openRegion(route,false);
   else if(Object.hasOwn(studies,route))openArm(route,false);
   resize();
   notice.hidden=true;

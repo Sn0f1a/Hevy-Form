@@ -178,6 +178,51 @@ const AnatomyAtlas=(()=>{
     }
     return out;
   }
-  return {groups,weights};
+  // This layer replaces the five forearm subregions with their parent
+  // compartments. Deep projections can only be opened in a local study.
+  const maps=new WeakMap();
+  function overview(arm,index,armGroups){
+    if(maps.has(arm))return maps.get(arm);
+    const field=new Float32Array(arm.rest.length).fill(-1);
+    const owner=new Int8Array(field.length).fill(-1);
+    const work=new Float32Array(field.length);
+    for(const [name,g] of Object.entries({...armGroups,...groups})){
+      if(g.parent||g.deepIds?.length===g.ids.length)continue;
+      if(g.section)weights(arm,name,index,work);
+      else arm.weights(name,work);
+      for(const [slot,id] of g.ids.entries()){
+        if(id===g.deep||deep.has(id))continue;
+        // A different channel on the borders of the traps, lats and glutes
+        // keeps adjacent bellies distinct in the whole-body view.
+        const channel=({24:1,25:0,26:2,27:0,55:2,57:0,40:1,41:0})[id]??slot;
+        for(let i=0;i<work.length;i+=3){
+          if(work[i+slot]<=field[i+channel])continue;
+          field[i+channel]=work[i+slot];
+          owner[i+channel]=id;
+        }
+      }
+    }
+    const result={field,owner};
+    maps.set(arm,result);
+    return result;
+  }
+
+  function pickOverview({field,owner},face,bary){
+    if(!face)return null;
+    const vertices=[face.a,face.b,face.c],w=[bary.x,bary.y,bary.z];
+    let best=.05,id=null;
+    for(let j=0;j<3;j++){
+      let total=0,strongest=0,key=null;
+      for(let k=0;k<3;k++){
+        const at=3*vertices[k]+j;
+        const contribution=field[at]*w[k];
+        total+=contribution;
+        if(contribution>strongest){strongest=contribution;key=owner[at]}
+      }
+      if(total>best){best=total;id=key}
+    }
+    return id;
+  }
+  return {groups,weights,overview,pickOverview};
 })();
 if(typeof module!=='undefined')module.exports=AnatomyAtlas;

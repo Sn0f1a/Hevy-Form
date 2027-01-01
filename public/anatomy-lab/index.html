@@ -152,12 +152,7 @@ footer{grid-row:4}
  .tools{top:50%;transform:translateY(-50%);bottom:auto;gap:3px}
  .tools button{min-height:30px}
 }
-@media(max-height:380px) and (orientation:landscape){
- .stage nav{display:grid;grid-template-columns:repeat(2,1fr);left:6px;min-width:0;padding:0;gap:0 2px}
- .stage nav button{min-height:32px;justify-content:center;font-size:12px}
- .stage nav span{display:none}
- .tools button:nth-child(3){margin-bottom:0}
-}
+
 #controls[data-atlas] .player,#controls[data-atlas] #arm-study .groups,
 #arm-study [hidden]{display:none}
 #controls[data-atlas] #arm-study{border:0;padding:4px 0;margin:0}
@@ -186,6 +181,19 @@ footer{grid-row:4}
  #controls[data-atlas] #region{font-size:11px;height:30px}
  #controls[data-atlas] .parts button{font-size:11px}
 }
+#map-controls{width:min(330px,90%);justify-self:center;margin-bottom:6px}
+#muscle-map{width:100%;height:44px;background:#151e22;color:var(--lime);font:inherit;font-weight:600;text-align:center;border-radius:14px;border:1px solid #b5f47a42;cursor:pointer}
+#muscle-map option,#muscle-map optgroup{background:#151c21;color:white}
+#arm-study .parts button[data-deep]{--tone:#58dccf}
+@media(max-width:680px) and (orientation:portrait){
+ nav button{padding-inline:1.05vw}
+}
+@media(max-height:415px) and (orientation:landscape){
+ .stage nav{display:grid;grid-template-columns:repeat(2,1fr);left:6px;min-width:0;padding:0;gap:0 2px}
+ .stage nav button{min-height:32px;justify-content:center;font-size:12px}
+ .stage nav span{display:none}
+ .tools button:nth-child(3){margin-bottom:0}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -210,6 +218,7 @@ footer{grid-row:4}
   <button><span>05</span>Legs</button>
   <button><span>06</span>Foot</button>
   <button id="arms"><span>07</span>Arms</button>
+  <button id="map" aria-label="Muscle map"><span>08</span>Map</button>
  </nav>
  <div id="projection" role="status" hidden></div>
  <div class="tools">
@@ -218,6 +227,11 @@ footer{grid-row:4}
   <button id="reset" aria-label="Reset camera" title="Reset camera"><svg viewBox="0 0 24 24"><path d="M3 9V4m0 5h5m-4.5 0A9 9 0 1 1 4 16"/></svg></button>
   <button id="wire" aria-label="Wireframe" aria-pressed="false" title="Wireframe"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M12 2 3 17h18z"/></svg></button>
  </div>
+</section>
+<section id="map-controls" hidden>
+ <select id="muscle-map" aria-label="Choose a muscle">
+  <option value="" disabled selected>Choose a muscle</option>
+ </select>
 </section>
 <section id="controls" aria-label="Anatomy and motion" hidden>
  <div id="arm-study" hidden>

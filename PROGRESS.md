@@ -245,3 +245,7 @@ Totalt 20 av 58 muskel-ID:n är nu valbara i labbet. Se DEVELOPMENT_PLAN.md för
 ### Reviderad 2.1 · Alla regionala val
 
 Utgångspunkt `3c8e0cc`. De 38 återstående ID:na i katalogen har nu egna val i `public/anatomy-lab/atlas.js`. Torso och Legs har regionmenyer i labbets index.html. Viewer och träfftest delar kanalordning, gränser och djupval. Ändrat `upper-arm.js`, `viewer.js`, `tools/anatomy-next/review.py` samt tillagt `tests/anatomy-atlas.test.mjs` och `tools/anatomy-next/atlas_review.py`. Alla grundnät, kroppens mått, huvudfiler, armarnas form och rörelselösaren är oförändrade. Nästa moment är att knyta samman områdena i en valbar helkroppsvy.
+
+### Reviderad 2.1 · Helkroppskarta
+
+Efter `a8a84c1` finns nu `/anatomy-lab/#map` med direktval och meny för hela katalogen. Ändrat index.html, atlas.js och viewer.js i labbet samt tester, granskningsverktyg och dokumentation. `docs/ANATOMY_REBUILD.md` innehåller källor och reproduktionssteg. Verifieringsstatus finns sist i QA_CHECKLIST.md. Inga ändringar i ordinarie Body, Hevy eller produktionsmiljön. Nästa moment finns sist i DEVELOPMENT_PLAN.md.

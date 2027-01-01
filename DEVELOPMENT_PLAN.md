@@ -91,3 +91,7 @@ Fortsätt på EXTRA HIGH med övergången från bröstkorg till bål. Utgå frå
 ### Efter regionerna
 
 Visa ytornas placering tillsammans i en separat helkroppsvy med länk till varje detaljval. Behåll Body som neutral ingång. Undvik att rita översikt och detaljer på samma yta. Behåll de individuella musklerna och djupvalen åtkomliga via tangentbord.
+
+### Efter helkroppskartan
+
+Nästa steg på EXTRA HIGH är att pröva skulderbladets samordning med överarmen. Mät kontakten med bröstkorgen och följ markeringarna från vila till lyft i flera vinklar. Bevara den nuvarande viloposen och armarnas befintliga rörelsetester som referens. Kontrollera därefter fullständiga övningar med utrustning och prestanda på fysisk mobil före eventuell överföring till Body.

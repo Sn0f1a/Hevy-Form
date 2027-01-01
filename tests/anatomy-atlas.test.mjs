@@ -90,3 +90,21 @@ test('Disabled deep fields never capture a tap and active depth takes priority',
   assert.equal(arm.pickRegion([16,17],[16,17],field,hit,bary,new Set([17])),null);
   assert.equal(arm.pickRegion([16,17],[16,17],field,hit,bary,new Set([16])),16);
 });
+
+test('Full-body picking reaches all 39 surface regions on both meshes without exposing detail layers',()=>{
+  const expected=muscles.filter(m=>!m.deep&&!(m.id>=50&&m.id<=54)).map(m=>m.id);
+  assert.equal(expected.length,39);
+  for(const shape of [base,fitted]){
+    const skin=arm.load(patch,shape.rest,shape===fitted);
+    const original=skin.rest.slice();
+    const map=atlas.overview(skin,shape.index,arm.groups);
+    const reached=new Set();
+    for(let i=0;i<shape.rest.length;i+=3){
+      if(Math.max(map.field[i],map.field[i+1],map.field[i+2])<=.05)continue;
+      const v=i/3;
+      reached.add(atlas.pickOverview(map,{a:v,b:v,c:v},{x:1,y:0,z:0}));
+    }
+    assert.deepEqual([...reached].sort((a,b)=>a-b),expected);
+    assert.deepEqual(skin.rest,original);
+  }
+});

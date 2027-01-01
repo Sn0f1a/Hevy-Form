@@ -1014,3 +1014,11 @@ Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdater
 
 - [x] Tested · Linux. 152 av 152 Node-tester godkända. Alla 58 katalog-ID:n förekommer exakt en gång. Djupklassning stämmer mot katalogen. De 38 nya fälten har en sammanhängande region per sida på båda näten vid färgkant och träffgräns. Inga delade aktiva ytpunkter på samma nivå. Fältberäkningen lämnar vilogeometrin intakt.
 - [x] Tested · Chromium med SwiftShader. Simulerad touch i 390 × 844 i fristående HTML. Alla 38 nytillkomna och tre tidigare bröst-ID:n träffades via synlig färg. Inga HTTP-anrop. Menybyte med pilar och återgång till Arms och återställning kontrollerade.
+- [x] Tested · Chromium 1240 × 880. Samma 41 val träffades med mus och visade rätt markering under pekaren. I 320 × 620, 568 × 320, 844 × 390 och 390 × 844 kontrollerades de 16 regionmenyerna utan blockerade knappcentrum eller etiketter som gick utanför kontrollen.
+
+### Helkroppskarta · 2027-01-01
+
+- [x] Tested · 153 av 153 Node-tester godkända. Alla 39 ytliga ID:n går att träffa på båda näten. De fyra atlasproven kördes även separat efter den sista menyjusteringen.
+- [x] Tested · Chromium med simulerad touch och fristående HTML. Tryck på rectus abdominis öppnade rätt detalj. Alla 58 menyval gav var sin ensam markerad knapp. Byte Studio → Natural → Studio med öppen karta, semimembranosus → vastus intermedius med kamerabyte, ID 0, ID 13 och återställning kontrollerade.
+- [x] Visually verified · Granskat kartan från fram-, sido- och baksidan samt detaljvyer av bål, rygg, säte, lår, vader och underarm. Ytorna är anatomiska illustrationer.
+- [ ] Device verified · Fysisk telefon och Safari återstår. Hevy-inloggning och riktiga pass ingick inte i dessa lokala modelltester. Inga nya slutsatser om kollisioner under fullständiga övningar.
