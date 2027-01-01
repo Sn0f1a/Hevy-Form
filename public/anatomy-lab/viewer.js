@@ -2,7 +2,7 @@
 const frame=document.querySelector('#frame'), notice=document.querySelector('#notice');
 
 async function loadSurface(){
-  const [data,variants,patch]=await Promise.all(['body.bin','faces.bin','studio.bin'].map(async path=>{
+  const [data,variants,patch,arms]=await Promise.all(['body.bin','faces.bin','studio.bin','arms.bin'].map(async path=>{
     const response=await fetch(path);
     if(!response.ok)throw Error('Missing model');
     return response.arrayBuffer();
@@ -10,7 +10,8 @@ async function loadSurface(){
   const header=new DataView(data);
   const vertices=header.getUint32(4,true), faces=header.getUint32(8,true);
   if(header.getUint32(0)!==0x48464132 || data.byteLength!==12+7*vertices+6*faces)throw Error('Invalid model');
-  const xyz=Float32Array.from(new Int16Array(data,12,3*vertices),v=>v/16);
+  const baseArm=AnatomyArm.load(arms,Float32Array.from(new Int16Array(data,12,3*vertices),v=>v/16));
+  const xyz=baseArm.rest;
   const mesh=new THREE.BufferGeometry();
   // Shader landmarks stay in bind space. Never write a pose into the
   // source coordinates used for the next frame, head swap or reset.
@@ -102,28 +103,37 @@ async function loadSurface(){
     }
   }
   const studio=AnatomyStudio.join(data,patch);
-  const study=new THREE.BufferGeometry(),live=studio.rest.slice();
+  const studioArm=AnatomyArm.load(arms,studio.rest,true);
+  const study=new THREE.BufferGeometry(),live=studioArm.rest.slice();
   study.setIndex(new THREE.BufferAttribute(studio.index,1));
-  study.setAttribute('rest',new THREE.BufferAttribute(studio.rest,3));
+  study.setAttribute('rest',new THREE.BufferAttribute(studioArm.rest,3));
   study.setAttribute('position',new THREE.BufferAttribute(live,3).setUsage(THREE.DynamicDrawUsage));
   study.setAttribute('occlusion',new THREE.BufferAttribute(studio.occlusion,1,true));
   study.setAttribute('detailMask',new THREE.BufferAttribute(studio.detail,1,true));
-  // UV interpolates on the same posed triangle in the shader and raycaster.
-  for(const geo of [mesh,study]){
-    const map=AnatomyBiceps.weights(geo.attributes.rest.array);
-    geo.setAttribute('uv',new THREE.BufferAttribute(map,2));
+  // Reuse a single field per topology. The unposed arm is identical
+  // across all face variants on that topology.
+  function bindArm(geo,group){
+    if(geo.userData.armGroup===group)return;
+    const arm=geo===study?studioArm:baseArm;
+    const field=geo.attributes.armField;
+    if(field){
+      arm.weights(group,field.array);
+      field.needsUpdate=true;
+    }else geo.setAttribute('armField',new THREE.BufferAttribute(arm.weights(group),3));
+    geo.userData.armGroup=group;
   }
+  bindArm(study,'biceps');
   let active=false,solver;
   function poseStudio(pose){
     if(pose){
-      solver??=AnatomyMotion.build(studio.rest);
+      solver??=AnatomyMotion.build(studioArm.rest);
       solver.apply(live,pose);
-    }else live.set(studio.rest);
+    }else live.set(studioArm.rest);
     study.attributes.position.needsUpdate=true;
     study.computeVertexNormals();
   }
   return {
-    mesh:study,
+    mesh:study,bindArm,
     applyFace(style){
       active=style===4;
       if(active)poseStudio(null);
@@ -137,19 +147,19 @@ async function loadSurface(){
 function graphite(){
   return new THREE.ShaderMaterial({
     extensions:{derivatives:true},
-    uniforms:{faceStyle:{value:0},highlight:{value:new THREE.Vector2()}},
+    uniforms:{faceStyle:{value:0},armGroup:{value:0},highlight:{value:new THREE.Vector3()},hoverTarget:{value:new THREE.Vector3()}},
     vertexShader:`
-      attribute float detailMask; attribute float occlusion; attribute vec3 rest;
-      varying vec3 vN, bind; varying float ambient, detail; varying vec2 muscle;
+      attribute vec3 armField; attribute float detailMask; attribute float occlusion; attribute vec3 rest;
+      varying vec3 vN, bind; varying float ambient, detail; varying vec3 muscle;
       void main(){
         vN=normalMatrix*normal;
         bind=rest;
-        ambient=occlusion;detail=detailMask;muscle=uv;
+        ambient=occlusion;detail=detailMask;muscle=armField;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
     fragmentShader:`
-      uniform int faceStyle; uniform vec2 highlight;
-      varying vec3 vN, bind; varying float ambient, detail; varying vec2 muscle;
+      uniform int faceStyle; uniform int armGroup; uniform vec3 highlight,hoverTarget;
+      varying vec3 vN, bind; varying float ambient, detail; varying vec3 muscle;
       void main(){
         vec3 n=normalize(vN);
         vec3 l=normalize(vec3(-.6,.89,.73));
@@ -312,27 +322,47 @@ function graphite(){
           shade=mix(shade,.95,opening*.6);
         }
         vec3 colour=mix(graphite,knit,cloth)*shade;
-        vec2 visible=highlight*smoothstep(vec2(-.065),vec2(.22),muscle);
-        float coverage=max(visible.x,visible.y);
-        // Fibre direction follows the anterior arm in rest coordinates.
-        // Fade fine detail before it aliases at a distance.
-        float along=clamp((bind.y-1170.)/172.,0.,1.);
-        float lateral=abs(bind.x)-304.+69.*along;
-        float fibre=(abs(lateral)-9.-14.*along)/(1.+.64*sin(3.14159*along));
-        float strength=1.-smoothstep(.85,2.1,fwidth(fibre));
-        if(coverage>0.){
-          vec3 pigment=visible.x>visible.y?vec3(.99,.33,.29):vec3(1.,.64,.27);
-          float surface=.36+.74*colour.g+.11*max(muscle.x,muscle.y);
-          float strands=sin(3.1*fibre+.4*sin(fibre))*sin(.73*fibre+.8*along);
-          surface+=strength*.067*strands+.036*sin(1.25*fibre)*strength;
-          colour=mix(colour,pigment*surface+.085*shine,coverage*.94);
+        if(armGroup!=0){
+          // Signed coordinates share the triangle's interpolation with picking.
+          vec3 mask=smoothstep(vec3(-.02),vec3(.12),muscle);
+          vec3 visible=highlight*mask;
+          float deep=armGroup==3?0.:visible.z;
+          if(armGroup!=3)visible.z=0.;
+          float cover=max(max(visible.x,visible.y),visible.z);
+          float t=clamp((bind.y-1170.)/181.,0.,1.);
+          float lateral=abs(bind.x)-304.+72.*t;
+          float fibre=(abs(lateral)-9.-14.*t)/(1.+.64*sin(3.14159*t));
+          if(armGroup==2)fibre=(lateral-8.*t)/(1.+.60*sin(3.14159*t));
+          if(armGroup==3){
+            float u=clamp((bind.y-1282.)/203.,0.,1.);
+            fibre=(bind.z+19.)/(.55+1.6*u)+.115*lateral;
+          }
+          float detailFade=1.-smoothstep(.85,2.1,fwidth(fibre));
+          float stripe=sin(.59*(bind.y+abs(bind.x)-.36*bind.z));
+          float hatch=(1.-smoothstep(1.1,3.3,fwidth(stripe)))*smoothstep(.15,.55,stripe);
+          if(cover>0.){
+            vec3 pigment=visible.x>=visible.y?vec3(.99,.33,.29):vec3(1.,.64,.27);
+            if(visible.z>max(visible.x,visible.y))pigment=vec3(.25,.87,.80);
+            float strength=max(visible.x*muscle.x,max(visible.y*muscle.y,visible.z*muscle.z));
+            float surface=.22+.98*colour.g+.085*strength;
+            float strands=sin(3.1*fibre+.4*sin(fibre))*sin(.73*fibre+.8*t);
+            surface+=detailFade*(.042*strands+.022*sin(1.25*fibre));
+            colour=mix(colour,pigment*surface+.085*shine,cover*.94);
+          }
+          // Hatching distinguishes an optional deep projection from the skin.
+          if(deep>0.){
+            float contour=1.-smoothstep(.08,.26,muscle.z);
+            vec3 ink=mix(vec3(.055,.34,.36),vec3(.44,.99,.92),max(contour,.84*hatch));
+            colour=mix(colour,ink,deep*(.64+.29*contour));
+          }
+          colour+=vec3(.085,.095,.075)*dot(hoverTarget,mask);
         }
         gl_FragColor=vec4(colour,1.);
       }`
   });
 }
 
-function start({mesh:geometry,applyFace,deform}){
+function start({mesh:geometry,applyFace,deform,bindArm}){
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
   const canvas=renderer.domElement;
   const scene=new THREE.Scene(), camera=new THREE.OrthographicCamera(-1,1,1,-1,1,8000);
@@ -344,7 +374,7 @@ function start({mesh:geometry,applyFace,deform}){
   const presets=[
     [0,900,0,2000,1180],[0,1666,24,338,274],[0,1255,0,700,765],
     [393,875,38,307,250],[0,506,0,1115,520],[143,71,40,360,346],
-    [255,1155,150,920,730],[228,1170,190,618,660]
+    [255,1155,150,920,730],[228,1170,190,618,660],[236,1317,0,510,338]
   ];
   const angles=[0,Math.PI/4,Math.PI/2,Math.PI];
   const sections=[...document.querySelectorAll('nav button')], views=[...document.querySelectorAll('.angles button')];
@@ -374,6 +404,7 @@ function start({mesh:geometry,applyFace,deform}){
     renderer.render(scene,camera);
   }
   function update(animate=false){
+    hover(null);
     const movingHead=focus===1&&!panel.hidden;
     const [x,y,z,h,w]=movingHead?[0,1638,20,431,382]:presets[focus], to={x,y,z,height:h/zoom,width:w/zoom,angle,pitch};
     tween=null;
@@ -384,7 +415,7 @@ function start({mesh:geometry,applyFace,deform}){
     }else Object.assign(current,to);
     if(!raf)raf=requestAnimationFrame(render);
     frame.toggleAttribute('data-body',focus===0&&zoom===1);
-    for(const [list,active] of [[sections,focus],[views,pinned]]){
+    for(const [list,active] of [[sections,focus===8?6:focus===6?-1:focus],[views,pinned]]){
       list.forEach((v,i)=>v.setAttribute('aria-pressed',String(i===active)));
     }
   }
@@ -395,6 +426,7 @@ function start({mesh:geometry,applyFace,deform}){
   }
   new ResizeObserver(resize).observe(frame);
   function choose(i){
+    if(i===6)return openArm(group,true);
     if(!panel.hidden&&i>0){
       const neck=['turn','nod'].includes(select.value);
       if((i===1&&!neck)||(i===3&&neck))setMovement(i===1?'turn':'roll',playing);
@@ -415,6 +447,7 @@ function start({mesh:geometry,applyFace,deform}){
   for(const [id,mode] of Object.entries(modes))select.add(new Option(mode.label,id));
   let phase=.25,playing=false,previousTime=null,poseDirty=false;
   function setPlayback(active){
+    hover(null);
     playing=active;
     previousTime=null;
     play.setAttribute('aria-pressed',String(active));
@@ -443,20 +476,83 @@ function start({mesh:geometry,applyFace,deform}){
     scrub.value=Math.round(phase*1000);
     scrub.setAttribute('aria-valuetext',readout.textContent);
   }
-  const musclePanel=button('biceps');
-  const controls=[...musclePanel.querySelectorAll('button')];
-  function showMuscles(active){
-    musclePanel.hidden=!active;
-    const selected=id=>active&&controls.some(el=>Number(el.dataset.muscle)===id&&el.getAttribute('aria-pressed')==='true');
-    material.uniforms.highlight.value.set(...AnatomyBiceps.ids.map(id=>Number(selected(id))));
+  const musclePanel=button('arm-study'),projection=button('projection');
+  const controls=musclePanel.querySelector('.parts');
+  const switches=[...musclePanel.querySelectorAll('[data-region]')];
+  let group='biceps',hovered=null;
+  const selected=new Set(),visited=new Set();
+  const uniforms=material.uniforms;
+  function hover(id){
+    if(hovered===id)return;
+    hovered=id;
+    frame.toggleAttribute('data-target',id!==null);
+    for(const el of controls.children)el.toggleAttribute('data-hover',Number(el.dataset.muscle)===id);
+    uniforms.hoverTarget.value.set(...AnatomyArm.groups[group].ids.map(k=>Number(k===id)));
     if(!raf)raf=requestAnimationFrame(render);
   }
-  for(const el of controls)el.onclick=()=>{
-    el.setAttribute('aria-pressed',String(el.getAttribute('aria-pressed')!=='true'));
+  function showMuscles(active){
+    musclePanel.hidden=!active;
+    hover(null);
+    const {ids,deep,labels}=AnatomyArm.groups[group];
+    uniforms.armGroup.value=active?AnatomyArm.groups[group].shader:0;
+    uniforms.highlight.value.set(...ids.map(id=>Number(active&&selected.has(id))));
+    for(const el of controls.children)el.setAttribute('aria-pressed',String(selected.has(Number(el.dataset.muscle))));
+    projection.hidden=!active||!selected.has(deep);
+    projection.textContent=projection.hidden?'':labels[2]+' · Deep projection';
+    if(!raf)raf=requestAnimationFrame(render);
+  }
+  function setGroup(name,enable){
+    group=name;
+    const {ids,labels,deep}=AnatomyArm.groups[group];
+    if(enable&&!visited.has(group)){
+      for(const id of ids)if(id!==deep)selected.add(id);
+      visited.add(group);
+    }
+    for(const el of switches)el.setAttribute('aria-pressed',String(el.dataset.region===group));
+    controls.replaceChildren(...ids.map((id,i)=>{
+      const el=document.createElement('button');
+      el.dataset.muscle=id;
+      el.textContent=labels[i];
+      if(id===deep){
+        el.dataset.deep='';
+        const badge=document.createElement('em');
+        badge.textContent='Deep';
+        el.append(badge);
+        el.setAttribute('aria-label',labels[i]+' · Deep projection');
+      }
+      el.onclick=()=>{
+        visited.add(group);
+        if(selected.has(id))selected.delete(id);else selected.add(id);
+        showMuscles(true);
+      };
+      return el;
+    }));
+    bindArm(model.geometry,group);
     showMuscles(true);
+  }
+  function frameArm(animate){
+    focus=8;
+    pitch=.035;
+    angle=AnatomyArm.groups[group].angle;
+    pinned=group==='delts'?2:-1;
+    zoom=1;
+    update(animate);
+  }
+  for(const el of switches)el.onclick=()=>{
+    setGroup(el.dataset.region,true);
+    frameArm(true);
   };
+  function openArm(name,animate){
+    if(panel.hidden||select.value!=='bend'){
+      setMovement('bend',false);
+      phase=.18;
+    }
+    setGroup(name,true);
+    frameArm(animate);
+  }
   function setMovement(name,autoplay){
-    showMuscles(name==='bend');
+    if(name==='bend')setGroup(group,false);
+    else showMuscles(false);
     panel.hidden=false;
     toggle.setAttribute('aria-expanded','true');
     select.value=name;
@@ -505,19 +601,29 @@ function start({mesh:geometry,applyFace,deform}){
   button('minus').onclick=()=>scale(.8,true);
   const pointers=new Map();
   let tap;
-  function pickMuscle(e){
+  const ray=new THREE.Raycaster(),triangle=new THREE.Triangle(),bary=new THREE.Vector3();
+  function targetAt(e){
     const bounds=canvas.getBoundingClientRect();
-    const ray=new THREE.Raycaster();
+
     ray.setFromCamera({x:(e.clientX-bounds.left)/bounds.width*2-1,
       y:1-2*(e.clientY-bounds.top)/bounds.height},camera);
-    const id=AnatomyBiceps.pick(ray.intersectObject(model,false)[0]?.uv);
-    if(id!==null)controls.find(el=>Number(el.dataset.muscle)===id).click();
+    const hit=ray.intersectObject(model,false)[0];
+    if(!hit)return null;
+    const {a,b,c}=hit.face,{position,armField}=model.geometry.attributes;
+    triangle.setFromAttributeAndIndices(position,a,b,c);
+    triangle.getBarycoord(hit.point,bary);
+    return AnatomyArm.pick(group,armField.array,hit.face,bary,selected.has(AnatomyArm.groups[group].deep));
+  }
+  function pickMuscle(e){
+    const id=targetAt(e);
+    if(id!==null)controls.querySelector('[data-muscle="'+id+'"]').click();
   }
   function distance(){
     const [a,b]=pointers.values();
     return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
   }
   canvas.onpointerdown=e=>{
+    hover(null);
     tap=(!musclePanel.hidden&&!panel.hidden&&pointers.size===0)?e:null;
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId,e);
@@ -530,7 +636,10 @@ function start({mesh:geometry,applyFace,deform}){
   canvas.onlostpointercapture=canvas.onpointercancel=e=>{pointers.delete(e.pointerId);tap=null};
   canvas.onpointermove=e=>{
     const prev=pointers.get(e.pointerId);
-    if(!prev)return;
+    if(!prev){
+      if(!musclePanel.hidden&&e.pointerType==='mouse'&&!playing&&!tween)hover(targetAt(e));
+      return;
+    }
     if(tap){
       if(Math.hypot(e.clientX-tap.clientX,e.clientY-tap.clientY)<5)return;
       tap=null;
@@ -542,6 +651,7 @@ function start({mesh:geometry,applyFace,deform}){
     pitch=Math.max(-1.54,Math.min(1.54,pitch+(e.clientY-prev.clientY)*.008));
     pinned=-1;update();
   };
+  canvas.onpointerleave=()=>hover(null);
   canvas.addEventListener('wheel',e=>{
     e.preventDefault();scale(Math.exp(-e.deltaY*.001));
   },{passive:false});
@@ -550,6 +660,7 @@ function start({mesh:geometry,applyFace,deform}){
   function selectFace(index){
     const style=Number(styles[index].dataset.style);
     model.geometry=applyFace(style);
+    bindArm(model.geometry,group);
     poseDirty=!panel.hidden;
     material.uniforms.faceStyle.value=style;
     styles.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
@@ -560,11 +671,7 @@ function start({mesh:geometry,applyFace,deform}){
   if(location.hash==='#face')focus=1;
   const route=location.hash.slice(1);
   if(route==='motion'||Object.hasOwn(modes,route))setMovement(route==='motion'?'turn':route,true);
-  if(route==='biceps'){
-    for(const el of controls)el.setAttribute('aria-pressed','true');
-    setMovement('bend',false);
-    phase=.18;pinned=1;angle=angles[1];zoom=1.32;
-  }
+  if(Object.hasOwn(AnatomyArm.groups,route))openArm(route,false);
   resize();
   notice.hidden=true;
 }

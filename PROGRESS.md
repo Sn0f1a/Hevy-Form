@@ -209,3 +209,11 @@ Nytt val i /anatomy-lab/#face. Föregående återställningspunkt f993359. Huvud
 Efter Studio i 3e1c4a8 har public/anatomy-lab/ fått valbara markeringar för ID 5 och 6 på båda armarna. Öppna /anatomy-lab/#biceps eller välj Motion och Elbow flexion. Använd knapparna eller tryck på armen. För ansiktsgranskning används /anatomy-lab/#face. Se docs/ANATOMY_REBUILD.md för källor och metod samt QA_CHECKLIST.md för de 137 kodtesterna, 462 rörelseproven och webbläsarkontrollerna. Ingen produktionsändring. Behåll tidigare versioner under granskningen.
 
 Nästa separata moment på EXTRA HIGH är att pröva triceps och gränsen mot deltoideus i samma labb. Ta hänsyn till eventuell ny återkoppling på Studio först. Markeringar för övriga muskelidentiteter, samordnad skulderrörelse, fullständiga övningar och fysisk enhet återstår.
+
+### Reviderad 2.1 · Fysisk kontur på axel och överarm
+
+Återställningspunkt `67b0dc5` på `feature/anatomy-rebuild`. Studio behålls. Öppna `/anatomy-lab/#triceps` eller välj **Arms**. Nio av 58 muskel-ID:n är nu granskbara på den nya kroppen, sju fler än i bicepsprovet. Både form och ID sitter på kroppens punkter. De sju ytliga delarna får egen kontur även utan färg. Brachialis och triceps mediala huvud visas som djupa projektioner. Användarens senaste val av skarpa konturer och tydliga färger ersätter försöket med bred färgövergång.
+
+Ändrat i `public/anatomy-lab/` med nya `arms.bin` och `upper-arm.js`, indexering i `studio.js`, visning i `index.html` och `viewer.js`. Förberedelse och granskning i `tools/anatomy-next/pack-arms.mjs`, `review.py`, `motion_review.py`, `tools/motion-audit/lab.mjs` och `tests/anatomy-upper-arm.test.mjs`. Metod, källor och begränsningar finns i `docs/ANATOMY_REBUILD.md`. Se QA_CHECKLIST.md för kontroller. Ordinarie app och Hevy förblir orörda.
+
+Nästa moment på EXTRA HIGH är att pröva samma metod för underarmen, ID 11–13, genom hela vridningen. Kontrollera även att biceps och triceps förblir förankrade vid kontakten mellan underarm och överarm. Kvar är 49 identiteter, skulderrörelser, fullständig övningsvalidering och telefonprov.

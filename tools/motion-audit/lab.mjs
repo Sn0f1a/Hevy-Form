@@ -6,6 +6,7 @@ import {BufferAttribute,BufferGeometry,Matrix4} from 'three';
 import {MeshBVH,ExtendedTriangle} from 'three-mesh-bvh';
 import studio from '../../public/anatomy-lab/studio.js';
 import motion from '../../public/anatomy-lab/motion.js';
+import arm from '../../public/anatomy-lab/upper-arm.js';
 import {overlap} from './lab-overlap.mjs';
 import assert from 'node:assert/strict';
 
@@ -24,7 +25,7 @@ assert.equal(overlap(floor,triangle([0,0,1],[2,0,1],[0,2,1])),false);
 assert.equal(overlap(floor,triangle([.5,.5,-1],[1,.5,1],[.5,1,1])),true);
 
 const read=file=>readFileSync(new URL('../../public/anatomy-lab/'+file,import.meta.url));
-const file=read('body.bin'),keys=read('faces.bin');
+const file=read('body.bin'),keys=read('faces.bin'),arms=Uint8Array.from(read('arms.bin')).buffer;
 const n=file.readUInt32LE(4),f=file.readUInt32LE(8);
 const base=Float32Array.from(new Int16Array(file.buffer,file.byteOffset+12,3*n),p=>p/16);
 const faces=new Uint16Array(file.buffer,file.byteOffset+12+6*n,3*f);
@@ -37,7 +38,8 @@ function shape(style){
   return pos;
 }
 
-function check(rest,head,elements=faces){
+function check(source,head,elements=faces){
+  const rest=arm.load(arms,source,elements!==faces).rest;
   const f=elements.length/3;
   const p=rest.slice(),solver=motion.build(rest),geo=new BufferGeometry();
   geo.setAttribute('position',new BufferAttribute(p,3));
@@ -59,7 +61,7 @@ function check(rest,head,elements=faces){
       if(!initial&&!active[k])continue;
       const i=k*3,u=index[i]*3,v=index[i+1]*3,w=index[i+2]*3;
       if(initial){
-        const moves=j=>head?p[j+1]>1430:Math.abs(p[j])>190&&p[j+1]>668&&p[j+1]<1480;
+        const moves=j=>head?p[j+1]>1430:Math.abs(p[j])>140&&p[j+1]>668&&p[j+1]<1505;
         active[k]=Number(moves(u)||moves(v)||moves(w));
         lens[i]=edge(u,v);lens[i+1]=edge(v,w);lens[i+2]=edge(w,u);
       }else{

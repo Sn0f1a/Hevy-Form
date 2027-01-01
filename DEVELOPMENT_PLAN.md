@@ -71,3 +71,7 @@ Behåll Studio och de tidigare fyra alternativen till den visuella granskningen.
 ### Efter första muskelprovet
 
 Fortsätt i labbet med triceps och gränsen mot deltoideus. Pröva synligheten från baksidan och verifiera att en skymd muskel inte går att välja genom armen. Hantera brachialis som en djup struktur. Jämför först med användarens visuella återkoppling på Studio. Återstående 56 muskelidentiteter, skulderrörelser och överföringen till produktion kvarstår.
+
+### Efter axel och överarm
+
+Nästa separata moment på EXTRA HIGH är underarmens böjare, sträckare och brachioradialis (11–13). Börja i neutralt läge. Följ tum- och lillfingersidan genom pronation och supination i båda geometrierna. Kontrollera armbågsvecket mot biceps och triceps, låt färggränser följa de fysiska konturerna och jämför samma rörelse med färg av och på. Kontrollera både markeringens utkant och träffytan från flera vinklar. Bevara Studio, armarnas längd och föregående rörelseomfång. Därefter återstår övriga muskel-ID:n, skuldergördelns rörelser, fullständiga övningar, fysisk enhet och separat integrationsgranskning.

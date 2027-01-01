@@ -37,7 +37,7 @@ const AnatomyStudio={
     index.set(faces,end);
     occlusion.set(new Uint8Array(patch,16+6*(head+extra),head),neck);
     detail.set(new Uint8Array(patch,patch.byteLength-head,head),neck);
-    return {rest,index,occlusion,detail,neck};
+    return {rest,index,occlusion,detail,neck,sourceMap:map};
   }
 };
 if(typeof module!=='undefined')module.exports=AnatomyStudio;

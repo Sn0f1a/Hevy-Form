@@ -51,6 +51,7 @@ def exercise(browser, url, output, mobile):
             from io import BytesIO
             from PIL import Image
             import numpy as np
+            from scipy.ndimage import distance_transform_edt
             click('.angles button:first-child')
             for muscle in (5,6):
                 click(f'[data-muscle="{muscle}"]')
@@ -62,12 +63,22 @@ def exercise(browser, url, output, mobile):
                 box=canvas.bounding_box()
                 im=np.asarray(Image.open(BytesIO(canvas.screenshot())).convert('RGB')).astype(float)
                 red,green,blue=im.transpose(2,0,1)
-                pixels=(red-blue>85)&(red>135)&((green/red.clip(1)>.48) if muscle==6 else (green/red.clip(1)<.43))
+                # Read hue differences, since the neutral highlights and contact
+                # shadows vary with pose, camera and the curvature of the arm.
+                if muscle in (4,7,10):
+                    pixels=(blue-red>45)&(green-red>55)
+                elif muscle in (3,6,9):
+                    pixels=(green-blue>36)&(red-green>7)
+                else:
+                    pixels=(red-green>36)&(red-blue>45)&(green-blue<.4*(red-green))
                 yy,xx=np.nonzero(pixels)
-                assert len(xx)>35
-                k=np.argmin((xx-np.median(xx))**2+(yy-np.median(yy))**2)
+                assert len(xx)>35,(muscle,len(xx))
+                k=np.argmax(distance_transform_edt(pixels)[yy,xx])
                 x=box['x']+(xx[k]+.5)*box['width']/im.shape[1]
                 y=box['y']+(yy[k]+.5)*box['height']/im.shape[0]
+                if not mobile:
+                    page.mouse.move(x,y)
+                    assert el.get_attribute('data-hover') is not None, muscle
                 (page.touchscreen.tap if mobile else page.mouse.click)(x,y)
                 assert el.get_attribute('aria-pressed')=='false'
             capture('biceps')
@@ -81,8 +92,36 @@ def exercise(browser, url, output, mobile):
             capture('biceps-natural')
             tap_colour(5)
             click('.styles button:nth-of-type(1)')
+            click('[data-region="triceps"]')
+            assert page.locator('#scrub').input_value()=='140'
+            assert page.locator('#projection').is_hidden()
+            capture('triceps')
+            tap_colour(8)
+            tap_colour(9)
+            click('[data-muscle="10"]')
+            assert page.locator('#projection').is_visible()
+            capture('triceps-deep')
+            tap_colour(10)
+            assert page.locator('#projection').is_hidden()
+            click('[data-muscle="10"]')
+            click('[data-region="delts"]')
+            assert page.locator('#projection').is_hidden()
+            assert page.locator('#scrub').input_value()=='140'
+            capture('delts')
+            tap_colour(2)
+            tap_colour(3)
+            tap_colour(4)
+            click('[data-region="triceps"]')
+            assert page.locator('#projection').is_visible()
+            assert page.locator('[data-muscle="8"]').get_attribute('aria-pressed')=='false'
+            click('[data-region="biceps"]')
+            click('[data-muscle="7"]')
+            capture('brachialis')
+            tap_colour(7)
+            assert page.locator('#projection').is_hidden()
         if mode=='roll':
-            assert page.locator('#biceps').is_hidden()
+            assert page.locator('#arm-study').is_hidden()
+            assert page.locator('#projection').is_hidden()
         if mode=='turn':
             for j in [2,3,4,5,1]:
                 click('.styles button:nth-of-type('+str(j)+')')

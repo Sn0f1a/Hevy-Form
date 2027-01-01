@@ -166,3 +166,7 @@ Natural visas först i labbet. Behåll de tre tidigare ansiktsvalen för jämfö
 ### Första muskelprovet
 
 Bevara ID 5 och 6 från den befintliga katalogen för långa och korta bicepshuvudet. Använd samma interpolerade mask för rendering och träfftest. Behåll knapparna som tangentbordsalternativ och för vinklar där armen skyms. Begränsa provet till Elbow flexion i Anatomy Lab.
+
+### Axel och överarm
+
+Användaren föredrar de tidigare skarpa färgfälten och mer fysisk definition. En version med bred färgövergång och enbart simulerad relief blev för diffus. Behåll färg och form som separata egenskaper på samma punkter. Låt de sju ytliga muskeldelarna forma viloytan före rörelselösningen. Visa de två djupa delarna först vid uttryckligt val och märk dem som projektioner. Lagra konturer och ID i en gemensam förberäknad fil för att undvika att telefonen behöver bygga om geometrin vid start. Inga ändringar i produktionsmodellen eller de godkända ansiktsfilerna.

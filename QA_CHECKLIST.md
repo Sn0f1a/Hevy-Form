@@ -975,3 +975,11 @@ Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdater
 - [x] Chromium med SwiftShader, 41 skärmbilder. Inbäddad HTML i emulerad touchvy 390 × 844 samt 844 × 390 utan HTTP-anrop. Lokal HTTP på 1 240 × 880 med tio anrop. Inga rapporterade konsol- eller JavaScript-fel.
 - [x] Val i knappraden och direkt på de renderade färgerna med mus och simulerad touch. Växling mellan huvudval under paus, armbågsböjning, byte till underarmsrotation, uppspelning, återställning och minskad rörelse.
 - [ ] Fysisk telefon, användarens visuella bedömning, övriga muskelmarkeringar och validering i hela övningsbiblioteket återstår. Inga autentiserade integrationer användes i labbet.
+
+### Axel och överarm · fysisk kontur
+
+- [x] 143 av 143 Node-tester godkända. Kontrollerar bland annat reproducerbar modellfil, form och muskel-ID på båda triangelnäten, en sammanhängande yta per sida även vid färgkantens yttre gräns samt val och skymda ytor vid full böjning.
+- [x] 5 438 ändrade punkter i grundnätet. Maximal förskjutning 8,044 mm i modellens koordinater. Inga omvända trianglar i viloläge. Areaförhållande mot ursprunglig triangel 0,946–1,258. Oförändrade huvudfiler, grundkropp och rörelselösare.
+- [x] `LAB_STEPS=32 node tools/motion-audit/lab.mjs` provade den förberedda geometrin genom 462 lägen. Nacke i fem ansiktsval, armbåge och underarm i två triangelnät. Av 3 525 783 kandidatpar fick biblioteket 33 utslag som alla kunde separeras med ett oberoende axeltest. Inga bekräftade skärningar. Kantlängder 0,310–2,284 gånger viloläget.
+- [x] Chromium med SwiftShader, simulerad touch och inbäddade data utan nätverksanrop. Vid 320 × 620 var samma 2 473 bildpunkter markerade för triceps för alla fem ansiktsval. Prov vid 390 × 844 omfattade val av alla nio delar, byte av grupp, uppspelning, paus och återställning. Liggande kontroll vid 844 × 390. Molnwebbläsaren blockerar direkt öppning av lokala filadresser. HTML-innehållet lästes därför in direkt i en tom sida.
+- [ ] Fysisk telefon och Safari, autentiserade integrationer, samordnad skulderrörelse, återstående 49 ID:n och övningsbiblioteket ingick inte i denna kontroll.

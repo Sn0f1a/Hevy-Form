@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex">
 <title>Anatomy Lab · H/FORM</title>
 <link rel="icon" href="data:,">
+<link rel="preload" href="arms.bin" as="fetch" crossorigin>
 <link rel="preload" href="body.bin" as="fetch" crossorigin>
 <link rel="preload" href="studio.bin" as="fetch" crossorigin>
 <link rel="preload" href="faces.bin" as="fetch" crossorigin>
@@ -80,17 +81,39 @@ footer small:last-child{text-align:right}
 #motion svg{color:var(--lime)}
 #controls{width:min(580px,94%);margin:0 auto 10px;padding:4px 9px;border-radius:20px;background:#101719f7;border:1px solid #ffffff18}
 #controls[hidden]{display:none}
-#biceps:not([hidden]){display:flex;align-items:center;justify-content:center;gap:4px;padding:2px 0 6px;border-bottom:1px solid var(--line);margin-bottom:3px}
-#biceps span{font-size:13px;font-weight:600;margin-right:8px}
-#biceps button{font-size:12px;min-height:36px;padding:0 10px}
-#biceps button:before{content:"";width:7px;height:7px;border-radius:50%;background:#ff756d}
-#biceps button:last-child:before{background:#ffb762}
-#biceps button[aria-pressed=true]{color:white;background:#ffffff0e;border-color:#ffffff30}
-#biceps button[aria-pressed=false]:before{opacity:.42}
+#arm-study:not([hidden]){display:grid;grid-template-columns:1fr;gap:6px;padding:4px 0 7px;margin-bottom:3px;border-bottom:1px solid var(--line)}
+#arm-study [role=group]{display:flex;align-items:stretch;justify-content:center;gap:3px}
+#arm-study button{padding:0 6px;min-height:36px;font-size:13px;border-radius:10px;transition:background .16s,border-color .16s,color .16s,transform .15s}
+#arm-study .groups{background:#ffffff07;border:1px solid var(--line);border-radius:13px;padding:3px}
+#arm-study .groups button{flex:1}
+#arm-study .parts button{flex:1;gap:6px;color:#93a0a9;white-space:nowrap}
+#arm-study .parts button::before,#projection::before{content:"";flex-shrink:0;width:8px;height:8px;background:var(--tone);border-radius:50%}
+.parts button:nth-child(1){--tone:#ff7468}
+.parts button:nth-child(2){--tone:#ffb45c}
+.parts button:nth-child(3){--tone:#58dccf}
+#arm-study .parts button[aria-pressed=true]{color:white;background:#ffffff09;border-color:#ffffff21}
+#arm-study .parts button[aria-pressed=false]::before{background:none;box-shadow:inset 0 0 0 1px var(--tone)}
+#arm-study .parts button:is(:hover,[data-hover]){border-color:var(--tone);background:#ffffff0c}
+#arm-study .parts button[data-deep]::before,#projection::before{background:repeating-linear-gradient(130deg,#6de1da 0 2px,transparent 2px 4px);border:1px solid #6de1da99;border-radius:3px}
+#arm-study .parts button[data-deep][aria-pressed=false]::before{opacity:.6;box-shadow:none}
+.parts em{font-size:10px;font-style:normal;color:#81d6d3}
+#projection:not([hidden]){pointer-events:none;position:absolute;bottom:15px;left:50%;transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:7px;padding:7px 11px;background:#0d1418ed;border:1px solid #6de1da4d;border-radius:10px;color:#acece9;font-size:12px}
+#arm-study button:focus-visible{outline:2px solid var(--lime);outline-offset:1px}
+#frame[data-target] canvas{cursor:pointer}
+@media(max-width:680px),(max-aspect-ratio:4/5){
+ nav button{padding:0 1.65vw}
+ #arm-study button{font-size:12px;min-height:38px;padding:0 2px}
+ #arm-study .parts button{gap:4px;flex:1 0 auto}
+ #arm-study .parts button[data-deep]{display:grid;grid-template-columns:auto auto;align-content:center;gap:0 4px}
+ #arm-study .parts em{grid-column:span 2}
+ #projection:not([hidden]){bottom:51px}
+}
 @media(max-height:550px) and (orientation:landscape){
- #biceps:not([hidden]){position:absolute;top:69px;left:50%;transform:translateX(-50%);border:0;background:#131c20de;border-radius:13px;padding:0;white-space:nowrap}
- #biceps span{display:none}
- #biceps button{min-height:30px}
+ #arm-study:not([hidden]){display:flex;align-items:center;gap:6px;padding:0 0 3px}
+ #arm-study button{font-size:11px;min-height:28px;padding:0 4px}
+ #arm-study .parts{flex:1}
+ #arm-study .parts button{gap:3px}
+ #projection:not([hidden]){bottom:2px;font-size:10px;padding:4px 7px}
 }
 #controls .row{justify-content:space-between;gap:12px}
 #controls select{flex:1;background:transparent;border:none;font:inherit;font-weight:600;color:#f4f8f6;cursor:pointer;height:42px}
@@ -119,7 +142,7 @@ footer{grid-row:4}
  .angles{flex:1;max-width:340px}
  .angles button{min-width:0;padding:0 3px;flex:1;font-size:12px}
 }
-@media(max-width:374px){#motion{padding:0 7px}#motion svg{display:none}footer{gap:5px}nav button{padding:0 2vw}}
+@media(max-width:374px){#arm-study .parts button{font-size:11px;gap:3px}#motion{padding:0 7px}#motion svg{display:none}footer{gap:5px}nav button{padding:0 1.35vw;font-size:12px}}
 @media(max-height:550px) and (orientation:landscape){
  .player{display:flex;gap:12px}#motion{min-height:36px}
  #controls{padding:1px 9px;margin-bottom:3px}
@@ -151,7 +174,9 @@ footer{grid-row:4}
   <button><span>04</span>Hand</button>
   <button><span>05</span>Legs</button>
   <button><span>06</span>Foot</button>
+  <button id="arms"><span>07</span>Arms</button>
  </nav>
+ <div id="projection" role="status" hidden></div>
  <div class="tools">
   <button id="plus" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
   <button id="minus" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
@@ -160,10 +185,13 @@ footer{grid-row:4}
  </div>
 </section>
 <section id="controls" aria-label="Joint motion" hidden>
- <div id="biceps" role="group" aria-label="Biceps surface study" hidden>
-  <span>Biceps</span>
-  <button data-muscle="5" aria-pressed="false">Long head</button>
-  <button data-muscle="6" aria-pressed="false">Short head</button>
+ <div id="arm-study" hidden>
+  <div class="groups" role="group" aria-label="Muscle group">
+   <button data-region="biceps" aria-pressed="true">Biceps</button>
+   <button data-region="triceps" aria-pressed="false">Triceps</button>
+   <button data-region="delts" aria-pressed="false">Deltoid</button>
+  </div>
+  <div class="parts" role="group" aria-label="Muscle regions"></div>
  </div>
  <div class="player">
   <div class="measure"><select id="movement" aria-label="Movement"></select></div>
@@ -183,7 +211,7 @@ footer{grid-row:4}
 </footer>
 </main>
 <script src="../three43.js"></script>
-<script src="biceps.js"></script>
+<script src="upper-arm.js"></script>
 <script src="studio.js"></script>
 <script src="motion.js"></script>
 <script src="viewer.js"></script>

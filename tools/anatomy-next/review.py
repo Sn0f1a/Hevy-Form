@@ -14,17 +14,19 @@ def offline():
     html = html.replace('<link rel="preload" href="body.bin" as="fetch" crossorigin>', '')
     html = html.replace('<link rel="preload" href="faces.bin" as="fetch" crossorigin>', '')
     html = html.replace('<link rel="preload" href="studio.bin" as="fetch" crossorigin>', '')
+    html = html.replace('<link rel="preload" href="arms.bin" as="fetch" crossorigin>', '')
+    arms = b64encode((lab/'arms.bin').read_bytes()).decode('ascii')
     patch = b64encode((lab/'studio.bin').read_bytes()).decode('ascii')
     logo = b64encode((root/'hform.svg').read_bytes()).decode('ascii')
     html = html.replace('../hform.svg', 'data:image/svg+xml;base64,'+logo)
     body = b64encode((lab/'body.bin').read_bytes()).decode('ascii')
     keys = b64encode((lab/'faces.bin').read_bytes()).decode('ascii')
-    for filename in ['../three43.js', 'biceps.js', 'studio.js', 'motion.js', 'viewer.js']:
+    for filename in ['../three43.js', 'upper-arm.js', 'studio.js', 'motion.js', 'viewer.js']:
         script = (lab/filename).read_text()
         if filename=='viewer.js':
-            a = script.index('  const [data,variants,patch]=')
+            a = script.index('  const [data,variants,patch,arms]=')
             b = script.index('  const header=')
-            script = script[:a]+f"  const data=Uint8Array.from(atob('{body}'),c=>c.charCodeAt(0)).buffer,variants=Uint8Array.from(atob('{keys}'),c=>c.charCodeAt(0)).buffer,patch=Uint8Array.from(atob('{patch}'),c=>c.charCodeAt(0)).buffer;\n"+script[b:]
+            script = script[:a]+f"  const data=Uint8Array.from(atob('{body}'),c=>c.charCodeAt(0)).buffer,variants=Uint8Array.from(atob('{keys}'),c=>c.charCodeAt(0)).buffer,patch=Uint8Array.from(atob('{patch}'),c=>c.charCodeAt(0)).buffer,arms=Uint8Array.from(atob('{arms}'),c=>c.charCodeAt(0)).buffer;\n"+script[b:]
         html = html.replace(f'<script src="{filename}"></script>', '<script>'+script+'</script>')
     return html
 

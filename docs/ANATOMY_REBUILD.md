@@ -179,3 +179,25 @@ HFS1 i studio.bin använder 304 688 byte utöver labbets äldre filer. Filen inn
 [TeachMeAnatomy om överarmens främre muskelgrupp](https://teachmeanatomy.info/upper-limb/muscles/upper-arm/) och dess illustration av coracobrachialis, biceps och brachialis användes för att studera de två huvudenas placering och hur de möts distalt. H/FORM:s röda yta följer det långa huvudet utåt på armen (ID 5). Den orange ytan följer det korta huvudet inåt (ID 6). Färgerna särskiljer ytorna. Provet visar ingen träningsintensitet, återhämtning eller uppmätt muskelaktivitet.
 
 biceps.js avgränsar de två synliga områdena i armens ursprungliga koordinater. Båda triangelnäten får därför samma markering trots olika punktnummer. Värden för varje punkt interpoleras på den deformerade triangeln i både färgläggning och träfftest. Endast första synliga ytan under markören avgör valet. Detta ger en översiktlig projektion på huden. Senfästen, djupa vävnader och fullständig inre muskelgeometri ingår inte. Fortsatt arbete bör kontrollera gränsen mot deltoideus vid axellyft och den distala övergången mot armbågsvecket.
+
+## Axel och överarm · form och muskelval
+
+Gå till `/anatomy-lab/#triceps`, `#delts` eller `#biceps`. Välj **Arms** från helkroppsvyn. Slå av de färgade delarna för att bedöma konturen i grått. Slå på dem igen i samma pose och dra tidsreglaget genom böjningen. Ett gruppbyte behåller rörelsefasen och de tidigare valen för varje grupp så länge sidan är öppen. **Motion** stänger studiepanelen.
+
+| Val | Ytliga delar | Valbar djup projektion |
+| --- | --- | --- |
+| Deltoid | Främre 2, mellersta 3, bakre 4 | Ingen |
+| Biceps | Långa huvudet 5, korta huvudet 6 | Brachialis 7 |
+| Triceps | Långa huvudet 8, laterala huvudet 9 | Mediala huvudet 10 |
+
+[Överarmens anatomi, särskilt figur 3](https://teachmeanatomy.info/upper-limb/muscles/upper-arm/) visar hur långa och laterala tricepshuvudet ligger i förhållande till den gemensamma senan. Det långa huvudet går längre upp på armens inre sida. [Axelns muskulatur, figur 1](https://teachmeanatomy.info/upper-limb/muscles/shoulder/intrinsic/) visar deltoideus tre delar från nyckelben, akromion och skulderbladskam. De möts längre ned på överarmens utsida. Källorna vägleder placeringen. Modellens exakta konturer, färger och förskjutningar är gestaltningsval. Det finns ingen mätning av muskelaktivitet eller återhämtning i denna vy.
+
+### Geometri och färg
+
+Kör `node tools/anatomy-next/pack-arms.mjs` från projektroten efter ändringar i ytans grundform eller markeringarna. Bygget läser befintlig kropp, Studio och bicepsfält. För var och en av de sju ytliga delarna styr samma fält både upphöjning i viloläget och placering av muskel-ID. Ytans punkter förskjuts längs den lokala normalen. Fyra utjämningspass mellan grannpunkter rundar musklernas övergångar. Effekten avtar mot armbågsveck, bröst och skuldergördel. De två djupa områdena visas med skraffering och texten **Deep projection**. De påverkar inte kroppens yttre form. De är förenklade projektioner på hudytan.
+
+`arms.bin` innehåller 6 390 poster, totalt 121 418 byte. Filhuvudet är HFA3 och ett 32-bitars antal. Varje post innehåller två 16-bitars punktindex, tre signerade 16-bitars förskjutningar i 1/256 mm och nio signerade 8-bitars fält i ordning ID 2–10. Flerbytesvärden lagras med minst signifikanta byte först. Studio använder samma kroppspunkter som övriga huvudval med en egen indexering. `studio.js` lämnar ut indexöversättningen till byggsteget. Ursprungliga modellfiler, skelett och rörelselösare är bevarade.
+
+`upper-arm.js` läser in formen före den första poseringen. `viewer.js` använder samma deformerade triangel för färgen och pekarens träfftest. Endast närmaste synliga träff kan väljas. Vid fullt böjd arm skyms delar av biceps av underarmen. Markeringar har en smal kantutjämning kring valgränsen 0,05. Att byta färg eller ID ändrar aldrig positionerna. Ingen separat färgad geometri ligger ovanpå armen.
+
+Det återstår 49 av 58 muskel-ID:n i den nya modellen. Axelns samordnade rörelse med skulderbladet och validering i övningsbiblioteket återstår. Användning i Body, Activity och Recovery kräver separat granskning.
