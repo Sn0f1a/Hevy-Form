@@ -406,7 +406,16 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
   function update(animate=false){
     hover(null);
     const movingHead=focus===1&&!panel.hidden;
-    const [x,y,z,h,w]=movingHead?[0,1638,20,431,382]:presets[focus], to={x,y,z,height:h/zoom,width:w/zoom,angle,pitch};
+    let [x,y,z,h,w]=movingHead?[0,1638,20,431,382]:presets[focus];
+    // On wide screens frame both arms between the controls. Otherwise the
+    // far arm can end up underneath an invisible portion of a nav hitbox.
+    const width=frame.clientWidth;
+    if(focus===8&&width>680){
+      const margin=(width>850?142:88)+Math.min(48,.03*width)+12;
+      x=0;
+      w=720*width/(width-2*margin);
+    }
+    const to={x,y,z,height:h/zoom,width:w/zoom,angle,pitch};
     tween=null;
     if(animate&&!motion.matches){
       const from={...current};

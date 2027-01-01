@@ -217,3 +217,7 @@ Nästa separata moment på EXTRA HIGH är att pröva triceps och gränsen mot de
 Ändrat i `public/anatomy-lab/` med nya `arms.bin` och `upper-arm.js`, indexering i `studio.js`, visning i `index.html` och `viewer.js`. Förberedelse och granskning i `tools/anatomy-next/pack-arms.mjs`, `review.py`, `motion_review.py`, `tools/motion-audit/lab.mjs` och `tests/anatomy-upper-arm.test.mjs`. Metod, källor och begränsningar finns i `docs/ANATOMY_REBUILD.md`. Se QA_CHECKLIST.md för kontroller. Ordinarie app och Hevy förblir orörda.
 
 Nästa moment på EXTRA HIGH är att pröva samma metod för underarmen, ID 11–13, genom hela vridningen. Kontrollera även att biceps och triceps förblir förankrade vid kontakten mellan underarm och överarm. Kvar är 49 identiteter, skulderrörelser, fullständig övningsvalidering och telefonprov.
+
+### Kamerakontroll efter 53b258c
+
+Vid musprov på 1 240 × 880 låg en del av brachialis på bortre armen under sidomenyn. Anpassade kameran i `public/anatomy-lab/viewer.js` så att båda armarna får plats mellan kontrollerna i bred vy. Närbilden på smala skärmar är kvar. Inga modellfiler ändrades i detta steg. Upprepat musprov och 24 riktade tester godkända. Nästa moment är fortsatt underarmen enligt DEVELOPMENT_PLAN.md.
