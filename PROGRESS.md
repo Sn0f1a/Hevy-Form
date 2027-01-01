@@ -229,3 +229,7 @@ Vid musprov på 1 240 × 880 låg en del av brachialis på bortre armen under si
 Ändrat i `public/anatomy-lab/` med format HFA4 i `arms.bin`, inläsning i `upper-arm.js`, rörelselösning i `motion.js`, vy och reglage i `viewer.js` och `index.html`. Uppdaterade `tools/anatomy-next/pack-arms.mjs`, `tools/anatomy-next/motion_review.py`, `tools/motion-audit/lab.mjs`, `tests/anatomy-motion.test.mjs` och `tests/anatomy-upper-arm.test.mjs`. Källor och metod finns i `docs/ANATOMY_REBUILD.md`. Kontroller finns i QA_CHECKLIST.md.
 
 Tolv av 58 muskel-ID:n på den nya kroppen är valbara. Nästa moment på EXTRA HIGH är att pröva ID 50–54 med översikten kvar som standard. Börja med pronator teres. Fysisk telefon, fullständiga övningar och integration i ordinarie Body återstår. Inga ändringar i Hevy eller produktionsappen.
+
+### Reviderad 2.1 · Armveck och detaljval
+
+Utgångspunkt `6873bcf`. Justerat armvecket i labbets `motion.js`, dragit brachioradialis mot utsidan i `pack-arms.mjs` och lagt till ID 50–54 i `arms.bin`, `upper-arm.js`, `viewer.js` och `index.html`. Utökat `tests/anatomy-upper-arm.test.mjs` och `tools/anatomy-next/motion_review.py`. Nu 17 av 58 ID:n. Inga ändringar i produktionsappen. Fortsätt med den befintliga bröstformen.

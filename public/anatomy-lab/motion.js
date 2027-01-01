@@ -151,6 +151,8 @@ const AnatomyMotion=(()=>{
       if(name==='bend'||name==='roll'){
         const half=elbow*rad*.5;
         const tension=ease(elbow/108);
+        const fold=6*ease(elbow/88)*(1-ease((elbow-86)/33));
+        const foldD=-fold*Math.sin(half),foldF=fold*Math.cos(half);
         const tone=.74+.16*ease(Math.abs(twist)/95);
         for(const a of arms){
           const roll=twist*rad*a.weight;
@@ -166,7 +168,7 @@ const AnatomyMotion=(()=>{
           const r=Math.abs(v);
           if(v<0 && w>0){
             w+=tension*ease(w/53)*ease((191-r)/54)*
-              (15*Math.exp(-(((r-140)/54)**2))-11*Math.exp(-(((r-61)/33)**2)));
+              (15*Math.exp(-(((r-140)/54)**2))-8*Math.exp(-(((r-61)/33)**2)));
             u+=.16*u*tension*ease(w/37)*ease((193-r)/49)*ease((r-35)/75);
           }
           // Posterior point of the olecranon under the triceps tendon.
@@ -179,20 +181,24 @@ const AnatomyMotion=(()=>{
             // Short, rounded olecranon on the outside. On the flexor side
             // cap the angular displacement at the contact plane, smoothly
             // approaching the rigid branch as clearance increases.
-            const outer=half*Math.tanh(r/50);
+            const outer=half*Math.tanh(r/46);
             let delta=outer;
             if(w>0 && r>0){
               const arc=Math.atan2(r,w);
-              const limit=arc*(.665+.29*ease((arc-.23)/.73));
+              const limit=arc*(.64+.31*ease((arc-.23)/.73));
               const smooth=Math.min(.29,.64*half,.64*limit);
               const margin=Math.max(0,smooth-Math.abs(half-limit));
               const inner=Math.min(half,limit)-margin*margin/(4*smooth);
-              const blend=ease(w/38);
+              const blend=ease(w/50);
               delta+=(inner-outer)*blend*ease((201-r)/48);
             }
             theta=half+Math.sign(v)*delta;
           }
-          const c=Math.cos(theta),sn=Math.sin(theta),d=c*v-sn*w,f=sn*v+c*w;
+          // Move the front of the fold along the angular bisector. Applying
+          // this after rotation keeps the two sides from pinching together.
+          const pad=ease((w-14)/32)*ease((59-r)/53);
+          const c=Math.cos(theta),sn=Math.sin(theta);
+          const d=c*v-sn*w+pad*foldD,f=sn*v+c*w+pad*foldF;
           const x=E[0]+u*out[0]+d*down[0]+f*front[0];
           const y=E[1]+u*out[1]+d*down[1]+f*front[1];
           result[a.i]=a.sign*(x+a.parent*((ct-1)*(x-S[0])+st*(y-S[1])));

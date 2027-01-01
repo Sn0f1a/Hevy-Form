@@ -50,31 +50,68 @@ function posterior(x,y,z){
 
 // Follow the aligned wrist in posture.py. In the untilted section the
 // positive lateral axis points towards the thumb, anterior towards the palm.
-function forearm(x,y,z){
+function polar(x,y,z){
   const distal=clamp((1160-y)/210);
   const cx=y>1160?308-.39*(y-1160):308+54*distal+10*Math.sin(Math.PI*distal);
   const cz=-6+43*distal;
   const r=clamp((1182-y)/283);
   const theta=Math.atan2(z-cz,x-cx)-.94*r*r*(3-2*r);
-  const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+  return {theta,distal};
+}
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+
+function forearm(x,y,z){
+  const {theta,distal}=polar(x,y,z);
   // Brachioradialis spans the elbow, then narrows towards the radial styloid.
   const length=clamp((1232-y)/266);
   const belly=Math.sin(Math.PI*length);
-  // Pass anterior to the elbow axis before joining the lateral ridge.
-  const reach=clamp((y-1090)/90);
-  const path=.09+.44*belly+.56*reach*reach*(3-2*reach);
-  const radial=ellipse(wrap(theta-path)/(.25+.35*belly),(y-1099)/133);
+  // Keep the proximal fibres on the lateral ridge. The medial edge
+  // passes beside the cubital fossa rather than entering the fold.
+  const reach=clamp((y-1105)/67);
+  const path=.09+.44*belly+.215*reach*reach*(3-2*reach);
+  const along=(y-1088)/122;
+  const radial=ellipse(wrap(theta-path)/(.25+.35*belly),along>0?along**1.65:along);
   // Model the wrist and finger compartments as two fans. Their proximal
   // ends approach the medial and lateral epicondyles respectively.
-  const front=ellipse(wrap(theta-2.39+.72*distal)/1.24,(y-1064)/96);
+  const front=Math.min(ellipse(wrap(theta-2.39+.72*distal)/1.24,(y-1064)/96),(1148-y)/30);
   const back=ellipse(wrap(theta+.87+1.02*distal)/1.32,(y-1066)/98);
   const edge=-radial-.08;
   return [Math.min(front,edge),Math.min(back,edge),radial];
 }
 
+// Subdivide the two overview compartments without adding another layer
+// of tissue. Theta is measured from the radius towards the palm.
+function detailFields(rest,fields){
+  const {forearms,flexors,extensors}=fields;
+  for(let k=0;k<rest.length;k+=3){
+    if(forearms[k]<=0&&forearms[k+1]<=0)continue;
+    const y=rest[k+1],{theta}=polar(Math.abs(rest[k]),y,rest[k+2]);
+    // The pronator crosses from the medial elbow to the mid-radius.
+    // FCR diverges distally. FCU follows the ulnar border towards the pisiform.
+    const t=clamp((1142-y)/160);
+    const pt=ellipse(wrap(theta-(2.22-1.10*clamp((1144-y)/89)))/.405,(y-1099)/48);
+    const fcr=ellipse(wrap(theta-(2.41-1.16*t+.11*t*t))/.40,(y-1058)/80);
+    const fcu=ellipse(wrap(theta-(2.84-.38*t))/.40,(y-1063)/84);
+    // Leave the central posterior compartment for the digital extensors.
+    const ecr=ellipse(wrap(theta+.57+.76*t)/.50,(y-1067)/91);
+    const ecu=ellipse(wrap(theta+1.57+.62*t)/.43,(y-1061)/86);
+    // The same shared separator is used on both sides of each boundary,
+    // including the triangles whose vertices straddle that boundary.
+    for(const [target,limit,scores] of [[flexors,forearms[k],[pt,fcr,fcu]],
+                                          [extensors,forearms[k+1],[ecr,ecu]]]){
+      const bounded=scores.map(v=>Math.max(-1,v));
+      for(const [j,value] of bounded.entries()){
+        const next=Math.max(...bounded.filter((_,m)=>m!==j));
+        target[k+j]=Math.max(-1,Math.min(limit-.055,value,(value-next)*.82-.065));
+      }
+    }
+  }
+}
+
 function weights(rest,name){
   if(!Object.hasOwn(groups,name))throw RangeError('Unknown upper arm group');
   const result=new Float32Array(rest.length).fill(-1);
+  if(groups[name].parent)return result;
   const front=name==='biceps'?anterior.weights(rest):null;
   for(let i=0,k=0;i<rest.length;i+=3,k+=2){
     const x=Math.abs(rest[i]),y=rest[i+1],z=rest[i+2];
@@ -140,7 +177,7 @@ function sculpt(rest,index,fields,lowerArm,surface){
     for(let j=0;j<3;j++)fields.forearms[k+j]=Math.max(-1,Math.min(fields.forearms[k+j],edge));
   }
   for(const [name,{deep}] of Object.entries(groups)){
-    if((name==='forearms')!==lowerArm)continue;
+    if(groups[name].parent||(name==='forearms')!==lowerArm)continue;
     const field=fields[name];
     for(let i=0;i<height.length;i++){
       for(let j=0;j<(deep===null?3:2);j++){
@@ -196,15 +233,16 @@ export function packArms(){
   const surface=rest.slice();
   sculpt(rest,index,fields,false,surface);
   sculpt(rest,index,fields,true,surface);
+  detailFields(rest,fields);
   const output=Buffer.alloc(8+arm.stride*n);
-  output.write('HFA4');
+  output.write('HFA5');
   let at=8;
   for(let i=0;i<n;i++){
     const k=3*i;
     const delta=[0,1,2].map(j=>Math.round((surface[k+j]-rest[k+j])*256));
-    const scores=new Array(12);
+    const scores=new Array(arm.columns.length);
     for(const [name,{ids}] of Object.entries(groups)){
-      ids.forEach((id,j)=>scores[id-2]=Math.round(127*fields[name][k+j]));
+      ids.forEach((id,j)=>scores[arm.columns.indexOf(id)]=Math.round(127*fields[name][k+j]));
     }
     if(delta.every(v=>v===0)&&scores.every(v=>v===-127))continue;
     const target=fitted.sourceMap[i];

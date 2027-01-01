@@ -10,7 +10,8 @@ def check_arm_controls(page):
     # A fully visible page can still have absolute controls over the header or muscle buttons.
     blocked = page.evaluate("""() => {
         const stage = document.querySelector('.stage').getBoundingClientRect();
-        return [...document.querySelectorAll('.stage button, #arm-study button')].filter(button => {
+        return [...document.querySelectorAll('.stage button, #arm-study button, #forearm-layer')].filter(button => {
+            if (!button.getClientRects().length) return false;
             const r = button.getBoundingClientRect();
             if (button.closest('.stage') && (r.top < stage.top || r.bottom > stage.bottom)) return true;
             return !button.contains(document.elementFromPoint(r.left+r.width/2, r.top+r.height/2));
@@ -78,9 +79,9 @@ def exercise(browser, url, output, mobile):
                 red,green,blue=im.transpose(2,0,1)
                 # Read hue differences, since the neutral highlights and contact
                 # shadows vary with pose, camera and the curvature of the arm.
-                if muscle in (4,7,10,13):
+                if muscle in (4,7,10,13,52):
                     pixels=(blue-red>45)&(green-red>55)
-                elif muscle in (3,6,9,12):
+                elif muscle in (3,6,9,12,51,54):
                     pixels=(green-blue>36)&(red-green>7)
                 else:
                     pixels=(red-green>36)&(red-blue>45)&(green-blue<.4*(red-green))
@@ -135,8 +136,7 @@ def exercise(browser, url, output, mobile):
         if mode=='roll':
             assert page.locator('#arm-study').is_visible()
             assert page.locator('#projection').is_hidden()
-            assert page.locator('[data-region="forearms"]').get_attribute('aria-pressed')=='true'
-            click('[data-region="forearms"]')
+            assert page.locator('#forearm-layer').input_value()=='forearms'
             page.locator('#scrub').fill('0')
             capture('supination')
             tap_colour(11)
@@ -145,6 +145,17 @@ def exercise(browser, url, output, mobile):
             tap_colour(12)
             tap_colour(13)
             capture('forearm-shape')
+            layer=page.locator('#forearm-layer')
+            for name,ids in [('flexors',(50,51,52)),('extensors',(53,54))]:
+                layer.select_option(name)
+                capture(name)
+                check_arm_controls(page)
+                for muscle in ids:
+                    tap_colour(muscle)
+            layer.select_option('flexors')
+            assert page.locator('.parts [aria-pressed=true]').count()==0
+            layer.select_option('forearms')
+            assert page.locator('.parts [aria-pressed=true]').count()==0
             click('[data-muscle="13"]')
             click('[data-region="triceps"]')
             assert page.locator('#movement').input_value()=='bend'
@@ -183,10 +194,13 @@ def exercise(browser, url, output, mobile):
         click('#motion')
         capture('landscape')
         click('#arms')
-        click('[data-region="forearms"]')
+        if page.locator('#forearm-layer').is_hidden():
+            click('[data-region="forearms"]')
         page.set_viewport_size({'width':568,'height':320})
-        capture('forearm-compact')
-        check_arm_controls(page)
+        for name in ['forearms','flexors','extensors']:
+            page.locator('#forearm-layer').select_option(name)
+            capture(name+'-compact')
+            check_arm_controls(page)
     else:
         page.emulate_media(reduced_motion='no-preference')
         click('#motion')

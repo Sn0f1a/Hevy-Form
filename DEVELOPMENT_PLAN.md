@@ -79,3 +79,7 @@ Nästa separata moment på EXTRA HIGH är underarmens böjare, sträckare och br
 ### Efter underarmens översikt
 
 Nästa moment på EXTRA HIGH är att pröva underarmens individuella delar i katalogen, ID 50–54. Börja med pronator teres och dess sneda förlopp från insidan av armbågen mot strålbenet. Granska sedan handledens radiella och ulnara böjare och sträckare på båda armarna. Behåll översikten 11–13 som standard och kontrollera att detaljvalen inte ger överlappande träffytor eller dubbelräkning. Samordnad skulderrörelse, övriga muskel-ID:n, fullständiga övningar och fysisk telefon återstår.
+
+### Efter underarmens detaljval
+
+Pröva bröstets två synliga delar och pectoralis minor som separat djup projektion. Låt bröstkonturen följa den befintliga geometrin. Kontrollera bröstbenets mittlinje och kanten mot främre deltoideus. Granska från flera vinklar och behåll det tidigare valet på armen.

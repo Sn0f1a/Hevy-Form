@@ -993,3 +993,10 @@ Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdater
 - [x] Tested · Chromium med SwiftShader på Linux. Mus och simulerad touch på de tolv färgfälten, byte mellan grupper och rörelser, uppspelning och paus. Inbäddad HTML i 390 × 844 utan HTTP-anrop, lokal HTTP i 1 240 × 880 med elva anrop. Vid 320 × 620 var samma 4 105 bildpunkter markerade i mätområdet i alla fem ansiktsval.
 - [x] Visually verified · Granskat bilder från rotation och böjning med och utan färg. Kontrollerat 844 × 390 och 568 × 320 efter ändring till två spalter i den lägsta vyn. Träffprov i mitten av varje knapp för kroppsdel, kamera, muskelgrupp och muskeldel. Inga knappar i sidomenyerna går utanför modellvyn vid de testade storlekarna.
 - [ ] Pending validation · Fysisk telefon och Safari, underarmens detaljval 50–54, övriga muskel-ID:n, samordnad skulderrörelse, övningsbiblioteket och integration i Body. Ingen autentiserad Hevy-session användes.
+
+### Armveck och individuella underarmsmuskler · 2027-01-01 · Anatomy Lab HFA5
+
+- [x] Implemented och Tested · 18 av 18 riktade Node-tester på Linux. Samma ID:n på båda triangelnäten. En sammanhängande yta per detalj och arm. Två detaljlager med 3 respektive 2 val. Test av pronator teres riktning, tum- och lillfingersida samt avståndet till armveckets mitt.
+- [x] `LAB_STEPS=32 node tools/motion-audit/lab.mjs bend roll` gav 132 lägen och 1 340 786 kandidatpar utan självskärningar eller utslag för komprimerade eller utsträckta kanter. Kantlängder 0,288–2,123 gånger viloläget.
+- [x] Visually verified · Granskat armvecket från sidan och snett framifrån i olika böjlägen. Chromium med SwiftShader i emulerad mobilvy 390 × 844. Träffprov direkt på alla fem detaljer utan nätverksanrop.
+- [ ] Fysisk telefon och Safari, autentiserad integration, överföring till Body och kontroll i övningsbiblioteket återstår.

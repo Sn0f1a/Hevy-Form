@@ -174,3 +174,7 @@ Användaren föredrar de tidigare skarpa färgfälten och mer fysisk definition.
 ### Underarmens tre översiktsområden
 
 Behåll den godkända kroppens proportioner, ansikte och rörelseomfång. ID 11 och 12 sammanfattar handledens och fingrarnas böjare respektive sträckare. Brachioradialis har ett eget ID 13 eftersom fästet ovanför armbågen och rörelsen på tumsidan behöver kunna granskas separat. Låt grundytan styra korrigeringen av underarmens tvärsnitt. I det första försöket försvagade den korrigeringen även muskelkonturerna under rotation. Använd separata underlag för grundyta och formad yta i rörelselösaren. Behåll färggränserna på den formade ytan.
+
+### Underarmens detaljval och armveck
+
+Förlägg de fem individuella ID:na till underarmens meny. Visa ett lager åt gången och spara användarens val separat. Samma färger får återanvändas mellan vyerna. Bredda fördelningen av böjningen vid armbågens utsida och lämna mer utrymme för den främre hudytan vid måttlig böjning. En tidig korrigering före rotation klämde ihop kanterna vid hög böjning och förkastades.

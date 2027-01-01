@@ -158,6 +158,20 @@ footer{grid-row:4}
  .stage nav span{display:none}
  .tools button:nth-child(3){margin-bottom:0}
 }
+#arm-study [hidden]{display:none}
+#arm-study #forearm-layer{
+ flex:0 0 94px;min-width:0;height:auto;color:var(--lime);font-size:13px;
+ border-radius:10px;padding-left:4px;background:#b5f47a10;border:1px solid #b5f47a40
+}
+#arm-study[data-detail] .parts button{flex:1;white-space:normal;line-height:1.13;text-wrap:balance}
+@media(max-width:680px),(max-aspect-ratio:4/5){
+ #arm-study #forearm-layer{flex-basis:83px;font-size:12px}
+ #arm-study[data-detail] .parts button{min-height:44px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #arm-study #forearm-layer{flex-basis:77px;font-size:11px}
+ #arm-study[data-detail] .parts button{min-height:33px;padding-inline:1px;gap:2px}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -198,6 +212,13 @@ footer{grid-row:4}
    <button data-region="triceps" aria-pressed="false">Triceps</button>
    <button data-region="delts" aria-pressed="false">Deltoid</button>
    <button data-region="forearms" aria-pressed="false">Forearm</button>
+   <select hidden id="forearm-layer" aria-label="Forearm muscle detail">
+    <option value="forearms">Forearm</option>
+    <optgroup label="Individual muscles">
+     <option value="flexors">Flexors</option>
+     <option value="extensors">Extensors</option>
+    </optgroup>
+   </select>
   </div>
   <div class="parts" role="group" aria-label="Muscle regions"></div>
  </div>

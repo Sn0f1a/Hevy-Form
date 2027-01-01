@@ -337,7 +337,7 @@ function graphite(){
             float u=clamp((bind.y-1282.)/203.,0.,1.);
             fibre=(bind.z+19.)/(.55+1.6*u)+.115*lateral;
           }
-          if(armGroup==4){
+          if(armGroup>=4){
             // Follow the same radial and palmar axes as the baked forearm.
             float d=clamp((1160.-bind.y)/210.,0.,1.);
             float u=abs(bind.x)-(308.+54.*d+10.*sin(3.14159*d));
@@ -345,7 +345,8 @@ function graphite(){
             float a=.94*(1.-smoothstep(899.,1182.,bind.y));
             float radius=u*cos(a)+v*sin(a);
             float palm=v*cos(a)-u*sin(a);
-            fibre=(visible.z>max(visible.x,visible.y)?palm-.19*radius:radius)/(.82+.43*sin(3.14159*d));
+            fibre=(armGroup==4&&visible.z>max(visible.x,visible.y)?palm-.19*radius:radius)/(.82+.43*sin(3.14159*d));
+            if(armGroup==5&&visible.x>max(visible.y,visible.z))fibre-=.39*(1110.-bind.y);
           }
           float detailFade=1.-smoothstep(.85,2.1,fwidth(fibre));
           float stripe=sin(.59*(bind.y+abs(bind.x)-.36*bind.z));
@@ -506,15 +507,21 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
   const musclePanel=button('arm-study'),projection=button('projection');
   const controls=musclePanel.querySelector('.parts');
   const switches=[...musclePanel.querySelectorAll('[data-region]')];
+  const layer=button('forearm-layer');
+  const isForearm=name=>name==='forearms'||!!AnatomyArm.groups[name].parent;
   let group='biceps',hovered=null;
   const selected=new Set(),visited=new Set();
   const uniforms=material.uniforms;
+  function channels(on){
+    const {ids}=AnatomyArm.groups[group];
+    return [0,1,2].map(j=>Number(j<ids.length&&on(ids[j])));
+  }
   function hover(id){
     if(hovered===id)return;
     hovered=id;
     frame.toggleAttribute('data-target',id!==null);
     for(const el of controls.children)el.toggleAttribute('data-hover',Number(el.dataset.muscle)===id);
-    uniforms.hoverTarget.value.set(...AnatomyArm.groups[group].ids.map(k=>Number(k===id)));
+    uniforms.hoverTarget.value.set(...channels(k=>k===id));
     if(!raf)raf=requestAnimationFrame(render);
   }
   function showMuscles(active){
@@ -522,7 +529,7 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
     hover(null);
     const {ids,deep,labels}=AnatomyArm.groups[group];
     uniforms.armGroup.value=active?AnatomyArm.groups[group].shader:0;
-    uniforms.highlight.value.set(...ids.map(id=>Number(active&&selected.has(id))));
+    uniforms.highlight.value.set(...channels(id=>active&&selected.has(id)));
     for(const el of controls.children)el.setAttribute('aria-pressed',String(selected.has(Number(el.dataset.muscle))));
     projection.hidden=!active||!selected.has(deep);
     projection.textContent=projection.hidden?'':labels[2]+' · Deep projection';
@@ -535,7 +542,15 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
       for(const id of ids)if(id!==deep)selected.add(id);
       visited.add(group);
     }
-    for(const el of switches)el.setAttribute('aria-pressed',String(el.dataset.region===group));
+    const lower=isForearm(group);
+    for(const el of switches){
+      const replace=lower&&el.dataset.region==='forearms';
+      el.hidden=replace;
+      el.setAttribute('aria-pressed',String(el.dataset.region===group));
+    }
+    layer.hidden=!lower;
+    if(lower)layer.value=group;
+    musclePanel.toggleAttribute('data-detail',!!AnatomyArm.groups[group].parent);
     controls.replaceChildren(...ids.map((id,i)=>{
       const el=document.createElement('button');
       el.dataset.muscle=id;
@@ -558,23 +573,33 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
     showMuscles(true);
   }
   function frameArm(animate){
-    focus=group==='forearms'?9:8;
-    pitch=group==='forearms'?.43:.035;
+    focus=isForearm(group)?9:8;
+    pitch=AnatomyArm.groups[group].pitch??(isForearm(group)?.43:.035);
     angle=AnatomyArm.groups[group].angle;
     pinned=group==='delts'?2:-1;
     zoom=1;
     update(animate);
   }
   for(const el of switches)el.onclick=()=>openArm(el.dataset.region,true);
+  layer.onchange=()=>openArm(layer.value,true);
   function openArm(name,animate){
     const armMode=!panel.hidden&&(select.value==='bend'||select.value==='roll');
-    if(name==='forearms'&&(!armMode||name!==group)){
-      return setMovement('roll',armMode&&playing,animate);
+    if(isForearm(name)){
+      if(!armMode||!isForearm(group))setMovement('roll',armMode&&playing,false);
+      setGroup(name,true);
+      // Show the palm or dorsum when opening a detail at rest. During
+      // playback or elbow flexion, keep the current frame and direction.
+      if(!playing&&select.value==='roll'&&name!=='forearms'){
+        phase=name==='flexors'?0:.5;
+        poseDirty=true;
+      }
+      frameArm(animate);
+      return;
     }
     if(!armMode){
       setMovement('bend',false);
       phase=.18;
-    }else if(name!=='forearms'&&select.value==='roll'){
+    }else if(select.value==='roll'){
       // Rotation holds a bent elbow. Match its angle when returning to the upper arm.
       const elbow=sample('roll',phase).elbow;
       select.value='bend';
@@ -586,7 +611,7 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
   }
   function setMovement(name,autoplay,animate=false){
     if(name==='bend')setGroup(group,false);
-    else if(name==='roll')setGroup('forearms',true);
+    else if(name==='roll')setGroup(isForearm(group)?group:'forearms',true);
     else showMuscles(false);
     panel.hidden=false;
     toggle.setAttribute('aria-expanded','true');
@@ -594,7 +619,7 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
     phase=name==='bend'?0:.25;
     poseDirty=true;
     setPlayback(autoplay&&!motion.matches);
-    if((name==='bend'||name==='roll')&&group==='forearms')return frameArm(animate);
+    if((name==='bend'||name==='roll')&&isForearm(group))return frameArm(animate);
     focus=({turn:1,nod:1,bend:6})[name];
     pinned=({turn:0,nod:2,bend:2})[name];
     pitch=0;angle=angles[pinned];zoom=1;

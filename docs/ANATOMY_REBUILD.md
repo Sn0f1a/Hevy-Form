@@ -221,3 +221,19 @@ Kör `node tools/anatomy-next/pack-arms.mjs` från projektroten. Formatet HFA4 e
 Bygget utgår från vilomallens tvärsnitt och handens befintliga vridning. De ytliga konturerna byggs in innan armen poseras. Vid rotation utgår utjämningen av tvärsnittet från den ursprungliga formen. Skillnaden i radie mellan ursprunglig och skulpterad yta följer med runt underarmsaxeln. På så sätt bevaras muskelbuken när armen vrids. Samma förberedda punkter används när en muskel är vald och när den är avstängd.
 
 Böjarna och sträckarna är samlade områden. Katalogens individuella underarmsdetaljer 50–54 återstår. Totalt har 12 av 58 muskel-ID:n en valbar yta eller projektion i labbet. Övriga ID:n och kopplingen till ordinarie Body ingår i kommande steg.
+
+## Underarmens individuella muskler och armvecket
+
+Öppna **Arms → Forearm**. Välj **Flexors** eller **Extensors** i menyn för enskilda muskler. Direktlänkarna är `/anatomy-lab/#flexors` och `/anatomy-lab/#extensors`. I pausad rotation öppnar de handflatan respektive handryggen mot kameran. Under uppspelning eller armbågsböjning bevaras rörelsens fas. Välj **Forearm** för att återgå till de tre större områdena. Där finns även brachioradialis, ID 13.
+
+| ID | Detaljval | Läge |
+| --- | --- | --- |
+| 50 | Pronator teres | Snett från armbågens insida mot strålbenets mitt |
+| 51 | Flexor carpi radialis | Handflatans sida mot tummen |
+| 52 | Flexor carpi ulnaris | Handflatans sida mot lillfingret |
+| 53 | Extensor carpi radialis | Handryggens sida mot tummen, longus och brevis tillsammans |
+| 54 | Extensor carpi ulnaris | Handryggens sida mot lillfingret |
+
+Underlaget är samma två anatomiska referenser som för översikten. ID 11 och 12 är visuella avgränsningar för respektive lager. En detalj kan aldrig ge en högre maskvikt än sitt område. Pronator teres deltar i pronation och ligger bland underarmens främre muskler. Indelningen tilldelar den ingen träningsvolym för handledsflexion. De individuella markeringarna följer samma hudpunkter och ersätter översikten när de visas. Inga extra set eller volymer beräknas.
+
+Brachioradialis går nu längre ut på överarmens yttre kant. Färg och volym avtar innan det centrala armvecket. Vid böjning flyttas en begränsad del av huden på framsidan längs vinkelns mittlinje efter ledrotationen. Förskjutningen avtar på väg mot maximal böjning för att undvika att ytan trycks ihop. Rörelseomfång, skelettmått, huvud och händer är bevarade. Det här är en visuell modell av mjukvävnad, inte uppmätt vävnadsrörelse.

@@ -63,15 +63,16 @@ function regions(shape,threshold=.05){
       adj[b].push(a);
     }
   }
-  const visible=new Set(),result={};
-  for(const [key,{ids,deep}] of Object.entries(arm.groups)){
+  const overview=new Set(),details=new Set(),result={};
+  for(const [key,{ids,deep,parent}] of Object.entries(arm.groups)){
+    const visible=parent?details:overview;
     const field=(shape===fitted?current:legacy).weights(key);
     for(const [j,id] of ids.entries()){
       const active=new Set(),coords=[];
       for(let i=0;i<rest.length;i+=3){
         if(field[i+j]<=threshold)continue;
         const x=rest[i],y=rest[i+1];
-        if(key==='forearms')assert.ok(y>953&&y<1230&&Math.abs(x)>240&&Math.abs(x)<408);
+        if(key==='forearms'||parent)assert.ok(y>953&&y<1230&&Math.abs(x)>240&&Math.abs(x)<408);
         else assert.ok(y>1140&&y<1500&&Math.abs(x)>125&&Math.abs(x)<350);
         if(id!==deep&&threshold>=0){
           assert.ok(!visible.has(i),'Multiple superficial regions at vertex '+i/3);
@@ -86,7 +87,7 @@ function regions(shape,threshold=.05){
         active.delete(component[0]);
         for(const v of component)for(const peer of adj[v])if(active.delete(peer))component.push(peer);
         const side=Math.sign(rest[3*component[0]]);
-        assert.ok(component.length>100&&component.every(v=>Math.sign(rest[3*v])===side));
+        assert.ok(component.length>(parent?50:100)&&component.every(v=>Math.sign(rest[3*v])===side),id+' component size '+component.length);
         sides.push(side);
       }
       assert.deepEqual(sides.sort(),[-1,1],'Expected one connected patch per arm for ID '+id);
@@ -96,7 +97,7 @@ function regions(shape,threshold=.05){
   return result;
 }
 
-test('Both triangulations preserve twelve bilateral regions without stray patches or overlapping surface vertices',()=>{
+test('Both triangulations preserve bilateral regions at each level without stray patches or overlapping surface vertices',()=>{
   assert.deepEqual(regions(fitted),regions(base));
   // Include even the faintest visible transition at the edge of the tint.
   assert.deepEqual(regions(fitted,-.02),regions(base,-.02));
@@ -221,6 +222,57 @@ test('The new arm contours leave both hands and their motion unchanged',()=>{
       sculpted.apply(a,pose);
       baseRig.apply(b,pose);
       for(const i of hand)for(let k=i;k<i+3;k++)assert.equal(a[k],b[k]);
+    }
+  }
+});
+
+test('The five detail IDs stay inside their catalogue compartments on both surfaces',()=>{
+  const {muscles}=JSON.parse(readFileSync(new URL('../tools/anatomy-next/muscles.json',import.meta.url)));
+  assert.deepEqual([...arm.groups.flexors.ids,...arm.groups.extensors.ids],[50,51,52,53,54]);
+  assert.deepEqual(arm.columns,[...new Set(Object.values(arm.groups).flatMap(g=>g.ids))].sort((a,b)=>a-b));
+  for(const sample of [legacy,current]){
+    const parent=sample.weights('forearms');
+    for(const name of ['flexors','extensors']){
+      const field=sample.weights(name),{ids,labels}=arm.groups[name];
+      assert.deepEqual(labels,ids.map(id=>muscles[id].label));
+      for(let i=0;i<field.length;i+=3){
+        if(name==='extensors')assert.equal(field[i+2],-1);
+        for(let j=0;j<ids.length;j++){
+          // Pointwise ordering guarantees the same ordering between vertices.
+          assert.ok(field[i+j]<=parent[i+(name==='flexors'?0:1)]);
+        }
+      }
+    }
+  }
+});
+
+test('The forearm overview clears the inner elbow and wrist details follow the correct side',()=>{
+  for(const shape of [legacy,current]){
+    const {reference,weights}=shape,overview=weights('forearms');
+    const flex=weights('flexors'),ext=weights('extensors');
+    for(const side of [-1,1]){
+      const sets=Array.from({length:6},()=>[]);
+      for(let i=0;i<reference.length;i+=3){
+        const x=side*reference[i],y=reference[i+1],z=reference[i+2];
+        if(x<230)continue;
+        if(y>=1150)assert.ok(overview[i]<.05);
+        if(y>=1150&&y<1190&&z>12&&x<321)assert.ok(overview[i+2]<.05);
+        const t=Math.max(0,Math.min(1,(1160-y)/210)),r=(1182-y)/283;
+        const theta=.94*r*r*(3-2*r);
+        const radial=(x-308-54*t-10*Math.sin(Math.PI*t))*Math.cos(theta)+(z+6-43*t)*Math.sin(theta);
+        if(flex[i]>.05&&(y>1115||y<1080))sets[Number(y<1080)].push(radial);
+        if(y>=1000&&y<=1070){
+          [flex[i+1],flex[i+2],ext[i],ext[i+1]].forEach((value,j)=>{
+            if(value>.05)sets[j+2].push(radial);
+          });
+        }
+      }
+      const means=sets.map(values=>{
+        assert.ok(values.length>=5);
+        return values.reduce((a,b)=>a+b)/values.length;
+      });
+      assert.ok(means[1]>means[0]+22,'oblique path of pronator teres');
+      assert.ok(means[2]>means[3]+24&&means[4]>means[5]+24,'thumb and little-finger sides');
     }
   }
 });
