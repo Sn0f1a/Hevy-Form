@@ -221,3 +221,11 @@ Nästa moment på EXTRA HIGH är att pröva samma metod för underarmen, ID 11�
 ### Kamerakontroll efter 53b258c
 
 Vid musprov på 1 240 × 880 låg en del av brachialis på bortre armen under sidomenyn. Anpassade kameran i `public/anatomy-lab/viewer.js` så att båda armarna får plats mellan kontrollerna i bred vy. Närbilden på smala skärmar är kvar. Inga modellfiler ändrades i detta steg. Upprepat musprov och 24 riktade tester godkända. Nästa moment är fortsatt underarmen enligt DEVELOPMENT_PLAN.md.
+
+### Reviderad 2.1 · Underarmens form och rotation
+
+Återställningspunkt `a1f911a` på `feature/anatomy-rebuild`. Öppna `/anatomy-lab/#forearms` eller välj **Arms → Forearm**. Böjare, sträckare och brachioradialis (11–13) går att markera på båda armarna. Välj mellan **Forearm rotation** och **Elbow flexion** i rörelsemenyn. Rörelsen börjar pausad i neutralläge vid direktlänken. Kameran följer underarmen. Markeringarnas läge följer den skulpterade ytan genom rotationen. Underarmens utjämning utgår från kroppsformen före den nya skulpteringen för att bevara konturerna.
+
+Ändrat i `public/anatomy-lab/` med format HFA4 i `arms.bin`, inläsning i `upper-arm.js`, rörelselösning i `motion.js`, vy och reglage i `viewer.js` och `index.html`. Uppdaterade `tools/anatomy-next/pack-arms.mjs`, `tools/anatomy-next/motion_review.py`, `tools/motion-audit/lab.mjs`, `tests/anatomy-motion.test.mjs` och `tests/anatomy-upper-arm.test.mjs`. Källor och metod finns i `docs/ANATOMY_REBUILD.md`. Kontroller finns i QA_CHECKLIST.md.
+
+Tolv av 58 muskel-ID:n på den nya kroppen är valbara. Nästa moment på EXTRA HIGH är att pröva ID 50–54 med översikten kvar som standard. Börja med pronator teres. Fysisk telefon, fullständiga övningar och integration i ordinarie Body återstår. Inga ändringar i Hevy eller produktionsappen.

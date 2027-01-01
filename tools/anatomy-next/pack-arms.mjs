@@ -48,12 +48,40 @@ function posterior(x,y,z){
   return [long,lateral,medial];
 }
 
+// Follow the aligned wrist in posture.py. In the untilted section the
+// positive lateral axis points towards the thumb, anterior towards the palm.
+function forearm(x,y,z){
+  const distal=clamp((1160-y)/210);
+  const cx=y>1160?308-.39*(y-1160):308+54*distal+10*Math.sin(Math.PI*distal);
+  const cz=-6+43*distal;
+  const r=clamp((1182-y)/283);
+  const theta=Math.atan2(z-cz,x-cx)-.94*r*r*(3-2*r);
+  const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+  // Brachioradialis spans the elbow, then narrows towards the radial styloid.
+  const length=clamp((1232-y)/266);
+  const belly=Math.sin(Math.PI*length);
+  // Pass anterior to the elbow axis before joining the lateral ridge.
+  const reach=clamp((y-1090)/90);
+  const path=.09+.44*belly+.56*reach*reach*(3-2*reach);
+  const radial=ellipse(wrap(theta-path)/(.25+.35*belly),(y-1099)/133);
+  // Model the wrist and finger compartments as two fans. Their proximal
+  // ends approach the medial and lateral epicondyles respectively.
+  const front=ellipse(wrap(theta-2.39+.72*distal)/1.24,(y-1064)/96);
+  const back=ellipse(wrap(theta+.87+1.02*distal)/1.32,(y-1066)/98);
+  const edge=-radial-.08;
+  return [Math.min(front,edge),Math.min(back,edge),radial];
+}
+
 function weights(rest,name){
   if(!Object.hasOwn(groups,name))throw RangeError('Unknown upper arm group');
   const result=new Float32Array(rest.length).fill(-1);
   const front=name==='biceps'?anterior.weights(rest):null;
   for(let i=0,k=0;i<rest.length;i+=3,k+=2){
     const x=Math.abs(rest[i]),y=rest[i+1],z=rest[i+2];
+    if(name==='forearms'){
+      if(y>=953&&y<1230&&x>242&&x<408)result.set(forearm(x,y,z).map(v=>Math.max(-1,v)),i);
+      continue;
+    }
     if(y<1140||y>1500||x<125||x>370)continue;
     let field;
     if(front){
@@ -69,8 +97,8 @@ function weights(rest,name){
 // Sculpt each superficial belly once, in millimetres, before skinning.
 // Labels stay on the original vertex IDs. Changing a selection therefore
 // cannot inflate the arm or move the boundary relative to the muscle.
-function sculpt(rest,index,fields){
-  const peaks={biceps:5.8,triceps:8.2,delts:6.8};
+function sculpt(rest,index,fields,lowerArm,surface){
+  const peaks={biceps:5.8,triceps:8.2,delts:6.8,forearms:5.6};
   const height=new Float32Array(rest.length/3).fill(-1);
   const amplitude=new Float32Array(height.length);
   // One-ring surface neighbours only. Never smooth through an armpit or
@@ -78,7 +106,8 @@ function sculpt(rest,index,fields){
   const rings=new Map();
   for(let i=0;i<rest.length;i+=3){
     const x=Math.abs(rest[i]),y=rest[i+1];
-    if(x>125&&x<370&&y>1130&&y<1510)rings.set(i,[]);
+    const local=lowerArm?x>240&&x<425&&y>940&&y<1240:x>125&&x<370&&y>1130&&y<1510;
+    if(local)rings.set(i,[]);
   }
   const offset=new Float32Array(rest.length);
   for(let i=0;i<index.length;i+=3){
@@ -93,18 +122,25 @@ function sculpt(rest,index,fields){
       offset[k+2]+=ux*vy-uy*vx;
     }
   }
-  // Round local irregularities where the deltoid narrows at its insertion.
+  // Round local irregularities where the muscle narrows at its insertion.
   // The same filtered field drives the physical contour and the sharp ID edge.
-  const delts=fields.delts;
+  const region=lowerArm?fields.forearms:fields.delts;
   for(let pass=0;pass<2;pass++){
-    const before=delts.slice();
+    const before=region.slice();
     for(const [k,ring] of rings)for(let j=0;j<3;j++){
       let sum=0;
       for(const v of ring)sum+=before[v+j];
-      delts[k+j]=.51*before[k+j]+.49*sum/ring.length;
+      region[k+j]=.51*before[k+j]+.49*sum/ring.length;
     }
   }
+  // Keep the new proximal tip clear of the approved upper-arm regions.
+  if(lowerArm)for(const k of rings.keys()){
+    if(rest[k+1]<1140)continue;
+    const edge=-Math.max(fields.triceps[k],fields.triceps[k+1],fields.biceps[k],fields.biceps[k+1])-.12;
+    for(let j=0;j<3;j++)fields.forearms[k+j]=Math.max(-1,Math.min(fields.forearms[k+j],edge));
+  }
   for(const [name,{deep}] of Object.entries(groups)){
+    if((name==='forearms')!==lowerArm)continue;
     const field=fields[name];
     for(let i=0;i<height.length;i++){
       for(let j=0;j<(deep===null?3:2);j++){
@@ -136,13 +172,17 @@ function sculpt(rest,index,fields){
       offset[k+2]=.43*prev[k+2]+w*z;
     }
   }
-  const surface=rest.slice();
   for(const k of rings.keys()){
-    // Preserve the shoulder girdle, chest, elbow crease and forearm.
-    const taper=smooth((Math.abs(rest[k])-145)/49)*smooth((rest[k+1]-1150)/44)*smooth((1500-rest[k+1])/40);
+    // Preserve the hand and the elbow crease. The radial side continues
+    // above the elbow without filling the inner fold.
+    const y=rest[k+1],x=Math.abs(rest[k]);
+    const upper=smooth((x-145)/49)*smooth((y-1150)/44)*smooth((1500-y)/40);
+    const lower=smooth((y-953)/45)*smooth((1230-y)/51)*smooth((x-245)/34);
+    const crease=smooth((y-1090)/50)*(1-smooth((y-1160)/38))*smooth((rest[k+2]-9)/33);
+    const clearance=1-smooth((Math.abs(surface[k]-rest[k])+Math.abs(surface[k+2]-rest[k+2]))/1.5);
+    const taper=lowerArm?lower*(1-.83*crease)*clearance:upper;
     for(let j=k;j<k+3;j++)surface[j]+=taper*offset[j];
   }
-  return surface;
 }
 
 
@@ -153,14 +193,16 @@ export function packArms(){
   const index=new Uint16Array(data,12+6*n,3*f);
   const fitted=studio.join(data,read('studio.bin'));
   const fields=Object.fromEntries(Object.keys(groups).map(name=>[name,weights(rest,name)]));
-  const surface=sculpt(rest,index,fields);
-  const output=Buffer.alloc(8+19*n);
-  output.write('HFA3');
+  const surface=rest.slice();
+  sculpt(rest,index,fields,false,surface);
+  sculpt(rest,index,fields,true,surface);
+  const output=Buffer.alloc(8+arm.stride*n);
+  output.write('HFA4');
   let at=8;
   for(let i=0;i<n;i++){
     const k=3*i;
     const delta=[0,1,2].map(j=>Math.round((surface[k+j]-rest[k+j])*256));
-    const scores=new Array(9);
+    const scores=new Array(12);
     for(const [name,{ids}] of Object.entries(groups)){
       ids.forEach((id,j)=>scores[id-2]=Math.round(127*fields[name][k+j]));
     }
@@ -171,9 +213,9 @@ export function packArms(){
     output.writeUInt16LE(target,at+2);
     delta.forEach((v,j)=>output.writeInt16LE(v,at+4+2*j));
     scores.forEach((v,j)=>output.writeInt8(v,at+10+j));
-    at+=19;
+    at+=arm.stride;
   }
-  output.writeUInt32LE((at-8)/19,4);
+  output.writeUInt32LE((at-8)/arm.stride,4);
   return output.subarray(0,at);
 }
 

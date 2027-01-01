@@ -61,7 +61,7 @@ const AnatomyMotion=(()=>{
       ulna:[bend([305,1164,-16]),bend(Q)],radius:[bend(P),hand([362,951,46])]};
   }
 
-  function build(rest){
+  function build(rest,reference=rest){
     const neck=[],arms=[];
     for(let i=0;i<rest.length;i+=3){
       const x=rest[i],y=rest[i+1],z=rest[i+2];
@@ -102,7 +102,15 @@ const AnatomyMotion=(()=>{
         // radius crosses the ulna. Preserve both ends and the hand exactly.
         const loft=ease((t-13)/41)*ease((211-t)/43);
         const radial=Math.hypot(du,df);
-        const target=32+19*Math.exp(-(((t-69)/83)**2));
+        // The circularisation acts on the original envelope. Retain the
+        // new radial relief in the frame that turns with the forearm.
+        let relief=0;
+        if(reference!==rest&&loft>0){
+          const q=diff([Math.abs(reference[i]),reference[i+1],reference[i+2]],E);
+          const baseRadius=Math.hypot(dot(q,lateral)-side,dot(q,anterior)-depth);
+          relief=radial-baseRadius;
+        }
+        const target=32+19*Math.exp(-(((t-69)/83)**2))+relief;
         const shape=loft*(target/Math.max(1,radial)-1);
         const corrected=local(lateral.map((n,k)=>n*du+anterior[k]*df));
         const centreline=diff(fromPivot,alongAxis);

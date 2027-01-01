@@ -170,3 +170,7 @@ Bevara ID 5 och 6 från den befintliga katalogen för långa och korta bicepshuv
 ### Axel och överarm
 
 Användaren föredrar de tidigare skarpa färgfälten och mer fysisk definition. En version med bred färgövergång och enbart simulerad relief blev för diffus. Behåll färg och form som separata egenskaper på samma punkter. Låt de sju ytliga muskeldelarna forma viloytan före rörelselösningen. Visa de två djupa delarna först vid uttryckligt val och märk dem som projektioner. Lagra konturer och ID i en gemensam förberäknad fil för att undvika att telefonen behöver bygga om geometrin vid start. Inga ändringar i produktionsmodellen eller de godkända ansiktsfilerna.
+
+### Underarmens tre översiktsområden
+
+Behåll den godkända kroppens proportioner, ansikte och rörelseomfång. ID 11 och 12 sammanfattar handledens och fingrarnas böjare respektive sträckare. Brachioradialis har ett eget ID 13 eftersom fästet ovanför armbågen och rörelsen på tumsidan behöver kunna granskas separat. Låt grundytan styra korrigeringen av underarmens tvärsnitt. I det första försöket försvagade den korrigeringen även muskelkonturerna under rotation. Använd separata underlag för grundyta och formad yta i rörelselösaren. Behåll färggränserna på den formade ytan.

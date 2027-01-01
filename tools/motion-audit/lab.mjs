@@ -41,7 +41,7 @@ function shape(style){
 function check(source,head,elements=faces){
   const rest=arm.load(arms,source,elements!==faces).rest;
   const f=elements.length/3;
-  const p=rest.slice(),solver=motion.build(rest),geo=new BufferGeometry();
+  const p=rest.slice(),solver=motion.build(rest,source),geo=new BufferGeometry();
   geo.setAttribute('position',new BufferAttribute(p,3));
   geo.setIndex(Array.from(elements));
   const tree=new MeshBVH(geo,{maxLeafTris:6});

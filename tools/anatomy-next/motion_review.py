@@ -6,6 +6,19 @@ from playwright.sync_api import sync_playwright
 from review import offline
 
 
+def check_arm_controls(page):
+    # A fully visible page can still have absolute controls over the header or muscle buttons.
+    blocked = page.evaluate("""() => {
+        const stage = document.querySelector('.stage').getBoundingClientRect();
+        return [...document.querySelectorAll('.stage button, #arm-study button')].filter(button => {
+            const r = button.getBoundingClientRect();
+            if (button.closest('.stage') && (r.top < stage.top || r.bottom > stage.bottom)) return true;
+            return !button.contains(document.elementFromPoint(r.left+r.width/2, r.top+r.height/2));
+        }).map(button => button.id || button.innerText);
+    }""")
+    assert not blocked, blocked
+
+
 def exercise(browser, url, output, mobile):
     w,h=(390,844) if mobile else (1240,880)
     page=browser.new_page(viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile,
@@ -65,9 +78,9 @@ def exercise(browser, url, output, mobile):
                 red,green,blue=im.transpose(2,0,1)
                 # Read hue differences, since the neutral highlights and contact
                 # shadows vary with pose, camera and the curvature of the arm.
-                if muscle in (4,7,10):
+                if muscle in (4,7,10,13):
                     pixels=(blue-red>45)&(green-red>55)
-                elif muscle in (3,6,9):
+                elif muscle in (3,6,9,12):
                     pixels=(green-blue>36)&(red-green>7)
                 else:
                     pixels=(red-green>36)&(red-blue>45)&(green-blue<.4*(red-green))
@@ -120,8 +133,29 @@ def exercise(browser, url, output, mobile):
             tap_colour(7)
             assert page.locator('#projection').is_hidden()
         if mode=='roll':
-            assert page.locator('#arm-study').is_hidden()
+            assert page.locator('#arm-study').is_visible()
             assert page.locator('#projection').is_hidden()
+            assert page.locator('[data-region="forearms"]').get_attribute('aria-pressed')=='true'
+            click('[data-region="forearms"]')
+            page.locator('#scrub').fill('0')
+            capture('supination')
+            tap_colour(11)
+            page.locator('#scrub').fill('500')
+            capture('pronation')
+            tap_colour(12)
+            tap_colour(13)
+            capture('forearm-shape')
+            click('[data-muscle="13"]')
+            click('[data-region="triceps"]')
+            assert page.locator('#movement').input_value()=='bend'
+            assert '80°' in page.locator('#readout').inner_text()
+            click('[data-region="forearms"]')
+            assert page.locator('#movement').input_value()=='roll'
+            assert page.locator('[data-muscle="12"]').get_attribute('aria-pressed')=='false'
+            page.locator('#movement').select_option('bend')
+            page.locator('#scrub').fill('500')
+            capture('brachioradialis-curl')
+            page.locator('#movement').select_option('roll')
         if mode=='turn':
             for j in [2,3,4,5,1]:
                 click('.styles button:nth-of-type('+str(j)+')')
@@ -148,6 +182,11 @@ def exercise(browser, url, output, mobile):
         page.set_viewport_size({'width':844,'height':390})
         click('#motion')
         capture('landscape')
+        click('#arms')
+        click('[data-region="forearms"]')
+        page.set_viewport_size({'width':568,'height':320})
+        capture('forearm-compact')
+        check_arm_controls(page)
     else:
         page.emulate_media(reduced_motion='no-preference')
         click('#motion')

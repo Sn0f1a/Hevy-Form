@@ -75,3 +75,7 @@ Fortsätt i labbet med triceps och gränsen mot deltoideus. Pröva synligheten f
 ### Efter axel och överarm
 
 Nästa separata moment på EXTRA HIGH är underarmens böjare, sträckare och brachioradialis (11–13). Börja i neutralt läge. Följ tum- och lillfingersidan genom pronation och supination i båda geometrierna. Kontrollera armbågsvecket mot biceps och triceps, låt färggränser följa de fysiska konturerna och jämför samma rörelse med färg av och på. Kontrollera både markeringens utkant och träffytan från flera vinklar. Bevara Studio, armarnas längd och föregående rörelseomfång. Därefter återstår övriga muskel-ID:n, skuldergördelns rörelser, fullständiga övningar, fysisk enhet och separat integrationsgranskning.
+
+### Efter underarmens översikt
+
+Nästa moment på EXTRA HIGH är att pröva underarmens individuella delar i katalogen, ID 50–54. Börja med pronator teres och dess sneda förlopp från insidan av armbågen mot strålbenet. Granska sedan handledens radiella och ulnara böjare och sträckare på båda armarna. Behåll översikten 11–13 som standard och kontrollera att detaljvalen inte ger överlappande träffytor eller dubbelräkning. Samordnad skulderrörelse, övriga muskel-ID:n, fullständiga övningar och fysisk telefon återstår.

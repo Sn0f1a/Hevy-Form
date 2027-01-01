@@ -112,7 +112,8 @@ footer small:last-child{text-align:right}
  #arm-study:not([hidden]){display:flex;align-items:center;gap:6px;padding:0 0 3px}
  #arm-study button{font-size:11px;min-height:28px;padding:0 4px}
  #arm-study .parts{flex:1}
- #arm-study .parts button{gap:3px}
+ #arm-study .parts button{gap:3px;flex:1 0 auto}
+ #arm-study .groups button{padding-inline:3px;flex:1 0 auto}
  #projection:not([hidden]){bottom:2px;font-size:10px;padding:4px 7px}
 }
 #controls .row{justify-content:space-between;gap:12px}
@@ -150,6 +151,12 @@ footer{grid-row:4}
  .stage nav button{min-height:26px;padding:0 4px}
  .tools{top:50%;transform:translateY(-50%);bottom:auto;gap:3px}
  .tools button{min-height:30px}
+}
+@media(max-height:380px) and (orientation:landscape){
+ .stage nav{display:grid;grid-template-columns:repeat(2,1fr);left:6px;min-width:0;padding:0;gap:0 2px}
+ .stage nav button{min-height:32px;justify-content:center;font-size:12px}
+ .stage nav span{display:none}
+ .tools button:nth-child(3){margin-bottom:0}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -190,6 +197,7 @@ footer{grid-row:4}
    <button data-region="biceps" aria-pressed="true">Biceps</button>
    <button data-region="triceps" aria-pressed="false">Triceps</button>
    <button data-region="delts" aria-pressed="false">Deltoid</button>
+   <button data-region="forearms" aria-pressed="false">Forearm</button>
   </div>
   <div class="parts" role="group" aria-label="Muscle regions"></div>
  </div>

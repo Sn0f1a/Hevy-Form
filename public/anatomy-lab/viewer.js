@@ -81,7 +81,7 @@ async function loadSurface(){
   }
   function deform(pose){
     if(pose){
-      rig??=AnatomyMotion.build(xyz);
+      rig??=AnatomyMotion.build(xyz,baseArm.reference);
       rig.apply(posed,pose);
     }else posed.set(xyz);
     mesh.attributes.position.needsUpdate=true;
@@ -126,7 +126,7 @@ async function loadSurface(){
   let active=false,solver;
   function poseStudio(pose){
     if(pose){
-      solver??=AnatomyMotion.build(studioArm.rest);
+      solver??=AnatomyMotion.build(studioArm.rest,studioArm.reference);
       solver.apply(live,pose);
     }else live.set(studioArm.rest);
     study.attributes.position.needsUpdate=true;
@@ -326,8 +326,8 @@ function graphite(){
           // Signed coordinates share the triangle's interpolation with picking.
           vec3 mask=smoothstep(vec3(-.02),vec3(.12),muscle);
           vec3 visible=highlight*mask;
-          float deep=armGroup==3?0.:visible.z;
-          if(armGroup!=3)visible.z=0.;
+          float deep=armGroup>=3?0.:visible.z;
+          if(armGroup<3)visible.z=0.;
           float cover=max(max(visible.x,visible.y),visible.z);
           float t=clamp((bind.y-1170.)/181.,0.,1.);
           float lateral=abs(bind.x)-304.+72.*t;
@@ -336,6 +336,16 @@ function graphite(){
           if(armGroup==3){
             float u=clamp((bind.y-1282.)/203.,0.,1.);
             fibre=(bind.z+19.)/(.55+1.6*u)+.115*lateral;
+          }
+          if(armGroup==4){
+            // Follow the same radial and palmar axes as the baked forearm.
+            float d=clamp((1160.-bind.y)/210.,0.,1.);
+            float u=abs(bind.x)-(308.+54.*d+10.*sin(3.14159*d));
+            float v=bind.z+6.-43.*d;
+            float a=.94*(1.-smoothstep(899.,1182.,bind.y));
+            float radius=u*cos(a)+v*sin(a);
+            float palm=v*cos(a)-u*sin(a);
+            fibre=(visible.z>max(visible.x,visible.y)?palm-.19*radius:radius)/(.82+.43*sin(3.14159*d));
           }
           float detailFade=1.-smoothstep(.85,2.1,fwidth(fibre));
           float stripe=sin(.59*(bind.y+abs(bind.x)-.36*bind.z));
@@ -374,13 +384,14 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
   const presets=[
     [0,900,0,2000,1180],[0,1666,24,338,274],[0,1255,0,700,765],
     [393,875,38,307,250],[0,506,0,1115,520],[143,71,40,360,346],
-    [255,1155,150,920,730],[228,1170,190,618,660],[236,1317,0,510,338]
+    [255,1155,150,920,730],[228,1170,190,618,660],[236,1317,0,510,338],
+    [255,1160,145,530,504]
   ];
   const angles=[0,Math.PI/4,Math.PI/2,Math.PI];
   const sections=[...document.querySelectorAll('nav button')], views=[...document.querySelectorAll('.angles button')];
   let focus=0, angle=0, pitch=0, zoom=1, pinned=0;
   let raf=0, tween;
-  const current={x:0,y:900,z:0,height:2000,width:1180,angle:0,pitch:0};
+  const current={x:0,y:900,z:0,height:2000,width:1180,angle:0,pitch:0,track:0};
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   function render(now){
     raf=0;
@@ -394,6 +405,13 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
     let {x,y,z,height,width,angle:a,pitch:b}=current;
     if(focus===3&&!panel.hidden){
       [x,y,z]=AnatomyMotion.landmarks(sample(select.value,phase)).palm;
+    }
+    if(current.track>0&&!panel.hidden){
+      const {elbow,wrist}=AnatomyMotion.landmarks(sample(select.value,phase));
+      const centre=i=>elbow[i]+.82*(wrist[i]-elbow[i]);
+      if(frame.clientWidth<=680)x+=current.track*(centre(0)-x);
+      y+=current.track*(centre(1)-y);
+      z+=current.track*(centre(2)-z);
     }
     const aspect=frame.clientWidth/Math.max(frame.clientHeight,1);
     const h=Math.max(height,width/aspect)*.5;
@@ -410,12 +428,12 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
     // On wide screens frame both arms between the controls. Otherwise the
     // far arm can end up underneath an invisible portion of a nav hitbox.
     const width=frame.clientWidth;
-    if(focus===8&&width>680){
+    if((focus===8||focus===9)&&width>680){
       const margin=(width>850?142:88)+Math.min(48,.03*width)+12;
       x=0;
-      w=720*width/(width-2*margin);
+      w=(focus===9?895:720)*width/(width-2*margin);
     }
-    const to={x,y,z,height:h/zoom,width:w/zoom,angle,pitch};
+    const to={x,y,z,height:h/zoom,width:w/zoom,angle,pitch,track:focus===9?1:0};
     tween=null;
     if(animate&&!motion.matches){
       const from={...current};
@@ -424,7 +442,7 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
     }else Object.assign(current,to);
     if(!raf)raf=requestAnimationFrame(render);
     frame.toggleAttribute('data-body',focus===0&&zoom===1);
-    for(const [list,active] of [[sections,focus===8?6:focus===6?-1:focus],[views,pinned]]){
+    for(const [list,active] of [[sections,focus>=8?6:focus===6?-1:focus],[views,pinned]]){
       list.forEach((v,i)=>v.setAttribute('aria-pressed',String(i===active)));
     }
   }
@@ -540,37 +558,46 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
     showMuscles(true);
   }
   function frameArm(animate){
-    focus=8;
-    pitch=.035;
+    focus=group==='forearms'?9:8;
+    pitch=group==='forearms'?.43:.035;
     angle=AnatomyArm.groups[group].angle;
     pinned=group==='delts'?2:-1;
     zoom=1;
     update(animate);
   }
-  for(const el of switches)el.onclick=()=>{
-    setGroup(el.dataset.region,true);
-    frameArm(true);
-  };
+  for(const el of switches)el.onclick=()=>openArm(el.dataset.region,true);
   function openArm(name,animate){
-    if(panel.hidden||select.value!=='bend'){
+    const armMode=!panel.hidden&&(select.value==='bend'||select.value==='roll');
+    if(name==='forearms'&&(!armMode||name!==group)){
+      return setMovement('roll',armMode&&playing,animate);
+    }
+    if(!armMode){
       setMovement('bend',false);
       phase=.18;
+    }else if(name!=='forearms'&&select.value==='roll'){
+      // Rotation holds a bent elbow. Match its angle when returning to the upper arm.
+      const elbow=sample('roll',phase).elbow;
+      select.value='bend';
+      phase=Math.acos(1-2*elbow/modes.bend.max)/(2*Math.PI);
+      poseDirty=true;
     }
     setGroup(name,true);
     frameArm(animate);
   }
-  function setMovement(name,autoplay){
+  function setMovement(name,autoplay,animate=false){
     if(name==='bend')setGroup(group,false);
+    else if(name==='roll')setGroup('forearms',true);
     else showMuscles(false);
     panel.hidden=false;
     toggle.setAttribute('aria-expanded','true');
     select.value=name;
     phase=name==='bend'?0:.25;
     poseDirty=true;
-    focus=({turn:1,nod:1,bend:6,roll:7})[name];
-    pinned=({turn:0,nod:2,bend:2,roll:1})[name];
-    pitch=0;angle=angles[pinned];zoom=1;
     setPlayback(autoplay&&!motion.matches);
+    if((name==='bend'||name==='roll')&&group==='forearms')return frameArm(animate);
+    focus=({turn:1,nod:1,bend:6})[name];
+    pinned=({turn:0,nod:2,bend:2})[name];
+    pitch=0;angle=angles[pinned];zoom=1;
     update();
   }
   function closePanel(){

@@ -201,3 +201,23 @@ Kör `node tools/anatomy-next/pack-arms.mjs` från projektroten efter ändringar
 `upper-arm.js` läser in formen före den första poseringen. `viewer.js` använder samma deformerade triangel för färgen och pekarens träfftest. Endast närmaste synliga träff kan väljas. Vid fullt böjd arm skyms delar av biceps av underarmen. Markeringar har en smal kantutjämning kring valgränsen 0,05. Att byta färg eller ID ändrar aldrig positionerna. Ingen separat färgad geometri ligger ovanpå armen.
 
 Det återstår 49 av 58 muskel-ID:n i den nya modellen. Axelns samordnade rörelse med skulderbladet och validering i övningsbiblioteket återstår. Användning i Body, Activity och Recovery kräver separat granskning.
+
+## Underarmen · rotation och armbågsböjning
+
+Öppna `/anatomy-lab/#forearms` eller välj **Arms → Forearm**. Studien öppnar underarmsrotation i neutralläge med armbågen böjd 80°. Dra tidsreglaget för att vända handflatan uppåt och nedåt. Välj **Elbow flexion** i rörelsemenyn för att granska samma markeringar genom armbågsböjningen. Knapparna och den synliga hudytan styr samma val. Tryck på alla tre knapparna för att se enbart konturerna. Kameran följer armen mellan armbåge och handled. Breda skärmar visar båda armarna.
+
+| Område | ID | Färg | Placering |
+| --- | --- | --- | --- |
+| Flexors | 11 | Röd | Böjare för handled och fingrar på handflatans sida |
+| Extensors | 12 | Orange | Sträckare för handled och fingrar på handryggens sida |
+| Brachioradialis | 13 | Turkos | Från överarmens yttre kant förbi armbågen mot strålbenets nedre del på tumsidan |
+
+Placeringen har jämförts med TeachMeAnatomys illustrationer av [underarmens främre muskler](https://teachmeanatomy.info/upper-limb/muscles/anterior-forearm/) och [underarmens bakre muskler och brachioradialis](https://teachmeanatomy.info/upper-limb/muscles/posterior-forearm/). Vridningen utgår från labbets befintliga rörelselösning. [OpenStax om supination och pronation](https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements) beskriver hur strålbenet rör sig i förhållande till armbågsbenet. Konturerna är anpassade till H/FORM:s kropp. Färgerna särskiljer områden. De mäter varken muskelaktivitet eller återhämtning.
+
+### Underlag för geometrin
+
+Kör `node tools/anatomy-next/pack-arms.mjs` från projektroten. Formatet HFA4 ersätter HFA3 i labbet. Filen `arms.bin` är 210 966 byte och innehåller 9 589 poster om 22 byte efter filhuvudet. Index och förskjutning följer samma ordning som i HFA3. De tolv signerade fälten följer ID 2–13. Tidigare modellfiler ligger kvar i Git.
+
+Bygget utgår från vilomallens tvärsnitt och handens befintliga vridning. De ytliga konturerna byggs in innan armen poseras. Vid rotation utgår utjämningen av tvärsnittet från den ursprungliga formen. Skillnaden i radie mellan ursprunglig och skulpterad yta följer med runt underarmsaxeln. På så sätt bevaras muskelbuken när armen vrids. Samma förberedda punkter används när en muskel är vald och när den är avstängd.
+
+Böjarna och sträckarna är samlade områden. Katalogens individuella underarmsdetaljer 50–54 återstår. Totalt har 12 av 58 muskel-ID:n en valbar yta eller projektion i labbet. Övriga ID:n och kopplingen till ordinarie Body ingår i kommande steg.

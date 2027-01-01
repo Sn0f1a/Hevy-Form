@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import studio from '../public/anatomy-lab/studio.js';
+import arm from '../public/anatomy-lab/upper-arm.js';
 import motion from '../public/anatomy-lab/motion.js';
 
 const file=name=>readFileSync(new URL('../public/anatomy-lab/'+name,import.meta.url));
@@ -9,13 +10,14 @@ const bin=file('body.bin'),keys=file('faces.bin');
 const n=bin.readUInt32LE(4);
 const base=Float32Array.from(new Int16Array(bin.buffer,bin.byteOffset+12,3*n),p=>p/16);
 function build(style){
-  const rest=style===4?studio.join(Uint8Array.from(bin).buffer,
+  const reference=style===4?studio.join(Uint8Array.from(bin).buffer,
     Uint8Array.from(file('studio.bin')).buffer).rest:base.slice();
+  const {rest}=arm.load(Uint8Array.from(file('arms.bin')).buffer,reference,style===4);
   const result=rest.slice();
   if(style<3)for(let i=12;i<keys.length;i+=24){
     for(let k=0;k<3;k++)rest[3*keys.readUInt16LE(i)+k]=keys.readInt16LE(i+2+6*style+2*k)/16;
   }
-  const solver=motion.build(rest);
+  const solver=motion.build(rest,reference);
   const apply=pose=>{solver.apply(result,pose);return result};
   return {rest,apply,solver};
 }
