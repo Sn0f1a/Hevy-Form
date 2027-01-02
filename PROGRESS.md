@@ -257,3 +257,7 @@ Utgångspunkt `6f0972f`. I `public/anatomy-lab/` finns nu rörelsen Lateral rais
 ### Reviderad 2.1 · Axelpress
 
 Efter `7cccd16` finns `/anatomy-lab/#press` med kombinerad axel- och armbågsrörelse, handgrepp och valfria hantlar. Ändringar i Anatomy Lab, verktygen för modellbygge, fristående HTML, kollisionskontroll och rörelsetester. Se docs/ANATOMY_REBUILD.md för källor och reproduktion samt QA_CHECKLIST.md för provgränser. Ordinarie app och Hevy är oförändrade.
+
+### Reviderad 2.1 · Hantelcurl och hammercurl
+
+Efter `6c77388` finns `/anatomy-lab/#curl` och `/anatomy-lab/#hammer`. Samma fas och muskelval vid greppbyte, valfria hantlar och ny kontroll av frigång. Reproduktion i docs/ANATOMY_REBUILD.md. Nästa moment finns sist i DEVELOPMENT_PLAN.md. Ordinarie Body och Exercises är oförändrade.

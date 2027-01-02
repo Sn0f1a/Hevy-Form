@@ -1038,3 +1038,10 @@ Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdater
 - [x] Visually verified · Granskat bilder från hela repetitionscykeln framifrån, bakifrån och snett framifrån. Flyttat verktyg bort från vikterna i stående mobilvy.
 - [ ] Device verified · Fysisk telefon och Safari återstår. Ingen autentiserad Hevy-session eller bedömning av träningsbelastning i detta test.
 - [x] Tested · 156 av 156 Node-tester godkända. Direktlänken #press spelades upp och pausades utan sidfel i lokalt Chromium.
+
+### Reviderad 2.1 · Curl
+
+- [x] 157 av 157 Node-tester godkända. Nytt test för båge, grepp, symmetrisk återgång till start och återställning.
+- [x] Natural och Studio med hantlar, två rörelser och 33 lägen vardera. Inga otillåtna kollisioner hittades i de 132 proven.
+- [x] Chromium med reducerad rörelse. Kontrollerat start vid 4°, byte i paus vid 106° och val av underarm.
+- [ ] Fysisk telefon och koppling till övningsbiblioteket återstår.

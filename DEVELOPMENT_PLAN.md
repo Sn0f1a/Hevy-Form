@@ -103,3 +103,7 @@ Fortsätt på EXTRA HIGH med ett rörelseplan i taget. Börja med en press där 
 ### Efter axelpressen
 
 Nästa steg på EXTRA HIGH är att pröva samma greppmodell i curl med vridning. Mät frigång mot axel, bål och underarm med båda vikterna. Verifiera därefter övergången till övningsbiblioteket och prestanda på fysisk enhet innan någon produktionsändring.
+
+### Efter curlvarianterna
+
+Pröva en isolerad koppling mellan övningsbiblioteket och labbet för de två validerade greppen. Kontrollera exakta övnings-ID:n och återgång till samma filter och rulläge. Behåll befintlig visning för övriga övningar. Mät laddtid och bildfrekvens på fysisk mobil före produktionsbyte.

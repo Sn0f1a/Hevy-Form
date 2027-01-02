@@ -1,4 +1,4 @@
-"""Review shoulder motion controls and selection on the moving, rendered skin."""
+"""Review upper body motion controls and selection on the moving, rendered skin."""
 from io import BytesIO
 from pathlib import Path
 import shutil
@@ -44,9 +44,22 @@ def review(browser, out, url, mode):
         return image
 
     capture('start')
+    if mode=='curl':
+        assert scrub.input_value() == '0'
     scrub.fill('500')
     image = capture('top')
-    if mode=='press':
+    if mode=='curl':
+        assert '106°' in page.locator('#readout').inner_text()
+        page.locator('#movement').select_option('hammer')
+        capture('hammer')
+        assert scrub.input_value() == '500'
+        page.locator('button[data-region=forearms]').tap()
+        assert page.locator('#movement').input_value() == 'hammer'
+        page.locator('#dumbbells').tap()
+        capture('open')
+        page.locator('#dumbbells').tap()
+        assert scrub.input_value() == '500'
+    elif mode=='press':
         assert page.locator('#readout').inner_text() == 'Elevation 162°'
         page.locator('#dumbbells').tap()
         capture('open')
@@ -95,9 +108,11 @@ def review(browser, out, url, mode):
 
 
 if __name__ == '__main__':
-    mode = 'press' if '--press' in sys.argv else 'raise'
-    if '--press' in sys.argv:
-        sys.argv.remove('--press')
+    mode = 'raise'
+    for flag in ['--curl', '--press']:
+        if flag in sys.argv:
+            mode = flag[2:]
+            sys.argv.remove(flag)
     out = Path(sys.argv[1])
     out.mkdir(exist_ok=True, parents=True)
     (out/'H-Form-Anatomy.html').write_text(offline())

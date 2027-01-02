@@ -504,7 +504,12 @@ function start({mesh:geometry,applyFace,deform,bindArm,preparePress}){
     // On wide screens frame both arms between the controls. Otherwise the
     // far arm can end up underneath an invisible portion of a nav hitbox.
     if(mapping)[x,y,z,h,w]=presets[0];
-    if(raising&&focus===6){
+    if(!panel.hidden&&focus===6&&AnatomyMotion.isCurl(select.value)){
+      const nav=sections[0].parentElement;
+      const inset=getComputedStyle(nav).position==='absolute'?nav.offsetLeft+nav.offsetWidth+8:0;
+      const width=frame.clientWidth;
+      [x,y,z,h,w]=[0,1220,80,1270,1120*width/Math.max(width-2*inset,width*.55)];
+    }else if(raising&&focus===6){
       // Keep a fixed scale through the entire lift. On phones frame the
       // shoulder girdle. Zoom out for the complete span of both arms.
       const width=frame.clientWidth,nav=sections[0].parentElement;
@@ -598,14 +603,14 @@ function start({mesh:geometry,applyFace,deform,bindArm,preparePress}){
     if(!poseDirty)return;
     poseDirty=false;
     const pose=panel.hidden||(!raising&&staticStudy(group))?null:sample(select.value,phase);
-    loadButton.hidden=pose?.name!=='press';
+    loadButton.hidden=pose?.name!=='press'&&!AnatomyMotion.isCurl(pose?.name);
     if(!loadButton.hidden)pose.loaded=loaded;
     equipment(pose);
     deform(pose);
     if(!pose)return;
     const amount=Math.round(Math.abs(pose.angle)),negative=pose.angle<0;
     const labels={turn:negative?'Right':'Left',nod:negative?'Extend':'Flex',
-      roll:negative?'Supinate':'Pronate',bend:'From rest',raise:'Elevation',press:'Elevation'};
+      roll:negative?'Supinate':'Pronate',bend:'From rest',curl:'Flexion',hammer:'Flexion',raise:'Elevation',press:'Elevation'};
     readout.textContent=(amount?labels[pose.name]:'Neutral')+' '+amount+'°';
     scrub.value=Math.round(phase*1000);
     scrub.setAttribute('aria-valuetext',readout.textContent);
@@ -799,6 +804,14 @@ function start({mesh:geometry,applyFace,deform,bindArm,preparePress}){
   layer.onchange=()=>openArm(layer.value,true);
   function openArm(name,animate){
     if(raising)closePanel();
+    if(!panel.hidden&&AnatomyMotion.isCurl(select.value)){
+      setGroup(name,true);
+      focus=6;
+      angle=name==='triceps'?Math.PI-.42:.42;
+      pinned=-1;
+      update(animate);
+      return;
+    }
     const armMode=!panel.hidden&&(select.value==='bend'||select.value==='roll');
     if(isForearm(name)){
       if(!armMode||!isForearm(group))setMovement('roll',armMode&&playing,false);
@@ -833,7 +846,11 @@ function start({mesh:geometry,applyFace,deform,bindArm,preparePress}){
     update(animate);
   }
   for(const el of raiseGroups)el.onclick=()=>raiseRegion(el.dataset.raise,true);
+  let curlActive=false;
   function setMovement(name,autoplay,animate=false){
+    // A native select has already changed value when onchange runs.
+    const compare=curlActive&&!panel.hidden;
+    curlActive=AnatomyMotion.isCurl(name);
     if(name==='raise'||name==='press'){
       const initial=name==='press'?'delts':raiseGroups.some(b=>b.dataset.raise===group)?group:'scapula';
       panel.hidden=false;
@@ -847,6 +864,24 @@ function start({mesh:geometry,applyFace,deform,bindArm,preparePress}){
       return raiseRegion(initial,animate);
     }
     if(raising)setGroup(lastArm,false);
+    if(curlActive){
+      if(!compare){
+        phase=0;
+        focus=6;
+        zoom=1;
+        pitch=0;
+        pinned=-1;
+        angle=.42;
+      }
+      panel.hidden=false;
+      toggle.setAttribute('aria-expanded','true');
+      select.value=name;
+      setGroup(compare?group:name==='hammer'?'forearms':'biceps',true);
+      poseDirty=true;
+      setPlayback(autoplay&&!motion.matches);
+      update(animate);
+      return;
+    }
     if(name==='bend')setGroup(group,false);
     else if(name==='roll')setGroup(isForearm(group)?group:'forearms',true);
     else showMuscles(false);

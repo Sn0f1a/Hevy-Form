@@ -110,7 +110,7 @@ function check(source,name,elements=faces){
     // Bound the weight heads by full cylinders (including the chamfers).
     // For the handle, find the actual nearest point on every nearby face.
     let clearance;
-    if(name==='press'&&pose.loaded){
+    if((name==='press'||motion.isCurl(name))&&pose.loaded){
       const {grip,axis}=motion.landmarks(pose);
       let bar=Infinity,plates=Infinity;
       for(const side of [-1,1]){
@@ -125,7 +125,7 @@ function check(source,name,elements=faces){
           const along=a.points.map(pt=>pt.dot(dir)-mid.dot(dir));
           const radial=a.closestPointToSegment(segment);
           if(Math.max(...along)>=-78&&Math.min(...along)<=78)bar=Math.min(bar,radial-15);
-          if(radial<=66.4)plates=Math.min(plates,77-Math.max(...along.map(Math.abs)));
+          if(radial<=66.4&&Math.min(...along)<=143&&Math.max(...along)>=-143)plates=Math.min(plates,77-Math.max(...along.map(Math.abs)));
         }
       }
       clearance={bar,plates};

@@ -328,3 +328,12 @@ node --test tests/anatomy-atlas.test.mjs tests/anatomy-motion.test.mjs
 ```
 
 Bygg om efter ändrad bindgeometri eller ändrad ledbana. Kör även utan LAB_LOADED för öppen hand. Kollisionsprovet jämför modellens trianglar och kontrollerar avståndet till handtag och ändstycken separat. Det är diskreta geometriska prov. Fingrarnas faktiska tryck och friktion ingår inte.
+
+### Hantelcurl och hammercurl i Anatomy Lab
+
+Direktlänkarna `/anatomy-lab/#curl` och `/anatomy-lab/#hammer` använder samma armbågsbana. Se Hevys två curlguider i källtabellen ovan för grepp och utförande. Underarmen vrids gradvis under hantelcurl och behåller neutralt grepp under hammercurl. Båda använder axelpressens greppyta. Hanteln följer handen även på vägen ned.
+
+4–106° under 4,6 sekunder är animationsval för den här modellen. Överarmen hålls något längre från höften än vid fri armbågsböjning så att hantelns bakre skiva går fri. Vinklarna är inga individuella träningsråd. Jämför genom att pausa i toppläget och byta mellan rörelserna.
+
+- `LAB_LOADED=1 LAB_STEPS=32 node tools/motion-audit/lab.mjs curl hammer` provar 33 lägen per variant och nät. Minsta beräknade marginal för handtag respektive skivor var cirka 0,81 och 4,86 mm i kontrollen. Stickprov kan missa kontakt mellan mätpunkterna.
+- `python3 tools/anatomy-next/raise_review.py /tmp/hform-curl --curl` kontrollerar fristående visning med reducerad rörelse, reglage, greppbyte och skärmstorlekar.

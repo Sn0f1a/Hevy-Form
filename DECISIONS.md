@@ -198,3 +198,7 @@ Utgå från den godkända A-posen och visa faktisk projicerad armvinkel. Modelle
 ### Axelpress
 
 Behåll ett separat rörelseläge med tidsreglage och valfri visning av hantlar. Lagra axelkorrigeringar separat från vilogeometrin. Beräkna dem vid bygge och interpolera lokalt vid visning. Ge redskapen samma referensram som handen. Koppla inte exempelvikter till Hevy eller återhämtningsdata.
+
+### Curl med två grepp
+
+Låt bara byte mellan curlvarianterna behålla fasen inom denna rörelsefamilj. Vid inträde från andra rörelser börjar lyftet i bottenläget. Spara föregående rörelsefamilj separat eftersom webbläsaren redan ändrat rullmenyn innan change körs. Samma överarmsläge med och utan hantlar gör att vikterna kan döljas medan man granskar handen.

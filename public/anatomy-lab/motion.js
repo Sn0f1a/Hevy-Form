@@ -9,8 +9,11 @@ const AnatomyMotion=(()=>{
     turn:{label:'Head turn',min:-55,max:55,seconds:6},
     nod:{label:'Neck flexion',min:-25,max:30,seconds:5},
     bend:{label:'Elbow flexion',min:0,max:122,seconds:4.5},
+    curl:{label:'Dumbbell curl',min:4,max:106,seconds:4.6},
+    hammer:{label:'Hammer curl',min:4,max:106,seconds:4.6},
     roll:{label:'Forearm rotation',min:-75,max:75,seconds:6}
   };
+  const isCurl=name=>name==='curl'||name==='hammer';
   function sample(name,phase){
     const {min,max}=modes[name];
     const t=Math.min(phase,1-phase);
@@ -21,10 +24,10 @@ const AnatomyMotion=(()=>{
   function pose(name,value){
     const mode=modes[name],angle=clamp(value,mode.min,mode.max);
     // The A-pose thumb is already partway towards supination.
-    const elbow=name==='press'?9+87*(162-angle)/97:name==='roll'?80:name==='bend'?angle:0;
+    const elbow=name==='press'?9+87*(162-angle)/97:name==='roll'?80:(name==='bend'||isCurl(name))?angle:0;
     // The curl starts in a hammer grip and finishes palm up. Rotate
     // progressively through the lift, not in a separate flip at the end.
-    const twist=name==='press'?27:name==='roll'?angle+31:name==='bend'?31-61*ease(elbow/98):0;
+    const twist=name==='press'?27:name==='roll'?angle+31:name==='hammer'?31:(name==='bend'||name==='curl')?31-61*ease(elbow/98):0;
     return {name,angle,elbow,twist,turn:name==='turn'?angle:0,nod:name==='nod'?angle:0};
   }
 
@@ -42,8 +45,10 @@ const AnatomyMotion=(()=>{
   const shaft=unit(diff(W,E)),lateral=unit(cross(front,shaft)),anterior=cross(shaft,lateral);
   // Adduct from the modelling A-pose for the two arm studies. Keep the
   // elbow close to the flank while leaving clearance around the forearm.
-  const tuck=8*rad,ct=Math.cos(tuck),st=Math.sin(tuck);
-  function carry([x,y,z]){
+  // Keep a little more abduction for loaded curls to clear the hips.
+  const tuckAngle=name=>(isCurl(name)?2:8)*rad;
+  function carry([x,y,z],name){
+    const ct=Math.cos(tuckAngle(name)),st=Math.sin(tuckAngle(name));
     return [S[0]+ct*(x-S[0])+st*(y-S[1]),S[1]-st*(x-S[0])+ct*(y-S[1]),z];
   }
 
@@ -203,12 +208,14 @@ const AnatomyMotion=(()=>{
       const v=diff(p,o),c=Math.cos(theta),s=Math.sin(theta),w=cross(a,v);
       return o.map((x,i)=>x+c*v[i]+s*w[i]+(1-c)*dot(v,a)*a[i]);
     }
-    const arm=name==='bend'||name==='roll';
+    const arm=isCurl(name)||name==='bend'||name==='roll';
     const press=name==='press'?girdle(angle,true):null;
-    const move=press?press.move:p=>arm?carry(p):p;
+    const move=press?press.move:p=>arm?carry(p,name):p;
     const bend=p=>move(rotate(p,E,out,-elbow*rad));
     const hand=p=>bend(rotate(p,P,axis,twist*rad));
-    return {...(press?{shoulder:press.shoulder,clavicle:press.clavicle,scapula:press.scapula,grip:hand(gripCentre),axis:unit(diff(hand(palmPoint(50,89,46)),hand(gripCentre)))}:{shoulder:S.slice()}),elbow:move(E.slice()),wrist:hand(W),palm:hand([384,859,49]),
+    return {...(press?{shoulder:press.shoulder,clavicle:press.clavicle,scapula:press.scapula}:{shoulder:S.slice()}),
+      grip:hand(gripCentre),axis:unit(diff(hand(palmPoint(50,89,46)),hand(gripCentre))),
+      elbow:move(E.slice()),wrist:hand(W),palm:hand([384,859,49]),
       ulna:[bend([305,1164,-16]),bend(Q)],radius:[bend(P),hand([362,951,46])]};
   }
 
@@ -327,7 +334,7 @@ const AnatomyMotion=(()=>{
       result.set(rest);
       if(!angles)return;
       const {name,turn,nod,elbow,twist}=angles;
-      if(name==='press'&&angles.loaded){
+      if((name==='press'||isCurl(name))&&angles.loaded){
         const closed={...angles,loaded:false};
         gripRig??=build(gripped(),reference,index,patch);
         gripRig.apply(result,closed);
@@ -350,7 +357,8 @@ const AnatomyMotion=(()=>{
           result[i+2]=-13+(h-1501)*sl+(d+13)*cl;
         }
       }
-      if(name==='bend'||name==='roll'||name==='press'){
+      if(isCurl(name)||name==='bend'||name==='roll'||name==='press'){
+        const ct=Math.cos(tuckAngle(name)),st=Math.sin(tuckAngle(name));
         const half=elbow*rad*.5;
         const tension=ease(elbow/108);
         const fold=6*ease(elbow/88)*(1-ease((elbow-86)/33));
@@ -416,6 +424,6 @@ const AnatomyMotion=(()=>{
     }
     return {apply};
   }
-  return {modes,pose,sample,build,landmarks,pressPatch};
+  return {modes,isCurl,pose,sample,build,landmarks,pressPatch};
 })();
 if(typeof module!=='undefined')module.exports=AnatomyMotion;

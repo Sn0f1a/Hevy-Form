@@ -176,3 +176,33 @@ test('Press keeps grip and bone lengths stable on both meshes, restores open han
     assert.deepEqual(out,skin.rest);
   }
 });
+
+test('Curls keep the same elbow path, but only the rotating grip turns palm up',async()=>{
+  const {default:motion}=await import('../public/anatomy-lab/motion.js');
+  const distance=(a,b)=>Math.hypot(...a.map((v,k)=>v-b[k]));
+  const skin=arm.load(patch,fitted.rest,true);
+  const rig=motion.build(skin.rest,fitted.rest,fitted.index);
+  const out=skin.rest.slice(),first={};
+  for(let i=0;i<=24;i++){
+    const poses=['curl','hammer'].map(name=>({...motion.sample(name,i/24),loaded:true}));
+    const [curl,hammer]=poses.map(motion.landmarks);
+    assert.deepEqual(curl.elbow,hammer.elbow);
+    assert.equal(poses[0].elbow,poses[1].elbow);
+    assert.equal(poses[1].twist,31);
+    if(i===12){
+      assert.ok(Math.abs(curl.axis[0])>.7);
+      assert.ok(Math.abs(hammer.axis[0])<.2);
+    }
+    for(const pose of poses){
+      const bones=motion.landmarks(pose);
+      rig.apply(out,pose);
+      if(!i)first[pose.name]={bones,out:out.slice()};
+      const initial=first[pose.name];
+      assert.deepEqual(bones.elbow,initial.bones.elbow);
+      assert.ok(Math.abs(distance(bones.wrist,bones.grip)-distance(initial.bones.wrist,initial.bones.grip))<1e-6);
+      if(i===24)assert.deepEqual(out,initial.out);
+    }
+  }
+  rig.apply(out,null);
+  assert.deepEqual(out,skin.rest);
+});
