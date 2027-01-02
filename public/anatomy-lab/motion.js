@@ -15,7 +15,7 @@ const AnatomyMotion=(()=>{
     const {min,max}=modes[name];
     const t=Math.min(phase,1-phase);
     const cosine=t===.25?0:Math.cos(2*Math.PI*t);
-    const value=(min+max)/2-(max-min)/2*cosine;
+    const value=t===0?min:t===.5?max:(min+max)/2-(max-min)/2*cosine;
     return pose(name,value);
   }
   function pose(name,value){
@@ -47,8 +47,107 @@ const AnatomyMotion=(()=>{
     return [S[0]+ct*(x-S[0])+st*(y-S[1]),S[1]-st*(x-S[0])+ct*(y-S[1]),z];
   }
 
+  // Scapulothoracic study, mirrored about the spine. Coordinates in mm.
+  // Elevation is measured from the downward vertical in the frontal plane.
+  const baseline=Math.atan2(down[0],-down[1])/rad;
+  modes.raise={label:'Lateral raise',min:baseline,max:100,seconds:5.6};
+  const sternum=[20,1422,51],acromion=[193,1463,-23];
+  function rotateZ([x,y,z],a){
+    const c=Math.cos(a),s=Math.sin(a);
+    return [c*x-s*y,s*x+c*y,z];
+  }
+  function girdle(angle){
+    const lift=(angle-baseline)*rad;
+    const t=lift/((modes.raise.max-baseline)*rad);
+    // Model choices for this unweighted lift, not a universal rhythm.
+    const progress=t*(.65+.35*t),up=27*rad*progress,tilt=11*rad*progress;
+    const elevation=5*rad*progress,retraction=4*rad*t;
+    const [x,y,z]=rotateZ(diff(acromion,sternum),elevation);
+    const c=Math.cos(retraction),s=Math.sin(retraction);
+    const end=[sternum[0]+x*c+z*s,sternum[1]+y,sternum[2]+z*c-x*s];
+    const ct=Math.cos(tilt),st=Math.sin(tilt);
+    function blade(point){
+      const [u,v,w]=rotateZ(diff(point,acromion),up);
+      return [end[0]+u,end[1]+v*ct+w*st,end[2]+w*ct-v*st];
+    }
+    const shoulder=blade(S),spin=-17*rad*ease(t);
+    function move(point){
+      const v=diff(point,S),w=cross(down,v),d=dot(down,v);
+      const rotated=rotateZ(v.map((a,i)=>a+(a-d*down[i])*(Math.cos(spin)-1)+w[i]*Math.sin(spin)),lift);
+      return rotated.map((a,i)=>a+shoulder[i]);
+    }
+    return {shoulder,move,lift,spin,up,tilt,progress,clavicle:[sternum.slice(),end],
+      scapula:[end,blade([85,1432,-95]),blade([96,1293,-93])]};
+  }
+
+  // Cache skin influences once, only when this motion is requested.
+  function bindRaise(rest){
+    const skin=[];
+    for(let i=0;i<rest.length;i+=3){
+      const x=Math.abs(rest[i]),y=rest[i+1],z=rest[i+2];
+      if(y<700||y>=1540||x<24||(y<1120&&x<235))continue;
+      const p=[x-S[0],y-S[1],z-S[2]],d=dot(p,down);
+      const [u,v,w]=p;
+      const low=ease((1450-y)/155);
+      const upper=ease((x-102)/202);
+      const lower=ease((x-131)/161);
+      const crease=ease((1315-y)/120);
+      const root=ease((x-141)/130);
+      const fold=ease((1500-y)/202);
+      // Let the inner arm separate from the ribs below the axillary fold.
+      const blend=upper+(lower-upper)*low+crease*(root-lower);
+      const arm=blend+(ease((x-170)/77)-blend)*ease((1220-y)/60);
+      const back=ease((-z-16)/65);
+      const attach=ease((x-24)/139)*ease((1540-y)/70)*ease((y-1120)/200);
+      const carry=arm+(1-arm)*attach;
+      if(!carry)continue;
+      const blade=(1-arm)*attach*(.38+.62*back);
+      const axilla=Math.exp(-(((y-1285)/105)**2))*ease((x-90)/100)*ease((287-x)/91)*ease((y-1120)/102);
+      const traps=ease((x-24)/60)*Math.exp(-(((x-153)/52)**2))*ease((y-1415)/64)*ease((1530-y)/25);
+      const slide=back*attach*ease((218-x)/83)*ease((1400-y)/134);
+      const [a,b,h]=cross(down,p);
+      skin.push({i,sign:Math.sign(rest[i]),u,v,w,arm,carry,blade,fold,axilla,traps,slide,
+        twist:ease((d-4)/163)*arm,a,b,h,dx:u-d*down[0],dy:v-d*down[1],dz:w-d*down[2]});
+    }
+    return skin;
+  }
+  function applyRaise(out,skin,pose){
+    if(pose.angle===baseline)return;
+    const {shoulder,lift,spin,up,tilt,progress}=girdle(pose.angle);
+    const [sx,sy,sz]=diff(shoulder,S);
+    const cl=Math.cos(lift),sl=Math.sin(lift);
+    for(const p of skin){
+      const angle=lift*p.arm+up*p.blade;
+      const c=Math.cos(angle),s=Math.sin(angle);
+      const tc=Math.cos(p.twist*spin)-1,ts=Math.sin(p.twist*spin);
+      const x=p.u+tc*p.dx+ts*p.a,y=p.v+tc*p.dy+ts*p.b,z=p.w+tc*p.dz+ts*p.h;
+      const v=s*x+c*y;
+      const ct=Math.cos(tilt*p.blade),st=Math.sin(tilt*p.blade);
+      out[p.i]=p.sign*(S[0]+p.carry*sx+c*x-s*y);
+      out[p.i+1]=S[1]+p.carry*sy+ct*v+st*z;
+      out[p.i+2]=S[2]+p.carry*sz+ct*z-st*v;
+      // Blend the inner fold toward the line between the rib cage and
+      // the moving humerus. A pure arc here would inflate the lats.
+      if(p.fold){
+        const q=p.fold;
+        const ax=p.u+p.arm*(cl*x-sl*y-p.u)+p.carry*sx;
+        const ay=p.v+p.arm*(sl*x+cl*y-p.v)+p.carry*sy;
+        out[p.i]+=q*(p.sign*(S[0]+ax)-out[p.i]);
+        out[p.i+1]+=q*(S[1]+ay-out[p.i+1]);
+      }
+      // Pose-dependent corrections taper away from the contact zones.
+      out[p.i]+=p.sign*progress*(19*p.slide-10*p.axilla);
+      out[p.i+1]+=progress*(25*p.axilla+10*p.traps);
+    }
+  }
+
   // Return the landmarks of two rigid bones independently of the skin envelope.
-  function landmarks({name,elbow,twist}){
+  function landmarks({name,elbow,twist,angle}){
+    if(name==='raise'){
+      const {shoulder,move,clavicle,scapula}=girdle(angle);
+      return {shoulder,clavicle,scapula,elbow:move(E),wrist:move(W),palm:move([384,859,49]),
+        ulna:[move([305,1164,-16]),move(Q)],radius:[move(P),move([362,951,46])]};
+    }
     function rotate(p,o,a,theta){
       const v=diff(p,o),c=Math.cos(theta),s=Math.sin(theta),w=cross(a,v);
       return o.map((x,i)=>x+c*v[i]+s*w[i]+(1-c)*dot(v,a)*a[i]);
@@ -127,11 +226,13 @@ const AnatomyMotion=(()=>{
         arms.push({i,sign:Math.sign(x),u,v,w,ox,oy,oz,tx,ty,tz,weight,parent,corrected,shape,loft,side,depth});
       }
     }
+    let raiseSkin;
     function apply(result,angles){
       if(result===rest)throw Error('Pose target must be separate from rest');
       result.set(rest);
       if(!angles)return;
       const {name,turn,nod,elbow,twist}=angles;
+      if(name==='raise')return applyRaise(result,raiseSkin??=bindRaise(rest),angles);
       if(turn||nod){
         for(const a of neck){
           const i=a.i,x=rest[i],y=rest[i+1],z=rest[i+2];

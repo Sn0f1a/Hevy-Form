@@ -181,6 +181,18 @@ footer{grid-row:4}
  #controls[data-atlas] #region{font-size:11px;height:30px}
  #controls[data-atlas] .parts button{font-size:11px}
 }
+#controls[data-raise] #arm-study .groups:not(.raise-groups),
+#controls:not([data-raise]) #arm-study .raise-groups{display:none}
+#controls[data-raise] .parts button{min-width:0;overflow-wrap:anywhere}
+@media(max-height:550px) and (orientation:landscape){
+ .styles button{flex:0 0 auto;padding-inline:5px}
+ #controls[data-raise] .groups{flex:0 0 34%;max-width:42%}
+ #controls[data-raise] .groups button{padding-inline:1px;flex:1 0 auto;min-width:0}
+}
+@media(max-height:760px) and (orientation:portrait){
+ main:has(#controls[data-raise]) .tools{flex-direction:row;bottom:48px;right:5px}
+ main:has(#controls[data-raise]) .tools button{margin:0}
+}
 #map-controls{width:min(330px,90%);justify-self:center;margin-bottom:6px}
 #muscle-map{width:100%;height:44px;background:#151e22;color:var(--lime);font:inherit;font-weight:600;text-align:center;border-radius:14px;border:1px solid #b5f47a42;cursor:pointer}
 #muscle-map option,#muscle-map optgroup{background:#151c21;color:white}
@@ -252,6 +264,11 @@ footer{grid-row:4}
      <option value="extensors">Extensors</option>
     </optgroup>
    </select>
+  </div>
+  <div class="groups raise-groups" role="group" aria-label="Lateral raise anatomy">
+   <button data-raise="scapula">Scapula</button>
+   <button data-raise="traps">Traps</button>
+   <button data-raise="delts">Deltoid</button>
   </div>
   <div class="parts" role="group" aria-label="Muscle regions"></div>
  </div>

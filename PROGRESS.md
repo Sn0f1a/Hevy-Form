@@ -249,3 +249,7 @@ Utgångspunkt `3c8e0cc`. De 38 återstående ID:na i katalogen har nu egna val i
 ### Reviderad 2.1 · Helkroppskarta
 
 Efter `a8a84c1` finns nu `/anatomy-lab/#map` med direktval och meny för hela katalogen. Ändrat index.html, atlas.js och viewer.js i labbet samt tester, granskningsverktyg och dokumentation. `docs/ANATOMY_REBUILD.md` innehåller källor och reproduktionssteg. Verifieringsstatus finns sist i QA_CHECKLIST.md. Inga ändringar i ordinarie Body, Hevy eller produktionsmiljön. Nästa moment finns sist i DEVELOPMENT_PLAN.md.
+
+### Reviderad 2.1 · Sidolyft
+
+Utgångspunkt `6f0972f`. I `public/anatomy-lab/` finns nu rörelsen Lateral raise i motion.js, viewer.js och index.html. Direktlänk `/anatomy-lab/#raise`. Skulderblad, trapezius och deltoideus har sammanlagt nio valbara fält under lyftet. Nät och grundgeometri är oförändrade. Se testerna anatomy-motion och anatomy-atlas, tools/motion-audit/lab.mjs och tools/anatomy-next/raise_review.py. Källor, rörelsemodell och reproduktion står i docs/ANATOMY_REBUILD.md. Nästa moment på EXTRA HIGH beskrivs sist i DEVELOPMENT_PLAN.md. Inga ändringar i produktion eller användardata.

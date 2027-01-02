@@ -108,3 +108,40 @@ test('Full-body picking reaches all 39 surface regions on both meshes without ex
     assert.deepEqual(skin.rest,original);
   }
 });
+
+test('Scapular and clavicular landmarks stay beneath the moving skin on both sides',async()=>{
+  const {default:motion}=await import('../public/anatomy-lab/motion.js');
+  for(const shape of [base,fitted]){
+    const {rest}=arm.load(patch,shape.rest,shape===fitted);
+    const solver=motion.build(rest,shape.rest),p=rest.slice(),idx=shape.index;
+    // Cast along the depth axis, testing the nearest surfaces on each side.
+    // The projected winding must be outward at both exits.
+    function enclosed(x,y,z){
+      let front=Infinity,back=-Infinity,fc=0,bc=0;
+      for(let k=0;k<idx.length;k+=3){
+        const i=idx[k]*3,j=idx[k+1]*3,l=idx[k+2]*3;
+        const X=x-p[i],Y=y-p[i+1],a=p[j]-p[i],b=p[j+1]-p[i+1],c=p[l]-p[i],d=p[l+1]-p[i+1];
+        const det=a*d-b*c;
+        if(!det)continue;
+        const u=(X*d-c*Y)/det,v=(a*Y-X*b)/det;
+        if(u<0||v<0||u+v>1)continue;
+        const depth=p[i+2]*(1-u-v)+u*p[j+2]+v*p[l+2];
+        if(depth>=z&&depth<front){front=depth;fc=det}
+        if(depth<=z&&depth>back){back=depth;bc=det}
+      }
+      assert.ok(fc>0&&bc<0&&front>z&&back<z,'outside mesh at '+[x,y,z]);
+    }
+    for(const t of [0,.125,.25,.375,.5]){
+      const pose=motion.sample('raise',t);
+      solver.apply(p,pose);
+      const {scapula:[a,b,c],clavicle:[s],shoulder}=motion.landmarks(pose);
+      for(const [u,v] of [[s,a],[a,b],[b,c],[c,a],[shoulder,a]]){
+        for(const fraction of [0,.5]){
+          const [x,y,z]=u.map((coord,i)=>coord+fraction*(v[i]-coord));
+          enclosed(x,y,z);
+          enclosed(-x,y,z);
+        }
+      }
+    }
+  }
+});

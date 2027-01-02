@@ -95,3 +95,7 @@ Visa ytornas placering tillsammans i en separat helkroppsvy med länk till varje
 ### Efter helkroppskartan
 
 Nästa steg på EXTRA HIGH är att pröva skulderbladets samordning med överarmen. Mät kontakten med bröstkorgen och följ markeringarna från vila till lyft i flera vinklar. Bevara den nuvarande viloposen och armarnas befintliga rörelsetester som referens. Kontrollera därefter fullständiga övningar med utrustning och prestanda på fysisk mobil före eventuell överföring till Body.
+
+### Efter sidolyftet
+
+Fortsätt på EXTRA HIGH med ett rörelseplan i taget. Börja med en press där armbågen kan böjas under samtidig höjning av överarmen. Låt handled och grepp följa samma kedja. Kontrollera rörelsen utan vikt före redskap, och mät kontakten mot huvudet, axeln och händerna genom hela cykeln. Sidolyftets vinklar gäller enbart det befintliga plan som testats. Behåll det nya labbet skilt från träningsappens övningsbibliotek tills övergången har validerats.

@@ -178,3 +178,38 @@ test('Forearm cross sections stay centred during pronation and supination',()=>{
     }
   }
 });
+
+test('Lateral raise couples the clavicle and blade without scaling bones or changing the rest frame',()=>{
+  const {rest,apply}=build(4);
+  const start=motion.landmarks(motion.sample('raise',0));
+  const lengths=({shoulder,elbow,wrist,clavicle,scapula:[a,b,c]})=>[
+    distance(...clavicle),distance(a,b),distance(b,c),distance(c,a),
+    distance(shoulder,a),distance(shoulder,b),distance(shoulder,c),
+    distance(shoulder,elbow),distance(elbow,wrist)
+  ];
+  const initial=lengths(start);
+  assert.deepEqual(apply(motion.sample('raise',0)),rest);
+  let previous=start;
+  for(const t of cycle){
+    const pose=motion.sample('raise',t),bones=motion.landmarks(pose),p=apply(pose);
+    lengths(bones).forEach((value,i)=>close(value,initial[i]));
+    const {shoulder,elbow,scapula}=bones;
+    close(Math.atan2(elbow[0]-shoulder[0],shoulder[1]-elbow[1])*180/Math.PI,pose.angle);
+    if(t>0&&t<=.5){
+      assert.ok(shoulder[1]>previous.shoulder[1]);
+      assert.ok(scapula[2][0]>previous.scapula[2][0]);
+      assert.ok(bones.clavicle[1][2]<previous.clavicle[1][2]);
+    }
+    previous=bones;
+    for(let i=0;i<rest.length;i+=3){
+      const x=Math.abs(rest[i]),y=rest[i+1];
+      if(y>=1540||x<24||(y<1120&&x<235)){
+        if(p[i]!==rest[i]||p[i+1]!==y||p[i+2]!==rest[i+2])assert.fail('moved head, spine or pelvis');
+      }else if(y<1110&&x>260&&i%75===0){
+        const point=[Math.abs(p[i]),p[i+1],p[i+2]];
+        close(distance(point,bones.palm),distance([x,y,rest[i+2]],start.palm),.00025);
+      }
+    }
+  }
+  assert.deepEqual(apply(motion.sample('raise',1)),rest);
+});

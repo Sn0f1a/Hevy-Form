@@ -1022,3 +1022,11 @@ Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdater
 - [x] Tested · Chromium med simulerad touch och fristående HTML. Tryck på rectus abdominis öppnade rätt detalj. Alla 58 menyval gav var sin ensam markerad knapp. Byte Studio → Natural → Studio med öppen karta, semimembranosus → vastus intermedius med kamerabyte, ID 0, ID 13 och återställning kontrollerade.
 - [x] Visually verified · Granskat kartan från fram-, sido- och baksidan samt detaljvyer av bål, rygg, säte, lår, vader och underarm. Ytorna är anatomiska illustrationer.
 - [ ] Device verified · Fysisk telefon och Safari återstår. Hevy-inloggning och riktiga pass ingick inte i dessa lokala modelltester. Inga nya slutsatser om kollisioner under fullständiga övningar.
+
+### Obelastat sidolyft · 2027-01-02
+
+- [x] Tested · 155 av 155 Node-tester godkända. Kontrollerar bland annat bibehållna benlängder, oförändrat huvud, mittlinje och bäcken, rigid handrörelse och exakt återgång till vilogeometrin. Stickprov längs nyckelben och skulderblad på båda sidor i fem lägen låg innanför båda modellernas ytor.
+- [x] Tested · `LAB_STEPS=32 node tools/motion-audit/lab.mjs raise` gav noll skärningar mellan trianglar utan gemensamma hörn i 33 unika lägen på vartdera nätet. Kantlängder 0,450–2,373 gånger vilolängden. Dessa gränser mäter nätdeformation, inte muskelfibrer. Nedvägen använder samma geometri i omvänd ordning.
+- [x] Visually verified · WebGL-sekvens med 112 bildrutor genom en hel cykel, framifrån, bakifrån och snett framifrån. Granskade även mellanlägen och ändlägen separat.
+- [x] Tested · Fristående HTML i Chromium med simulerad touch och minskad rörelse, 0 nätanrop. Träff på infraspinatus vid 100°, bibehållen fas vid gruppbyte, byte av huvud, byte till armbågsböjning, Map → ID 22 → Motion samt återställning kontrollerade. Synliga kontroller kontrollerade i 390 × 844, 320 × 620, 568 × 320, 844 × 390 och 1240 × 880.
+- [ ] Device verified · Fysisk telefon och Safari återstår. Ingen autentiserad Hevy-session i detta test. Belastade övningar och avståndet till individuella revben är inte verifierade.

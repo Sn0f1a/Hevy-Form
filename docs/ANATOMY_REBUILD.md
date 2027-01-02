@@ -286,3 +286,27 @@ node --test tests/anatomy-atlas.test.mjs
 python3 tools/anatomy-next/map_review.py /tmp/hform-map
 python3 tools/anatomy-next/atlas_review.py /tmp/hform-regions http://127.0.0.1:8091/anatomy-lab/
 ```
+
+## Sidolyft och skuldergördel
+
+Öppna `/anatomy-lab/#raise` eller välj **Motion → Lateral raise**. Från detaljvyerna Shoulder blades och Trapezius går Motion direkt till lyftet. Byt mellan Scapula, Traps och Deltoid för att följa nio olika muskelområden utan att förlora läget i rörelsen. Färgerna särskiljer områden. En omarkerad vy fås genom att slå av alla tre färger i den aktiva gruppen. Dra i tidsreglaget för att granska upp- och nedväg. På telefon prioriteras axelpartiet. Zooma ut för att se händerna genom hela lyftet.
+
+### Underlag och avgränsning
+
+[Ludewig med flera, 2009, Motion of the Shoulder Complex During Multiplanar Humeral Elevation](https://pmc.ncbi.nlm.nih.gov/articles/PMC2657311/), framför allt figur 5 och resultaten för sternoklavikularleden och skulderbladets rörelse relativt bröstkorgen. Tolv personer utan känd axelavvikelse utförde armlyft i tre plan med sensorer fixerade i ben. Studien beskriver bland annat höjning och retraktion av nyckelbenet samt uppåtrotation och bakåttippning av skulderbladet. Rörelsens storlek beror på bland annat rörelseplan och vinkel. Överför inte en genomsnittlig kvot till alla lyft eller individer.
+
+H/FORM visar ett symmetriskt sidolyft utan yttre vikt. Vinkeln på skärmen mäts mellan lodlinjen nedåt och linjen från axelcentrum till armbåge i frontalplanet. Den börjar vid modellens befintliga A-pose, cirka 18,5°, och går till 100°. En cykel varar 5,6 sekunder. Nedvägen återanvänder samma poser i omvänd ordning. Varken tempo, rörelseomfång eller modellens enskilda vinklar är kliniska råd eller deltagardata.
+
+- I `motion.js` flyttas nyckelbenets yttre ände längs en båge från bröstbenet. Skulderbladets tre referenspunkter och axelcentrum följer en gemensam rotation kring denna ände. För det visade intervallet använder modellen upp till 5° höjning och 4° retraktion vid nyckelbenet, 27° uppåtrotation och 11° bakåttippning vid skulderbladet samt 17° utåtrotation kring överarmens axel. Alla värden är formgivningsval för detta nät. Axelcentrums bana påverkar hela armen. Höjningen räknas endast en gång.
+- Huden binder mot vilogeometrin. Vikterna för sidolyft beräknas vid första användning. Under armen blandas en roterad båge med en kortare bana mellan bålen och överarmen för att begränsa draget i ryggen. Separata lokala justeringar formar armhålan, trapezius och ytan över skulderbladet. Muskelvalen sitter kvar på samma trianglar som används för kontakt med pekaren.
+- Modellen har inget separat revbensnät. Testet av referenspunkter mäter omslutning i hudytan. Det kan inte avgöra avståndet mellan skulderblad och revben eller tryck under belastning. Kontrollera varje nytt rörelseplan och redskap för sig före återanvändning i träningsappen.
+
+### Reproduktion
+
+```sh
+node --test tests/anatomy-motion.test.mjs tests/anatomy-atlas.test.mjs
+LAB_STEPS=32 node tools/motion-audit/lab.mjs raise
+python3 tools/anatomy-next/raise_review.py /tmp/hform-raise
+```
+
+Sista kommandot använder fristående HTML i Chromium. Lägg till den lokala adressen `http://127.0.0.1:8091/anatomy-lab/` som andra argument för direktlänken på en webbserver som serverar public.

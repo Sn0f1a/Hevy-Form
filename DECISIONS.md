@@ -190,3 +190,7 @@ Visa Torso och Legs i mindre grupper med upp till tre markeringar. En markerad d
 ### Helkroppskarta
 
 Behåll Body neutral. Lägg översikten under Map i Anatomy Lab. Använd 39 ytliga fält för direktval. Visa underarmens fem underområden och de 14 djupa projektionerna genom den grupperade menyn eller respektive detaljvy. Använd samma interpolerade fält för färg och träff. Välj muskel före kameravinkel så att ett byte från semimembranosus till vastus intermedius visar framsidan igen.
+
+### Sidolyft i Anatomy Lab
+
+Utgå från den godkända A-posen och visa faktisk projicerad armvinkel. Modellera nyckelbenets yttre ände, skulderbladet och axelcentrum tillsammans. Separera sidolyft från armbågens och underarmens tidigare rörelser. Behåll valda muskel-ID:n vid paus, byte av vy och byte av huvud. De nio markeringarna illustrerar läge under en obelastad rörelse. Belastningsdata, Hevy och återhämtning påverkas inte. Underlag och begränsningar finns i docs/ANATOMY_REBUILD.md.

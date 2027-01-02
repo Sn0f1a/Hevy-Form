@@ -38,7 +38,8 @@ function shape(style){
   return pos;
 }
 
-function check(source,head,elements=faces){
+function check(source,name,elements=faces){
+  const head=name==='nod'||name==='turn';
   const rest=arm.load(arms,source,elements!==faces).rest;
   const f=elements.length/3;
   const p=rest.slice(),solver=motion.build(rest,source),geo=new BufferGeometry();
@@ -61,7 +62,8 @@ function check(source,head,elements=faces){
       if(!initial&&!active[k])continue;
       const i=k*3,u=index[i]*3,v=index[i+1]*3,w=index[i+2]*3;
       if(initial){
-        const moves=j=>head?p[j+1]>1430:Math.abs(p[j])>140&&p[j+1]>668&&p[j+1]<1505;
+        const moves=j=>name==='raise'?Math.abs(p[j])>=24&&p[j+1]>=700&&p[j+1]<=1540:
+          head?p[j+1]>1430:Math.abs(p[j])>140&&p[j+1]>668&&p[j+1]<1505;
         active[k]=Number(moves(u)||moves(v)||moves(w));
         lens[i]=edge(u,v);lens[i+1]=edge(v,w);lens[i+2]=edge(w,u);
       }else{
@@ -118,7 +120,7 @@ for(const name of Object.keys(motion.modes)){
   if(names.length&&!names.includes(name))continue;
   const head=name==='turn'||name==='nod';
   for(const i of head?[0,1,2,3,4]:[0,4]){
-    const run=i===4?check(fitted.rest,head,fitted.index):check(shape(i),head);
+    const run=i===4?check(fitted.rest,name,fitted.index):check(shape(i),name);
     const results=[];
     for(let k=0;k<=steps;k++){
       const report=run(motion.sample(name,k/(2*steps)));
