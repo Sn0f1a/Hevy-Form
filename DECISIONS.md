@@ -194,3 +194,7 @@ Behåll Body neutral. Lägg översikten under Map i Anatomy Lab. Använd 39 ytli
 ### Sidolyft i Anatomy Lab
 
 Utgå från den godkända A-posen och visa faktisk projicerad armvinkel. Modellera nyckelbenets yttre ände, skulderbladet och axelcentrum tillsammans. Separera sidolyft från armbågens och underarmens tidigare rörelser. Behåll valda muskel-ID:n vid paus, byte av vy och byte av huvud. De nio markeringarna illustrerar läge under en obelastad rörelse. Belastningsdata, Hevy och återhämtning påverkas inte. Underlag och begränsningar finns i docs/ANATOMY_REBUILD.md.
+
+### Axelpress
+
+Behåll ett separat rörelseläge med tidsreglage och valfri visning av hantlar. Lagra axelkorrigeringar separat från vilogeometrin. Beräkna dem vid bygge och interpolera lokalt vid visning. Ge redskapen samma referensram som handen. Koppla inte exempelvikter till Hevy eller återhämtningsdata.

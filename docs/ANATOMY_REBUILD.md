@@ -310,3 +310,21 @@ python3 tools/anatomy-next/raise_review.py /tmp/hform-raise
 ```
 
 Sista kommandot använder fristående HTML i Chromium. Lägg till den lokala adressen `http://127.0.0.1:8091/anatomy-lab/` som andra argument för direktlänken på en webbserver som serverar public.
+
+## Axelpress med valfria hantlar
+
+Öppna `/anatomy-lab/#press` eller välj **Motion → Shoulder press**. Hantelknappen byter mellan öppen hand och slutet grepp vid samma tidpunkt. Spela, pausa och dra i reglaget. Välj Scapula, Traps eller Deltoid för att följa respektive yta. Hantlarna är schematiska och representerar ingen viss vikt.
+
+[StrengthLogs övningsbeskrivning](https://www.strengthlog.com/dumbbell-shoulder-press/) vägleder start vid axlarna, uppåtpress och kontrollerad återgång. [Ludewig med flera](https://pmc.ncbi.nlm.nih.gov/articles/PMC2657311/) ger underlag för rörelseriktningarna i skuldergördeln. Denna stående illustration använder ett rörelseplan 23° framför frontalplanet, överarmens modellvinkel 65–162° och ett styrvärde för armbågsböjningen på 96–9°. Modellens egen vinkel i underarmen påverkar det synliga slutläget. Riktvärdena och cykeln på 4,8 s har valts för H/FORM. De är inte uppmätta individuella ledvinklar eller träningsråd.
+
+Överarmen roterar utåt medan axelcentrum följer skulderbladet. Armbågens lokala böjning och underarmens rotation sker före förflyttningen av hela armen. Samma omvandling styr handtagets centrum och axel. Fingrarna formas i handens lokala koordinater. Hantelknappen byter visat grepp direkt. Förändrad vikt, trötthet och muskelkraft simuleras inte.
+
+För att begränsa veck och sträckning över axeln förberäknas korrigeringar i tio vinkellägen. Verktyget jämnar ut intilliggande trianglar och begränsar kantvektorer med en gles matrislösning. `press.bin` innehåller vinklar, indexpar för de två näten och signerade förskjutningar i steg om 1/32 mm. Webbläsaren interpolerar korrigeringarna. Modellen kan öppnas medan pressfilen hämtas.
+
+```sh
+OPENBLAS_NUM_THREADS=1 python3 tools/anatomy-next/pack-press.py
+LAB_LOADED=1 LAB_STEPS=32 node tools/motion-audit/lab.mjs press
+node --test tests/anatomy-atlas.test.mjs tests/anatomy-motion.test.mjs
+```
+
+Bygg om efter ändrad bindgeometri eller ändrad ledbana. Kör även utan LAB_LOADED för öppen hand. Kollisionsprovet jämför modellens trianglar och kontrollerar avståndet till handtag och ändstycken separat. Det är diskreta geometriska prov. Fingrarnas faktiska tryck och friktion ingår inte.

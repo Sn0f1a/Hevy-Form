@@ -46,7 +46,7 @@ button[aria-pressed=true] span{color:inherit}
 .tools button{padding:0;background:#11171ad9;border-color:var(--line)}
 .tools button:hover{border-color:#b5f47a7a;color:var(--lime)}
 .tools button[aria-pressed=true]{background:#263621}
-.tools button:nth-child(3){margin:0 0 12px}
+.tools #reset{margin:0 0 12px}
 svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 footer{padding-top:4px;padding-bottom:max(20px,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto 1fr}
 footer small:last-child{text-align:right}
@@ -67,7 +67,7 @@ footer small:last-child{text-align:right}
  nav small{display:none}nav button{justify-content:center;padding:0 2.45vw;font-size:13px;min-width:0}
  .tools{right:10px;gap:5px;bottom:57px;top:auto;transform:none}
  .tools button{min-width:40px;min-height:40px}
- .tools button:nth-child(3){margin-bottom:3px}
+ .tools #reset{margin-bottom:3px}
  .angles{width:100%;max-width:430px}.angles button{flex:1;min-width:0;padding:0}
  footer{padding:10px 14px max(16px,env(safe-area-inset-bottom))}
  small{font-size:9px;letter-spacing:1px}
@@ -193,6 +193,16 @@ footer{grid-row:4}
  main:has(#controls[data-raise]) .tools{flex-direction:row;bottom:48px;right:5px}
  main:has(#controls[data-raise]) .tools button{margin:0}
 }
+#dumbbells[hidden]{display:none}
+@media(max-width:680px) and (orientation:portrait){
+ main .stage .tools:has(#dumbbells:not([hidden])){
+   flex-direction:row;bottom:48px;right:50%;transform:translateX(50%)
+ }
+ .tools:has(#dumbbells:not([hidden])) #reset{margin:0}
+}
+@media(max-height:415px) and (orientation:landscape){
+ .tools:has(#dumbbells:not([hidden])){display:grid;grid-template-columns:repeat(2,1fr)}
+}
 #map-controls{width:min(330px,90%);justify-self:center;margin-bottom:6px}
 #muscle-map{width:100%;height:44px;background:#151e22;color:var(--lime);font:inherit;font-weight:600;text-align:center;border-radius:14px;border:1px solid #b5f47a42;cursor:pointer}
 #muscle-map option,#muscle-map optgroup{background:#151c21;color:white}
@@ -204,7 +214,7 @@ footer{grid-row:4}
  .stage nav{display:grid;grid-template-columns:repeat(2,1fr);left:6px;min-width:0;padding:0;gap:0 2px}
  .stage nav button{min-height:32px;justify-content:center;font-size:12px}
  .stage nav span{display:none}
- .tools button:nth-child(3){margin-bottom:0}
+ .tools #reset{margin-bottom:0}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -234,6 +244,7 @@ footer{grid-row:4}
  </nav>
  <div id="projection" role="status" hidden></div>
  <div class="tools">
+  <button id="dumbbells" hidden aria-pressed="true" aria-label="Dumbbells" title="Dumbbells"><svg viewBox="0 0 24 24"><path d="M8 12h8M2 12h2m16 0h2M4 8v8m3-11v14M20 8v8m-3-11v14"/></svg></button>
   <button id="plus" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
   <button id="minus" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
   <button id="reset" aria-label="Reset camera" title="Reset camera"><svg viewBox="0 0 24 24"><path d="M3 9V4m0 5h5m-4.5 0A9 9 0 1 1 4 16"/></svg></button>
@@ -265,7 +276,7 @@ footer{grid-row:4}
     </optgroup>
    </select>
   </div>
-  <div class="groups raise-groups" role="group" aria-label="Lateral raise anatomy">
+  <div class="groups raise-groups" role="group" aria-label="Shoulder anatomy">
    <button data-raise="scapula">Scapula</button>
    <button data-raise="traps">Traps</button>
    <button data-raise="delts">Deltoid</button>

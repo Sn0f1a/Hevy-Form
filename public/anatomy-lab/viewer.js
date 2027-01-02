@@ -10,6 +10,14 @@ async function loadSurface(){
     if(!response.ok)throw Error('Missing model');
     return response.arrayBuffer();
   }));
+  let basePress,studioPress;
+  async function preparePress(){
+    const response=await fetch('press.bin');
+    if(!response.ok)throw Error('Missing press patch');
+    const press=await response.arrayBuffer();
+    basePress=AnatomyMotion.pressPatch(press,false);
+    studioPress=AnatomyMotion.pressPatch(press,true);
+  }
   const header=new DataView(data);
   const vertices=header.getUint32(4,true), faces=header.getUint32(8,true);
   if(header.getUint32(0)!==0x48464132 || data.byteLength!==12+7*vertices+6*faces)throw Error('Invalid model');
@@ -84,7 +92,7 @@ async function loadSurface(){
   }
   function deform(pose){
     if(pose){
-      rig??=AnatomyMotion.build(xyz,baseArm.reference);
+      rig??=AnatomyMotion.build(xyz,baseArm.reference,mesh.index.array,(p,a)=>basePress(p,a));
       rig.apply(posed,pose);
     }else posed.set(xyz);
     mesh.attributes.position.needsUpdate=true;
@@ -137,14 +145,14 @@ async function loadSurface(){
   let active=false,solver;
   function poseStudio(pose){
     if(pose){
-      solver??=AnatomyMotion.build(studioArm.rest,studioArm.reference);
+      solver??=AnatomyMotion.build(studioArm.rest,studioArm.reference,study.index.array,(p,a)=>studioPress(p,a));
       solver.apply(live,pose);
     }else live.set(studioArm.rest);
     study.attributes.position.needsUpdate=true;
     study.computeVertexNormals();
   }
   return {
-    mesh:study,bindArm,
+    mesh:study,bindArm,preparePress,
     applyFace(style){
       active=style===4;
       if(active)poseStudio(null);
@@ -394,7 +402,7 @@ function graphite(){
   });
 }
 
-function start({mesh:geometry,applyFace,deform,bindArm}){
+function start({mesh:geometry,applyFace,deform,bindArm,preparePress}){
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
   const canvas=renderer.domElement;
   const scene=new THREE.Scene(), camera=new THREE.OrthographicCamera(-1,1,1,-1,1,8000);
@@ -402,6 +410,47 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
   const model=new THREE.Mesh(geometry,material);
   model.frustumCulled=false;
   scene.add(model);
+  // Geometry is shared by the two dumbbells. All dimensions in mm.
+  let pair;
+  function dumbbells(){
+    const light=new THREE.DirectionalLight(0xfffaf4,1.35);
+    light.position.set(3,6,4);
+    scene.add(light,new THREE.HemisphereLight(0xffffff,0x8097aa,1.1));
+    const bell=new THREE.Group();
+    const rubber=new THREE.MeshStandardMaterial({color:0x39464e,roughness:.72});
+    const steel=new THREE.MeshStandardMaterial({color:0xbac7cd,metalness:.26,roughness:.35});
+    const ring=new THREE.MeshBasicMaterial({color:0xb5f47a});
+    function part(profile,mat,side=1,segments=40){
+      const lathe=new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),segments);
+      const mesh=new THREE.Mesh(lathe,mat);
+      if(side<0)mesh.rotation.x=Math.PI;
+      bell.add(mesh);
+    }
+    part([[15,-78],[15,78]],steel);
+    for(const side of [-1,1]){
+      part([[0,77],[59,77],[66,84],[66,133],[59,140],[0,140]],rubber,side,8);
+      part([[66.4,93],[66.4,97]],ring,side,8);
+      part([[27,140],[27,141],[0,141]],steel,side);
+      part([[22,141],[22,143],[0,143]],rubber,side);
+    }
+    const copy=bell.clone();
+    scene.add(bell,copy);
+    return [bell,copy];
+  }
+  function equipment(pose){
+    if(!pose?.loaded){
+      if(pair)for(const bell of pair)bell.visible=false;
+      return;
+    }
+    pair??=dumbbells();
+    const {grip,axis}=AnatomyMotion.landmarks(pose);
+    for(const [i,bell] of pair.entries()){
+      const sign=i?-1:1;
+      bell.visible=true;
+      bell.position.set(sign*grip[0],grip[1],grip[2]);
+      bell.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(sign*axis[0],axis[1],axis[2]));
+    }
+  }
   frame.append(canvas);
   const presets=[
     [0,900,0,2000,1180],[0,1666,24,338,274],[0,1255,0,700,765],
@@ -461,7 +510,8 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
       const width=frame.clientWidth,nav=sections[0].parentElement;
       const inset=getComputedStyle(nav).position==='absolute'?nav.offsetLeft+nav.offsetWidth+8:0;
       const span=inset?1880*width/Math.max(width-2*inset,width*.55):1080;
-      [x,y,z,h,w]=[0,1370,0,980,span];
+      [x,y,z,h,w]=select.value==='press'?[0,1650,0,1190,span*.68]:[0,1370,0,980,span];
+      if(select.value==='press')w=Math.max(1420,w);
     }else if(staticStudy(group)&&studies[group].view&&!fullLegs){
       [x,y,z,h,w]=studies[group].view;
     }
@@ -527,6 +577,14 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
     play.setAttribute('aria-label',active?'Pause motion':'Play motion');
     if(playing&&!raf)raf=requestAnimationFrame(render);
   }
+  const loadButton=button('dumbbells');
+  let loaded=true;
+  loadButton.onclick=()=>{
+    loaded=!loaded;
+    loadButton.setAttribute('aria-pressed',String(loaded));
+    poseDirty=true;
+    if(!raf)raf=requestAnimationFrame(render);
+  };
   function drawPose(now){
     if(playing){
       if(previousTime!==null){
@@ -540,11 +598,14 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
     if(!poseDirty)return;
     poseDirty=false;
     const pose=panel.hidden||(!raising&&staticStudy(group))?null:sample(select.value,phase);
+    loadButton.hidden=pose?.name!=='press';
+    if(!loadButton.hidden)pose.loaded=loaded;
+    equipment(pose);
     deform(pose);
     if(!pose)return;
     const amount=Math.round(Math.abs(pose.angle)),negative=pose.angle<0;
     const labels={turn:negative?'Right':'Left',nod:negative?'Extend':'Flex',
-      roll:negative?'Supinate':'Pronate',bend:'From rest',raise:'Elevation'};
+      roll:negative?'Supinate':'Pronate',bend:'From rest',raise:'Elevation',press:'Elevation'};
     readout.textContent=(amount?labels[pose.name]:'Neutral')+' '+amount+'°';
     scrub.value=Math.round(phase*1000);
     scrub.setAttribute('aria-valuetext',readout.textContent);
@@ -766,15 +827,15 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
   }
   function raiseRegion(name,animate){
     setGroup(name,true,true);
-    angle=name==='delts'?Math.PI/4:Math.PI;
+    angle=name==='delts'?(select.value==='press'?0:Math.PI/4):Math.PI;
     pinned=angles.indexOf(angle);
     pitch=0;
     update(animate);
   }
   for(const el of raiseGroups)el.onclick=()=>raiseRegion(el.dataset.raise,true);
   function setMovement(name,autoplay,animate=false){
-    if(name==='raise'){
-      const initial=raiseGroups.some(b=>b.dataset.raise===group)?group:'scapula';
+    if(name==='raise'||name==='press'){
+      const initial=name==='press'?'delts':raiseGroups.some(b=>b.dataset.raise===group)?group:'scapula';
       panel.hidden=false;
       toggle.setAttribute('aria-expanded','true');
       select.value=name;
@@ -916,7 +977,19 @@ function start({mesh:geometry,applyFace,deform,bindArm}){
   selectFace(0);
   if(location.hash==='#face')focus=1;
   const route=location.hash.slice(1);
-  if(route==='motion'||Object.hasOwn(modes,route))setMovement(route==='motion'?'turn':route,true);
+  const pressOption=select.querySelector('option[value="press"]');
+  pressOption.disabled=true;
+  preparePress().then(()=>{
+    pressOption.disabled=false;
+    if(route==='press'&&focus===0&&panel.hidden)setMovement('press',true);
+  }).catch(()=>{
+    pressOption.textContent='Press unavailable';
+    if(route==='press'){
+      notice.hidden=false;
+      notice.textContent='Shoulder press unavailable. Reload to retry.';
+    }
+  });
+  if(route!=='press'&&(route==='motion'||Object.hasOwn(modes,route)))setMovement(route==='motion'?'turn':route,true);
   if(route==='map')openMap(false);
   else if(Object.hasOwn(sectionsByName,route))openRegion(route,false);
   else if(Object.hasOwn(studies,route))openArm(route,false);

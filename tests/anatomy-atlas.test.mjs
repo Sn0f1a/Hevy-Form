@@ -145,3 +145,34 @@ test('Scapular and clavicular landmarks stay beneath the moving skin on both sid
     }
   }
 });
+
+test('Press keeps grip and bone lengths stable on both meshes, restores open hands and rest',async()=>{
+  const {default:motion}=await import('../public/anatomy-lab/motion.js');
+  const keys=read('press');
+  const distance=(a,b)=>Math.hypot(...a.map((v,k)=>v-b[k]));
+  assert.throws(()=>motion.pressPatch(keys.slice(0,-2),true));
+  for(const shape of [base,fitted]){
+    const skin=arm.load(patch,shape.rest,shape===fitted);
+    const rig=motion.build(skin.rest,shape.rest,shape.index,motion.pressPatch(keys,shape===fitted));
+    const out=skin.rest.slice(),start=out.slice();
+    let lengths,previous;
+    for(let i=0;i<=24;i++){
+      const pose=motion.sample('press',i/24);
+      const {grip,axis,shoulder,elbow,wrist,clavicle}=motion.landmarks(pose);
+      const now=[distance(shoulder,elbow),distance(elbow,wrist),distance(grip,wrist),distance(...clavicle)];
+      lengths??=now;
+      now.forEach((v,k)=>assert.ok(Math.abs(v-lengths[k])<1e-6));
+      assert.ok(Math.abs(Math.hypot(...axis)-1)<1e-6);
+      if(i&&i<=12)assert.ok(grip[1]>previous);
+      previous=grip[1];
+      rig.apply(out,{...pose,loaded:true});
+      if(!i)start.set(out);
+      if(i===24)assert.deepEqual(out,start);
+      assert.ok(out.every(Number.isFinite));
+    }
+    rig.apply(out,motion.sample('press',0));
+    assert.notDeepEqual(out,start);
+    rig.apply(out,null);
+    assert.deepEqual(out,skin.rest);
+  }
+});

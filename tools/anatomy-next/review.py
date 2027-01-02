@@ -15,6 +15,7 @@ def offline():
     html = html.replace('<link rel="preload" href="faces.bin" as="fetch" crossorigin>', '')
     html = html.replace('<link rel="preload" href="studio.bin" as="fetch" crossorigin>', '')
     html = html.replace('<link rel="preload" href="arms.bin" as="fetch" crossorigin>', '')
+    press = b64encode((lab/'press.bin').read_bytes()).decode('ascii')
     arms = b64encode((lab/'arms.bin').read_bytes()).decode('ascii')
     patch = b64encode((lab/'studio.bin').read_bytes()).decode('ascii')
     logo = b64encode((root/'hform.svg').read_bytes()).decode('ascii')
@@ -25,7 +26,8 @@ def offline():
         script = (lab/filename).read_text()
         if filename=='viewer.js':
             a = script.index('  const [data,variants,patch,arms]=')
-            b = script.index('  const header=')
+            b = script.index('  let basePress')
+            script = script.replace("await fetch('press.bin')", f"{{ok:true,arrayBuffer:()=>Uint8Array.from(atob('{press}'),c=>c.charCodeAt(0)).buffer}}")
             script = script[:a]+f"  const data=Uint8Array.from(atob('{body}'),c=>c.charCodeAt(0)).buffer,variants=Uint8Array.from(atob('{keys}'),c=>c.charCodeAt(0)).buffer,patch=Uint8Array.from(atob('{patch}'),c=>c.charCodeAt(0)).buffer,arms=Uint8Array.from(atob('{arms}'),c=>c.charCodeAt(0)).buffer;\n"+script[b:]
         html = html.replace(f'<script src="{filename}"></script>', '<script>'+script+'</script>')
     return html

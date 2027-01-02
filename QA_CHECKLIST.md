@@ -1030,3 +1030,11 @@ Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdater
 - [x] Visually verified · WebGL-sekvens med 112 bildrutor genom en hel cykel, framifrån, bakifrån och snett framifrån. Granskade även mellanlägen och ändlägen separat.
 - [x] Tested · Fristående HTML i Chromium med simulerad touch och minskad rörelse, 0 nätanrop. Träff på infraspinatus vid 100°, bibehållen fas vid gruppbyte, byte av huvud, byte till armbågsböjning, Map → ID 22 → Motion samt återställning kontrollerade. Synliga kontroller kontrollerade i 390 × 844, 320 × 620, 568 × 320, 844 × 390 och 1240 × 880.
 - [ ] Device verified · Fysisk telefon och Safari återstår. Ingen autentiserad Hevy-session i detta test. Belastade övningar och avståndet till individuella revben är inte verifierade.
+
+### Axelpress · 2027-01-02
+
+- [x] Tested · 33 lägen per nät med hantlar och 17 per nät med öppna händer under utvecklingen. Inga skärningar mellan separata hudtrianglar i dessa prov. Med hantlar gav båda näten 0,347–2,207 gånger ursprunglig kantlängd. Beräknad minsta marginal mot handtag cirka 0,81 mm och mot ändstycken cirka 4,86 mm. Renderingens grepp är en geometrisk approximation med ett litet mellanrum.
+- [x] Tested · Kontroll av armens benlängder, avstånd till greppcentrum, byte mellan handformer och återgång till viloläget. Chromium med simulerad touch och fristående HTML i 390 × 844, 320 × 620, 568 × 320, 844 × 390 och 1240 × 880. Kontrollera med `python3 tools/anatomy-next/raise_review.py /tmp/hform-press --press`.
+- [x] Visually verified · Granskat bilder från hela repetitionscykeln framifrån, bakifrån och snett framifrån. Flyttat verktyg bort från vikterna i stående mobilvy.
+- [ ] Device verified · Fysisk telefon och Safari återstår. Ingen autentiserad Hevy-session eller bedömning av träningsbelastning i detta test.
+- [x] Tested · 156 av 156 Node-tester godkända. Direktlänken #press spelades upp och pausades utan sidfel i lokalt Chromium.

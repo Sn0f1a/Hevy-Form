@@ -1,4 +1,4 @@
-"""Review lateral raise controls and selection on the moving, rendered skin."""
+"""Review shoulder motion controls and selection on the moving, rendered skin."""
 from io import BytesIO
 from pathlib import Path
 import shutil
@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 from review import offline
 
 
-def review(browser, out, url):
+def review(browser, out, url, mode):
     errors, requests = [], []
     page = browser.new_page(viewport=dict(width=390, height=844), is_mobile=True,
                             has_touch=True, reduced_motion='reduce')
@@ -19,12 +19,12 @@ def review(browser, out, url):
     page.on('request', lambda r: requests.append(r.url) if r.url.startswith('http') else None)
     page.set_default_timeout(90000)
     if url:
-        page.goto(url + '#raise')
+        page.goto(url + '#' + mode)
     else:
         page.set_content((out/'H-Form-Anatomy.html').read_text())
         page.wait_for_selector('canvas')
         page.locator('#motion').tap()
-        page.locator('#movement').select_option('raise')
+        page.locator('#movement').select_option(mode)
     scrub = page.locator('#scrub')
     scrub.wait_for()
     assert page.locator('#play').get_attribute('aria-pressed') == 'false'
@@ -46,21 +46,31 @@ def review(browser, out, url):
     capture('start')
     scrub.fill('500')
     image = capture('top')
-    assert page.locator('#readout').inner_text() == 'Elevation 100°'
-    # Tap a visible red infraspinatus pixel on the raised arm.
-    r,g,b = np.asarray(Image.open(BytesIO(image))).astype(float)[:,:,:3].transpose(2,0,1)
-    mask = (r-g>45) & (g-b<.35*(r-g))
-    box = page.locator('canvas').bounding_box()
-    mask[round(box['y']+box['height']):] = False
-    y,x = np.unravel_index(distance_transform_edt(mask).argmax(), mask.shape)
-    assert mask[y,x]
-    page.touchscreen.tap(float(x),float(y))
-    assert page.locator('[data-muscle="22"]').get_attribute('aria-pressed') == 'false'
-    page.locator('[data-muscle="22"]').tap()
-    for name in ['traps','delts','scapula']:
-        page.locator('button[data-raise='+name+']').tap()
+    if mode=='press':
+        assert page.locator('#readout').inner_text() == 'Elevation 162°'
+        page.locator('#dumbbells').tap()
+        capture('open')
+        page.locator('#dumbbells').tap()
         assert scrub.input_value() == '500'
-        capture(name)
+        page.locator('button[data-raise=scapula]').tap()
+        capture('back')
+        page.locator('button[data-raise=delts]').tap()
+    else:
+        assert page.locator('#readout').inner_text() == 'Elevation 100°'
+        # Tap a visible red infraspinatus pixel on the raised arm.
+        r,g,b = np.asarray(Image.open(BytesIO(image))).astype(float)[:,:,:3].transpose(2,0,1)
+        mask = (r-g>45) & (g-b<.35*(r-g))
+        box = page.locator('canvas').bounding_box()
+        mask[round(box['y']+box['height']):] = False
+        y,x = np.unravel_index(distance_transform_edt(mask).argmax(), mask.shape)
+        assert mask[y,x]
+        page.touchscreen.tap(float(x),float(y))
+        assert page.locator('[data-muscle="22"]').get_attribute('aria-pressed') == 'false'
+        page.locator('[data-muscle="22"]').tap()
+        for name in ['traps','delts','scapula']:
+            page.locator('button[data-raise='+name+']').tap()
+            assert scrub.input_value() == '500'
+            capture(name)
     for w,h in [(320,620),(568,320),(844,390),(1240,880)]:
         page.set_viewport_size(dict(width=w,height=h))
         capture(str(w))
@@ -69,7 +79,7 @@ def review(browser, out, url):
     capture('natural')
     page.locator('#movement').select_option('bend')
     assert page.locator('#controls[data-raise]').count() == 0
-    page.locator('#movement').select_option('raise')
+    page.locator('#movement').select_option(mode)
     page.locator('#map').tap()
     page.locator('#muscle-map').select_option('22')
     assert scrub.is_hidden()
@@ -85,11 +95,15 @@ def review(browser, out, url):
 
 
 if __name__ == '__main__':
+    mode = 'press' if '--press' in sys.argv else 'raise'
+    if '--press' in sys.argv:
+        sys.argv.remove('--press')
     out = Path(sys.argv[1])
     out.mkdir(exist_ok=True, parents=True)
     (out/'H-Form-Anatomy.html').write_text(offline())
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which('chromium'),
                                       args=['--enable-unsafe-swiftshader'])
-        review(browser, out, sys.argv[2] if len(sys.argv)>2 else None)
+        review(browser, out, sys.argv[2] if len(sys.argv)>2 else None,
+               mode)
         browser.close()

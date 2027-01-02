@@ -21,10 +21,10 @@ const AnatomyMotion=(()=>{
   function pose(name,value){
     const mode=modes[name],angle=clamp(value,mode.min,mode.max);
     // The A-pose thumb is already partway towards supination.
-    const elbow=name==='roll'?80:name==='bend'?angle:0;
+    const elbow=name==='press'?9+87*(162-angle)/97:name==='roll'?80:name==='bend'?angle:0;
     // The curl starts in a hammer grip and finishes palm up. Rotate
     // progressively through the lift, not in a separate flip at the end.
-    const twist=name==='roll'?angle+31:name==='bend'?31-61*ease(elbow/98):0;
+    const twist=name==='press'?27:name==='roll'?angle+31:name==='bend'?31-61*ease(elbow/98):0;
     return {name,angle,elbow,twist,turn:name==='turn'?angle:0,nod:name==='nod'?angle:0};
   }
 
@@ -51,16 +51,17 @@ const AnatomyMotion=(()=>{
   // Elevation is measured from the downward vertical in the frontal plane.
   const baseline=Math.atan2(down[0],-down[1])/rad;
   modes.raise={label:'Lateral raise',min:baseline,max:100,seconds:5.6};
+  modes.press={label:'Shoulder press',min:65,max:162,seconds:4.8};
   const sternum=[20,1422,51],acromion=[193,1463,-23];
   function rotateZ([x,y,z],a){
     const c=Math.cos(a),s=Math.sin(a);
     return [c*x-s*y,s*x+c*y,z];
   }
-  function girdle(angle){
+  function girdle(angle,press=false){
     const lift=(angle-baseline)*rad;
     const t=lift/((modes.raise.max-baseline)*rad);
     // Model choices for this unweighted lift, not a universal rhythm.
-    const progress=t*(.65+.35*t),up=27*rad*progress,tilt=11*rad*progress;
+    const progress=press?(angle-baseline)/87:t*(.65+.35*t),up=27*rad*progress,tilt=11*rad*progress;
     const elevation=5*rad*progress,retraction=4*rad*t;
     const [x,y,z]=rotateZ(diff(acromion,sternum),elevation);
     const c=Math.cos(retraction),s=Math.sin(retraction);
@@ -70,13 +71,15 @@ const AnatomyMotion=(()=>{
       const [u,v,w]=rotateZ(diff(point,acromion),up);
       return [end[0]+u,end[1]+v*ct+w*st,end[2]+w*ct-v*st];
     }
-    const shoulder=blade(S),spin=-17*rad*ease(t);
+    const shoulder=blade(S),spin=press?-90*rad:-17*rad*ease(t);
+    const plane=press?23*rad:0;
     function move(point){
       const v=diff(point,S),w=cross(down,v),d=dot(down,v);
       const rotated=rotateZ(v.map((a,i)=>a+(a-d*down[i])*(Math.cos(spin)-1)+w[i]*Math.sin(spin)),lift);
-      return rotated.map((a,i)=>a+shoulder[i]);
+      const [x,y,z]=rotated;
+      return [x*Math.cos(plane)-z*Math.sin(plane),y,x*Math.sin(plane)+z*Math.cos(plane)].map((a,i)=>a+shoulder[i]);
     }
-    return {shoulder,move,lift,spin,up,tilt,progress,clavicle:[sternum.slice(),end],
+    return {shoulder,move,plane,lift,spin,up,tilt,progress,clavicle:[sternum.slice(),end],
       scapula:[end,blade([85,1432,-95]),blade([96,1293,-93])]};
   }
 
@@ -113,14 +116,24 @@ const AnatomyMotion=(()=>{
   }
   function applyRaise(out,skin,pose){
     if(pose.angle===baseline)return;
-    const {shoulder,lift,spin,up,tilt,progress}=girdle(pose.angle);
+    const press=pose.name==='press';
+    const final=girdle(pose.angle,press);
+    const {shoulder,lift,up,tilt,progress,plane}=press?girdle(Math.min(pose.angle,100),true):final;
+    const spin=press?0:final.spin;
     const [sx,sy,sz]=diff(shoulder,S);
     const cl=Math.cos(lift),sl=Math.sin(lift);
     for(const p of skin){
       const angle=lift*p.arm+up*p.blade;
+      let {u,v:baseY,w,dx,dy,dz,a,b,h}=p;
+      if(press){
+        u=p.sign*out[p.i]-S[0];baseY=out[p.i+1]-S[1];w=out[p.i+2]-S[2];
+        const d=u*down[0]+baseY*down[1]+w*down[2];
+        dx=u-d*down[0];dy=baseY-d*down[1];dz=w-d*down[2];
+        a=down[1]*w-down[2]*baseY;b=down[2]*u-down[0]*w;h=down[0]*baseY-down[1]*u;
+      }
       const c=Math.cos(angle),s=Math.sin(angle);
       const tc=Math.cos(p.twist*spin)-1,ts=Math.sin(p.twist*spin);
-      const x=p.u+tc*p.dx+ts*p.a,y=p.v+tc*p.dy+ts*p.b,z=p.w+tc*p.dz+ts*p.h;
+      const x=u+tc*dx+ts*a,y=baseY+tc*dy+ts*b,z=w+tc*dz+ts*h;
       const v=s*x+c*y;
       const ct=Math.cos(tilt*p.blade),st=Math.sin(tilt*p.blade);
       out[p.i]=p.sign*(S[0]+p.carry*sx+c*x-s*y);
@@ -130,17 +143,55 @@ const AnatomyMotion=(()=>{
       // the moving humerus. A pure arc here would inflate the lats.
       if(p.fold){
         const q=p.fold;
-        const ax=p.u+p.arm*(cl*x-sl*y-p.u)+p.carry*sx;
-        const ay=p.v+p.arm*(sl*x+cl*y-p.v)+p.carry*sy;
+        const ax=u+p.arm*(cl*x-sl*y-u)+p.carry*sx;
+        const ay=baseY+p.arm*(sl*x+cl*y-baseY)+p.carry*sy;
         out[p.i]+=q*(p.sign*(S[0]+ax)-out[p.i]);
         out[p.i+1]+=q*(S[1]+ay-out[p.i+1]);
       }
       // Pose-dependent corrections taper away from the contact zones.
       out[p.i]+=p.sign*progress*(19*p.slide-10*p.axilla);
       out[p.i+1]+=progress*(25*p.axilla+10*p.traps);
+      if(press){
+        let px=p.sign*out[p.i]-shoulder[0],py=out[p.i+1]-shoulder[1],pz=out[p.i+2]-shoulder[2];
+        const rigid=ease((-p.v-158)/88)*ease((p.u+31)/62);
+        const outer=ease((px+115)/283)*ease((py+238)/177);
+        const weight=outer+(1-outer)*rigid;
+        const ex=weight*(final.lift-lift),cx=Math.cos(ex),sy=Math.sin(ex);
+        const qx=px*cx-py*sy,qy=px*sy+py*cx;
+        const dx=down[0]*Math.cos(final.lift)-down[1]*Math.sin(final.lift);
+        const dy=down[0]*Math.sin(final.lift)+down[1]*Math.cos(final.lift),dz=down[2];
+        const dot=dx*qx+dy*qy+dz*pz;
+        const turn=ease((dot+20)/211)*ease((px+88)/118);
+        const rot=final.spin*(turn+(1-turn)*rigid),c=Math.cos(rot),s=Math.sin(rot);
+        const x=qx*c+(dy*pz-dz*qy)*s+dx*dot*(1-c);
+        const y=qy*c+(dz*qx-dx*pz)*s+dy*dot*(1-c);
+        const z=pz*c+(dx*qy-dy*qx)*s+dz*dot*(1-c);
+        const ca=Math.cos(plane*weight),sa=Math.sin(plane*weight);
+        const shift=weight;
+        out[p.i]=p.sign*(shoulder[0]+x*ca-z*sa+shift*(final.shoulder[0]-shoulder[0]));
+        out[p.i+1]=shoulder[1]+y+shift*(final.shoulder[1]-shoulder[1]);
+        out[p.i+2]=shoulder[2]+x*sa+z*ca+shift*(final.shoulder[2]-shoulder[2]);
+      }
     }
   }
 
+  // Palm frame. The first axis runs across the knuckles towards the thumb.
+  const finger=unit([.274,-1,.056]),gripAxis=unit(cross([-.81,-.14,.59],finger));
+  const inward=cross(finger,gripAxis);
+  const palmPoint=(a,b,c)=>W.map((x,k)=>x+gripAxis[k]*a+finger[k]*b+inward[k]*c);
+  const gripCentre=palmPoint(0,89,46);
+  function closeGrip(p){
+    const rel=diff(p,W),a=dot(rel,gripAxis),b=dot(rel,finger),c=dot(rel,inward);
+    if(b<=20)return p;
+    const thumb=ease((a-31)/22)*ease((c-10)/20);
+    const wrap=1-thumb;
+    const pad=ease((b-22)/60);
+    const t=Math.max(0,b-84)/32;
+    const r=36-c+16*ease((b-115)/54);
+    const v=b+wrap*(Math.sin(t)*r-32*t)-thumb*40*pad;
+    const depth=c+wrap*((1-Math.cos(t))*r+3*pad)+thumb*26*pad;
+    return palmPoint(a+3*thumb*pad,v,depth);
+  }
   // Return the landmarks of two rigid bones independently of the skin envelope.
   function landmarks({name,elbow,twist,angle}){
     if(name==='raise'){
@@ -153,14 +204,31 @@ const AnatomyMotion=(()=>{
       return o.map((x,i)=>x+c*v[i]+s*w[i]+(1-c)*dot(v,a)*a[i]);
     }
     const arm=name==='bend'||name==='roll';
-    const move=p=>arm?carry(p):p;
+    const press=name==='press'?girdle(angle,true):null;
+    const move=press?press.move:p=>arm?carry(p):p;
     const bend=p=>move(rotate(p,E,out,-elbow*rad));
     const hand=p=>bend(rotate(p,P,axis,twist*rad));
-    return {shoulder:S.slice(),elbow:move(E.slice()),wrist:hand(W),palm:hand([384,859,49]),
+    return {...(press?{shoulder:press.shoulder,clavicle:press.clavicle,scapula:press.scapula,grip:hand(gripCentre),axis:unit(diff(hand(palmPoint(50,89,46)),hand(gripCentre)))}:{shoulder:S.slice()}),elbow:move(E.slice()),wrist:hand(W),palm:hand([384,859,49]),
       ulna:[bend([305,1164,-16]),bend(Q)],radius:[bend(P),hand([362,951,46])]};
   }
 
-  function build(rest,reference=rest){
+  // Precomputed shoulder corrections use paired vertex IDs for Studio and
+  // the base head. Never apply the offset twice or modify the rest mesh.
+  function pressPatch(buffer,studio){
+    const data=new Uint16Array(buffer),n=data[0],count=data[1];
+    if(n<2||data.length!==2+n+count*(2+3*n))throw Error('Invalid press patch');
+    const fields=new Int16Array(buffer,(2+n+2*count)*2);
+    return (out,angle)=>{
+      let k=0;
+      while(k<n-2&&data[3+k]<angle)k++;
+      const t=(angle-data[2+k])/(data[3+k]-data[2+k]);
+      for(let j=0;j<count;j++){
+        const i=3*data[2+n+2*j+(studio?0:1)],offset=3*(j*n+k);
+        for(let d=0;d<3;d++)out[i+d]+=((1-t)*fields[offset+d]+t*fields[offset+d+3])/32;
+      }
+    };
+  }
+  function build(rest,reference=rest,index,patch){
     const neck=[],arms=[];
     for(let i=0;i<rest.length;i+=3){
       const x=rest[i],y=rest[i+1],z=rest[i+2];
@@ -226,12 +294,45 @@ const AnatomyMotion=(()=>{
         arms.push({i,sign:Math.sign(x),u,v,w,ox,oy,oz,tx,ty,tz,weight,parent,corrected,shape,loft,side,depth});
       }
     }
+    let gripRig;
+    function gripped(){
+      const out=rest.slice();
+      for(let i=0;i<out.length;i+=3){
+        if(Math.abs(rest[i])<300||rest[i+1]>958)continue;
+        const [x,y,z]=closeGrip([Math.abs(rest[i]),rest[i+1],rest[i+2]]);
+        out[i]=Math.sign(rest[i])*x;out[i+1]=y;out[i+2]=z;
+      }
+      // Spread thumb opposition over adjacent triangles once per mesh.
+      if(index){
+        const links=[];
+        for(let k=0;k<index.length;k+=3)for(let l=0;l<3;l++){
+          const i=3*index[k+l],j=3*index[k+(l+1)%3];
+          if(i<j&&Math.abs(rest[i])>300&&rest[i+1]<937)
+            links.push([i,j,Math.hypot(rest[i]-rest[j],rest[i+1]-rest[j+1],rest[i+2]-rest[j+2])]);
+        }
+        for(let pass=0;pass<40;pass++)for(const [i,j,len] of links){
+          const d=Math.hypot(out[i]-out[j],out[i+1]-out[j+1],out[i+2]-out[j+2]);
+          const f=.5*(1-clamp(d,.38*len,2.1*len)/Math.max(.001,d));
+          for(let k=0;k<3;k++){
+            const offset=(out[j+k]-out[i+k])*f;
+            out[i+k]+=offset;out[j+k]-=offset;
+          }
+        }
+      }
+      return out;
+    }
     let raiseSkin;
     function apply(result,angles){
       if(result===rest)throw Error('Pose target must be separate from rest');
       result.set(rest);
       if(!angles)return;
       const {name,turn,nod,elbow,twist}=angles;
+      if(name==='press'&&angles.loaded){
+        const closed={...angles,loaded:false};
+        gripRig??=build(gripped(),reference,index,patch);
+        gripRig.apply(result,closed);
+        return;
+      }
       if(name==='raise')return applyRaise(result,raiseSkin??=bindRaise(rest),angles);
       if(turn||nod){
         for(const a of neck){
@@ -249,7 +350,7 @@ const AnatomyMotion=(()=>{
           result[i+2]=-13+(h-1501)*sl+(d+13)*cl;
         }
       }
-      if(name==='bend'||name==='roll'){
+      if(name==='bend'||name==='roll'||name==='press'){
         const half=elbow*rad*.5;
         const tension=ease(elbow/108);
         const fold=6*ease(elbow/88)*(1-ease((elbow-86)/33));
@@ -302,14 +403,19 @@ const AnatomyMotion=(()=>{
           const d=c*v-sn*w+pad*foldD,f=sn*v+c*w+pad*foldF;
           const x=E[0]+u*out[0]+d*down[0]+f*front[0];
           const y=E[1]+u*out[1]+d*down[1]+f*front[1];
-          result[a.i]=a.sign*(x+a.parent*((ct-1)*(x-S[0])+st*(y-S[1])));
-          result[a.i+1]=y+a.parent*((ct-1)*(y-S[1])-st*(x-S[0]));
+          const scale=name==='press'?0:a.parent;
+          result[a.i]=a.sign*(x+scale*((ct-1)*(x-S[0])+st*(y-S[1])));
+          result[a.i+1]=y+scale*((ct-1)*(y-S[1])-st*(x-S[0]));
           result[a.i+2]=E[2]+u*out[2]+d*down[2]+f*front[2];
         }
+      }
+      if(name==='press'){
+        applyRaise(result,raiseSkin??=bindRaise(rest),angles);
+        if(patch)patch(result,angles.angle);
       }
     }
     return {apply};
   }
-  return {modes,pose,sample,build,landmarks};
+  return {modes,pose,sample,build,landmarks,pressPatch};
 })();
 if(typeof module!=='undefined')module.exports=AnatomyMotion;

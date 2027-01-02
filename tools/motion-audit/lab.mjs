@@ -2,7 +2,7 @@
 // A complete playback returns over the same poses. Sweep each distinct
 // half-cycle including both ends and the midpoint.
 import {readFileSync} from 'node:fs';
-import {BufferAttribute,BufferGeometry,Matrix4} from 'three';
+import {BufferAttribute,BufferGeometry,Matrix4,Vector3,Line3} from 'three';
 import {MeshBVH,ExtendedTriangle} from 'three-mesh-bvh';
 import studio from '../../public/anatomy-lab/studio.js';
 import motion from '../../public/anatomy-lab/motion.js';
@@ -42,7 +42,7 @@ function check(source,name,elements=faces){
   const head=name==='nod'||name==='turn';
   const rest=arm.load(arms,source,elements!==faces).rest;
   const f=elements.length/3;
-  const p=rest.slice(),solver=motion.build(rest,source),geo=new BufferGeometry();
+  const p=rest.slice(),solver=motion.build(rest,source,elements,name==='press'?motion.pressPatch(Uint8Array.from(read('press.bin')).buffer,elements!==faces):null),geo=new BufferGeometry();
   geo.setAttribute('position',new BufferAttribute(p,3));
   geo.setIndex(Array.from(elements));
   const tree=new MeshBVH(geo,{maxLeafTris:6});
@@ -62,7 +62,7 @@ function check(source,name,elements=faces){
       if(!initial&&!active[k])continue;
       const i=k*3,u=index[i]*3,v=index[i+1]*3,w=index[i+2]*3;
       if(initial){
-        const moves=j=>name==='raise'?Math.abs(p[j])>=24&&p[j+1]>=700&&p[j+1]<=1540:
+        const moves=j=>(name==='raise'||name==='press')?Math.abs(p[j])>=24&&p[j+1]>=700&&p[j+1]<=1540:
           head?p[j+1]>1430:Math.abs(p[j])>140&&p[j+1]>668&&p[j+1]<1505;
         active[k]=Number(moves(u)||moves(v)||moves(w));
         lens[i]=edge(u,v);lens[i+1]=edge(v,w);lens[i+2]=edge(w,u);
@@ -107,7 +107,31 @@ function check(source,name,elements=faces){
       if(ratio<.25)collapsed++;
       if(ratio>2.5)expanded++;
     }
-    return {angle:+pose.angle.toFixed(2),candidates,count,libraryOnly,extra,location,min:+min.toFixed(3),max:+max.toFixed(3),collapsed,expanded};
+    // Bound the weight heads by full cylinders (including the chamfers).
+    // For the handle, find the actual nearest point on every nearby face.
+    let clearance;
+    if(name==='press'&&pose.loaded){
+      const {grip,axis}=motion.landmarks(pose);
+      let bar=Infinity,plates=Infinity;
+      for(const side of [-1,1]){
+        const mid=new Vector3(side*grip[0],grip[1],grip[2]);
+        const dir=new Vector3(side*axis[0],axis[1],axis[2]);
+        const segment=new Line3(mid.clone().addScaledVector(dir,-160),mid.clone().addScaledVector(dir,160));
+        assert.ok(Math.abs(mid.x)>160,'weights overlap');
+        for(let i=0;i<index.length;i+=3){
+          const k=3*index[i];
+          if(Math.abs(p[k]-mid.x)>225||Math.abs(p[k+1]-mid.y)>225)continue;
+          position(a,i);
+          const along=a.points.map(pt=>pt.dot(dir)-mid.dot(dir));
+          const radial=a.closestPointToSegment(segment);
+          if(Math.max(...along)>=-78&&Math.min(...along)<=78)bar=Math.min(bar,radial-15);
+          if(radial<=66.4)plates=Math.min(plates,77-Math.max(...along.map(Math.abs)));
+        }
+      }
+      clearance={bar,plates};
+      if(bar<0||plates<0)process.exitCode=1;
+    }
+    return {clearance,angle:+pose.angle.toFixed(2),candidates,count,libraryOnly,extra,location,min:+min.toFixed(3),max:+max.toFixed(3),collapsed,expanded};
   };
 }
 
@@ -123,7 +147,7 @@ for(const name of Object.keys(motion.modes)){
     const run=i===4?check(fitted.rest,name,fitted.index):check(shape(i),name);
     const results=[];
     for(let k=0;k<=steps;k++){
-      const report=run(motion.sample(name,k/(2*steps)));
+      const report=run({...motion.sample(name,k/(2*steps)),loaded:!!process.env.LAB_LOADED});
       if(report.count||report.collapsed||report.expanded)process.exitCode=1;
       results.push(report);
     }
