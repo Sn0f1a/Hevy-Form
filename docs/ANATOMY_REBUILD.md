@@ -337,3 +337,11 @@ Direktlänkarna `/anatomy-lab/#curl` och `/anatomy-lab/#hammer` använder samma 
 
 - `LAB_LOADED=1 LAB_STEPS=32 node tools/motion-audit/lab.mjs curl hammer` provar 33 lägen per variant och nät. Minsta beräknade marginal för handtag respektive skivor var cirka 0,81 och 4,86 mm i kontrollen. Stickprov kan missa kontakt mellan mätpunkterna.
 - `python3 tools/anatomy-next/raise_review.py /tmp/hform-curl --curl` kontrollerar fristående visning med reducerad rörelse, reglage, greppbyte och skärmstorlekar.
+
+### Förhandsprov i Exercises
+
+Öppna `/app?anatomy=lab#exercises`, sök på `curl` och välj 3D. På Biceps Curl (Dumbbell) och Hammer Curl (Dumbbell) öppnar **Explore in Anatomy Lab** en separat dialog. Använd **Back to exercise** eller Escape för att stänga labbet. Övningen ligger kvar under dialogen. Nästa stängning återgår till listan.
+
+Hevys sökning i övningsmallar bekräftade `37FCC2BB` för Bicep Curl (Dumbbell) och `7E3BC8B6` för Hammer Curl (Dumbbell). Lokalt används `local:Biceps curl (dumbbell)` och `local:Hammer curl (dumbbell)`. Egen övning, fel redskap och övriga ID:n ger ingen koppling. Den lokala hammercurlen visas bara när den officiella mallen saknas och provet är aktiverat.
+
+Endast rörelsekoden skickas till samma webbplats i ramens URL. Hantlarna i labbet har fast geometri. Historik, valda kilon och muskelstatus kopieras inte in. Inget skrivs till Hevy. Kontrollera med `python3 tools/anatomy-library-smoke.py /tmp/labview` och `node --test tests/*.test.mjs`.

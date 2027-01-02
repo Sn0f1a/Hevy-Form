@@ -164,5 +164,16 @@
     }
     return { all, match, combine, loadOptions };
   }
-  globalThis.hfNames = Object.freeze({ display, catalogFor });
+  // The standing variations only. Never infer a grip from a translated title.
+  function anatomyMode(item) {
+    if (!item || item.custom || (item.equipment && item.equipment !== 'dumbbell')) return null;
+    switch (item.id) {
+      case '37FCC2BB':
+      case 'local:Biceps curl (dumbbell)': return 'curl';
+      case '7E3BC8B6':
+      case 'local:Hammer curl (dumbbell)': return 'hammer';
+      default: return null;
+    }
+  }
+  globalThis.hfNames = Object.freeze({ display, catalogFor, anatomyMode });
 })();

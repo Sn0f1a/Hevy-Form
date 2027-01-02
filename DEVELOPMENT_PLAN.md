@@ -107,3 +107,7 @@ Nästa steg på EXTRA HIGH är att pröva samma greppmodell i curl med vridning.
 ### Efter curlvarianterna
 
 Pröva en isolerad koppling mellan övningsbiblioteket och labbet för de två validerade greppen. Kontrollera exakta övnings-ID:n och återgång till samma filter och rulläge. Behåll befintlig visning för övriga övningar. Mät laddtid och bildfrekvens på fysisk mobil före produktionsbyte.
+
+### Efter förhandsprovet i Exercises
+
+Prova stående och liggande läge på fysisk telefon. Mät tid till första användbara bild, bildfrekvens och minne vid upprepade öppningar. Verifiera även en inloggad Hevy-synk, favoriter och viktval. Behåll provet separat under tiden.

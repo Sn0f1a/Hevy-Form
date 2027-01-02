@@ -261,3 +261,7 @@ Efter `7cccd16` finns `/anatomy-lab/#press` med kombinerad axel- och armbågsrö
 ### Reviderad 2.1 · Hantelcurl och hammercurl
 
 Efter `6c77388` finns `/anatomy-lab/#curl` och `/anatomy-lab/#hammer`. Samma fas och muskelval vid greppbyte, valfria hantlar och ny kontroll av frigång. Reproduktion i docs/ANATOMY_REBUILD.md. Nästa moment finns sist i DEVELOPMENT_PLAN.md. Ordinarie Body och Exercises är oförändrade.
+
+### Reviderad 2.1 · Exercises och Anatomy Lab
+
+Utgångspunkt `527e455`. Två curlvarianter kan öppnas via `/app?anatomy=lab#exercises`. Se docs/ANATOMY_REBUILD.md för testväg, mallar och begränsningar. Provets appkod finns i app-shell.js, exercise-names.js och interface.css. Labbet anpassar sidhuvudet i liggande läge. Nästa steg sist i DEVELOPMENT_PLAN.md. Ordinarie app och produktion har inte fått denna funktion aktiverad.

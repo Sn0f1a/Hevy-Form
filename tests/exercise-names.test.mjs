@@ -65,3 +65,15 @@ test('old and new squat aliases collapse, but a custom workout name stays untouc
   assert.equal(match({ title: 'Bench Press', equipment: 'barbell' }).preview, 'Bench press (barbell)');
   assert.equal(match({ title: 'Bench Press (Barbell)', equipment: 'dumbbell' }).preview, undefined);
 });
+
+test('Anatomy Lab opens only for the two exact standing dumbbell curls', () => {
+  const { anatomyMode } = globalThis.hfNames;
+  for (const [id, mode] of [['37FCC2BB','curl'],['7E3BC8B6','hammer'],
+    ['local:Biceps curl (dumbbell)','curl'],['local:Hammer curl (dumbbell)','hammer']]) {
+    assert.equal(anatomyMode({ id, equipment:'dumbbell' }), mode);
+    assert.equal(anatomyMode({ id, custom:true }), null);
+    assert.equal(anatomyMode({ id, equipment:'barbell' }), null);
+  }
+  for (const id of ['C01F58D1','FAB6EB2F','A5AC6449','local:Reverse biceps curl (dumbbell)','unknown'])
+    assert.equal(anatomyMode({ id, title:'Hammer Curl (Dumbbell)' }), null);
+});

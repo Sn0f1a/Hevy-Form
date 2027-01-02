@@ -83,10 +83,15 @@ test('The semantic contract preserves every existing muscle, group and depth fla
   assert.deepEqual(w.hfMuscleNames,contract.groups);
 });
 
-test('Lab is isolated from shipping routes and uses the local renderer',()=>{
-  for(const page of ['index.html','model4322.js','coach-v4322.html','motion-v4322.html','app-shell.js']){
+test('Lab is opt-in in the exercise shell and isolated from other shipping routes',()=>{
+  for(const page of ['index.html','model4322.js','coach-v4322.html','motion-v4322.html']){
     assert.doesNotMatch(read('public/'+page).toString(),/anatomy-lab/);
   }
+  const shell=read('public/app-shell.js').toString();
+  assert.match(shell,/get\('anatomy'\) === 'lab'/);
+  assert.match(shell,/labEnabled && window.hfNames.anatomyMode/);
+  assert.equal(shell.match(/anatomy-lab/g)?.length,1);
+  assert.match(shell,/active && h\('iframe'/);
   const viewer=read('public/anatomy-lab/viewer.js').toString();
   assert.doesNotMatch(viewer,/model4322|hfSkin439|\/api\/|\/assets\/|https?:/);
 });

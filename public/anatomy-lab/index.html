@@ -217,10 +217,15 @@ footer{grid-row:4}
  .tools #reset{margin-bottom:0}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (orientation:landscape) and (max-height:560px) and (min-width:540px) {
+ .in-library header .row{visibility:hidden}
+ .in-library header .styles{margin-left:auto}
+}
 </style>
 </head>
 <body>
 <main>
+<script>if(window.self!==window.top)document.documentElement.classList.add('in-library')</script>
 <header>
  <div class="row"><img alt="H/FORM" src="../hform.svg"><strong>Anatomy Lab</strong></div>
  <div class="styles" role="group" aria-label="Face style">

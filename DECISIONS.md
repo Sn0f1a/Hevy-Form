@@ -202,3 +202,7 @@ Behåll ett separat rörelseläge med tidsreglage och valfri visning av hantlar.
 ### Curl med två grepp
 
 Låt bara byte mellan curlvarianterna behålla fasen inom denna rörelsefamilj. Vid inträde från andra rörelser börjar lyftet i bottenläget. Spara föregående rörelsefamilj separat eftersom webbläsaren redan ändrat rullmenyn innan change körs. Samma överarmsläge med och utan hantlar gör att vikterna kan döljas medan man granskar handen.
+
+### Övningsbibliotek och Anatomy Lab
+
+Begränsa provet till frågeparametern `anatomy=lab` och två exakta mallpar. Vanlig appstart behåller katalogen. Montera labbet vid aktivt val och avmontera ramen vid stängning. På så sätt behåller vi ursprunglig detaljvy, sökning, filter och rulläge. En extra WebGL-kontext under provet kräver minneskontroll på telefon.

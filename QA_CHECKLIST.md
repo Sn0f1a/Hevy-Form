@@ -1045,3 +1045,9 @@ Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdater
 - [x] Natural och Studio med hantlar, två rörelser och 33 lägen vardera. Inga otillåtna kollisioner hittades i de 132 proven.
 - [x] Chromium med reducerad rörelse. Kontrollerat start vid 4°, byte i paus vid 106° och val av underarm.
 - [ ] Fysisk telefon och koppling till övningsbiblioteket återstår.
+
+### Exercises · separat förhandsprov
+
+- [x] 158 av 158 Node-tester. ID:n kontrollerade mot Hevys mallkatalog.
+- [x] Vanlig lokal /app#exercises saknar labbknapp och hämtar inga labbresurser i testflödet.
+- [x] Chromium 390×844 med simulerade mallar samt 568×320 utan inloggning. Två grepp, sökning, 3D-filter, återgång med knapp och Escape, bibehållet rulläge. Ingen fysisk enhet eller autentiserad appsession.

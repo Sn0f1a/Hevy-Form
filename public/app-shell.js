@@ -35,6 +35,12 @@ window.mountHForm = function ({
 }) {
   const { createElement: h, useState, useMemo, useRef, useEffect, useLayoutEffect } = React;
   const { all: catalog, match: matchEntry, combine, loadOptions } = window.hfNames.catalogFor(raw);
+  const labEnabled = new URLSearchParams(location.search).get('anatomy') === 'lab';
+  const anatomyMode = item => labEnabled && window.hfNames.anatomyMode(item);
+  const localHammer = {
+    id: 'local:Hammer curl (dumbbell)', title: 'Hammer Curl (Dumbbell)',
+    group: 'Pull', muscle: 'biceps', equipment: 'dumbbell',
+  };
   const recommended = picks.map((pick) => catalog.find((item) => item.id === pick.id));
   const tabs = ['Home', 'Coach', 'Body', 'Exercises', 'Profile'];
   const labels = [
@@ -165,7 +171,10 @@ window.mountHForm = function ({
       });
       return () => controller.abort();
     }, [version]);
-    const combined = useMemo(() => combine(library), [library]);
+    const combined = useMemo(() => {
+      const rows = combine(library);
+      return !labEnabled || rows.some(row => anatomyMode(row) === 'hammer') ? rows : [...rows, localHammer];
+    }, [library]);
     useLayoutEffect(() => {
       window.hfLibrary = combined;
     }, [combined]);
@@ -196,7 +205,7 @@ window.mountHForm = function ({
           ? tracked.includes(item.profile)
             ? 'Motion coach · Experimental'
             : 'Basic analysis'
-          : item.preview
+          : item.preview || anatomyMode(item)
             ? '3D preview'
             : 'Library only';
         return h(
@@ -433,7 +442,7 @@ window.mountHForm = function ({
       case 'All':
         return true;
       case '3D':
-        return !!window.hfZones?.[modelOf(item)];
+        return !!anatomyMode(item) || !!window.hfZones?.[modelOf(item)];
       case 'Tracked':
         return !!item.profile;
       case 'Motion coach':
@@ -445,7 +454,7 @@ window.mountHForm = function ({
       case 'Custom':
         return item.custom;
       case 'Library only':
-        return !modelOf(item);
+        return !modelOf(item) && !anatomyMode(item);
       default:
         return item.group === category;
     }
@@ -885,6 +894,36 @@ window.mountHForm = function ({
     );
   }
 
+  // Keep the original detail and its load controls mounted. Releasing the
+  // frame on close also stops its render loop and frees the WebGL context.
+  function AnatomyPreview({ mode }) {
+    const modal = useRef(null);
+    const [active, setActive] = useState(false);
+    const back = () => modal.current.close();
+    return h(React.Fragment, null,
+      btn('anatomyLaunch', () => {
+        modal.current.showModal();
+        setActive(true);
+      }, h(React.Fragment, null, 'Explore in Anatomy Lab', icon('arrow')), { 'aria-haspopup': 'dialog' }),
+      h('dialog', { className: 'anatomyPreview', ref: modal, 'aria-label': 'Anatomy Lab',
+        onClose: () => setActive(false) },
+        btn('anatomyBack', back, '‹  Back to exercise'),
+        active && h('iframe', {
+          title: 'Interactive 3D anatomy', src: '/anatomy-lab/#' + mode,
+          onLoad: e => {
+            const frame = e.currentTarget.contentWindow;
+            frame.addEventListener('keydown', event => {
+              if (event.key === 'Escape' && !event.defaultPrevented) {
+                event.preventDefault();
+                back();
+              }
+            });
+          },
+        }),
+      ),
+    );
+  }
+
   function MoveDialog({ item, close, actions, recents, showBody, origin, library, status }) {
     const viewer = useRef(null);
     const modal = useRef(null);
@@ -930,7 +969,7 @@ window.mountHForm = function ({
         ? tracked.includes(name)
           ? 'MOTION 4.3.0 · EXPERIMENTAL'
           : 'BASIC ANALYSIS'
-        : item?.preview
+        : item?.preview || anatomyMode(item)
           ? '3D PREVIEW'
           : 'LIBRARY ONLY';
     return h(
@@ -963,6 +1002,7 @@ window.mountHForm = function ({
               .filter(Boolean)
               .join(' · '),
           ),
+          anatomyMode(item) && h(AnatomyPreview, { key: item.id, mode: anatomyMode(item) }),
           window.hfLoads.kindFor(name) &&
             h(LoadSource, {
               key: name + (template?.id || ''),
