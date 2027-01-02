@@ -111,3 +111,7 @@ Pröva en isolerad koppling mellan övningsbiblioteket och labbet för de två v
 ### Efter förhandsprovet i Exercises
 
 Prova stående och liggande läge på fysisk telefon. Mät tid till första användbara bild, bildfrekvens och minne vid upprepade öppningar. Verifiera även en inloggad Hevy-synk, favoriter och viktval. Behåll provet separat under tiden.
+
+### Efter övningsspelaren
+
+Kontrollera telefonens WebGL-minne och uppspelning vid upprepade öppningar. Behåll opt-in tills ordinarie viktvisning, historik och favoritflöde är verifierade. Nästa rörelsearbete är kontroll D för Chin-up, Forearm Plank och Hip Thrust. Behåll labbets utvecklingskontroller utanför appen.

@@ -88,7 +88,7 @@ test('Lab is opt-in in the exercise shell and isolated from other shipping route
     assert.doesNotMatch(read('public/'+page).toString(),/anatomy-lab/);
   }
   const shell=read('public/app-shell.js').toString();
-  assert.match(shell,/get\('anatomy'\) === 'lab'/);
+  assert.match(shell,/get\('anatomy'\) === 'preview'/);
   assert.match(shell,/labEnabled && window.hfNames.anatomyMode/);
   assert.equal(shell.match(/anatomy-lab/g)?.length,1);
   assert.match(shell,/active && h\('iframe'/);
@@ -264,4 +264,15 @@ test('Biceps IDs and the four anterior surface regions agree across both topolog
     return groups.map(group=>group.sort());
   }
   assert.deepEqual(regions(fitted.rest),regions(Float32Array.from(vertices,v=>v/16)));
+});
+
+test('Exercise preview never embeds the development controls or preloads other motion assets',()=>{
+  const shell=read('public/app-shell.js').toString();
+  const player=read('public/anatomy-lab/exercise.html').toString();
+  assert.match(shell,/src: '\/anatomy-lab\/exercise\.html#' \+ mode/);
+  assert.doesNotMatch(shell,/Anatomy Lab/);
+  assert.doesNotMatch(player,/faces\.bin|press\.bin|data-style|id="movement"|id="wire"|id="map"/);
+  for(const id of ['exercise-player','scrub','play','reset','biceps','forearms']){
+    assert.ok(player.includes('id="'+id+'"'));
+  }
 });

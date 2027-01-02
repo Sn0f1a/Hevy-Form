@@ -206,3 +206,7 @@ Låt bara byte mellan curlvarianterna behålla fasen inom denna rörelsefamilj. 
 ### Övningsbibliotek och Anatomy Lab
 
 Begränsa provet till frågeparametern `anatomy=lab` och två exakta mallpar. Vanlig appstart behåller katalogen. Montera labbet vid aktivt val och avmontera ramen vid stängning. På så sätt behåller vi ursprunglig detaljvy, sökning, filter och rulläge. En extra WebGL-kontext under provet kräver minneskontroll på telefon.
+
+### Separat spelare i Exercises
+
+Ersätt experimentets inbäddade labbsida med en övningsspelare som bara får en validerad rörelsekod. Ladda endast Studio och dess gemensamma kroppsdata. Behåll utvecklingsvyn och dess ansiktsvarianter för fristående granskning. Aktivera spelaren enbart i förhandsprovet.

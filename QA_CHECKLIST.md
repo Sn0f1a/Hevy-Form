@@ -1051,3 +1051,10 @@ Fyra kodtester av sessionsisolering, samtidiga hämtningar, periodbyte, uppdater
 - [x] 158 av 158 Node-tester. ID:n kontrollerade mot Hevys mallkatalog.
 - [x] Vanlig lokal /app#exercises saknar labbknapp och hämtar inga labbresurser i testflödet.
 - [x] Chromium 390×844 med simulerade mallar samt 568×320 utan inloggning. Två grepp, sökning, 3D-filter, återgång med knapp och Escape, bibehållet rulläge. Ingen fysisk enhet eller autentiserad appsession.
+
+### Exercises · fristående spelare
+
+- [x] 159 av 159 Node-tester. Fristående labb med Studio och Natural fungerar fortsatt utan nätåtkomst.
+- [x] Chromium 390×844 med simulerade Hevy-mallar och 568×320 utan inloggning. Två rörelser, uppspelning, paus, vinkel, muskelval, tangentbordsrotation, återställning, stängning och bevarad sökning, kategori och rulläge.
+- [x] Vanlig lokal /app#exercises utan spelare. Förhandsvisning laddar inga alternativa ansikten eller pressdata.
+- [ ] Fysiska mobiler och inloggad appsession återstår.

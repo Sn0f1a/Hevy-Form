@@ -530,9 +530,3 @@ main>header>a:not(.brand,.logo) {
 .moveDialog dialog.anatomyPreview[open] {display:grid;grid-template-rows:auto minmax(0,1fr)}
 .anatomyPreview .anatomyBack {padding-top:env(safe-area-inset-top);border:0;border-radius:0}
 .anatomyPreview iframe {display:block;width:100%;height:100%;border:0}
-@media (orientation:landscape) and (max-height:560px) and (min-width:540px) {
-  .anatomyPreview .anatomyBack {
-    position:absolute;z-index:1;top:0;left:env(safe-area-inset-left);background:#090d0f;
-  }
-  .anatomyPreview iframe {grid-row:1 / -1}
-}

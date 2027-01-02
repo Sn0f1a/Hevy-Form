@@ -265,3 +265,7 @@ Efter `6c77388` finns `/anatomy-lab/#curl` och `/anatomy-lab/#hammer`. Samma fas
 ### Reviderad 2.1 · Exercises och Anatomy Lab
 
 Utgångspunkt `527e455`. Två curlvarianter kan öppnas via `/app?anatomy=lab#exercises`. Se docs/ANATOMY_REBUILD.md för testväg, mallar och begränsningar. Provets appkod finns i app-shell.js, exercise-names.js och interface.css. Labbet anpassar sidhuvudet i liggande läge. Nästa steg sist i DEVELOPMENT_PLAN.md. Ordinarie app och produktion har inte fått denna funktion aktiverad.
+
+### Reviderad 2.1 · Övningsspelare
+
+Efter `9fb0e8b` används `/app?anatomy=preview#exercises` för provet. De två curlvarianterna öppnar nu en egen spelare med Studio i exercise.html och exercise.js. Gemensam geometri och rendering i viewer.js. Vanlig appstart och Body är oförändrade. Se docs/ANATOMY_REBUILD.md för teststeg. Nästa moment finns sist i DEVELOPMENT_PLAN.md.

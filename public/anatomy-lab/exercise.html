@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>H/FORM · Exercise</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="body.bin" as="fetch" crossorigin>
+<link rel="preload" href="studio.bin" as="fetch" crossorigin>
+<link rel="preload" href="arms.bin" as="fetch" crossorigin>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#f4f6f2;background:#101312;font:15px system-ui;color-scheme:dark;--lime:#b5f47a}
+main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-width:980px;margin:auto}
+header,footer,section{display:flex;align-items:center;gap:12px}
+header{padding:14px 18px;justify-content:space-between}
+h1{font-size:clamp(16px,3vw,21px);margin:0;letter-spacing:-.03em}
+#frame{position:relative;background:radial-gradient(ellipse,#222c2a,transparent 71%);touch-action:none;cursor:grab}
+#frame:active{cursor:grabbing}
+canvas{display:block;width:100%;height:100%}
+#notice{position:absolute;inset:40% 12%;text-align:center}
+button{color:inherit;background:#1a211d;border:1px solid #38433a;border-radius:14px;font:600 14px system-ui;min-height:44px;padding:0 16px}
+button,input{cursor:pointer;min-width:44px;accent-color:var(--lime)}
+button:active{background:#374935}
+button:focus-visible,input:focus-visible{outline:2px solid var(--lime)}
+button[aria-pressed=true]{color:var(--lime);border-color:#648051}
+footer{padding:12px 16px max(16px,env(safe-area-inset-bottom));flex-direction:column}
+section{width:100%;max-width:540px;justify-content:center}
+input{flex:1;height:44px;margin:0}
+#play{background:var(--lime);color:#101312;width:78px}
+output{font:14px monospace;min-width:4ch;text-align:right}
+@media(max-height:520px) and (orientation:landscape){
+ main{grid-template-columns:1fr min(45%,310px);grid-template-rows:auto 1fr}
+ #frame{grid-area:1/1/3/2}
+ header{flex-wrap:wrap;padding:6px;gap:4px}
+ footer{justify-content:center;padding:6px}
+ section{gap:6px}button{padding:0 10px}
+}
+</style>
+<main id="exercise-player">
+<header><h1></h1><button id="reset">Reset view</button></header>
+<div id="frame" aria-label="Drag to rotate, or use the arrow keys" tabindex="0"><span id="notice" role="status">Preparing movement…</span></div>
+<footer>
+<section><button id="biceps">Biceps</button><button id="forearms">Forearms</button></section>
+<section><button id="play">Play</button><input id="scrub" aria-label="Repetition progress" type="range" min="0" max="1000" value="0"><output id="readout" for="scrub"></output></section>
+</footer></main>
+<script src="../three43.js"></script>
+<script src="upper-arm.js"></script>
+<script src="studio.js"></script>
+<script src="motion.js"></script>
+<script src="atlas.js"></script>
+<script src="exercise.js"></script>
+<script src="viewer.js"></script>
+</html>

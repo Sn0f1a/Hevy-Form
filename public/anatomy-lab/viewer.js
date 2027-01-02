@@ -4,8 +4,10 @@ const staticStudy=name=>name==='chest'||Object.hasOwn(AnatomyAtlas.groups,name);
 const deepIds=name=>studies[name].deepIds??(studies[name].deep==null?[]:[studies[name].deep]);
 const frame=document.querySelector('#frame'), notice=document.querySelector('#notice');
 
+const exercisePlayer=document.getElementById('exercise-player');
 async function loadSurface(){
   const [data,variants,patch,arms]=await Promise.all(['body.bin','faces.bin','studio.bin','arms.bin'].map(async path=>{
+    if(exercisePlayer&&path==='faces.bin')return null;
     const response=await fetch(path);
     if(!response.ok)throw Error('Missing model');
     return response.arrayBuffer();
@@ -21,98 +23,102 @@ async function loadSurface(){
   const header=new DataView(data);
   const vertices=header.getUint32(4,true), faces=header.getUint32(8,true);
   if(header.getUint32(0)!==0x48464132 || data.byteLength!==12+7*vertices+6*faces)throw Error('Invalid model');
-  const baseArm=AnatomyArm.load(arms,Float32Array.from(new Int16Array(data,12,3*vertices),v=>v/16));
-  const xyz=baseArm.rest;
-  const mesh=new THREE.BufferGeometry();
-  // Shader landmarks stay in bind space. Never write a pose into the
-  // source coordinates used for the next frame, head swap or reset.
-  const posed=xyz.slice();
-  mesh.setAttribute('rest',new THREE.BufferAttribute(xyz,3));
-  mesh.setAttribute('position',new THREE.BufferAttribute(posed,3).setUsage(THREE.DynamicDrawUsage));
-  mesh.setAttribute('detailMask',new THREE.BufferAttribute(new Uint8Array(vertices),1,true));
-  let rig;
-  const restingNormals=new Float32Array(xyz.length);
-  mesh.setIndex(new THREE.BufferAttribute(new Uint16Array(data,12+6*vertices,3*faces),1));
-  mesh.setAttribute('occlusion',new THREE.BufferAttribute(new Uint8Array(data,12+6*(vertices+faces),vertices),1,true));
-  const keys=new DataView(variants),count=keys.getUint32(8,true);
-  if(keys.getUint32(0)!==0x48464633 || keys.getUint32(4,true)!==vertices || variants.byteLength!==12+24*count)throw Error('Invalid shape keys');
-  const source=new Int16Array(data,12,3*vertices);
-  const baseShade=mesh.attributes.occlusion.array.slice();
-  // Filter sub-millimetre quantisation noise on the densely sampled facial
-  // surface only. Do not blur across UV space or change the vertex positions.
-  const neighbors=new Map(),legacy=new Set();
-  for(let i=12;i<variants.byteLength;i+=24){
-    const id=keys.getUint16(i,true);
-    const [x,y,z]=xyz.subarray(3*id,3*id+3);
-    if(id>=vertices||y<=1525||(y<=1568&&(Math.abs(x)>=65||z<=2)))throw Error('Invalid jaw region');
-    neighbors.set(id,[]);
-    if(keys.getUint8(i+23))legacy.add(id);
-  }
-  const triangles=mesh.index.array;
-  for(let i=0;i<triangles.length;i+=3){
-    for(let k=0;k<3;k++){
-      neighbors.get(triangles[i+k])?.push(triangles[i+(k+1)%3]);
+  function faceVariants(){
+    const baseArm=AnatomyArm.load(arms,Float32Array.from(new Int16Array(data,12,3*vertices),v=>v/16));
+    const xyz=baseArm.rest;
+    const mesh=new THREE.BufferGeometry();
+    // Shader landmarks stay in bind space. Never write a pose into the
+    // source coordinates used for the next frame, head swap or reset.
+    const posed=xyz.slice();
+    mesh.setAttribute('rest',new THREE.BufferAttribute(xyz,3));
+    mesh.setAttribute('position',new THREE.BufferAttribute(posed,3).setUsage(THREE.DynamicDrawUsage));
+    mesh.setAttribute('detailMask',new THREE.BufferAttribute(new Uint8Array(vertices),1,true));
+    let rig;
+    const restingNormals=new Float32Array(xyz.length);
+    mesh.setIndex(new THREE.BufferAttribute(new Uint16Array(data,12+6*vertices,3*faces),1));
+    mesh.setAttribute('occlusion',new THREE.BufferAttribute(new Uint8Array(data,12+6*(vertices+faces),vertices),1,true));
+    const keys=new DataView(variants),count=keys.getUint32(8,true);
+    if(keys.getUint32(0)!==0x48464633 || keys.getUint32(4,true)!==vertices || variants.byteLength!==12+24*count)throw Error('Invalid shape keys');
+    const source=new Int16Array(data,12,3*vertices);
+    const baseShade=mesh.attributes.occlusion.array.slice();
+    // Filter sub-millimetre quantisation noise on the densely sampled facial
+    // surface only. Do not blur across UV space or change the vertex positions.
+    const neighbors=new Map(),legacy=new Set();
+    for(let i=12;i<variants.byteLength;i+=24){
+      const id=keys.getUint16(i,true);
+      const [x,y,z]=xyz.subarray(3*id,3*id+3);
+      if(id>=vertices||y<=1525||(y<=1568&&(Math.abs(x)>=65||z<=2)))throw Error('Invalid jaw region');
+      neighbors.set(id,[]);
+      if(keys.getUint8(i+23))legacy.add(id);
     }
-  }
-  function softenNormals(passes,style){
-    const normals=mesh.attributes.normal.array, previous=new Float32Array(normals.length);
-    for(let pass=0;pass<passes;pass++){
-      previous.set(normals);
-      for(const [id,ring] of neighbors){
-        if(style!==0&&!legacy.has(id))continue;
-        const off=3*id;
-        let x=0,y=0,z=0;
-        for(const v of ring){
-          x+=previous[3*v];y+=previous[3*v+1];z+=previous[3*v+2];
-        }
-        const weight=.78*ring.length;
-        x+=weight*previous[off];y+=weight*previous[off+1];z+=weight*previous[off+2];
-        const length=Math.hypot(x,y,z)||1;
-        normals[off]=x/length;normals[off+1]=y/length;normals[off+2]=z/length;
+    const triangles=mesh.index.array;
+    for(let i=0;i<triangles.length;i+=3){
+      for(let k=0;k<3;k++){
+        neighbors.get(triangles[i+k])?.push(triangles[i+(k+1)%3]);
       }
     }
-  }
-  function applyFace(style){
-    // Set absolute positions from the packed keys. Never accumulate deltas.
-    for(let i=12;i<variants.byteLength;i+=24){
-      const id=keys.getUint16(i,true), k=3*id, pos=i+2+style*6;
-      xyz[k]=style===3?source[k]/16:keys.getInt16(pos,true)/16;
-      xyz[k+1]=style===3?source[k+1]/16:keys.getInt16(pos+2,true)/16;
-      xyz[k+2]=style===3?source[k+2]/16:keys.getInt16(pos+4,true)/16;
-      mesh.attributes.occlusion.array[id]=(style===3||(style!==0&&!legacy.has(id)))?baseShade[id]:keys.getUint8(i+20+style);
+    function softenNormals(passes,style){
+      const normals=mesh.attributes.normal.array, previous=new Float32Array(normals.length);
+      for(let pass=0;pass<passes;pass++){
+        previous.set(normals);
+        for(const [id,ring] of neighbors){
+          if(style!==0&&!legacy.has(id))continue;
+          const off=3*id;
+          let x=0,y=0,z=0;
+          for(const v of ring){
+            x+=previous[3*v];y+=previous[3*v+1];z+=previous[3*v+2];
+          }
+          const weight=.78*ring.length;
+          x+=weight*previous[off];y+=weight*previous[off+1];z+=weight*previous[off+2];
+          const length=Math.hypot(x,y,z)||1;
+          normals[off]=x/length;normals[off+1]=y/length;normals[off+2]=z/length;
+        }
+      }
     }
-    rig=null;
-    posed.set(xyz);
-    mesh.attributes.rest.needsUpdate=mesh.attributes.occlusion.needsUpdate=true;
-    mesh.attributes.position.needsUpdate=true;
-    mesh.computeVertexNormals();
-    if(style!==3)softenNormals([2,1,4][style],style);
-    restingNormals.set(mesh.attributes.normal.array);
-    mesh.computeBoundingSphere();
-  }
-  function deform(pose){
-    if(pose){
-      rig??=AnatomyMotion.build(xyz,baseArm.reference,mesh.index.array,(p,a)=>basePress(p,a));
-      rig.apply(posed,pose);
-    }else posed.set(xyz);
-    mesh.attributes.position.needsUpdate=true;
-    const normal=mesh.attributes.normal;
-    if(!pose){normal.array.set(restingNormals);normal.needsUpdate=true;return}
-    mesh.computeVertexNormals();
-    // Rotate the already filtered normals on the rigid cranium. Keep the
-    // freshly calculated geometry normals where the neck actually deforms.
-    const nod=pose.nod*Math.PI/180,turn=pose.turn*Math.PI/180;
-    const c=Math.cos(turn),s=Math.sin(turn),cf=Math.cos(nod),sf=Math.sin(nod);
-    for(const id of neighbors.keys()){
-      const k=id*3;
-      if(xyz[k+1]<1568)continue;
-      const x=restingNormals[k],y=restingNormals[k+1],z=restingNormals[k+2];
-      const depth=z*c-x*s;
-      normal.array[k]=x*c+z*s;
-      normal.array[k+1]=cf*y-sf*depth;
-      normal.array[k+2]=sf*y+cf*depth;
+    function applyFace(style){
+      // Set absolute positions from the packed keys. Never accumulate deltas.
+      for(let i=12;i<variants.byteLength;i+=24){
+        const id=keys.getUint16(i,true), k=3*id, pos=i+2+style*6;
+        xyz[k]=style===3?source[k]/16:keys.getInt16(pos,true)/16;
+        xyz[k+1]=style===3?source[k+1]/16:keys.getInt16(pos+2,true)/16;
+        xyz[k+2]=style===3?source[k+2]/16:keys.getInt16(pos+4,true)/16;
+        mesh.attributes.occlusion.array[id]=(style===3||(style!==0&&!legacy.has(id)))?baseShade[id]:keys.getUint8(i+20+style);
+      }
+      rig=null;
+      posed.set(xyz);
+      mesh.attributes.rest.needsUpdate=mesh.attributes.occlusion.needsUpdate=true;
+      mesh.attributes.position.needsUpdate=true;
+      mesh.computeVertexNormals();
+      if(style!==3)softenNormals([2,1,4][style],style);
+      restingNormals.set(mesh.attributes.normal.array);
+      mesh.computeBoundingSphere();
     }
+    function deform(pose){
+      if(pose){
+        rig??=AnatomyMotion.build(xyz,baseArm.reference,mesh.index.array,(p,a)=>basePress(p,a));
+        rig.apply(posed,pose);
+      }else posed.set(xyz);
+      mesh.attributes.position.needsUpdate=true;
+      const normal=mesh.attributes.normal;
+      if(!pose){normal.array.set(restingNormals);normal.needsUpdate=true;return}
+      mesh.computeVertexNormals();
+      // Rotate the already filtered normals on the rigid cranium. Keep the
+      // freshly calculated geometry normals where the neck actually deforms.
+      const nod=pose.nod*Math.PI/180,turn=pose.turn*Math.PI/180;
+      const c=Math.cos(turn),s=Math.sin(turn),cf=Math.cos(nod),sf=Math.sin(nod);
+      for(const id of neighbors.keys()){
+        const k=id*3;
+        if(xyz[k+1]<1568)continue;
+        const x=restingNormals[k],y=restingNormals[k+1],z=restingNormals[k+2];
+        const depth=z*c-x*s;
+        normal.array[k]=x*c+z*s;
+        normal.array[k+1]=cf*y-sf*depth;
+        normal.array[k+2]=sf*y+cf*depth;
+      }
+    }
+    return {baseArm,mesh,applyFace,deform};
   }
+  const variantsRig=variants?faceVariants():null;
   const studio=AnatomyStudio.join(data,patch);
   const studioArm=AnatomyArm.load(arms,studio.rest,true);
   const study=new THREE.BufferGeometry(),live=studioArm.rest.slice();
@@ -125,7 +131,7 @@ async function loadSurface(){
   // across all face variants on that topology.
   function bindArm(geo,group){
     if(geo.userData.armGroup===group)return;
-    const arm=geo===study?studioArm:baseArm;
+    const arm=geo===study?studioArm:variantsRig.baseArm;
     let field=geo.attributes.armField;
     if(!field){
       field=new THREE.BufferAttribute(new Float32Array(arm.rest.length),3);
@@ -156,10 +162,10 @@ async function loadSurface(){
     applyFace(style){
       active=style===4;
       if(active)poseStudio(null);
-      else applyFace(style);
-      return active?study:mesh;
+      else variantsRig.applyFace(style);
+      return active?study:variantsRig.mesh;
     },
-    deform(pose){if(active)poseStudio(pose);else deform(pose)}
+    deform(pose){if(active)poseStudio(pose);else variantsRig.deform(pose)}
   };
 }
 
@@ -452,6 +458,10 @@ function start({mesh:geometry,applyFace,deform,bindArm,preparePress}){
     }
   }
   frame.append(canvas);
+  if(exercisePlayer){
+    applyFace(4);
+    return playExercise({renderer,scene,camera,geometry,material,equipment,deform,bindArm});
+  }
   const presets=[
     [0,900,0,2000,1180],[0,1666,24,338,274],[0,1255,0,700,765],
     [393,875,38,307,250],[0,506,0,1115,520],[143,71,40,360,346],

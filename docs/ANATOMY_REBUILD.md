@@ -345,3 +345,11 @@ Direktlänkarna `/anatomy-lab/#curl` och `/anatomy-lab/#hammer` använder samma 
 Hevys sökning i övningsmallar bekräftade `37FCC2BB` för Bicep Curl (Dumbbell) och `7E3BC8B6` för Hammer Curl (Dumbbell). Lokalt används `local:Biceps curl (dumbbell)` och `local:Hammer curl (dumbbell)`. Egen övning, fel redskap och övriga ID:n ger ingen koppling. Den lokala hammercurlen visas bara när den officiella mallen saknas och provet är aktiverat.
 
 Endast rörelsekoden skickas till samma webbplats i ramens URL. Hantlarna i labbet har fast geometri. Historik, valda kilon och muskelstatus kopieras inte in. Inget skrivs till Hevy. Kontrollera med `python3 tools/anatomy-library-smoke.py /tmp/labview` och `node --test tests/*.test.mjs`.
+
+### Fristående övningsspelare i Exercises
+
+Den aktuella testvägen ersätter föregående labbkoppling. Öppna `/app?anatomy=preview#exercises`, sök på curl och välj **Watch 3D movement**. Utan parametern beter sig biblioteket som tidigare. Den gamla frågeparametern `anatomy=lab` aktiverar inget.
+
+Spelaren använder exercise.html och exercise.js med den gemensamma Studio-modellen, rörelselösaren, hudmaterialet och hantelgeometrin. Inga ansiktsval, modellverktyg eller övningsbyten i spelaren. Markeringar visar anatomiska områden. Gradtalet visar modellens armbågsvinkel. Ingen personlig mätning sker här.
+
+Dra i bilden eller använd piltangenterna för att rotera. Reset view återställer kameran. Tidsreglaget pausar. Vid reducerad rörelse krävs aktiv uppspelning. Back to exercise återgår till ursprunglig övning med viktkontrollerna kvar.

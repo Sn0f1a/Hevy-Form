@@ -35,7 +35,7 @@ window.mountHForm = function ({
 }) {
   const { createElement: h, useState, useMemo, useRef, useEffect, useLayoutEffect } = React;
   const { all: catalog, match: matchEntry, combine, loadOptions } = window.hfNames.catalogFor(raw);
-  const labEnabled = new URLSearchParams(location.search).get('anatomy') === 'lab';
+  const labEnabled = new URLSearchParams(location.search).get('anatomy') === 'preview';
   const anatomyMode = item => labEnabled && window.hfNames.anatomyMode(item);
   const localHammer = {
     id: 'local:Hammer curl (dumbbell)', title: 'Hammer Curl (Dumbbell)',
@@ -904,12 +904,12 @@ window.mountHForm = function ({
       btn('anatomyLaunch', () => {
         modal.current.showModal();
         setActive(true);
-      }, h(React.Fragment, null, 'Explore in Anatomy Lab', icon('arrow')), { 'aria-haspopup': 'dialog' }),
-      h('dialog', { className: 'anatomyPreview', ref: modal, 'aria-label': 'Anatomy Lab',
+      }, h(React.Fragment, null, 'Watch 3D movement', icon('arrow')), { 'aria-haspopup': 'dialog' }),
+      h('dialog', { className: 'anatomyPreview', ref: modal, 'aria-label': 'Exercise demonstration',
         onClose: () => setActive(false) },
         btn('anatomyBack', back, '‹  Back to exercise'),
         active && h('iframe', {
-          title: 'Interactive 3D anatomy', src: '/anatomy-lab/#' + mode,
+          title: 'Interactive 3D anatomy', src: '/anatomy-lab/exercise.html#' + mode,
           onLoad: e => {
             const frame = e.currentTarget.contentWindow;
             frame.addEventListener('keydown', event => {
